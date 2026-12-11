@@ -5,6 +5,7 @@
    - sullo schermo y cresce verso il basso, nel mondo fisico verso l'alto: per questo compaiono segni meno;
    - ppm = pixel per metro; una "telecamera" (cam) è l'ascissa in metri del bordo sinistro della figura:
      un osservatore fermo ha la telecamera ferma, un osservatore in moto se la porta dietro;
+   - oggetti (casse, carrelli, veicoli...) e persone si disegnano con Disegni (js/disegni.js) e Persone (js/persone.js);
    - i vettori velocità sono blu (C.v), le forze rosse (C.F), le accelerazioni viola (C.a);
      le forze apparenti sono rosse tratteggiate. */
 {
@@ -20,22 +21,6 @@ function seg(btns, on) {
     btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     on(b);
   }));
-}
-
-// Omino stilizzato visto di lato, con i piedi in (x, y) e altezza h in pixel.
-// dir = +1 guarda a destra, −1 a sinistra; ph = fase del passo (radianti), 0 = gambe unite.
-function persona(c, x, y, h, col, dir = 1, ph = 0) {
-  const hr = h * 0.11, hip = y - h * 0.47, sh = y - h * 0.78, sw = Math.sin(ph) * h * 0.16;
-  c.save();
-  c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
-  c.lineWidth = Math.max(2.5, h * 0.09);
-  c.beginPath();
-  c.moveTo(x + sw, y); c.lineTo(x, hip); c.lineTo(x - sw, y);         // gambe
-  c.moveTo(x, hip); c.lineTo(x, sh);                                  // busto
-  c.moveTo(x, sh + h * 0.04); c.lineTo(x - sw * 0.8 + dir * h * 0.04, hip + h * 0.04); // braccio
-  c.stroke();
-  c.beginPath(); c.arc(x + dir * h * 0.02, y - h + hr, hr, 0, Math.PI * 2); c.fill();
-  c.restore();
 }
 
 // Parentesi orizzontale con etichetta, da x1 a x2 alla quota y (pixel); up = etichetta sopra o sotto
@@ -57,7 +42,9 @@ function bracket(c, x1, x2, y, label, col, up = true) {
    (telecamera che si muove con il vagone: è il terreno a scorrere all'indietro).
    Il vagone ricompare da sinistra quando esce a destra; i lanci partono solo se la palla ricade dentro la figura. */
 {
-  const g = 9.8, u = 6, Lw = 6, deck = 1.0, hand = 1.3, hx = 0.4; // m/s², m/s, lunghezza vagone, altezza pianale, mano sopra il pianale, mano davanti al centro (m)
+  const g = 9.8, u = 6, Lw = 6, deck = 1.0, hp = 1.6; // m/s², m/s, lunghezza vagone (m), altezza pianale (m), statura della ragazza (m)
+  // la palla parte dalla mano della ragazza, in posa di lancio: posizione (m) rispetto ai suoi piedi, presa dal disegno
+  const mano = Persone.mano(hp, { posa: 'lancia' }), hand = -mano.y, hx = mano.x;   // mano sopra il pianale, davanti ai piedi
   const Tf = 2 * u / g;                                             // tempo di volo (s)
   const st = { xw: 4, xu: 0, fly: false, t: 0, pause: 0.5, trail: [], scia: true, vw: 20 };
   let V = 3;
@@ -103,16 +90,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         }
         c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, top + half - gy);
         c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
-        // vagone: pianale e ruote
-        const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2), wr = Math.max(4, 0.32 * ppm);
-        c.fillStyle = C.obj;
-        rrect(c, x0, Y(deck), x1 - x0, 0.28 * ppm, 3); c.fill();
-        for (const f of [0.2, 0.8]) { c.beginPath(); c.arc(x0 + (x1 - x0) * f, gy - wr, wr, 0, Math.PI * 2); c.fill(); }
-        // ragazza al centro del vagone
-        persona(c, X(st.xw), Y(deck), 1.6 * ppm, C.obj, 1);
-        // braccio teso verso la mano (dove la palla parte e ritorna)
-        c.strokeStyle = C.obj; c.lineWidth = Math.max(2.5, 0.14 * ppm); c.lineCap = 'round';
-        c.beginPath(); c.moveTo(X(st.xw), Y(deck + 1.6 * 0.76)); c.lineTo(X(st.xw + hx), Y(deck + hand)); c.stroke();
+        // vagone: pianale ferroviario (le ruote girano con la strada percorsa), ragazza al centro in posa di lancio
+        const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2);
+        Disegni.pianale(c, x0, x1, gy, Y(deck), st.xu / 0.3);
+        Persone.disegna(c, X(st.xw), Y(deck), hp * ppm, { posa: 'lancia', testa: 'pony', busto: 'felpa', maglia: 'stoffa', pelle: '#d4a181', scarpa: 'tennis' });
         // traiettoria: punti della palla, ciascuno disegnato dove l'ha vista l'osservatore di quel riquadro
         if (st.scia) {
           for (let i = 0; i < st.trail.length; i += 2) {
@@ -122,8 +103,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
           }
         }
         // palla: in volo, oppure in mano
-        const t = st.fly ? st.t : 0, bx = X(st.xw + hx), by = Y(deck + yb(t)), br = Math.max(5, 0.17 * ppm);
-        ball(c, bx, by, br, C.F, C.objhi);
+        const t = st.fly ? st.t : 0, bx = X(st.xw + hx), by = Y(deck + yb(t)), br = Math.max(5, 0.12 * ppm);
+        Disegni.palla(c, bx, by, br, t * 4);
         // velocità della palla misurata da questo osservatore: (V, vy) da terra, (0, vy) dal vagone
         const k = ppm * 0.28;
         if (st.fly) arrow(c, bx, by, bx + (pan === 0 ? V : 0) * k, by - vyb(t) * k, C.v, { width: 3, label: ['v'], ldist: 14 });
@@ -280,22 +261,26 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       // tappeto: corpo e strisce che scorrono con lui (posizione delle strisce = k·0,5 m + V t)
       const ta = X(xa), tb = X(xb);
-      c.fillStyle = alpha(C.v, 0.1); rrect(c, ta, by, tb - ta, fy - by, 5); c.fill();
-      c.strokeStyle = C.obj; c.lineWidth = 2; rrect(c, ta, by, tb - ta, fy - by, 5); c.stroke();
+      const KD = Disegni.colori();
+      c.fillStyle = KD.gomma; rrect(c, ta, by, tb - ta, fy - by, (fy - by) / 2); c.fill();          // nastro di gomma
+      c.fillStyle = KD.metallo;                                                                  // rulli alle estremità
+      for (const x of [ta + (fy - by) / 2, tb - (fy - by) / 2]) { c.beginPath(); c.arc(x, (by + fy) / 2, (fy - by) * 0.3, 0, Math.PI * 2); c.fill(); }
       const sp = 0.5, ph = ((V * st.t) % sp + sp) % sp;
-      c.strokeStyle = alpha(C.obj, 0.45); c.lineWidth = 2;
+      c.strokeStyle = alpha(KD.metallo, 0.7); c.lineWidth = 2;
       c.beginPath();
       for (let m = xa + ph; m < xb; m += sp) { const x = X(m); c.moveTo(x, by + 2); c.lineTo(x - 4, fy - 2); }
       c.stroke();
       // sagome a intervalli di 1 s: in ciascun sistema vanno lasciate dove quell'osservatore ha visto il viaggiatore
       const h = Math.min(1.7 * ppm, H * 0.5);
+      const chi = { testa: 'curly', busto: 'giacca', maglia: 'stoffa2', pantaloni: 'legno', pelle: '#915b3c', scarpa: 'tennis', dir: vp >= 0 ? 1 : -1 };
       for (const [gx, gt] of st.ghosts) {
         const x = view === 0 ? X(gx) : X(gx - V * gt + V * st.t);
-        persona(c, x, by, h, alpha(C.obj, 0.2), vp >= 0 ? 1 : -1);
+        Persone.sbiadita(c, x, by, h, chi, 0.22);
       }
       // viaggiatore: la fase del passo dipende dalla strada fatta rispetto al tappeto
       const xr = st.x - st.x0 - V * st.t, px = X(st.x);
-      persona(c, px, by, h, C.obj, vp >= 0 ? 1 : -1, Math.abs(vp) > 0.01 ? xr * 4.5 : 0);
+      // un passo completo (fase 2π) ogni 1,4 m circa
+      Persone.disegna(c, px, by, h, Object.assign({ posa: Math.abs(vp) > 0.01 ? 'cammina' : 'piedi', ph: xr * 4.5 }, chi));
       // frecce delle velocità (k = pixel per m/s)
       const k = clamp(ppm * 0.95, 26, 60), ay = by - h - 18;
       if (view === 0) {
@@ -474,8 +459,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       c.save(); c.setLineDash([3, 4]); c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 1;
       c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx, hy + (Lp + 0.2) * ppm); c.stroke(); c.restore();
       // tavolo, pozza d'acqua, bicchiere e rubinetto
-      c.fillStyle = C.obj; c.fillRect(X(xf - 0.7), Y(yT), 1.4 * ppm, 0.06 * ppm);
-      c.fillRect(X(xf - 0.62), Y(yT), 0.06 * ppm, yT * ppm); c.fillRect(X(xf + 0.56), Y(yT), 0.06 * ppm, yT * ppm);
+      Disegni.tavolo(c, X(xf - 0.7), X(xf + 0.7), Y(yT), fy);
       if (st.puddle > 0) { c.fillStyle = alpha(C.v, 0.35); c.beginPath(); c.ellipse(X(xf - 0.22), Y(yT) - 2, st.puddle * ppm * 0.5, 3, 0, 0, Math.PI * 2); c.fill(); }
       c.strokeStyle = C.obj; c.lineWidth = 2; c.fillStyle = alpha(C.v, 0.25);
       c.beginPath(); c.moveTo(X(xf - gw), Y(yT + 0.22)); c.lineTo(X(xf - gw * 0.8), Y(yT)); c.lineTo(X(xf + gw * 0.8), Y(yT)); c.lineTo(X(xf + gw), Y(yT + 0.22)); c.stroke();
@@ -487,7 +471,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       // pallina sul pavimento
       const br = 0.15 * ppm;
-      ball(c, X(st.bx), fy - br, br, C.F, C.objhi);
+      Disegni.palla(c, X(st.bx), fy - br, br, st.bx / 0.15);           // rotola: angolo = strada / raggio
     }
   });
   document.querySelectorAll('#fig-nave ~ .ctl button[data-g]').forEach(b => b.addEventListener('click', () => {
@@ -554,21 +538,16 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         if (m % 5 === 0) text(c, m + ' m', X(m), gy + 26, { align: 'center', color: C.muted, font: UIF });
       }
       // autobus
-      const x0 = X(st.xb), x1 = X(st.xb + Lb), top = Y(Hb), flo = Y(0.55), wr = Math.max(5, 0.42 * ppm);
-      c.fillStyle = alpha(C.v, 0.07); rrect(c, x0, top, x1 - x0, flo - top, 10); c.fill();
-      c.strokeStyle = C.obj; c.lineWidth = 2.5; rrect(c, x0, top, x1 - x0, flo - top, 10); c.stroke();
-      c.fillStyle = C.obj; c.fillRect(x0, flo - 4, x1 - x0, 4);
-      c.fillStyle = alpha(C.v, 0.15);
-      for (let k = 0; k < 4; k++) rrect(c, x0 + (x1 - x0) * (0.06 + k * 0.23), Y(2.6), (x1 - x0) * 0.17, ppm * 0.9, 4), c.fill();
-      for (const f of [0.18, 0.82]) { c.fillStyle = C.obj; c.beginPath(); c.arc(x0 + (x1 - x0) * f, gy - wr, wr, 0, Math.PI * 2); c.fill(); }
+      const x0 = X(st.xb), x1 = X(st.xb + Lb), top = Y(Hb), flo = Y(0.55) + 4;
+      Disegni.autobus(c, x0, x1, gy, top, flo, st.xb / 0.45);     // ruote di circa 0,45 m di raggio
       // maniglia appesa al soffitto
       const hx = X(st.xb + 5.5), hy = top + 2, mx = hx + Math.sin(st.th) * Ls * ppm, my = hy + Math.cos(st.th) * Ls * ppm;
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy); c.lineTo(mx, my); c.stroke();
-      c.lineWidth = 3; c.beginPath(); c.arc(mx, my + 0.1 * ppm, 0.1 * ppm, 0, Math.PI * 2); c.stroke();
+      const KD = Disegni.colori();
+      c.strokeStyle = KD.metallo; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy); c.lineTo(mx, my); c.stroke();
+      c.strokeStyle = KD.gomma; c.lineWidth = 3; c.beginPath(); c.arc(mx, my + 0.1 * ppm, 0.1 * ppm, 0, Math.PI * 2); c.stroke();
       // valigia
       const sx = X(st.xs), sh = 0.65 * ppm;
-      c.fillStyle = C.obj; rrect(c, sx, flo - 4 - sh, sw * ppm, sh, 4); c.fill();
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(sx + sw * ppm * 0.3, flo - 4 - sh); c.lineTo(sx + sw * ppm * 0.3, flo - 4 - sh - 0.25 * ppm); c.lineTo(sx + sw * ppm * 0.7, flo - 4 - sh - 0.25 * ppm); c.stroke();
+      Disegni.valigia(c, sx, flo - 4, sw * ppm, sh);
       // frecce: velocità e accelerazioni misurate dall'osservatore scelto (k px per m/s, ka px per m/s²)
       const k = clamp(ppm * 0.55, 6, 22), ka = clamp(ppm * 0.6, 7, 24);
       const vB = view === 0 ? st.vb : 0, vS = st.vs - (view === 0 ? 0 : st.vb);
@@ -670,11 +649,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       const rotto = st.kind === 'cavo' && (st.i > 0 || !st.run && st.z < top - 3.01);
       if (!rotto) { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, yt); c.stroke(); }
       else { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, yt); c.lineTo(cx + 3, yt - 0.5 * ppm); c.stroke(); }
-      c.fillStyle = alpha(C.v, 0.1); rrect(c, cx - cw / 2, yt, cw, yf - yt, 6); c.fill();
-      c.strokeStyle = C.obj; c.lineWidth = 2.5; rrect(c, cx - cw / 2, yt, cw, yf - yt, 6); c.stroke();
-      const bh = Math.max(3, 0.1 * ppm);
-      c.fillStyle = C.obj; c.fillRect(cx - 0.35 * ppm, yf - bh - 2, 0.7 * ppm, bh);
-      persona(c, cx, yf - bh - 2, 1.7 * ppm, C.obj, 1);
+      // cabina, bilancia sul pavimento e persona sopra (l'altezza della cabina è ridotta dello spessore delle pareti)
+      const spc = Disegni.ascensore(c, cx, yf, cw, yf - yt);
+      const yb = Disegni.bilancia(c, cx, yf - spc, 0.7 * ppm);
+      Persone.disegna(c, cx - 0.05 * ppm, yb, 1.7 * ppm, { testa: 'short-1', busto: 'maglia', maglia: 'vernice', pelle: '#e8c4a0' });
       // velocità e accelerazione della cabina misurate da terra
       const k = clamp(ppm * 0.9, 8, 26), ka = clamp(ppm * 0.9, 6, 18);
       const ax = cx + cw / 2 + 18, ay = (yt + yf) / 2;

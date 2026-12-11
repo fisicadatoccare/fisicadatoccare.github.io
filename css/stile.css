@@ -70,6 +70,15 @@
 --ok:#4fd49b;
 --no:#ff7b86;
 --on-v:#081128;}}
+/* Colori dei disegni nelle simulazioni (oggetti e persone in stile piatto, vedi js/disegni.js e js/persone.js):
+   pochi colori tenui, ognuno legato a un «ruolo» (legno, stoffa dei vestiti, metallo, vetro...). Anche questi
+   hanno un valore per il giorno e uno per la notte. */
+:root{--d-legno:#c98d4f;--d-stoffa:#2f8f87;--d-stoffa2:#46557c;--d-capelli:#3b2a22;--d-metallo:#a3abc0;
+--d-gomma:#2b3043;--d-vernice:#e8b02f;--d-vetro:#bcd6f2;--d-fondo:#eef2fa;--d-muro:#cdd3e2;--d-fune:#9a6c3c;--d-chiaro:#eef1f6}
+:root[data-tema=dark]{--d-legno:#cf9858;--d-stoffa:#3faea4;--d-stoffa2:#7d8cc0;--d-capelli:#6a4c3c;--d-metallo:#7c86a6;
+--d-gomma:#3f4970;--d-vernice:#e3b347;--d-vetro:#2f5389;--d-fondo:#15244c;--d-muro:#2b3966;--d-fune:#c29262;--d-chiaro:#c5ccdb}
+@media (prefers-color-scheme:dark){:root:not([data-tema]){--d-legno:#cf9858;--d-stoffa:#3faea4;--d-stoffa2:#7d8cc0;--d-capelli:#6a4c3c;
+--d-metallo:#7c86a6;--d-gomma:#3f4970;--d-vernice:#e3b347;--d-vetro:#2f5389;--d-fondo:#15244c;--d-muro:#2b3966;--d-fune:#c29262;--d-chiaro:#c5ccdb}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--read);overflow-x:clip}
