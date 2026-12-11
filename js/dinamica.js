@@ -8,7 +8,7 @@
 {
 const $ = id => document.getElementById(id);
 const { C, arrow, vlabel, text, grid, rrect, ball, alpha, num } = Lab;
-const UIF = '600 13px "Red Hat Text", system-ui, sans-serif';
+const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 
 // Gruppo di pulsanti esclusivi (uno solo premuto): aggiorna aria-pressed e chiama on(pulsante)
 function seg(btns, on) {
@@ -80,7 +80,7 @@ function seg(btns, on) {
       ball(c, st.x, st.y, R, C.obj, C.objhi);
       if (st.pull) arrow(c, st.x, st.y, st.pull.x, st.pull.y, C.F, { width: 4, label: ['F'] });
       arrow(c, st.x, st.y, st.x + st.vx * 0.45, st.y + st.vy * 0.45, C.v, { width: 4, label: ['v'] });
-      if (!st.touched) text(c, 'Premi sulla pista e trascina per spingere il disco', W / 2, 26, { align: 'center', font: '600 15px "Red Hat Text", system-ui, sans-serif', color: C.muted });
+      if (!st.touched) text(c, 'Premi sulla pista e trascina per spingere il disco', W / 2, 26, { align: 'center', font: '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif', color: C.muted });
     }
   });
   $('b-disco-stop').addEventListener('click', () => { st.vx = 0; st.vy = 0; st.trail = []; });
@@ -421,7 +421,7 @@ function seg(btns, on) {
       const bx = X(st.x), by = gy - 2 * wr - chh;
       c.fillStyle = C.obj; rrect(c, bx, by, cw, chh, 5); c.fill();
       c.fillStyle = C.obj; for (const wx of [bx + cw * 0.22, bx + cw * 0.78]) { c.beginPath(); c.arc(wx, gy - wr, wr, 0, Math.PI * 2); c.fill(); }
-      text(c, num(m, 1) + ' kg', bx + cw / 2, by + chh / 2, { align: 'center', color: C.paper, halo: C.obj, font: '700 13px "Red Hat Text", system-ui, sans-serif' });
+      text(c, num(m, 1) + ' kg', bx + cw / 2, by + chh / 2, { align: 'center', color: C.paper, halo: C.obj, font: '700 13px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
       if (F > 0) {
         arrow(c, bx + cw, by + chh / 2, bx + cw + F * 18, by + chh / 2, C.F, { width: 4, label: ['F'] });
         arrow(c, bx + cw / 2, by - 14, bx + cw / 2 + a * 14, by - 14, C.a, { width: 4, label: ['a'] });
@@ -567,7 +567,7 @@ function seg(btns, on) {
         ball(c, cx, sh - hh * 0.14, hh * 0.1, C.obj, C.objhi);
         const handX = touching ? W / 2 : cx + dir * bw * 0.9;
         c.lineWidth = Math.max(3, bw * 0.2); c.beginPath(); c.moveTo(cx + dir * bw * 0.3, sh + hh * 0.05); c.lineTo(handX, sh + hh * (touching ? 0.08 : 0.25)); c.stroke();
-        text(c, name, cx, (sh + hip) / 2, { align: 'center', color: C.paper, halo: C.obj, font: '700 14px "Red Hat Text", system-ui, sans-serif' });
+        text(c, name, cx, (sh + hip) / 2, { align: 'center', color: C.paper, halo: C.obj, font: '700 14px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
         text(c, m + ' kg', cx, gy + 18, { align: 'center', color: C.muted, font: UIF });
         return { cx, sh, hh };
       };
@@ -577,7 +577,7 @@ function seg(btns, on) {
         arrow(c, a.cx, a.sh - a.hh * 0.42, a.cx - L, a.sh - a.hh * 0.42, C.F, { width: 4, label: ['F', 'BA'], ldist: 20 });
         arrow(c, b.cx, b.sh - b.hh * 0.42, b.cx + L, b.sh - b.hh * 0.42, C.F, { width: 4, label: ['F', 'AB'], ldist: 20 });
       }
-      if (st.ph === 0) text(c, 'Premi «Spingi»', W / 2, 24, { align: 'center', color: C.muted, font: '600 15px "Red Hat Text", system-ui, sans-serif' });
+      if (st.ph === 0) text(c, 'Premi «Spingi»', W / 2, 24, { align: 'center', color: C.muted, font: '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
       if (st.ph >= 1) {
         const k = 40, y = gy - a.hh - 30;
         if (Math.abs(st.vA) > 0.01) arrow(c, a.cx, y, a.cx + st.vA * k, y, C.v, { width: 3.5, label: ['v', 'A'], ldist: 18 });
@@ -629,7 +629,7 @@ function seg(btns, on) {
       const eg = c.createLinearGradient(0, earthTop, 0, H);
       eg.addColorStop(0, alpha(C.v, 0.45)); eg.addColorStop(1, alpha(C.v, 0.2));
       c.fillStyle = eg; c.beginPath(); c.arc(cx, earthTop + ER, ER, 0, Math.PI * 2); c.fill();
-      text(c, 'Terra', 16, H - 20, { color: C.ink, font: '700 14px "Red Hat Text", system-ui, sans-serif', halo: 'rgba(0,0,0,0)' });
+      text(c, 'Terra', 16, H - 20, { color: C.ink, font: '700 14px "Atkinson Hyperlegible Next", system-ui, sans-serif', halo: 'rgba(0,0,0,0)' });
       // tavolo
       dim(mode !== 1);
       c.fillStyle = '#9b6a3c';

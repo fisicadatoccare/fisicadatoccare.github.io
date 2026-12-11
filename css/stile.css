@@ -2,13 +2,19 @@
    Idea grafica: un quaderno di laboratorio. Colonna di testo larga circa 700 px, esperimenti larghi fino a 1000 px.
    Colori: fascia blu scuro, pagina bianca; i vettori hanno colori fissi in tutto il sito:
    forza = rosso (--F), velocità = blu (--v), accelerazione = viola (--a).
-   Caratteri: Red Hat Display (titoli), Source Serif 4 (testo), Red Hat Text (etichette e comandi).
+   Caratteri: Red Hat Display (titoli) e Atkinson Hyperlegible Next (testo, formule, comandi, etichette delle simulazioni),
+   un carattere progettato per l'alta leggibilità: lettere simili come I l 1, O 0, b d p q sono ben distinte.
+   Entrambi sono ospitati nel sito (cartella fonts/, licenza SIL OFL 1.1): nessuna richiesta a servizi esterni.
    Ogni colore è una variabile CSS con un valore per il giorno e uno per la notte (vedi sotto). */
+/* Caratteri ospitati nel sito. Atkinson Hyperlegible Next è un font variabile: un solo file copre i pesi da 200 a 800. */
+@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-style:italic;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next-corsivo.woff2") format("woff2")}
+@font-face{font-family:"Red Hat Display";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/red-hat-display-700.woff2") format("woff2")}
 :root{color-scheme:light;
 --bandink:#ffffff;
 --disp:"Red Hat Display",system-ui,sans-serif;
---ui:"Red Hat Text",system-ui,sans-serif;
---read:"Source Serif 4",Georgia,serif;
+--ui:"Atkinson Hyperlegible Next",system-ui,sans-serif;
+--read:"Atkinson Hyperlegible Next",system-ui,sans-serif;
 --bg:#ffffff;
 --ink:#151a2e;
 --muted:#596079;
