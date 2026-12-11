@@ -8,12 +8,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="css/stile.css">
+<link rel="stylesheet" href="css/stile.css?v=3">
+<script src="js/tema.js?v=3"></script>
 </head>
 <body>
 
 <nav class="bar" aria-label="Sito">
   <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <button class="tema" id="b-tema" type="button">
+    <!-- icone: la luna si vede di giorno, il sole di notte (vedi .tema in stile.css) -->
+    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
 </nav>
 
 <header class="hero band">

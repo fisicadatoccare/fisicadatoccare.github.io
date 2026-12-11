@@ -40,3 +40,11 @@ Il sito è pubblicato con GitHub Pages dal ramo `main` del repository
 `fisicadatoccare/fisicadatoccare.github.io`, all'indirizzo https://fisicadatoccare.github.io.
 I file di questa cartella vanno copiati nella radice del repository; il file vuoto `.nojekyll`
 dice a GitHub Pages di servire i file così come sono, senza elaborarli.
+
+## Tema giorno e notte
+
+`js/tema.js` va caricato nel `<head>` di ogni pagina. All'inizio il sito segue il sistema operativo
+(o il visualizzatore che lo ospita, tramite `data-theme`). Il pulsante `#b-tema` nella barra in alto, con la sola icona
+della luna o del sole, scrive la scelta in un attributo proprio, `data-tema`, che ha la precedenza e viene ricordato.
+Ogni colore in `css/stile.css` è definito una volta con `light-dark(giorno, notte)`; le simulazioni leggono i colori
+da lì tramite `Lab.C` e si ridisegnano da sole al cambio di tema. Una nuova pagina deve solo includere `js/tema.js` e il pulsante.

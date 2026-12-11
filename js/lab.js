@@ -28,7 +28,7 @@ window.Lab = (() => {
   }
   refresh();
   const themeObs = new MutationObserver(refresh);
-  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tema', 'class', 'style'] });
   const mq = matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', refresh);
 
