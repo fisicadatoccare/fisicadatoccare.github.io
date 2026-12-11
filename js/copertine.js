@@ -74,7 +74,7 @@
 
   for (const pic of document.querySelectorAll('.chap .pic[data-copertina]')) {
     const scena = SCENE[pic.dataset.copertina];
-    Lab.create(pic, {
+    const S = Lab.create(pic, {
       draw(S, c) {
         const { W, H } = S;
         quadretti(c, W, H);
@@ -85,5 +85,7 @@
         c.restore();
       }
     });
+    // la tela riempie la figura senza allargarla (la stessa regola è in css/stile.css: qui vale anche con un foglio di stile vecchio in cache)
+    S.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
   }
 }
