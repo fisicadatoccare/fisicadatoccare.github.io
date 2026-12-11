@@ -3,29 +3,67 @@
    Colori: fascia blu scuro, pagina bianca; i vettori hanno colori fissi in tutto il sito:
    forza = rosso (--F), velocità = blu (--v), accelerazione = viola (--a).
    Caratteri: Red Hat Display (titoli), Source Serif 4 (testo), Red Hat Text (etichette e comandi).
-   Ogni colore è definito una volta con light-dark(chiaro, scuro), così il tema scuro è automatico. */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#081128);
---ink:light-dark(#151a2e,#e7eaf4);
---muted:light-dark(#596079,#9aa3bf);
---line:light-dark(#d9deea,#263359);
---paper:light-dark(#fbfcff,#0d1836);
---grid:light-dark(#e8ecf6,#16234a);
---band:light-dark(#0b1f4b,#040a1d);
+   Ogni colore è una variabile CSS con un valore per il giorno e uno per la notte (vedi sotto). */
+:root{color-scheme:light;
 --bandink:#ffffff;
---panel:light-dark(#f1f4fb,#111d40);
---F:light-dark(#d1263b,#ff5d70);
---v:light-dark(#1b5fd9,#62a0ff);
---a:light-dark(#7a3ff2,#b896ff);
---obj:light-dark(#38405f,#c3cbe3);
---objhi:light-dark(#7c87b0,#ffffff);
---ok:light-dark(#0d7a4a,#4fd49b);
---no:light-dark(#b4232f,#ff7b86);
 --disp:"Red Hat Display",system-ui,sans-serif;
 --ui:"Red Hat Text",system-ui,sans-serif;
---read:"Source Serif 4",Georgia,serif}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+--read:"Source Serif 4",Georgia,serif;
+--bg:#ffffff;
+--ink:#151a2e;
+--muted:#596079;
+--line:#d9deea;
+--paper:#fbfcff;
+--grid:#e8ecf6;
+--band:#0b1f4b;
+--panel:#f1f4fb;
+--F:#d1263b;
+--v:#1b5fd9;
+--a:#7a3ff2;
+--obj:#38405f;
+--objhi:#7c87b0;
+--ok:#0d7a4a;
+--no:#b4232f;
+--on-v:#ffffff;}
+/* Tema notte. Si attiva in due modi:
+   - con l'attributo data-tema="dark" su <html>, che js/tema.js imposta SEMPRE all'avvio (scelta salvata,
+     poi tema del visualizzatore, poi sistema operativo) e a ogni clic sul pulsante;
+   - senza JavaScript, se il sistema operativo è in modalità scura.
+   I colori sono scritti per esteso, senza light-dark(), così funzionano anche nei browser meno recenti. */
+:root[data-tema=dark]{color-scheme:dark;
+--bg:#081128;
+--ink:#e7eaf4;
+--muted:#9aa3bf;
+--line:#263359;
+--paper:#0d1836;
+--grid:#16234a;
+--band:#040a1d;
+--panel:#111d40;
+--F:#ff5d70;
+--v:#62a0ff;
+--a:#b896ff;
+--obj:#c3cbe3;
+--objhi:#ffffff;
+--ok:#4fd49b;
+--no:#ff7b86;
+--on-v:#081128;}
+@media (prefers-color-scheme:dark){:root:not([data-tema]){color-scheme:dark;
+--bg:#081128;
+--ink:#e7eaf4;
+--muted:#9aa3bf;
+--line:#263359;
+--paper:#0d1836;
+--grid:#16234a;
+--band:#040a1d;
+--panel:#111d40;
+--F:#ff5d70;
+--v:#62a0ff;
+--a:#b896ff;
+--obj:#c3cbe3;
+--objhi:#ffffff;
+--ok:#4fd49b;
+--no:#ff7b86;
+--on-v:#081128;}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--read);overflow-x:clip}
@@ -43,6 +81,14 @@ p{margin:0 0 1em}
 .bar a{color:inherit;text-decoration:none}
 .bar .logo{font:700 18px/1 var(--disp);letter-spacing:-.01em;margin-right:auto}
 .bar .logo span{color:#ff8a98}
+/* pulsante giorno/notte: un cerchio con la sola icona del tema verso cui si passa (44 px, comodo anche col dito) */
+.bar .tema{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;font:600 14px/1 var(--ui)}
+.bar .tema:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.tema svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:0}
+.tema .i-sole path{fill:none;stroke-width:2;stroke-linecap:round}
+.tema .i-sole{display:none}
+.tema[data-notte] .i-sole{display:block}
+.tema[data-notte] .i-luna{display:none}
 
 /* fascia iniziale con titolo e prima simulazione */
 .hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
@@ -91,7 +137,7 @@ var{font-style:italic}
 .rng output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
 input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-color:var(--v);cursor:pointer}
 button,.btn{font:600 15px/1 var(--ui);min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.go{background:var(--v);border-color:var(--v);color:#fff}
+button.go{background:var(--v);border-color:var(--v);color:var(--on-v)} /* di notte il blu è chiaro: testo scuro per il contrasto */
 button:hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--v);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -132,7 +178,7 @@ figcaption{font:15px/1.5 var(--ui);color:var(--muted);margin-top:8px;max-width:7
 .chap .txt{padding:clamp(20px,3vw,34px)}
 .chap h2{margin:0 0 .4em}
 .chap .meta{font:600 14px/1.4 var(--ui);color:var(--muted)}
-.chap .cta{display:inline-flex;align-items:center;margin-top:14px;font:700 16px/1 var(--ui);color:#fff;background:var(--v);padding:14px 18px;border-radius:10px}
+.chap .cta{display:inline-flex;align-items:center;margin-top:14px;font:700 16px/1 var(--ui);color:var(--on-v);background:var(--v);padding:14px 18px;border-radius:10px}
 .chap:hover .cta{filter:brightness(1.1)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px 40px;max-width:1000px;margin:0 auto}
 .cols h3{margin-top:0}
