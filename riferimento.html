@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistemi di riferimento e relatività galileiana</title>
-<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui sistemi di riferimento: coordinate, moto relativo e somma delle velocità, trasformazioni di Galileo, principio di relatività galileiana, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana. Simulazioni: un lancio visto da terra e da un vagone, un tapis roulant, due righelli in moto relativo, la cabina di una nave senza finestre, un autobus che frena, una giostra, la luce. Chiude con riepilogo, esercizi svolti e quiz.">
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui sistemi di riferimento: coordinate, moto relativo e somma delle velocità, trasformazioni di Galileo, principio di relatività galileiana, sistemi non inerziali, forze apparenti e peso apparente, la Terra come sistema quasi inerziale, i limiti della relatività galileiana. Simulazioni: un lancio visto da terra e da un vagone, un tapis roulant, due righelli in moto relativo, la cabina di una nave senza finestre, un autobus che frena, una bilancia in ascensore, una giostra, la luce. Chiude con riepilogo, esercizi svolti e quiz.">
 <link rel="stylesheet" href="css/stile.css?v=5">
 <script src="js/tema.js?v=5"></script>
 </head>
@@ -133,10 +133,19 @@
 </div>
 
 <div class="prose">
+  <p>Le stesse relazioni si possono leggere al contrario, per passare da S′ a S: <var>x</var> = <var>x</var>′ + <var>V t</var>, <var>y</var> = <var>y</var>′, <var>z</var> = <var>z</var>′, <var>t</var> = <var>t</var>′. E se S′ si muove in una direzione qualunque, non per forza lungo <var>x</var>, basta usare i vettori posizione <span class="vec">r</span> (misurato da O) e <span class="vec">r</span>′ (misurato da O′): in ogni istante <span class="vec">r</span> = <span class="vec">r</span>′ + <span class="vec">V</span> <var>t</var>, perché il vettore <span class="vec">V</span> <var>t</var> è proprio lo spostamento di O′ rispetto a O.</p>
   <p>Da queste formule discende tutto il resto. Se in un intervallo Δ<var>t</var> l'oggetto si sposta di Δ<var>x</var> in S, in S′ si sposta di Δ<var>x</var> − <var>V</var> Δ<var>t</var>; dividendo per Δ<var>t</var> si ritrova la composizione delle velocità, <var>v</var>′ = <var>v</var> − <var>V</var>. E l'accelerazione? Se la velocità di P cambia, in S′ cambia esattamente della stessa quantità, perché <var>V</var> è costante. Dunque</p>
   <p style="text-align:center;font-size:22px"><span class="vec">a</span>′ = <span class="vec">a</span></p>
   <p>Due osservatori in moto rettilineo uniforme l'uno rispetto all'altro non sono d'accordo su posizioni e velocità, ma <b>misurano la stessa accelerazione</b>. Misurano anche le stesse distanze, gli stessi intervalli di tempo e le stesse masse; e le forze, che sono interazioni tra corpi (una molla compressa, una corda tesa), non dipendono da chi le guarda. Allora, se in S vale <span class="vec">F</span> = <var>m</var> <span class="vec">a</span>, in S′ vale <span class="vec">F</span> = <var>m</var> <span class="vec">a</span>′: <b>le leggi della dinamica sono le stesse nei due sistemi</b>. È proprio quello che dice il risultato del lancio in cima alla pagina: la stessa palla, soggetta alla stessa forza peso, ha la stessa accelerazione verso il basso per entrambi gli osservatori; cambia solo la velocità orizzontale iniziale, e con essa la forma della traiettoria.</p>
+</div>
 
+<div class="law">
+  <b class="t">Che cosa cambia e che cosa no, passando da un sistema inerziale a un altro</b>
+  <p><b>Uguali per tutti (grandezze invarianti):</b> intervalli di tempo, distanze e lunghezze, masse, forze, accelerazioni.</p>
+  <p style="margin-top:8px"><b>Diverse da un osservatore all'altro:</b> posizione, velocità, forma della traiettoria.</p>
+</div>
+
+<div class="prose">
   <h2 id="relativita">Il principio di relatività galileiana</h2>
   <p>Nel 1632 Galileo propose un esperimento mentale rimasto famoso. Chiuditi con alcuni amici nella cabina sottocoperta di una grande nave, senza finestre. Porta con te degli animaletti che volano, un recipiente da cui l'acqua gocciola in un vaso sottostante, una palla da lanciarvi. Osserva tutto con attenzione a nave ferma, poi fai partire la nave e osserva ancora, purché il moto sia uniforme e senza scosse. Non noterai nessuna differenza.</p>
   <p>Prova tu. La nave qui sotto è ferma, oppure si muove a velocità costante, oppure sta accelerando: scoprilo osservando la lampada appesa, le gocce che cadono nel bicchiere e la pallina sul pavimento, che è liscio.</p>
@@ -193,6 +202,31 @@
   <p>Dall'autobus, invece, la valigia parte in avanti da ferma, e la maniglia si inclina come se qualcosa la tirasse. Chi viaggia nell'autobus può salvare il secondo principio solo a un prezzo: aggiungere una forza in più, diretta in verso opposto all'accelerazione dell'autobus,</p>
   <p style="text-align:center;font-size:22px"><span class="vec">F</span><sub>app</sub> = − <var>m</var> <span class="vec">A</span></p>
   <p>Si chiama <b>forza apparente</b> (o fittizia) perché non è esercitata da nessun corpo: non c'è una molla, una corda o un oggetto che la produca. Esiste solo per chi descrive il moto da un sistema che accelera. Per lo stesso motivo una forza apparente <b>non ha reazione</b>, e il terzo principio non le riguarda.</p>
+
+  <h3 id="ascensore">Il peso apparente: una bilancia in ascensore</h3>
+  <p>Una bilancia pesapersone non misura davvero la massa. Misura la forza con cui la premiamo, e la converte in chilogrammi supponendo che siamo fermi: divide quella forza per <var>g</var>. Finché stiamo fermi, la bilancia ci spinge verso l'alto con una forza uguale al nostro peso e la conversione funziona. Ma che cosa succede se la bilancia è sul pavimento di un ascensore?</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-ascensore" style="--h:440px" data-label="Una persona su una bilancia dentro un ascensore che sale, frena o cade, con il valore letto sulla bilancia e il diagramma delle forze"></div>
+  <div class="ctl">
+    <button class="go" id="b-asc-viaggio">Viaggio in salita</button>
+    <button id="b-asc-cavo">Spezza il cavo</button>
+    <div class="seg" role="group" aria-label="Osservatore">
+      <button id="b-asc-terra" aria-pressed="true">Visto da terra</button>
+      <button id="b-asc-asc" aria-pressed="false">Visto dall'ascensore</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-ascensore"></p>
+  <figcaption>La persona ha massa 60 kg. Il viaggio in salita comprende una partenza e una frenata, ciascuna con accelerazione di 2 m/s². Quando il cavo si spezza, l'ascensore cade liberamente per un secondo, poi i freni di emergenza lo fermano. A destra ci sono il valore letto sulla bilancia e le forze che agiscono sulla persona, secondo l'osservatore scelto.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Da terra il ragionamento è quello del secondo principio. Sulla persona agiscono due forze vere: il peso <var>m g</var> verso il basso e la spinta <var>N</var> della bilancia verso l'alto. Se l'ascensore accelera verso l'alto con accelerazione <var>A</var>, la persona accelera con lui, e la risultante deve valere <var>m A</var>: quindi <var>N</var> = <var>m</var> (<var>g</var> + <var>A</var>). La bilancia, che divide per <var>g</var>, segna</p>
+  <p style="text-align:center;font-size:22px"><var>m</var>* = <var>m</var> (<var>g</var> + <var>A</var>) / <var>g</var></p>
+  <p>con <var>A</var> positiva verso l'alto. In partenza verso l'alto la bilancia segna di più; quando l'ascensore frena salendo (o parte scendendo) <var>A</var> è negativa e segna di meno; a velocità costante, in salita o in discesa, segna esattamente la nostra massa. Chi sta nell'ascensore arriva allo stesso risultato in un altro modo: per lui la persona è ferma, e l'equilibrio richiede che <var>N</var> bilanci il peso <em>e</em> la forza apparente −<var>m A</var>.</p>
+  <p>Il caso più sorprendente è la caduta libera: <var>A</var> = −<var>g</var>, e la bilancia segna zero. Persona e bilancia cadono insieme con la stessa accelerazione, e la persona non preme più. È l'<b>assenza di peso</b>: la forza di gravità c'è ancora tutta, ma non c'è nulla che la contrasti, e quindi niente che «sentiamo». Gli astronauti di una stazione spaziale fluttuano proprio per questo: la stazione e chi ci sta dentro sono in caduta libera continua attorno alla Terra. Sulla Terra la stessa sensazione si prova per una ventina di secondi nei voli parabolici, usati per addestrare gli astronauti.</p>
+
   <p>Ricapitolando, dove valgono i tre principi della dinamica?</p>
   <ul>
     <li><b>Primo e secondo principio</b> valgono così come li abbiamo scritti solo nei sistemi inerziali. In un sistema che accelera bisogna aggiungere le forze apparenti.</li>
@@ -264,7 +298,7 @@
   <div>
     <h3>Sistemi non inerziali</h3>
     <p class="eq"><span class="vec">F</span><sub>app</sub> = − <var>m</var> <span class="vec">A</span></p>
-    <p>In un sistema che accelera o ruota compaiono forze apparenti, senza reazione. La Terra è inerziale con ottima approssimazione.</p>
+    <p>In un sistema che accelera o ruota compaiono forze apparenti, senza reazione; in ascensore cambia il peso apparente. La Terra è inerziale con ottima approssimazione.</p>
   </div>
 </div>
 
@@ -299,7 +333,23 @@
     </details>
   </div>
   <div class="q">
-    <p class="d">4. Un autobus frena con una decelerazione di 2,5 m/s². Di che angolo si inclina, rispetto alla verticale, una maniglia appesa al soffitto? Quanto vale la forza apparente su un passeggero di 60 kg, nel sistema di riferimento dell'autobus?</p>
+    <p class="d">4. Piove senza vento: rispetto al suolo le gocce cadono in verticale a 8,0 m/s. Un'auto viaggia su una strada rettilinea a 20 m/s. Con che velocità, e con che inclinazione rispetto alla verticale, un passeggero vede scendere le gocce sul finestrino laterale?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Nel sistema dell'auto <span class="vec">v</span>′ = <span class="vec">v</span> − <span class="vec">V</span>: alla velocità verticale delle gocce, 8,0 m/s verso il basso, si aggiunge una componente orizzontale di 20 m/s all'indietro. Le due componenti sono perpendicolari, quindi <var>v</var>′ = √(20² + 8,0²) m/s ≈ 22 m/s.</p>
+      <p>L'angolo θ con la verticale ha tan θ = 20 / 8,0 = 2,5, cioè θ ≈ 68°: le gocce scorrono quasi orizzontali, inclinate verso il retro dell'auto.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">5. Un aereo deve arrivare in una città che si trova esattamente a est. Rispetto all'aria vola a 200 m/s, e soffia un vento costante da sud verso nord a 30 m/s. Verso quale direzione deve puntare il muso? Con che velocità si muove rispetto al suolo?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>La velocità rispetto al suolo è la somma di quella rispetto all'aria (200 m/s) e di quella del vento (30 m/s verso nord), e deve puntare verso est. Quindi la componente verso nord della velocità rispetto all'aria deve annullare il vento: il pilota punta il muso un po' a sud di est, con sen θ = 30 / 200 = 0,15, cioè θ ≈ 8,6°.</p>
+      <p>La componente verso est che resta è √(200² − 30²) m/s ≈ 198 m/s: il vento laterale fa perdere all'aereo un po' di velocità utile.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">6. Un autobus frena con una decelerazione di 2,5 m/s². Di che angolo si inclina, rispetto alla verticale, una maniglia appesa al soffitto? Quanto vale la forza apparente su un passeggero di 60 kg, nel sistema di riferimento dell'autobus?</p>
     <details>
       <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
       <p>Nel sistema dell'autobus la maniglia è ferma sotto l'azione di tre forze: il peso <var>m g</var> verso il basso, la forza apparente <var>m A</var> in avanti e la tensione del laccio. La tensione deve bilanciare la somma delle altre due, quindi il laccio è allineato con essa: tan θ = <var>m A</var> / (<var>m g</var>) = 2,5 / 9,8 ≈ 0,26, cioè θ ≈ 14°, in avanti.</p>
@@ -307,7 +357,15 @@
     </details>
   </div>
   <div class="q">
-    <p class="d">5. Sapendo che il raggio della Terra è circa 6400 km e che la Terra compie un giro in 24 ore, verifica che l'accelerazione di un punto dell'equatore dovuta alla rotazione è circa 0,034 m/s².</p>
+    <p class="d">7. In ascensore una ragazza di 50 kg sale su una bilancia, che segna 56 kg. Quanto vale l'accelerazione dell'ascensore, e in che verso è diretta? L'ascensore sta per forza salendo?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>La bilancia segna <var>m</var>* = <var>m</var> (<var>g</var> + <var>A</var>) / <var>g</var>, quindi <var>A</var> = <var>g</var> (<var>m</var>*/<var>m</var> − 1) = 9,8 m/s² · (56/50 − 1) ≈ 1,2 m/s², positiva: l'accelerazione è diretta verso l'alto.</p>
+      <p>Non è detto che l'ascensore stia salendo. Un'accelerazione verso l'alto si ha sia quando l'ascensore parte verso l'alto, sia quando sta scendendo e frena. La bilancia rivela l'accelerazione, non la velocità: è di nuovo il principio di relatività.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">8. Sapendo che il raggio della Terra è circa 6400 km e che la Terra compie un giro in 24 ore, verifica che l'accelerazione di un punto dell'equatore dovuta alla rotazione è circa 0,034 m/s².</p>
     <details>
       <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
       <p>Il periodo è <var>T</var> = 24 · 3600 s = 86 400 s; la velocità è <var>v</var> = 2π<var>R</var>/<var>T</var> = 2π · 6,4 · 10⁶ m / 86 400 s ≈ 465 m/s.</p>
@@ -318,7 +376,7 @@
 
 <div class="prose">
   <h2 id="quiz">Mettiti alla prova</h2>
-  <p>Sei domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
+  <p>Sette domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
 </div>
 
 <div class="quiz">
@@ -368,7 +426,16 @@
     <p class="fb" aria-live="polite"></p>
   </div>
   <div class="q">
-    <p class="d">6. Un'astronave che viaggia a metà della velocità della luce accende un faro in avanti. A che velocità misura la luce del faro un osservatore rispetto al quale l'astronave si muove?</p>
+    <p class="d">6. Sei su una bilancia in un ascensore che scende a velocità costante. Che cosa segna la bilancia?</p>
+    <div class="opts">
+      <button data-fb="No: la bilancia segna meno solo mentre l'ascensore accelera verso il basso, per esempio quando parte scendendo.">Meno della tua massa</button>
+      <button data-ok data-fb="Esatto: a velocità costante l'accelerazione è nulla, e la bilancia segna esattamente la tua massa, come a terra.">Esattamente la tua massa</button>
+      <button data-fb="No: la bilancia segna di più solo quando l'accelerazione è verso l'alto, per esempio quando l'ascensore frena scendendo.">Più della tua massa</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">7. Un'astronave che viaggia a metà della velocità della luce accende un faro in avanti. A che velocità misura la luce del faro un osservatore rispetto al quale l'astronave si muove?</p>
     <div class="opts">
       <button data-fb="È la risposta delle trasformazioni di Galileo, ma gli esperimenti la smentiscono: la luce nel vuoto si misura sempre a c.">1,5 c</button>
       <button data-ok data-fb="Esatto: la velocità della luce nel vuoto è la stessa per tutti gli osservatori. Qui la relatività galileiana non vale più.">c</button>
