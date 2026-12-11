@@ -28,6 +28,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/disegni.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli...) in stile piatto
 - `js/persone.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
+- `js/copertine.js`: le scene disegnate nelle schede dei capitoli della pagina principale
 - `js/dinamica.js`: le simulazioni del capitolo 1
 - `js/riferimento.js`: le simulazioni del capitolo 2
 - `js/applicazioni.js`: le simulazioni del capitolo 3

@@ -1,0 +1,89 @@
+/* Copertine dei capitoli nella pagina principale: una piccola scena per ogni capitolo, disegnata con gli stessi
+   oggetti (js/disegni.js) e le stesse persone (js/persone.js) delle simulazioni, ferma (nessuna animazione).
+   Ogni scena è pensata in un riquadro di 400 × 280 unità che viene ingrandito fino a coprire la figura,
+   come un'immagine con object-fit: cover; le parti che escono dai bordi vengono tagliate.
+   Le frecce seguono i colori del sito: rosso forze, blu velocità. */
+{
+  const { C, arrow, alpha } = Lab;
+
+  // quadretti di fondo, come il foglio a quadretti delle simulazioni
+  function quadretti(c, W, H) {
+    c.strokeStyle = C.grid; c.lineWidth = 1; c.beginPath();
+    for (let x = 0.5; x < W; x += 20) { c.moveTo(x, 0); c.lineTo(x, H); }
+    for (let y = 0.5; y < H; y += 20) { c.moveTo(0, y); c.lineTo(W, y); }
+    c.stroke();
+  }
+  // pavimento: linea e fascia più scura sotto, alla quota y (unità della scena)
+  function pavimento(c, y) {
+    c.fillStyle = alpha(C.obj, 0.1); c.fillRect(-400, y, 1200, 200);
+    c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-400, y); c.lineTo(800, y); c.stroke();
+  }
+
+  const SCENE = {
+    // Capitolo 1: una persona spinge una cassa; la forza della mano (rosso) e la velocità della cassa (blu)
+    1(c) {
+      pavimento(c, 236);
+      const o = { posa: 'spinge', ph: 0.8, testa: 'pony', busto: 'felpa', maglia: 'vernice', pelle: '#d4a181', scarpa: 'tennis' };
+      const h = 175, mn = Persone.mano(h, o), xc = 250;              // xc = lato sinistro della cassa
+      Persone.disegna(c, xc - mn.x, 236, h, o);
+      Disegni.cassa(c, xc + 55, 236, 110, 100);
+      arrow(c, xc + 4, 160, xc + 74, 160, C.F, { width: 6 });
+      arrow(c, xc + 18, 112, xc + 88, 112, C.v, { width: 6 });
+    },
+    // Capitolo 2: la ragazza sul carro in moto lancia la palla in verticale; da terra la palla disegna una parabola
+    2(c) {
+      c.strokeStyle = alpha(C.muted, 0.45); c.lineWidth = 3; c.beginPath();
+      for (let x = 40; x < 400; x += 80) { c.moveTo(x, 236); c.lineTo(x, 150); }          // pali lungo la ferrovia
+      c.stroke();
+      pavimento(c, 236);
+      Disegni.pianale(c, 110, 290, 236, 196, 0.4);
+      const h = 92, mn = Persone.mano(h, { posa: 'lancia' }), xp = 180;
+      Persone.disegna(c, xp, 196, h, { posa: 'lancia', testa: 'pony', busto: 'felpa', maglia: 'stoffa', pelle: '#d4a181', scarpa: 'tennis' });
+      // parabola vista da terra: puntini blu sempre più marcati, dalla mano fino alla palla
+      const x0 = xp + mn.x - 110, y0 = 196 + mn.y;                   // punto di lancio, 110 unità più indietro
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10, x = x0 + 110 * t * 0.8, y = y0 - 4 * 70 * t * 0.8 * (1 - t * 0.8);
+        c.fillStyle = alpha(C.v, 0.15 + 0.6 * t); c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.fill();
+      }
+      Disegni.palla(c, x0 + 110 * 0.85, y0 - 4 * 70 * 0.85 * 0.15 - 4, 9, 0.6);
+      arrow(c, 300, 176, 350, 176, C.v, { width: 6 });
+    },
+    // Capitolo 3: una cassa su un piano inclinato con il peso e le sue componenti; in cima, una carrucola con una massa appesa
+    3(c) {
+      const KD = Disegni.colori();
+      c.fillStyle = KD.muro; c.beginPath(); c.moveTo(40, 240); c.lineTo(300, 240); c.lineTo(300, 90); c.closePath(); c.fill();
+      c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 240); c.lineTo(400, 240); c.stroke();
+      const a = Math.atan2(150, 260);                                  // inclinazione del piano
+      c.save(); c.translate(176, 166); c.rotate(-a); Disegni.cassa(c, 0, 0, 52, 44); c.restore();
+      const cx = 176 - Math.sin(a) * 22, cy = 166 - Math.cos(a) * 22; // centro della cassa
+      // fune dalla cassa alla carrucola, poi giù fino alla massa appesa
+      const R = 14;
+      Disegni.fune(c, [[cx + Math.cos(a) * 26, cy - Math.sin(a) * 26], [316 - R * Math.sin(a), 84 - R * Math.cos(a)]]);
+      Disegni.fune(c, [[316 + R, 84], [316 + R, 172]]);
+      c.strokeStyle = KD.metallo; c.lineWidth = 4; c.beginPath(); c.moveTo(300, 92); c.lineTo(316, 84); c.stroke();
+      Disegni.carrucola(c, 316, 84, R * 1.1, 0.5);
+      Disegni.blocco(c, 316 + R, 202, 30, 30);
+      // peso (rosso pieno) e componenti parallela e perpendicolare al piano (tratteggiate)
+      const P = 100;
+      arrow(c, cx, cy, cx, cy + P, C.F, { width: 6 });
+      const pp = P * Math.sin(a), pn = P * Math.cos(a);
+      arrow(c, cx, cy, cx - Math.cos(a) * pp, cy + Math.sin(a) * pp, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
+      arrow(c, cx, cy, cx + Math.sin(a) * pn, cy + Math.cos(a) * pn, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
+    }
+  };
+
+  for (const pic of document.querySelectorAll('.chap .pic[data-copertina]')) {
+    const scena = SCENE[pic.dataset.copertina];
+    Lab.create(pic, {
+      draw(S, c) {
+        const { W, H } = S;
+        quadretti(c, W, H);
+        // la scena 400 × 280 copre tutta la figura: scala k e centratura
+        const k = Math.max(W / 400, H / 280);
+        c.save(); c.translate((W - 400 * k) / 2, (H - 280 * k) / 2); c.scale(k, k);
+        scena(c);
+        c.restore();
+      }
+    });
+  }
+}
