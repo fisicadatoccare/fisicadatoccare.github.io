@@ -298,6 +298,7 @@ function seg(btns, on) {
    all'osservatore (v − v_osservatore, a − a_osservatore). Dal treno la pallina accelera senza forza: sistema non inerziale. */
 {
   const A = 1, Lc = 6, rb = 0.3, Tacc = 5, Tend = 9; // accelerazione (m/s²), lunghezza vagone (m), raggio pallina (m), durata accelerazione e simulazione (s)
+  const sp = 0.15;                                     // spessore delle pareti del vagone (m): la pallina si ferma contro la faccia interna
   let st = { t: 0, run: false, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false };
   let view = 0; // 0 = osservatore sulla banchina, 1 = osservatore sul treno
   const ro = $('ro-treno');
@@ -317,9 +318,9 @@ function seg(btns, on) {
         st.t += dt;
         const a = st.t < Tacc ? A : 0;
         st.vc += a * dt; st.xc += st.vc * dt;
-        // contatto con la parete posteriore (in st.xc): da qui la pallina si muove insieme al vagone
-        if (!st.stuck && st.xb - rb <= st.xc) st.stuck = true;
-        if (st.stuck) { st.xb = st.xc + rb; st.vb = st.vc; }
+        // contatto con la faccia interna della parete posteriore (in st.xc + sp): da qui la pallina si muove insieme al vagone
+        if (!st.stuck && st.xb - rb <= st.xc + sp) st.stuck = true;
+        if (st.stuck) { st.xb = st.xc + sp + rb; st.vb = st.vc; }
         if (st.t > Tend) st.run = false;
         report();
       }
@@ -344,7 +345,7 @@ function seg(btns, on) {
       // vagone: una carrozza con grandi finestrini, da cui si vede la pallina sul pavimento (fy = quota del pavimento)
       const ch = Math.min(2.6 * ppm, H * 0.42), x0 = X(st.xc), x1 = X(st.xc + Lc);
       const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // raggio delle ruote, come in Disegni.carrozza
-      const fy = Disegni.carrozza(c, x0, x1, gy, ch, st.xc * ppm / wr);
+      const fy = Disegni.carrozza(c, x0, x1, gy, ch, st.xc * ppm / wr, sp * ppm);
       // pallina: rotola sul pavimento, quindi ruota di (spostamento rispetto al vagone) / raggio
       const br = Math.max(7, rb * ppm), bxp = X(st.xb), byp = fy - br;
       Disegni.palla(c, bxp, byp, br, (st.xb - st.xc) / rb);
@@ -555,11 +556,12 @@ function seg(btns, on) {
       c.strokeStyle = alpha(C.v, 0.5); c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       const touching = st.ph <= 1;
       /* fig: un pattinatore in x (m), rivolto verso l'altro (dir); la statura cresce un po' con la massa (radice cubica).
-         Mentre si spingono tendono le braccia: ognuno è spostato indietro della lunghezza del braccio meno 0,5 m,
-         così le mani si toccano a metà quando i centri sono a ±0,5 m. */
+         Mentre si spingono tendono le braccia: ognuno è spostato indietro della lunghezza del proprio braccio
+         (fino al palmo, circa 8 unità davanti al polso) meno 0,5 m, così i palmi si toccano a metà quando i centri
+         sono a ±0,5 m, cioè all'inizio della spinta. */
       const fig = (x, m, name, dir, o) => {
         const hh = 1.7 * ppm * Math.cbrt(m / 70), posa = touching ? 'tende' : 'piedi';
-        const reach = Persone.mano(1.7 * ppm, { posa: 'tende' }).x;
+        const reach = Persone.mano(hh, { posa: 'tende' }).x - 12 * hh / 430;
         const cx = X(x) - dir * Math.max(0, reach - 0.5 * ppm);
         Persone.disegna(c, cx, gy, hh, Object.assign({ posa, dir, pattini: true }, o));
         // etichette verso l'esterno (A a sinistra, B a destra), così non si sovrappongono quando i due sono vicini
@@ -567,7 +569,7 @@ function seg(btns, on) {
         return { cx, sh: gy - hh * 0.8, hh };
       };
       const a = fig(st.xA, st.mA, 'A', 1, { testa: 'pony', busto: 'felpa', maglia: 'vernice', pelle: '#d4a181', scarpa: 'tennis' });
-      const b = fig(st.xB, st.mB, 'B', -1, { testa: 'short-beard', busto: 'maglia', maglia: 'stoffa', pelle: '#915b3c' });
+      const b = fig(st.xB, st.mB, 'B', -1, { testa: 'short-beard', busto: 'maglia', maglia: 'stoffa', pelle: '#915b3c', scarpa: 'tennis' });
       if (st.ph === 1) {
         const L = Fp * Math.min(0.6, ppm / 60);
         arrow(c, a.cx, a.sh - a.hh * 0.42, a.cx - L, a.sh - a.hh * 0.42, C.F, { width: 4, label: ['F', 'BA'], ldist: 20 });
@@ -633,13 +635,15 @@ function seg(btns, on) {
       // libro
       dim(true);
       Disegni.libro(c, cx, ty, bw, bh);
-      // mano: il palmo è appoggiato sul libro, a sinistra delle frecce; l'avambraccio (manica) sale in diagonale
+      // mano: il palmo è appoggiato sul libro, a sinistra delle frecce; l'avambraccio (manica) arriva dall'alto a sinistra,
+      // inclinato di 30° sull'orizzontale. Come nelle persone, prima la mano e poi la manica, che copre il polso.
       if (Hm > 0 && mode === 0) {
-        const hp = 480, u = hp / 430, wx = Math.max(cx - bw / 2 + 4, cx - 72), wy = by - 9 * u;  // hp: statura (px) della persona; (wx, wy) = polso
-        c.save(); c.translate(wx, wy); c.rotate(-2.2);                // la manica parte dal polso verso l'alto a sinistra
-        c.fillStyle = Disegni.colori().stoffa; c.fillRect(-2, -11 * u, Math.hypot(W, H), 22 * u); c.restore();
-        Persone.disegnaMano(c, wx, wy, 0, hp);
-        text(c, 'mano', wx - 14, wy + 2, { align: 'right', color: C.muted, font: UIF });
+        const hp = 480, u = hp / 430, wx = Math.max(cx - bw / 2 + 4, cx - 72), wy = by - 9 * u;  // hp: statura (px); (wx, wy) = polso
+        const fa = Math.PI + 0.52;                                    // direzione dal polso verso il gomito
+        Persone.disegnaMano(c, wx + Math.cos(fa) * 2 * u, wy + Math.sin(fa) * 2 * u, 0.12, hp);
+        c.save(); c.translate(wx, wy); c.rotate(fa);
+        c.fillStyle = Disegni.colori().stoffa; c.fillRect(0, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
+        text(c, 'mano', wx - 10, wy + 14 * u, { align: 'right', color: C.muted, font: UIF });
       }
       c.globalAlpha = 1;
       const mid = by + bh / 2;

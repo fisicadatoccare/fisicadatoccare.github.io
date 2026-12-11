@@ -136,7 +136,9 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
           if (st.v <= 0) { st.v = 0; st.moving = false; }
           st.s += st.v * dt;
           // fine corsa: l'oggetto si appoggia al fermo in fondo all'asse
-          if (st.s >= L - 0.06) { st.s = L - 0.06; st.v = 0; st.moving = false; st.fondo = true; }
+          // il fermo è a 6 px dalla cerniera: l'oggetto si ferma quando il suo bordo lo tocca (st.ppm dal disegno)
+          const sFine = L - (ogg.w / 2 + 6) / (st.ppm || 700);
+          if (st.s >= sFine) { st.s = sFine; st.v = 0; st.moving = false; st.fondo = true; }
         }
       }
       roT += dt;
@@ -147,6 +149,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const al = ang() * DEG;
       // ppm: pixel per metro, scelto perché l'asse ci stia anche a 45°
       const ppm = Math.min(W * 0.72, (H - 60) / 0.75) / L;
+      st.ppm = ppm;
       const x0 = (W - L * ppm) / 2, y0 = H - 34; // cerniera in basso a sinistra
       const ux = Math.cos(al), uy = -Math.sin(al); // direzione dell'asse verso l'alto, sullo schermo
       const x1 = x0 + ux * L * ppm, y1 = y0 + uy * L * ppm;
@@ -215,7 +218,8 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       floor(c, W / 2 - 10, H, fy, 0);
       box(c, cx, cy, bw, bh);
       // fune verso la mano, in alto a destra
-      const hx = cx + Math.cos(th) * W * 0.22, hy = cy - Math.sin(th) * W * 0.22;
+      // la fune parte dal lato destro della cassa, dove è applicata la tensione, e ha la sua stessa direzione (30°)
+      const hx = cx + bw / 2 + Math.cos(th) * W * 0.17, hy = cy - Math.sin(th) * W * 0.17;
       corda(c, [[cx + bw / 2, cy], [hx, hy]]);
       // la mano stringe la fune: dita verso la cassa, polso e manica oltre l'estremità della fune
       const ux = Math.cos(th), uy = -Math.sin(th), hp = 360, u = hp / 430;   // (ux, uy) = direzione della fune verso la mano

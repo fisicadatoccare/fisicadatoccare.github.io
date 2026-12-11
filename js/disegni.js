@@ -183,9 +183,10 @@ window.Disegni = (() => {
   }
 
   // ---- CARROZZA ferroviaria vista di lato da x0 a x1, ruote sulla rotaia a y, alta h:
-  //      grandi finestrini chiari attraverso cui si vede l'interno; restituisce la quota del pavimento ----
-  function carrozza(c, x0, x1, y, h, rot = 0) {
-    const L = x1 - x0, P = penna(c, spess(h)), r = Math.min(0.06 * L, 0.14 * h), yb = y - 2 * r, top = yb - h, sp = Math.max(5, 0.07 * h);
+  //      grandi finestrini chiari attraverso cui si vede l'interno; sp = spessore delle pareti (px).
+  //      Restituisce la quota del pavimento interno ----
+  function carrozza(c, x0, x1, y, h, rot = 0, sp = Math.max(5, 0.07 * h)) {
+    const L = x1 - x0, P = penna(c, spess(h)), r = Math.min(0.06 * L, 0.14 * h), yb = y - 2 * r, top = yb - h;
     P.forma('gomma', () => c.rect(x0 + 0.08 * L, yb - 2, L - 0.16 * L, r + 2));                 // carrello delle ruote
     P.forma('stoffa', () => rr(c, x0, top, L, h, Math.min(14, 0.08 * h)));
     // un unico grande vetro, diviso dai montanti: la parte bassa della fiancata resta piena
