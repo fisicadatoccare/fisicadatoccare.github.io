@@ -4,12 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fisica da toccare</title>
-<meta name="claude:search" content="Sito didattico di fisica per il liceo, in italiano, con spiegazioni che alternano testo e simulazioni interattive. Questa è la pagina iniziale con l'elenco dei capitoli; il primo è dedicato ai tre principi della dinamica. Fascia blu scura, pagina bianca, illustrazione di un disco su ghiaccio con i vettori forza e velocità.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="css/stile.css?v=3">
-<script src="js/tema.js?v=3"></script>
+<meta name="claude:search" content="Sito didattico di fisica per il liceo, in italiano, con spiegazioni che alternano testo e simulazioni interattive. Questa è la pagina iniziale con l'elenco dei capitoli; il primo è dedicato ai tre principi della dinamica, il secondo ai sistemi di riferimento e alla relatività galileiana. Fascia blu scura, pagina bianca, illustrazione di un disco su ghiaccio con i vettori forza e velocità.">
+<link rel="stylesheet" href="css/stile.css?v=4">
+<script src="js/tema.js?v=4"></script>
 </head>
 <body>
 
@@ -61,6 +58,39 @@
     </div>
   </a>
 
+  <a class="chap" href="riferimento.html" style="margin-top:24px">
+    <div class="pic" aria-hidden="true">
+      <!-- un vagone in moto: la palla lanciata in verticale disegna una parabola vista da terra (puntini blu) -->
+      <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="q2" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+          <radialGradient id="pk2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="var(--objhi)"/><stop offset="1" stop-color="var(--F)"/></radialGradient>
+          <marker id="hv2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--v)"/></marker>
+        </defs>
+        <rect width="400" height="280" fill="url(#q2)"/>
+        <g stroke="var(--muted)" stroke-opacity=".4" stroke-width="3"><path d="M40 230V150M120 230V150M200 230V150M280 230V150M360 230V150"/></g>
+        <path d="M0 231H400" stroke="var(--obj)" stroke-width="3"/>
+        <g fill="var(--v)">
+          <circle cx="90" cy="126" r="3" opacity=".2"/><circle cx="105" cy="97" r="3" opacity=".28"/><circle cx="120" cy="77" r="3" opacity=".36"/>
+          <circle cx="135" cy="64" r="3" opacity=".44"/><circle cx="150" cy="60" r="3" opacity=".52"/><circle cx="165" cy="64" r="3" opacity=".6"/>
+          <circle cx="180" cy="77" r="3" opacity=".68"/><circle cx="195" cy="97" r="3" opacity=".76"/>
+        </g>
+        <rect x="120" y="190" width="160" height="10" rx="3" fill="var(--obj)"/>
+        <circle cx="152" cy="219" r="11" fill="var(--obj)"/><circle cx="248" cy="219" r="11" fill="var(--obj)"/>
+        <g stroke="var(--obj)" stroke-width="6" stroke-linecap="round" fill="none"><path d="M172 190L180 160L188 190M180 160V128M180 134L196 148"/></g>
+        <circle cx="180" cy="118" r="8" fill="var(--obj)"/>
+        <circle cx="210" cy="126" r="10" fill="url(#pk2)"/>
+        <line x1="290" y1="172" x2="340" y2="172" stroke="var(--v)" stroke-width="6" stroke-linecap="round" marker-end="url(#hv2)"/>
+      </svg>
+    </div>
+    <div class="txt">
+      <p class="meta">Capitolo 2 · circa 35 minuti · 8 esperimenti interattivi</p>
+      <h2>Sistemi di riferimento e relatività galileiana</h2>
+      <p>Una palla lanciata dritta in alto da un vagone in moto sale in verticale o descrive una curva? Coordinate e moto relativo, le trasformazioni di Galileo, la nave senza finestre, le forze apparenti di un autobus che frena, la Terra che gira e i limiti della fisica di Galileo.</p>
+      <span class="cta">Inizia a leggere</span>
+    </div>
+  </a>
+
   <section class="band" style="padding-inline:0">
     <div class="cols">
       <div>
@@ -83,6 +113,7 @@
   <div class="in">
     <span>Fisica da toccare · testi e simulazioni originali</span>
     <a href="dinamica.html">Capitolo 1: i principi della dinamica</a>
+    <a href="riferimento.html">Capitolo 2: sistemi di riferimento</a>
     <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a></small>
   </div>
 </footer>

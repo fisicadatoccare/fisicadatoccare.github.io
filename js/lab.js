@@ -27,6 +27,9 @@ window.Lab = (() => {
     for (const s of sims) s.render();
   }
   refresh();
+  // le tele vengono disegnate subito, magari prima che il carattere del sito sia caricato:
+  // quando i caratteri sono pronti si ridisegna tutto, così anche le figure ferme usano il carattere giusto
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
   const themeObs = new MutationObserver(refresh);
   themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tema', 'class', 'style'] });
   const mq = matchMedia('(prefers-color-scheme: dark)');
@@ -39,7 +42,7 @@ window.Lab = (() => {
     return 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',' + a + ')';
   }
 
-  const UI = '600 13px "Red Hat Text", system-ui, sans-serif';
+  const UI = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 
   // testo con un alone del colore di fondo, leggibile anche sopra linee e griglia
   function text(ctx, s, x, y, o = {}) {
@@ -59,18 +62,18 @@ window.Lab = (() => {
   // etichetta di un vettore: lettera in corsivo con la freccetta sopra e un eventuale pedice
   function vlabel(ctx, name, x, y, col, sub) {
     ctx.save();
-    ctx.font = 'italic 600 17px "Source Serif 4", Georgia, serif';
+    ctx.font = 'italic 600 17px "Atkinson Hyperlegible Next", system-ui, sans-serif';
     const w = ctx.measureText(name).width;
     let sw = 0;
-    if (sub) { ctx.font = '600 11px "Red Hat Text", system-ui, sans-serif'; sw = ctx.measureText(sub).width + 1; }
+    if (sub) { ctx.font = '600 11px "Atkinson Hyperlegible Next", system-ui, sans-serif'; sw = ctx.measureText(sub).width + 1; }
     const tw = w + sw, x0 = x - tw / 2;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = C.paper; ctx.lineWidth = 4; ctx.fillStyle = col;
-    ctx.font = 'italic 600 17px "Source Serif 4", Georgia, serif';
+    ctx.font = 'italic 600 17px "Atkinson Hyperlegible Next", system-ui, sans-serif';
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.strokeText(name, x0, y + 3); ctx.fillText(name, x0, y + 3);
     if (sub) {
-      ctx.font = '600 11px "Red Hat Text", system-ui, sans-serif';
+      ctx.font = '600 11px "Atkinson Hyperlegible Next", system-ui, sans-serif';
       ctx.strokeText(sub, x0 + w + 1, y + 9); ctx.fillText(sub, x0 + w + 1, y + 9);
     }
     // freccetta

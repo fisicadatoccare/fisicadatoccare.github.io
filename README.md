@@ -8,6 +8,7 @@ Il sito è online all'indirizzo https://fisicadatoccare.github.io.
 ## Capitoli
 
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
+- **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 
 ## Come aprirlo sul proprio computer
 
@@ -18,16 +19,20 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 
 - `index.html`: indice dei capitoli
 - `dinamica.html`: capitolo 1, i principi della dinamica
+- `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
 - `css/stile.css`: stile comune a tutte le pagine
+- `fonts/`: i caratteri del sito, con le loro licenze
 - `js/tema.js`: versione giorno (sfondo chiaro) e notte (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/dinamica.js`: le simulazioni del capitolo 1
+- `js/riferimento.js`: le simulazioni del capitolo 2
 
 In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni.
 
 ## Scelte tecniche
 
 - Solo HTML, CSS e JavaScript scritti a mano: nessun framework, nessuno strumento di build, nessuna dipendenza da installare, nessun server.
+- Per il testo si usa Atkinson Hyperlegible Next, un carattere ad alta leggibilità; i caratteri sono ospitati nel sito, senza richieste a servizi esterni.
 - Il codice è commentato in italiano: ogni file si apre con un commento che ne descrive il contenuto, e ogni simulazione
   spiega che cosa mostra, il modello fisico usato e le unità di misura.
 - Il tema giorno/notte si applica con l'attributo `data-tema` su `<html>`; ogni colore in `css/stile.css` ha un valore
@@ -43,3 +48,4 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 
 - Codice (HTML, CSS, JavaScript): licenza MIT, file `LICENSE`.
 - Testi, figure ed esercizi: CC BY-SA 4.0, file `LICENZA-CONTENUTI.md`.
+- Caratteri: Atkinson Hyperlegible Next e Red Hat Display, entrambi con licenza SIL Open Font License 1.1 (file `OFL-*.txt` nella cartella `fonts/`).

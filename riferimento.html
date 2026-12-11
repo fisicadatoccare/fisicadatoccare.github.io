@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistemi di riferimento e relatività galileiana</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui sistemi di riferimento: coordinate, moto relativo e somma delle velocità, trasformazioni di Galileo, principio di relatività galileiana, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana. Simulazioni: un lancio visto da terra e da un vagone, un tapis roulant, due righelli in moto relativo, la cabina di una nave senza finestre, un autobus che frena, una giostra, la luce. Chiude con riepilogo, esercizi svolti e quiz.">
+<link rel="stylesheet" href="css/stile.css?v=4">
+<script src="js/tema.js?v=4"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="index.html">Tutti i capitoli</a>
+  <button class="tema" id="b-tema" type="button">
+    <!-- icone: la luna si vede di giorno, il sole di notte (vedi .tema in stile.css) -->
+    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<header class="hero band">
+  <div class="in">
+    <h1>Sistemi di riferimento e relatività galileiana</h1>
+    <p class="lede">Una ragazza su un vagone scoperto lancia una palla dritta verso l'alto e la riprende. Lei vede la palla salire e scendere lungo una linea verticale; chi guarda da terra vede una curva. Chi ha ragione? Tutti e due. In questa pagina scopriamo perché, e che cosa resta uguale per tutti gli osservatori.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-lancio" style="--h:clamp(380px,56vh,500px)" data-label="Un vagone scoperto in moto: una palla lanciata in verticale vista da terra (sopra) e dal vagone (sotto)"></div>
+      <div class="ctl">
+        <label class="rng"><span>Velocità del vagone <output for="r-lancio-V"></output></span><input type="range" id="r-lancio-V" min="0" max="6" step="0.5" value="3"></label>
+        <label class="chk"><input type="checkbox" id="c-lancio-scia" checked> Mostra la traiettoria</label>
+      </div>
+      <figcaption>Sopra, la scena vista da una persona ferma a terra; sotto, la stessa scena vista dalla ragazza sul vagone, che si muove a velocità costante. Le frecce blu sono le velocità della palla misurate da ciascun osservatore. La resistenza dell'aria è trascurata.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#coordinate">Coordinate</a>
+    <a href="#relativo">Moto relativo</a>
+    <a href="#trasformazioni">Trasformazioni di Galileo</a>
+    <a href="#relativita">Relatività galileiana</a>
+    <a href="#apparenti">Forze apparenti</a>
+    <a href="#terra">La Terra</a>
+    <a href="#limiti">I limiti</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#esercizi">Esercizi</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<main>
+<div class="prose">
+  <h2 id="coordinate">Per dire «dove» serve un punto di vista</h2>
+  <p>«Il bar è a duecento metri.» Da dove? Ogni volta che diciamo dove si trova qualcosa, sottintendiamo un punto di partenza e delle direzioni. In fisica questo sottinteso va dichiarato: si sceglie un <b>sistema di riferimento</b>, cioè</p>
+  <ul>
+    <li>un punto di partenza, l'<b>origine</b> O;</li>
+    <li>degli <b>assi</b> che fissano le direzioni, con un'unità di misura per le lunghezze (un righello);</li>
+    <li>un <b>orologio</b> per misurare il tempo.</li>
+  </ul>
+  <p>La posizione di un punto diventa così una coppia di numeri, le sue <b>coordinate</b>. Nella figura c'è la pianta di una piazza vista dall'alto, con due punti segnati, P e Q. Trascina l'origine, trascina i punti, ruota gli assi.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig drag" id="fig-origine" style="--h:380px" data-label="Pianta con due punti P e Q e un sistema di assi cartesiani; origine e punti si possono trascinare"></div>
+  <div class="ctl">
+    <label class="rng"><span>Rotazione degli assi <output for="r-rot"></output></span><input type="range" id="r-rot" min="0" max="90" step="1" value="0"></label>
+    <button id="b-origine-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-origine"></p>
+  <figcaption>Ogni quadretto della griglia sullo sfondo è 1 m × 1 m. Le linee tratteggiate mostrano come si leggono le coordinate di P lungo gli assi.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Le coordinate di P e di Q cambiano ogni volta che sposti o ruoti gli assi: dipendono dal sistema di riferimento. La <b>distanza</b> tra P e Q, invece, resta sempre la stessa, perché è una proprietà dei due punti e non di chi li guarda. Questa distinzione ci accompagnerà per tutta la pagina: alcune grandezze cambiano da un osservatore all'altro, altre no. Le seconde sono le più preziose, perché descrivono il mondo e non il nostro punto di vista.</p>
+
+  <h2 id="relativo">Il moto è relativo</h2>
+  <p>Se la posizione dipende dal sistema di riferimento, anche il moto ne dipende. Mentre leggi sei seduto e ti sembra di essere fermo; ma rispetto al Sole stai correndo a circa 30 km al secondo insieme alla Terra. «Fermo» e «in moto» non sono proprietà di un oggetto: hanno senso solo rispetto a qualcosa.</p>
+  <p>Prendiamo un tapis roulant, quei tappeti mobili che negli aeroporti aiutano a percorrere i corridoi lunghi. Il tappeto scorre a velocità <var>V</var> rispetto al pavimento; sopra, un viaggiatore cammina a velocità <var>v</var>′ rispetto al tappeto. Qual è la sua velocità <var>v</var> rispetto al pavimento?</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-tappeto" style="--h:290px" data-label="Un viaggiatore che cammina su un tapis roulant, visto dal pavimento o dal tappeto"></div>
+  <div class="ctl">
+    <label class="rng"><span><span>Velocità del tappeto <var>V</var></span> <output for="r-tap-V"></output></span><input type="range" id="r-tap-V" min="0" max="2" step="0.1" value="0.8"></label>
+    <label class="rng"><span><span>Passo del viaggiatore <var>v</var>′</span> <output for="r-tap-v"></output></span><input type="range" id="r-tap-v" min="-2" max="2" step="0.1" value="1.2"></label>
+    <div class="seg" role="group" aria-label="Osservatore">
+      <button id="b-tap-terra" aria-pressed="true">Visto dal pavimento</button>
+      <button id="b-tap-tappeto" aria-pressed="false">Visto dal tappeto</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-tappeto"></p>
+  <figcaption>Le sagome chiare mostrano dov'era il viaggiatore ogni secondo. Con <var>v</var>′ negativa il viaggiatore cammina all'indietro, contro il verso del tappeto: prova a fermarlo rispetto al pavimento.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Ogni secondo il tappeto porta avanti il viaggiatore di <var>V</var> metri, e lui aggiunge i suoi <var>v</var>′ metri: le due velocità si sommano.</p>
+</div>
+
+<div class="law">
+  <b class="t">Composizione delle velocità</b>
+  <p>La velocità di un corpo rispetto a un sistema S è la somma della sua velocità rispetto a un secondo sistema S′ e della velocità di S′ rispetto a S.</p>
+  <p class="eq"><span class="vec">v</span> = <span class="vec">v</span>′ + <span class="vec">V</span></p>
+</div>
+
+<div class="prose">
+  <p>Le velocità sono vettori, quindi la somma è una somma vettoriale. Sul tappeto i vettori stanno sulla stessa retta e basta sommare i numeri con il loro segno; ma una barca che attraversa un fiume puntando dritta verso l'altra riva viene trascinata dalla corrente, e la sua velocità rispetto alla riva è obliqua. Lo vedremo in uno degli esercizi alla fine.</p>
+
+  <h2 id="trasformazioni">Le trasformazioni di Galileo</h2>
+  <p>Facciamo un passo in più: non solo le velocità, ma anche le posizioni. Consideriamo due sistemi di riferimento: S, fermo rispetto al suolo, e S′, che si muove rispetto a S con velocità costante <var>V</var> lungo l'asse <var>x</var>. All'istante <var>t</var> = 0 le due origini O e O′ coincidono. Un oggetto P si muove con velocità <var>v</var>, misurata in S. Nella figura il righello di S è in basso, quello di S′ è montato su un carrello e viaggia con lui.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-trasf" style="--h:330px" data-label="Due righelli, uno fermo e uno in moto, e un oggetto P di cui si leggono le coordinate in entrambi"></div>
+  <div class="ctl">
+    <label class="rng"><span><span>Velocità di S′ <var>V</var></span> <output for="r-tr-V"></output></span><input type="range" id="r-tr-V" min="0" max="3" step="0.1" value="1"></label>
+    <label class="rng"><span><span>Velocità di P in S <var>v</var></span> <output for="r-tr-v"></output></span><input type="range" id="r-tr-v" min="-1" max="3" step="0.1" value="2"></label>
+    <button class="go" id="b-trasf">Riparti</button>
+    <button id="b-trasf-pausa">Pausa</button>
+  </div>
+  <p class="ro" id="ro-trasf"></p>
+  <figcaption>P parte da <var>x</var> = 2 m. Le parentesi mostrano tre lunghezze: la posizione di P letta su S (<var>x</var>), quella letta su S′ (<var>x</var>′) e la distanza tra le origini (<var>V t</var>). Usa «Pausa» per leggere i righelli con calma.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Guarda le parentesi: la posizione di P letta sul righello fermo è la somma della distanza tra le due origini, <var>V t</var>, e della posizione letta sul righello mobile. Quindi <var>x</var>′ = <var>x</var> − <var>V t</var>. Lungo le altre direzioni i due sistemi non si spostano l'uno rispetto all'altro, e le coordinate coincidono. Infine c'è un'ipotesi che sembra ovvia: i due osservatori usano orologi uguali e misurano lo stesso tempo.</p>
+</div>
+
+<div class="law">
+  <b class="t">Trasformazioni di Galileo (S′ si muove rispetto a S con velocità costante <var>V</var> lungo <var>x</var>)</b>
+  <p class="eq" style="font-size:clamp(20px,3vw,26px)"><var>x</var>′ = <var>x</var> − <var>V t</var> &nbsp;&nbsp; <var>y</var>′ = <var>y</var> &nbsp;&nbsp; <var>z</var>′ = <var>z</var> &nbsp;&nbsp; <var>t</var>′ = <var>t</var></p>
+</div>
+
+<div class="prose">
+  <p>Da queste formule discende tutto il resto. Se in un intervallo Δ<var>t</var> l'oggetto si sposta di Δ<var>x</var> in S, in S′ si sposta di Δ<var>x</var> − <var>V</var> Δ<var>t</var>; dividendo per Δ<var>t</var> si ritrova la composizione delle velocità, <var>v</var>′ = <var>v</var> − <var>V</var>. E l'accelerazione? Se la velocità di P cambia, in S′ cambia esattamente della stessa quantità, perché <var>V</var> è costante. Dunque</p>
+  <p style="text-align:center;font-size:22px"><span class="vec">a</span>′ = <span class="vec">a</span></p>
+  <p>Due osservatori in moto rettilineo uniforme l'uno rispetto all'altro non sono d'accordo su posizioni e velocità, ma <b>misurano la stessa accelerazione</b>. Misurano anche le stesse distanze, gli stessi intervalli di tempo e le stesse masse; e le forze, che sono interazioni tra corpi (una molla compressa, una corda tesa), non dipendono da chi le guarda. Allora, se in S vale <span class="vec">F</span> = <var>m</var> <span class="vec">a</span>, in S′ vale <span class="vec">F</span> = <var>m</var> <span class="vec">a</span>′: <b>le leggi della dinamica sono le stesse nei due sistemi</b>. È proprio quello che dice il risultato del lancio in cima alla pagina: la stessa palla, soggetta alla stessa forza peso, ha la stessa accelerazione verso il basso per entrambi gli osservatori; cambia solo la velocità orizzontale iniziale, e con essa la forma della traiettoria.</p>
+
+  <h2 id="relativita">Il principio di relatività galileiana</h2>
+  <p>Nel 1632 Galileo propose un esperimento mentale rimasto famoso. Chiuditi con alcuni amici nella cabina sottocoperta di una grande nave, senza finestre. Porta con te degli animaletti che volano, un recipiente da cui l'acqua gocciola in un vaso sottostante, una palla da lanciarvi. Osserva tutto con attenzione a nave ferma, poi fai partire la nave e osserva ancora, purché il moto sia uniforme e senza scosse. Non noterai nessuna differenza.</p>
+  <p>Prova tu. La nave qui sotto è ferma, oppure si muove a velocità costante, oppure sta accelerando: scoprilo osservando la lampada appesa, le gocce che cadono nel bicchiere e la pallina sul pavimento, che è liscio.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-nave" style="--h:360px" data-label="L'interno della cabina di una nave senza finestre, con una lampada appesa, un rubinetto che gocciola e una pallina sul pavimento"></div>
+  <div class="ctl">
+    <span style="font-weight:600">La nave…</span>
+    <button data-g="0">è ferma</button>
+    <button data-g="1">si muove a velocità costante</button>
+    <button data-g="2">sta accelerando</button>
+    <button class="go" id="b-nave">Nuova traversata</button>
+  </div>
+  <p class="ro" id="ro-nave" aria-live="polite"></p>
+  <figcaption>La nave procede sempre verso destra, su un mare perfettamente calmo. Dopo la tua risposta si apre l'oblò e puoi vedere il mare: com'era davvero?</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Se la nave accelera, gli oggetti nella cabina la tradiscono: la lampada si inclina, le gocce cadono più indietro, la pallina rotola verso poppa. Ma tra nave ferma e nave in moto uniforme non c'è modo di scegliere: la scena è identica, fotogramma per fotogramma. Non è un limite della simulazione, è la fisica: le leggi del moto sono le stesse nei due casi, quindi ogni esperimento dà lo stesso risultato.</p>
+</div>
+
+<div class="law">
+  <b class="t">Principio di relatività galileiana</b>
+  <p>Le leggi della meccanica sono le stesse in tutti i sistemi di riferimento inerziali. Di conseguenza nessun esperimento di meccanica svolto all'interno di un sistema inerziale permette di stabilire se quel sistema è fermo o si muove di moto rettilineo uniforme.</p>
+</div>
+
+<div class="prose">
+  <p>Il principio ha una conseguenza profonda: <b>non esiste uno stato di quiete assoluta</b>. La nave è ferma rispetto al porto, il porto si muove con la Terra, la Terra gira attorno al Sole… Chiedersi quale di questi sistemi sia «davvero» fermo non ha senso, perché nessun esperimento potrebbe dare la risposta. Ha senso solo dire come si muove un corpo rispetto a un altro.</p>
+  <p>Ricordi la definizione del <a href="dinamica.html#riferimento">primo capitolo</a>? I sistemi di riferimento <b>inerziali</b> sono quelli in cui vale il principio d'inerzia. Le trasformazioni di Galileo ci dicono perché sono tanti: se S è inerziale, un corpo senza forze ha <span class="vec">a</span> = 0 in S, quindi anche <span class="vec">a</span>′ = 0 in S′. Ogni sistema che si muove di moto rettilineo uniforme rispetto a un sistema inerziale è anch'esso inerziale.</p>
+
+  <h2 id="apparenti">Quando il sistema accelera: le forze apparenti</h2>
+  <p>Che cosa succede se S′ invece accelera? La dimostrazione di prima non regge più: se S′ ha accelerazione <span class="vec">A</span> rispetto a S, le accelerazioni misurate nei due sistemi differiscono proprio di <span class="vec">A</span>:</p>
+  <p style="text-align:center;font-size:22px"><span class="vec">a</span>′ = <span class="vec">a</span> − <span class="vec">A</span></p>
+  <p>Lo sa bene chi viaggia in piedi sull'autobus. Sul pavimento liscio di un autobus c'è una valigia con le rotelle; dal soffitto pende una maniglia. L'autobus si avvicina alla fermata a 6 m/s, poi l'autista frena.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-bus" style="--h:300px" data-label="Un autobus che frena con una valigia libera sul pavimento e una maniglia appesa al soffitto, visto da terra o dall'autobus"></div>
+  <div class="ctl">
+    <label class="rng"><span>Decelerazione dell'autobus <output for="r-bus-A"></output></span><input type="range" id="r-bus-A" min="1.5" max="6" step="0.5" value="3"></label>
+    <div class="seg" role="group" aria-label="Osservatore">
+      <button id="b-bus-terra" aria-pressed="true">Visto da terra</button>
+      <button id="b-bus-bus" aria-pressed="false">Visto dall'autobus</button>
+    </div>
+    <button class="go" id="b-bus">Frena</button>
+  </div>
+  <p class="ro" id="ro-bus"></p>
+  <figcaption>Le rotelle della valigia sono ideali: niente attrito. La freccia rossa tratteggiata è la forza apparente, che compare solo nel sistema di riferimento dell'autobus.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Da terra la spiegazione è semplice: sulla valigia non agiscono forze orizzontali, quindi per il principio d'inerzia continua a 6 m/s, mentre l'autobus rallenta. Finisce contro la parete anteriore perché è l'autobus a «raggiungerla» da dietro, non perché qualcosa la spinga.</p>
+  <p>Dall'autobus, invece, la valigia parte in avanti da ferma, e la maniglia si inclina come se qualcosa la tirasse. Chi viaggia nell'autobus può salvare il secondo principio solo a un prezzo: aggiungere una forza in più, diretta in verso opposto all'accelerazione dell'autobus,</p>
+  <p style="text-align:center;font-size:22px"><span class="vec">F</span><sub>app</sub> = − <var>m</var> <span class="vec">A</span></p>
+  <p>Si chiama <b>forza apparente</b> (o fittizia) perché non è esercitata da nessun corpo: non c'è una molla, una corda o un oggetto che la produca. Esiste solo per chi descrive il moto da un sistema che accelera. Per lo stesso motivo una forza apparente <b>non ha reazione</b>, e il terzo principio non le riguarda.</p>
+  <p>Ricapitolando, dove valgono i tre principi della dinamica?</p>
+  <ul>
+    <li><b>Primo e secondo principio</b> valgono così come li abbiamo scritti solo nei sistemi inerziali. In un sistema che accelera bisogna aggiungere le forze apparenti.</li>
+    <li><b>Terzo principio</b>: le forze vere, cioè le interazioni tra corpi, sono le stesse per ogni osservatore e rispettano sempre azione e reazione, anche se descritte da un sistema non inerziale. Le forze apparenti, invece, non hanno reazione.</li>
+  </ul>
+
+  <h2 id="terra">La Terra è un sistema inerziale?</h2>
+  <p>Finora abbiamo trattato il suolo come un sistema inerziale. Ma la Terra ruota su sé stessa e gira attorno al Sole, quindi a rigore accelera. Per vedere che cosa comporta una rotazione, saliamo su una giostra che gira. Dal centro lanciamo una palla verso un amico seduto sul bordo; la palla scivola sulla piattaforma senza attrito.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-giostra" style="--h:400px" data-label="Una giostra vista dall'alto: una palla lanciata dal centro verso un amico sul bordo, vista da terra o dalla giostra"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità della giostra <output for="r-giostra"></output></span><input type="range" id="r-giostra" min="0" max="12" step="1" value="6"></label>
+    <div class="seg" role="group" aria-label="Osservatore">
+      <button id="b-gio-terra" aria-pressed="true">Visto da terra</button>
+      <button id="b-gio-giostra" aria-pressed="false">Visto dalla giostra</button>
+    </div>
+    <button class="go" id="b-giostra">Lancia</button>
+  </div>
+  <p class="ro" id="ro-giostra"></p>
+  <figcaption>La giostra ha un raggio di 4 m e gira in senso antiorario; la palla parte dal centro a 2 m/s, puntata verso l'amico seduto sul bordo. La velocità della giostra è in giri al minuto.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Da terra la palla va dritta, come vuole il principio d'inerzia: è l'amico che, girando, si sposta dalla sua traiettoria. Dalla giostra la palla <em>curva</em>, senza che nessuno la spinga di lato. Anche un sistema che ruota non è inerziale, perfino se la sua velocità di rotazione è costante: chi ci sta sopra, per spiegare la curva, deve introdurre forze apparenti (la forza centrifuga e la forza di Coriolis, che incontrerai più avanti negli studi).</p>
+  <p>La Terra è una giostra enorme e lentissima: compie un giro al giorno. Un punto dell'equatore percorre una circonferenza di circa 40 000 km in 24 ore, cioè va a circa 460 m/s, e ha un'accelerazione verso il centro della Terra di circa 0,034 m/s². Il moto attorno al Sole comporta un'accelerazione ancora più piccola, circa 0,006 m/s². Confrontale con l'accelerazione di gravità, 9,8 m/s²: sono rispettivamente lo 0,3% e lo 0,06%.</p>
+  <p>Per questo nella maggior parte degli esperimenti (un carrello su un binario, una palla lanciata, un'auto che frena) la Terra si comporta come un sistema inerziale con ottima approssimazione. Gli effetti della rotazione emergono solo su distanze grandi o tempi lunghi. Nel 1851 Léon Foucault appese un pendolo di 67 metri sotto la cupola del Panthéon di Parigi: nel corso delle ore il piano in cui oscillava ruotava lentamente rispetto al pavimento, prova diretta che è la Terra a girare. Allo stesso modo la rotazione terrestre fa ruotare i cicloni in senso antiorario nell'emisfero boreale e in senso orario in quello australe.</p>
+  <p>Quando servono misure più precise, si usa un sistema di riferimento ancorato alle stelle lontane, rispetto alle quali i moti accelerati sono del tutto trascurabili.</p>
+
+  <h2 id="limiti">I limiti della relatività galileiana</h2>
+  <p>Le trasformazioni di Galileo sembrano pura logica: se corro a 2 m/s dentro un treno che va a 30 m/s, rispetto ai binari vado a 32 m/s. Eppure, alla fine dell'Ottocento, gli esperimenti mostrarono che con la luce questa regola non funziona. La luce nel vuoto viaggia a <var>c</var> ≈ 300 000 km/s, e la si misura sempre a quella velocità, anche se la sorgente si muove verso di noi o si allontana.</p>
+  <p>Nella figura un'astronave viaggia a velocità <var>V</var> e spara in avanti una sonda a velocità <var>v</var>′ rispetto a sé. Le velocità sono espresse in frazioni di <var>c</var>.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-luce" style="--h:300px" data-label="Confronto tra la somma galileiana delle velocità e la velocità misurata, per velocità vicine a quella della luce"></div>
+  <div class="ctl">
+    <label class="rng"><span><span>Astronave <var>V</var></span> <output for="r-luce-V"></output></span><input type="range" id="r-luce-V" min="0" max="0.99" step="0.01" value="0.5"></label>
+    <label class="rng"><span><span>Sonda rispetto all'astronave <var>v</var>′</span> <output for="r-luce-v"></output></span><input type="range" id="r-luce-v" min="0" max="1" step="0.01" value="0.5"></label>
+  </div>
+  <p class="ro" id="ro-luce"></p>
+  <figcaption>Con <var>v</var>′ = <var>c</var> la «sonda» è un lampo di luce. La velocità misurata segue la legge di composizione della relatività ristretta, che qui non dimostriamo: <var>v</var> = (<var>v</var>′ + <var>V</var>) / (1 + <var>v</var>′<var>V</var>/<var>c</var>²).</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Finché le velocità sono piccole rispetto a quella della luce, la somma di Galileo e il valore misurato coincidono così bene che nessuno strumento li distingue: per un aereo a 300 m/s che spara un proiettile a 300 m/s la differenza è meno di un milionesimo di millimetro al secondo. Vicino a <var>c</var>, invece, la somma galileiana supera la velocità della luce, mentre il valore misurato le si avvicina senza mai raggiungerla.</p>
+  <p>Questo non vuol dire che la relatività galileiana sia «sbagliata»: è un <b>modello</b> con un campo di validità, le velocità molto minori di <var>c</var>, che comprende quasi tutta l'esperienza quotidiana e la meccanica di questo corso. Per le velocità vicine a quella della luce Albert Einstein, nel 1905, costruì la <b>relatività ristretta</b>: mantenne il principio di relatività, ma dovette abbandonare l'idea che il tempo scorra uguale per tutti gli osservatori.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+</div>
+
+<div class="sum">
+  <div>
+    <h3>Sistema di riferimento</h3>
+    <p class="eq">origine, assi, orologio</p>
+    <p>Posizione e velocità dipendono dal sistema scelto; distanze, intervalli di tempo e accelerazioni (tra sistemi inerziali) no.</p>
+  </div>
+  <div>
+    <h3>Trasformazioni di Galileo</h3>
+    <p class="eq"><var>x</var>′ = <var>x</var> − <var>V t</var>, &nbsp;<var>t</var>′ = <var>t</var></p>
+    <p>Per due sistemi in moto relativo uniforme: <span class="vec">v</span>′ = <span class="vec">v</span> − <span class="vec">V</span> e <span class="vec">a</span>′ = <span class="vec">a</span>.</p>
+  </div>
+  <div>
+    <h3>Relatività galileiana</h3>
+    <p class="eq">stesse leggi per tutti</p>
+    <p>Le leggi della meccanica sono le stesse in tutti i sistemi inerziali: nessun esperimento meccanico distingue la quiete dal moto rettilineo uniforme.</p>
+  </div>
+  <div>
+    <h3>Sistemi non inerziali</h3>
+    <p class="eq"><span class="vec">F</span><sub>app</sub> = − <var>m</var> <span class="vec">A</span></p>
+    <p>In un sistema che accelera o ruota compaiono forze apparenti, senza reazione. La Terra è inerziale con ottima approssimazione.</p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="esercizi">Esercizi svolti</h2>
+  <p>Prova a risolverli da solo, poi apri la soluzione per controllare. Usa <var>g</var> = 9,8 m/s².</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">1. In un aeroporto un tapis roulant lungo 60 m scorre a 0,8 m/s. Una viaggiatrice ci cammina sopra a 1,2 m/s rispetto al tappeto. Quanto tempo impiega a percorrerlo nel verso del tappeto? E quanto impiegherebbe camminando in verso opposto, sempre a 1,2 m/s rispetto al tappeto?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Nel verso del tappeto la velocità rispetto al pavimento è <var>v</var> = 1,2 m/s + 0,8 m/s = 2,0 m/s, quindi il tempo è 60 m / 2,0 m/s = 30 s.</p>
+      <p>Controcorrente <var>v</var> = −1,2 m/s + 0,8 m/s = −0,4 m/s: avanza all'indietro rispetto al pavimento a soli 0,4 m/s, e impiega 60 m / 0,4 m/s = 150 s, cioè due minuti e mezzo.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">2. Il sistema S′ si muove rispetto a S con velocità <var>V</var> = 15 m/s lungo l'asse <var>x</var>; a <var>t</var> = 0 le origini coincidono. All'istante <var>t</var> = 4,0 s un'auto si trova in <var>x</var> = 100 m e viaggia a 25 m/s, entrambe le misure fatte in S. Che posizione e che velocità misura S′?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p><var>x</var>′ = <var>x</var> − <var>V t</var> = 100 m − 15 m/s · 4,0 s = 40 m.</p>
+      <p><var>v</var>′ = <var>v</var> − <var>V</var> = 25 m/s − 15 m/s = 10 m/s. Per S′ l'auto è 40 m più avanti e si allontana a 10 m/s.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">3. Una barca attraversa un fiume tenendo la prua perpendicolare alla riva; rispetto all'acqua va a 4,0 m/s. La corrente scorre a 3,0 m/s. Quanto vale la velocità della barca rispetto alla riva? Se il fiume è largo 80 m, di quanto viene spostata a valle la barca durante la traversata?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Le due velocità sono perpendicolari, quindi il modulo della somma si trova con il teorema di Pitagora: <var>v</var> = √(4,0² + 3,0²) m/s = 5,0 m/s, in direzione obliqua verso valle.</p>
+      <p>Il moto attraverso il fiume dipende solo dalla componente perpendicolare alla riva: il tempo è 80 m / 4,0 m/s = 20 s. In questo tempo la corrente trascina la barca di 3,0 m/s · 20 s = 60 m a valle.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">4. Un autobus frena con una decelerazione di 2,5 m/s². Di che angolo si inclina, rispetto alla verticale, una maniglia appesa al soffitto? Quanto vale la forza apparente su un passeggero di 60 kg, nel sistema di riferimento dell'autobus?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Nel sistema dell'autobus la maniglia è ferma sotto l'azione di tre forze: il peso <var>m g</var> verso il basso, la forza apparente <var>m A</var> in avanti e la tensione del laccio. La tensione deve bilanciare la somma delle altre due, quindi il laccio è allineato con essa: tan θ = <var>m A</var> / (<var>m g</var>) = 2,5 / 9,8 ≈ 0,26, cioè θ ≈ 14°, in avanti.</p>
+      <p>Sul passeggero <var>F</var><sub>app</sub> = <var>m A</var> = 60 kg · 2,5 m/s² = 150 N, diretta in avanti. Per non cadere deve ricevere dal pavimento o da un sostegno una forza vera di 150 N all'indietro.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">5. Sapendo che il raggio della Terra è circa 6400 km e che la Terra compie un giro in 24 ore, verifica che l'accelerazione di un punto dell'equatore dovuta alla rotazione è circa 0,034 m/s².</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Il periodo è <var>T</var> = 24 · 3600 s = 86 400 s; la velocità è <var>v</var> = 2π<var>R</var>/<var>T</var> = 2π · 6,4 · 10⁶ m / 86 400 s ≈ 465 m/s.</p>
+      <p>L'accelerazione centripeta di un moto circolare uniforme è <var>a</var> = <var>v</var>²/<var>R</var> = (465 m/s)² / 6,4 · 10⁶ m ≈ 0,034 m/s², circa 290 volte più piccola di <var>g</var>.</p>
+    </details>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p>Sei domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">1. Su un treno che viaggia a velocità costante lasci cadere una moneta. Dove tocca il pavimento?</p>
+    <div class="opts">
+      <button data-fb="No: mentre cade la moneta conserva la velocità orizzontale del treno, e avanza insieme a lui.">Un po' indietro rispetto al punto sotto la tua mano</button>
+      <button data-ok data-fb="Esatto: il treno in moto uniforme è un sistema inerziale, e la moneta cade esattamente come se il treno fosse fermo.">Proprio sotto la tua mano</button>
+      <button data-fb="No: nessuna forza orizzontale agisce sulla moneta, quindi non può guadagnare velocità rispetto al treno.">Un po' avanti rispetto al punto sotto la tua mano</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">2. Un ciclista va a 6 m/s verso est; un'auto lo sorpassa a 20 m/s, sempre verso est. Che velocità ha l'auto nel sistema di riferimento del ciclista?</p>
+    <div class="opts">
+      <button data-fb="No: hai sommato le velocità. Rispetto al ciclista si sottrae la sua velocità: v′ = v − V.">26 m/s verso est</button>
+      <button data-ok data-fb="Giusto: v′ = v − V = 20 m/s − 6 m/s = 14 m/s, verso est.">14 m/s verso est</button>
+      <button data-fb="No: l'auto è più veloce del ciclista, quindi per lui si allontana in avanti, verso est.">14 m/s verso ovest</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">3. Due osservatori inerziali, in moto uniforme l'uno rispetto all'altro, studiano la stessa palla in caduta. Su che cosa sono d'accordo?</p>
+    <div class="opts">
+      <button data-fb="No: la velocità dipende dal sistema di riferimento, v′ = v − V.">Sulla velocità della palla</button>
+      <button data-fb="No: la forma della traiettoria dipende dall'osservatore, come nel lancio dal vagone.">Sulla forma della traiettoria</button>
+      <button data-ok data-fb="Esatto: tra sistemi inerziali a′ = a. Per questo la legge F = m a ha la stessa forma per entrambi.">Sull'accelerazione della palla</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">4. Sei in una stanza senza finestre. Quale di queste situazioni puoi distinguere dalle altre con un esperimento di meccanica?</p>
+    <div class="opts">
+      <button data-fb="No: la quiete e il moto rettilineo uniforme sono indistinguibili, per il principio di relatività galileiana.">La stanza ferma rispetto alla stanza che si muove a 100 km/h in linea retta</button>
+      <button data-ok data-fb="Giusto: in un sistema che accelera compaiono forze apparenti, e un filo a piombo si inclina.">La stanza ferma rispetto alla stanza che accelera</button>
+      <button data-fb="No: due moti rettilinei uniformi danno gli stessi risultati in qualunque esperimento meccanico.">La stanza a 50 km/h rispetto alla stanza a 100 km/h, in linea retta</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">5. Quando l'autobus frena, ti senti spinto in avanti. Qual è la reazione di questa spinta, per il terzo principio?</p>
+    <div class="opts">
+      <button data-fb="No: il sedile o il pavimento ti spingono semmai all'indietro, ed è una forza vera con la sua reazione propria.">La spinta che il sedile esercita su di te</button>
+      <button data-fb="No: l'autobus non ti spinge in avanti. Da terra si vede che continui semplicemente per inerzia.">La forza con cui l'autobus ti spinge in avanti</button>
+      <button data-ok data-fb="Esatto: la «spinta» in avanti è una forza apparente. Nessun corpo la esercita, quindi non ha reazione.">Non ha reazione: è una forza apparente</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">6. Un'astronave che viaggia a metà della velocità della luce accende un faro in avanti. A che velocità misura la luce del faro un osservatore rispetto al quale l'astronave si muove?</p>
+    <div class="opts">
+      <button data-fb="È la risposta delle trasformazioni di Galileo, ma gli esperimenti la smentiscono: la luce nel vuoto si misura sempre a c.">1,5 c</button>
+      <button data-ok data-fb="Esatto: la velocità della luce nel vuoto è la stessa per tutti gli osservatori. Qui la relatività galileiana non vale più.">c</button>
+      <button data-fb="No: la luce del faro non viene rallentata. Ogni osservatore la misura a c.">0,5 c</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 2: sistemi di riferimento e relatività galileiana</span>
+    <a href="dinamica.html">Capitolo 1: i principi della dinamica</a>
+    <a href="index.html">Torna all'indice dei capitoli</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=4"></script>
+<script src="js/riferimento.js?v=4"></script>
+</body>
+</html>
