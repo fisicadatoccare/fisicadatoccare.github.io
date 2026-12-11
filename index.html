@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fisica da toccare</title>
+<meta name="claude:search" content="Sito didattico di fisica per il liceo, in italiano, con spiegazioni che alternano testo e simulazioni interattive. Questa è la pagina iniziale con l'elenco dei capitoli; il primo è dedicato ai tre principi della dinamica. Fascia blu scura, pagina bianca, illustrazione di un disco su ghiaccio con i vettori forza e velocità.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+</nav>
+
+<header class="hero band">
+  <div class="in">
+    <h1>Fisica da toccare</h1>
+    <p class="lede">Spiegazioni di fisica per il liceo in cui ogni idea si può provare con le mani. Il testo si ferma spesso per lasciare spazio a un piccolo esperimento: sposta un cursore, trascina una freccia, guarda che cosa succede, poi continua a leggere.</p>
+  </div>
+</header>
+
+<main>
+  <h2 class="prose" style="max-width:1000px">Capitoli</h2>
+  <a class="chap" href="dinamica.html">
+    <div class="pic" aria-hidden="true">
+      <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="q" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+          <radialGradient id="pk" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="var(--objhi)"/><stop offset="1" stop-color="var(--obj)"/></radialGradient>
+          <marker id="hF" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--F)"/></marker>
+          <marker id="hv" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--v)"/></marker>
+        </defs>
+        <rect width="400" height="280" fill="url(#q)"/>
+        <line x1="200" y1="0" x2="200" y2="280" stroke="var(--F)" stroke-opacity=".22" stroke-width="5"/>
+        <circle cx="200" cy="140" r="62" fill="none" stroke="var(--v)" stroke-opacity=".25" stroke-width="3"/>
+        <g fill="var(--v)">
+          <circle cx="60" cy="214" r="3" opacity=".15"/><circle cx="84" cy="204" r="3" opacity=".22"/><circle cx="108" cy="194" r="3" opacity=".3"/>
+          <circle cx="132" cy="184" r="3" opacity=".38"/><circle cx="156" cy="172" r="3" opacity=".46"/><circle cx="178" cy="156" r="3" opacity=".54"/>
+        </g>
+        <ellipse cx="203" cy="146" rx="20" ry="18" fill="#000" opacity=".18"/>
+        <circle cx="198" cy="140" r="20" fill="url(#pk)"/>
+        <line x1="198" y1="140" x2="300" y2="70" stroke="var(--F)" stroke-width="6" stroke-linecap="round" marker-end="url(#hF)"/>
+        <line x1="198" y1="140" x2="262" y2="92" stroke="var(--v)" stroke-width="6" stroke-linecap="round" marker-end="url(#hv)"/>
+      </svg>
+    </div>
+    <div class="txt">
+      <p class="meta">Capitolo 1 · circa 40 minuti · 9 esperimenti interattivi</p>
+      <h2>I principi della dinamica</h2>
+      <p>Perché un disco sul ghiaccio non si ferma? Che cosa vuol dire <i>F</i> = <i>m a</i>? Perché un camion e un'utilitaria che si scontrano si scambiano forze uguali? Inerzia, forza e massa, azione e reazione, dal ragionamento di Galileo fino a un quiz finale.</p>
+      <span class="cta">Inizia a leggere</span>
+    </div>
+  </a>
+
+  <section class="band" style="padding-inline:0">
+    <div class="cols">
+      <div>
+        <h3>Come usare queste pagine</h3>
+        <p>Leggi con calma e, ogni volta che incontri una figura, fermati a giocarci. Le simulazioni si muovono da sole quando le raggiungi; quasi tutte hanno un cursore o un pulsante, e alcune si possono toccare e trascinare direttamente. Funzionano anche su telefono e tablet.</p>
+      </div>
+      <div>
+        <h3>I colori dei vettori</h3>
+        <p>In tutto il sito i colori hanno sempre lo stesso significato: <span class="cF">rosso per le forze</span>, <span class="cv">blu per le velocità</span>, <span class="ca">viola per le accelerazioni</span>. Così una freccia si riconosce a colpo d'occhio, in ogni capitolo.</p>
+      </div>
+      <div>
+        <h3>Per chi è</h3>
+        <p>Il sito segue il programma di fisica del liceo italiano, ma ogni capitolo parte da zero e non richiede altro che un po' di curiosità. Le simulazioni semplificano il mondo reale, e ogni didascalia dice che cosa viene trascurato.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · testi e simulazioni originali</span>
+    <a href="dinamica.html">Capitolo 1: i principi della dinamica</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a></small>
+  </div>
+</footer>
+</body>
+</html>

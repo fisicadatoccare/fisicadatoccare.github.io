@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I principi della dinamica</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui tre principi della dinamica: inerzia, F = ma, azione e reazione. Il testo si alterna a simulazioni che si muovono con le mani: un disco su ghiaccio da spingere, piani inclinati di Galileo, un carrello con grafico velocità-tempo, cadute nel vuoto e nell'aria, pattinatori che si spingono. Pagina bianca con fascia blu scura e vettori colorati, in stile spiegazione interattiva; chiude con un riepilogo e un quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="index.html">Tutti i capitoli</a>
+</nav>
+
+<header class="hero band">
+  <div class="in">
+    <h1>I principi della dinamica</h1>
+    <p class="lede">Perché le cose si muovono come si muovono? Tre leggi, pubblicate da Isaac Newton nel 1687, bastano a spiegare la frenata di un'auto, il volo di un pallone e il rinculo di un cannone. In questa pagina le scopriamo una alla volta, provandole con le mani.</p>
+    <figure class="exp">
+      <div class="fig drag" id="fig-disco" style="--h:clamp(300px,46vh,440px)" data-label="Disco da hockey su una pista di ghiaccio senza attrito, che si può spingere trascinando il puntatore"></div>
+      <div class="ctl">
+        <button id="b-disco-stop">Ferma il disco</button>
+        <label class="chk"><input type="checkbox" id="c-disco-scia" checked> Mostra la scia</label>
+        <p class="ro" id="ro-disco" aria-live="off"></p>
+      </div>
+      <figcaption>Un disco da hockey su ghiaccio ideale, senza attrito. Premi sulla pista e trascina: finché tieni premuto, una forza (freccia rossa) tira il disco verso il puntatore. Quando lasci, la forza sparisce. Guarda che cosa fa la velocità (freccia blu) mentre spingi, e che cosa fa dopo.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#forze">Le forze</a>
+    <a href="#primo">Primo principio</a>
+    <a href="#galileo">Galileo</a>
+    <a href="#riferimento">Sistemi inerziali</a>
+    <a href="#secondo">Secondo principio</a>
+    <a href="#caduta">Peso e caduta</a>
+    <a href="#terzo">Terzo principio</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<main>
+<div class="prose">
+  <h2 id="forze">Una forza è una freccia: ha intensità, direzione e verso</h2>
+  <p>Nel linguaggio di tutti i giorni la parola «forza» ha mille significati. In fisica ne ha uno solo: una forza è l'azione che un corpo esercita su un altro, una spinta o una trazione. Il martello spinge il chiodo, la Terra attira una mela, la corda tira il secchio.</p>
+  <p>Per descrivere una forza non basta dire quanto è intensa: bisogna anche dire in quale direzione agisce e con quale verso. Spingere un armadio verso destra o verso sinistra produce effetti molto diversi! Per questo le forze si rappresentano con <b>vettori</b>, cioè frecce: la lunghezza indica l'intensità, l'orientazione indica direzione e verso. L'intensità si misura in <b>newton</b> (simbolo N); più avanti vedremo esattamente che cosa vuol dire.</p>
+  <p>In tutta la pagina useremo sempre gli stessi colori:</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza</span>
+    <span class="cv"><i></i> velocità</span>
+    <span class="ca"><i></i> accelerazione</span>
+  </div>
+  <p>Quasi sempre su un corpo agiscono più forze insieme. Per capire come si muoverà conta solo la loro <b>somma vettoriale</b>, che chiamiamo <b>forza risultante</b>. Nella figura qui sotto tre forze agiscono sulla stessa scatola. Trascina le punte delle frecce e osserva la risultante, disegnata più spessa.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig drag" id="fig-somma" style="--h:380px" data-label="Tre forze applicate a una scatola e la loro risultante; le punte delle frecce si possono trascinare"></div>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="c-puntacoda"> Metodo punta-coda</label>
+    <button id="b-bilancia">Bilancia con <span style="font-style:italic">F</span><sub>3</sub></button>
+    <button id="b-somma-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-somma"></p>
+  <figcaption>Ogni quadretto della griglia vale 1 N. Con «metodo punta-coda» le frecce vengono messe una dopo l'altra: la risultante va dalla coda della prima alla punta dell'ultima. «Bilancia» sceglie <i>F</i><sub>3</sub> in modo che la risultante sia zero.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Se la risultante è nulla diciamo che le forze si <b>bilanciano</b>: per quanto riguarda il moto, è come se sulla scatola non agisse nessuna forza. Tienilo a mente, perché è proprio la situazione di cui parla il primo principio.</p>
+
+  <h2 id="primo">Primo principio: senza forze, la velocità non cambia</h2>
+  <p>Per quasi duemila anni si è pensato, seguendo Aristotele, che per tenere in movimento un corpo servisse una causa che agisse continuamente. Smetti di spingere un carrello e il carrello si ferma; smetti di pedalare e la bicicletta rallenta. L'esperienza sembra dare ragione ad Aristotele.</p>
+  <p>Ma perché il carrello si ferma? Non perché «finisce la spinta», bensì perché qualcosa lo frena: l'<b>attrito</b> con il pavimento e la resistenza dell'aria. Proviamo a togliere un po' alla volta questo freno. Il blocco qui sotto viene lanciato sempre alla stessa velocità, 4 m/s, su superfici sempre più lisce.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-attrito" style="--h:260px" data-label="Un blocco lanciato su un pavimento che rallenta per l'attrito"></div>
+  <div class="ctl">
+    <label class="rng"><span>Coefficiente d'attrito <output for="r-mu"></output></span><input type="range" id="r-mu" min="0" max="0.5" step="0.01" value="0.3"></label>
+    <button class="go" id="b-lancia">Lancia</button>
+  </div>
+  <p class="ro" id="ro-attrito"></p>
+  <figcaption>Le sagome chiare mostrano dov'era il blocco ogni quarto di secondo: quando si avvicinano tra loro, il blocco sta rallentando. La freccia rossa è la forza d'attrito, che punta sempre all'indietro rispetto al moto.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Meno attrito c'è, più strada fa il blocco prima di fermarsi. Se l'attrito fosse esattamente zero, non ci sarebbe più niente a rallentarlo: le sagome resterebbero equidistanti e il blocco continuerebbe a scivolare con la stessa velocità, per sempre.</p>
+
+  <h3 id="galileo">L'esperimento ideale di Galileo</h3>
+  <p>All'inizio del Seicento Galileo Galilei arrivò alla stessa conclusione con un ragionamento elegante. Immagina una sfera che scende lungo un piano inclinato perfettamente liscio e risale su un secondo piano. Galileo osservò che, se gli attriti sono piccoli, la sfera risale quasi fino all'<b>altezza da cui era partita</b>, qualunque sia l'inclinazione del secondo piano.</p>
+  <p>Allora diminuiamo l'inclinazione del secondo piano. Per tornare alla stessa altezza la sfera deve percorrere una strada sempre più lunga. E se il secondo piano diventa orizzontale? Prova a portare il cursore fino a zero.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-galileo" style="--h:300px" data-label="Sfera che scende da un piano inclinato e risale su un secondo piano di inclinazione regolabile"></div>
+  <div class="ctl">
+    <label class="rng"><span>Inclinazione del secondo piano <output for="r-th"></output></span><input type="range" id="r-th" min="0" max="60" step="1" value="30"></label>
+    <button id="b-galileo">Riparti</button>
+  </div>
+  <p class="ro" id="ro-galileo"></p>
+  <figcaption>La linea tratteggiata indica l'altezza di partenza, 1 m. La simulazione trascura attrito e aria: la sfera oscilla avanti e indietro senza perdere quota.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Su un piano orizzontale la sfera non potrà mai tornare all'altezza iniziale: quindi non si fermerà mai, e procederà in linea retta con velocità costante. Newton fece di questa idea la prima delle sue leggi.</p>
+</div>
+
+<div class="law">
+  <b class="t">Primo principio della dinamica, o principio d'inerzia</b>
+  <p>Un corpo rimane in quiete, oppure si muove di moto rettilineo uniforme, finché la forza risultante che agisce su di esso è nulla.</p>
+</div>
+
+<div class="prose">
+  <p>La tendenza di un corpo a conservare il proprio stato di moto si chiama <b>inerzia</b>. Nota bene che cosa dice il principio: non serve una forza per <em>mantenere</em> il moto, serve una forza per <em>cambiarlo</em>. Cambiare il moto significa accelerare, rallentare o curvare: in una parola, cambiare il vettore velocità.</p>
+  <p>Torna al disco in cima alla pagina. Quando lasci il puntatore, la forza sparisce e il disco prosegue dritto, sempre alla stessa velocità, finché non urta il bordo. Lo stesso accade quando un'auto frena di colpo: i passeggeri non vengono «spinti in avanti»; semplicemente continuano a muoversi come prima, mentre l'auto rallenta sotto di loro. A fermarli è la cintura di sicurezza.</p>
+
+  <h3 id="riferimento">Il punto di vista conta: i sistemi di riferimento inerziali</h3>
+  <p>Il primo principio contiene una sottigliezza. Per dire che un corpo è fermo o si muove a velocità costante dobbiamo scegliere rispetto a che cosa: serve un <b>sistema di riferimento</b>. E il principio non vale per tutti i sistemi di riferimento.</p>
+  <p>Sul pavimento di un vagone c'è una pallina, libera di rotolare senza attrito. Il treno parte. Guarda la scena prima come la vede una persona ferma sulla banchina, poi come la vede un passeggero seduto nel vagone.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-treno" style="--h:250px" data-label="Un vagone che accelera con una pallina libera sul pavimento, visto da terra o dal treno"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Osservatore">
+      <button id="b-oss-terra" aria-pressed="true">Visto dalla banchina</button>
+      <button id="b-oss-treno" aria-pressed="false">Visto dal treno</button>
+    </div>
+    <button class="go" id="b-treno">Parti</button>
+  </div>
+  <p class="ro" id="ro-treno"></p>
+  <figcaption>Il treno accelera di 1 m/s². Sulla pallina non agisce nessuna forza orizzontale, finché non tocca la parete posteriore del vagone.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Dalla banchina tutto torna: sulla pallina non agisce nessuna forza orizzontale, e infatti la pallina resta ferma mentre il vagone le scivola sotto. Per il passeggero, invece, la pallina parte all'indietro e accelera, eppure nessuno la spinge. Nel sistema di riferimento del treno che accelera, il primo principio <em>non vale</em>.</p>
+  <p>I sistemi di riferimento in cui vale il principio d'inerzia si chiamano <b>inerziali</b>. Ogni sistema che si muove di moto rettilineo uniforme rispetto a un sistema inerziale è anch'esso inerziale; un sistema che accelera non lo è. Per gli esperimenti di laboratorio la Terra si può considerare, con ottima approssimazione, un sistema inerziale. D'ora in poi descriveremo sempre il moto da un sistema di questo tipo.</p>
+
+  <h2 id="secondo">Secondo principio: la forza stabilisce quanto cambia la velocità</h2>
+  <p>Il primo principio ci dice che cosa succede quando la forza risultante è zero. Ma se non è zero? Sappiamo già che la velocità cambia; vogliamo capire <em>di quanto</em>. Facciamo un esperimento: un carrello su un binario senza attrito viene tirato da una forza costante. Possiamo scegliere l'intensità della forza e la massa del carrello, e registrare la velocità istante per istante.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-carrello" style="--h:420px" data-label="Carrello tirato da una forza costante e grafico velocità-tempo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Forza <output for="r-F"></output></span><input type="range" id="r-F" min="0" max="5" step="0.1" value="2"></label>
+    <label class="rng"><span>Massa <output for="r-m"></output></span><input type="range" id="r-m" min="1" max="5" step="0.1" value="1"></label>
+    <button class="go" id="b-carrello">Via!</button>
+    <button id="b-carrello-pulisci">Cancella grafico</button>
+  </div>
+  <p class="ro" id="ro-carrello"></p>
+  <figcaption>Ogni corsa dura 4 secondi e resta nel grafico, in grigio, così puoi confrontarla con le successive. Puoi cambiare forza e massa anche durante la corsa.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Ecco che cosa si scopre facendo qualche prova:</p>
+  <ul>
+    <li>con una forza costante il grafico velocità-tempo è una <b>retta</b>: la velocità aumenta sempre della stessa quantità ogni secondo, cioè l'accelerazione è costante;</li>
+    <li>se <b>raddoppi la forza</b> la retta diventa due volte più ripida: l'accelerazione raddoppia;</li>
+    <li>se <b>raddoppi la massa</b> la retta diventa due volte meno ripida: l'accelerazione si dimezza.</li>
+  </ul>
+  <p>L'accelerazione è quindi direttamente proporzionale alla forza e inversamente proporzionale alla massa.</p>
+</div>
+
+<div class="law">
+  <b class="t">Secondo principio della dinamica</b>
+  <p>La forza risultante che agisce su un corpo è uguale al prodotto della massa del corpo per la sua accelerazione.</p>
+  <p class="eq"><span class="vec">F</span> = <var>m</var> <span class="vec">a</span></p>
+</div>
+
+<div class="prose">
+  <p>Da qui nasce l'unità di misura delle forze. Un <b>newton</b> è la forza che imprime a una massa di 1 kg un'accelerazione di 1 m/s²: in simboli, 1 N = 1 kg · m/s². Per farti un'idea, il peso di una mela di un etto è circa 1 N.</p>
+  <p>La massa che compare nella formula misura l'inerzia di un corpo, cioè quanto «resiste» a ogni cambiamento della sua velocità. A parità di forza, un corpo con massa grande accelera poco: è più difficile mettere in moto un camion che una bicicletta, ed è anche più difficile fermarlo.</p>
+  <p>Due osservazioni importanti:</p>
+  <ul>
+    <li>La formula lega due <b>vettori</b>. L'accelerazione ha sempre la direzione e il verso della forza risultante, che però non coincidono per forza con quelli della velocità. Torna al disco in cima e, mentre si muove, tiralo di lato: la traiettoria curva, perché la forza cambia la direzione della velocità.</li>
+    <li>Il primo principio è un caso particolare del secondo: se <span class="vec">F</span> = 0 allora <span class="vec">a</span> = 0, quindi la velocità non cambia.</li>
+  </ul>
+
+  <h3 id="caduta">Il peso, e perché tutti i corpi cadono insieme</h3>
+  <p>Vicino alla superficie terrestre ogni corpo è attratto dalla Terra con una forza diretta verso il basso, il <b>peso</b>. Il peso è proporzionale alla massa:</p>
+  <p style="text-align:center;font-size:22px"><span class="vec">P</span> = <var>m</var> <span class="vec">g</span>, &nbsp;con <var>g</var> ≈ 9,8 N/kg</p>
+  <p>Un corpo di massa doppia ha un peso doppio: allora dovrebbe cadere più in fretta? Il secondo principio risponde di no. Massa doppia vuol dire anche inerzia doppia, e le due cose si compensano esattamente: l'accelerazione è <var>a</var> = <var>P</var>/<var>m</var> = <var>g</var>, uguale per tutti. Nella simulazione due sfere della stessa dimensione, una leggera e una pesante, cadono da 20 metri.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-caduta" style="--h:400px" data-label="Due sfere di massa diversa che cadono da 20 metri, nel vuoto o nell'aria"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa della sfera B <output for="r-m2"></output></span><input type="range" id="r-m2" min="1" max="10" step="0.5" value="5"></label>
+    <label class="chk"><input type="checkbox" id="c-aria"> Con la resistenza dell'aria</label>
+    <button class="go" id="b-caduta">Lascia cadere</button>
+  </div>
+  <p class="ro" id="ro-caduta"></p>
+  <figcaption>La sfera A ha massa 1 kg. Le frecce rosse sono le forze (il peso verso il basso, la resistenza dell'aria verso l'alto); quelle viola sono le accelerazioni.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Nel vuoto le sfere arrivano insieme anche se il peso di B è molte volte quello di A. Con l'aria le cose cambiano: la resistenza dell'aria dipende dalla forma e dalla velocità del corpo, non dalla sua massa. Sulla sfera leggera la stessa resistenza «pesa» di più, quindi la sua accelerazione cala prima. È per questo che una piuma scende lentamente. Nel 1971, sulla Luna, dove l'aria non c'è, l'astronauta David Scott dell'Apollo 15 lasciò cadere insieme un martello e una piuma: toccarono il suolo nello stesso istante.</p>
+
+  <h2 id="terzo">Terzo principio: le forze arrivano sempre in coppia</h2>
+  <p>Quando spingi un muro, senti il muro che spinge te. Quando salti, spingi il pavimento verso il basso, e il pavimento ti spinge verso l'alto. Le forze non sono mai «solitarie»: sono sempre interazioni tra due corpi, e ciascuno dei due agisce sull'altro.</p>
+  <p>Vediamolo con due pattinatori, A e B, fermi sul ghiaccio uno di fronte all'altro. A spinge B con le mani. Scegli le loro masse e premi «Spingi».</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-pattini" style="--h:280px" data-label="Due pattinatori sul ghiaccio che si spingono a vicenda e si allontanano"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A <output for="r-mA"></output></span><input type="range" id="r-mA" min="30" max="120" step="1" value="50"></label>
+    <label class="rng"><span>Massa di B <output for="r-mB"></output></span><input type="range" id="r-mB" min="30" max="120" step="1" value="80"></label>
+    <button class="go" id="b-pattini">Spingi</button>
+  </div>
+  <p class="ro" id="ro-pattini"></p>
+  <figcaption>Durante la spinta, che dura mezzo secondo, compaiono le due forze: quella di A su B e quella di B su A. Dopo, restano le velocità.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Qualunque massa tu scelga, le due frecce rosse sono sempre uguali in lunghezza e opposte in verso. Anche se solo A «ha deciso» di spingere, anche B esercita una forza su A, e i due si allontanano. Gli <em>effetti</em> però sono diversi: il pattinatore con massa minore acquista una velocità maggiore, perché a parità di forza ha meno inerzia. Se guardi i numeri, il prodotto massa × velocità è uguale per i due: è un'anticipazione della quantità di moto, che incontrerai più avanti.</p>
+</div>
+
+<div class="law">
+  <b class="t">Terzo principio della dinamica, o principio di azione e reazione</b>
+  <p>Se un corpo A esercita una forza su un corpo B, allora B esercita su A una forza di uguale intensità e direzione, ma di verso opposto.</p>
+  <p class="eq"><span class="vec">F</span><sub>AB</sub> = − <span class="vec">F</span><sub>BA</sub></p>
+</div>
+
+<div class="prose">
+  <p>Le due forze di una coppia agiscono <b>su corpi diversi</b>: una su B, l'altra su A. Per questo non si annullano mai a vicenda, e non ha senso sommarle per studiare il moto di un singolo corpo.</p>
+  <p>È qui che si nasconde l'errore più comune. Pensa a un libro appoggiato su un tavolo. Sul libro agiscono due forze: il peso, verso il basso, e la spinta del tavolo verso l'alto, chiamata <b>forza normale</b>. Le due forze sono uguali e opposte… ma <em>non</em> sono una coppia di azione e reazione! Usa i pulsanti per vedere chi agisce su chi.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-libro" style="--h:400px" data-label="Un libro sul tavolo con le forze che agiscono su di esso e le relative reazioni"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Forze da mostrare">
+      <button data-mode="0" aria-pressed="true">Forze sul libro</button>
+      <button data-mode="1" aria-pressed="false">Coppia del peso</button>
+      <button data-mode="2" aria-pressed="false">Coppia del contatto</button>
+    </div>
+    <label class="rng"><span>Spinta della mano sul libro <output for="r-H"></output></span><input type="range" id="r-H" min="0" max="15" step="0.5" value="0"></label>
+  </div>
+  <p class="ro" id="ro-libro"></p>
+  <figcaption>Il libro ha massa 1 kg, quindi pesa circa 9,8 N. La Terra è disegnata molto più piccola e vicina del vero.</figcaption>
+</figure>
+
+<div class="prose">
+  <ul>
+    <li>Il <b>peso</b> è la forza con cui la Terra attira il libro. La sua reazione è la forza con cui <em>il libro attira la Terra</em>: uguale e opposta, applicata alla Terra.</li>
+    <li>La <b>forza normale</b> è la forza con cui il tavolo spinge il libro. La sua reazione è la forza con cui <em>il libro preme sul tavolo</em>, applicata al tavolo.</li>
+  </ul>
+  <p>Peso e normale sono uguali solo perché il libro è fermo e non ci sono altre forze verticali: lo dice il primo principio, non il terzo. Prova a premere il libro con la mano: la normale cresce, il peso no. Le coppie del terzo principio, invece, restano uguali e opposte <em>sempre</em>, anche quando i corpi accelerano.</p>
+  <p>Il terzo principio è dappertutto. Camminando spingi il pavimento all'indietro e il pavimento spinge te in avanti; un nuotatore spinge l'acqua indietro; un razzo spinge i gas di scarico verso il basso e i gas spingono il razzo verso l'alto, anche nel vuoto dello spazio, dove non c'è niente «su cui appoggiarsi».</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+</div>
+
+<div class="sum">
+  <div>
+    <h3>Primo principio</h3>
+    <p class="eq"><span class="vec">F</span> = 0 ⟺ <span class="vec">v</span> costante</p>
+    <p>Senza forza risultante un corpo resta fermo o si muove in linea retta a velocità costante. Vale nei sistemi di riferimento inerziali.</p>
+  </div>
+  <div>
+    <h3>Secondo principio</h3>
+    <p class="eq"><span class="vec">F</span> = <var>m</var> <span class="vec">a</span></p>
+    <p>La forza risultante produce un'accelerazione con la sua stessa direzione e lo stesso verso, tanto minore quanto più grande è la massa.</p>
+  </div>
+  <div>
+    <h3>Terzo principio</h3>
+    <p class="eq"><span class="vec">F</span><sub>AB</sub> = − <span class="vec">F</span><sub>BA</sub></p>
+    <p>Le forze nascono in coppia tra due corpi: stessa intensità, verso opposto, applicate a corpi diversi.</p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p>Sei domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
+</div>
+
+<div class="quiz" id="quiz">
+  <div class="q">
+    <p class="d">1. Una palla rotola su un pavimento perfettamente liscio, senza attrito e senza aria. Che cosa serve perché continui a muoversi a velocità costante?</p>
+    <div class="opts">
+      <button data-fb="No: una forza costante la farebbe accelerare. La forza cambia la velocità, non la mantiene.">Una forza costante nella direzione del moto</button>
+      <button data-ok data-fb="Esatto. È il principio d'inerzia: se la forza risultante è nulla, la velocità resta costante.">Nessuna forza</button>
+      <button data-fb="No: una forza crescente produrrebbe un'accelerazione crescente.">Una forza che aumenta col tempo</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">2. Su un carrello di 2 kg agisce una forza risultante di 6 N. Quanto vale la sua accelerazione?</p>
+    <div class="opts">
+      <button data-fb="No: hai moltiplicato. Dal secondo principio a = F / m.">12 m/s²</button>
+      <button data-ok data-fb="Giusto: a = F / m = 6 N / 2 kg = 3 m/s².">3 m/s²</button>
+      <button data-fb="No: hai diviso la massa per la forza. L'accelerazione è a = F / m.">0,33 m/s²</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">3. Un camion urta una piccola auto. Durante l'urto, la forza che il camion esercita sull'auto è…</p>
+    <div class="opts">
+      <button data-fb="È l'intuizione più comune, ma è sbagliata: per il terzo principio le due forze sono uguali in intensità. Sono diversi gli effetti, perché l'auto ha meno massa e accelera di più.">maggiore di quella che l'auto esercita sul camion</button>
+      <button data-ok data-fb="Esatto: azione e reazione hanno sempre la stessa intensità. L'auto subisce un'accelerazione maggiore solo perché ha una massa minore.">uguale in intensità a quella che l'auto esercita sul camion</button>
+      <button data-fb="No: per il terzo principio le due forze hanno la stessa intensità.">minore di quella che l'auto esercita sul camion</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">4. Un libro è fermo sul tavolo. Qual è la reazione del suo peso?</p>
+    <div class="opts">
+      <button data-fb="No: la normale agisce sul libro, come il peso. Le due forze di una coppia agiscono su corpi diversi.">La forza normale con cui il tavolo spinge il libro</button>
+      <button data-ok data-fb="Giusto: il peso è la forza della Terra sul libro, quindi la reazione è la forza del libro sulla Terra.">La forza con cui il libro attira la Terra</button>
+      <button data-fb="No: le forze nascono sempre in coppia, che il corpo sia fermo o in moto.">Non c'è reazione, perché il libro è fermo</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">5. Nel vuoto lasci cadere insieme, dalla stessa altezza, un martello e una piuma. Che cosa succede?</p>
+    <div class="opts">
+      <button data-fb="No: il martello ha un peso maggiore ma anche una massa maggiore, e l'accelerazione g = P/m è la stessa.">Il martello arriva prima</button>
+      <button data-ok data-fb="Esatto: senza aria tutti i corpi cadono con la stessa accelerazione g.">Arrivano insieme</button>
+      <button data-fb="No: senza aria non c'è nulla che rallenti di più la piuma.">La piuma arriva prima</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">6. Un ascensore sale a velocità costante. La forza con cui il cavo tira la cabina è…</p>
+    <div class="opts">
+      <button data-fb="No: se la forza del cavo fosse maggiore del peso, la cabina accelererebbe verso l'alto.">maggiore del peso della cabina</button>
+      <button data-ok data-fb="Giusto: velocità costante significa accelerazione nulla, quindi forza risultante nulla. Il cavo bilancia esattamente il peso.">uguale al peso della cabina</button>
+      <button data-fb="No: con una forza minore del peso la cabina rallenterebbe.">minore del peso della cabina</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 1: i principi della dinamica</span>
+    <a href="index.html">Torna all'indice dei capitoli</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js"></script>
+<script src="js/dinamica.js"></script>
+</body>
+</html>
