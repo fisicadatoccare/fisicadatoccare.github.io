@@ -592,7 +592,132 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   $('b-bus').addEventListener('click', () => { reset(true); report(); $('b-bus').textContent = 'Frena di nuovo'; S.play(); });
 }
 
-/* ---------- 7. La giostra: un sistema che ruota non è inerziale ----------
+/* ---------- 7. La bilancia in ascensore: il peso apparente ----------
+   Una persona di massa m = 60 kg sta su una bilancia nel pavimento di un ascensore. L'ascensore segue un
+   "programma" di tratti ad accelerazione costante A (positiva verso l'alto): [durata (s), A (m/s²)].
+   - Viaggio in salita: fermo, partenza (+2), velocità costante, frenata (−2), fermo.
+   - Cavo spezzato: caduta libera (A = −g) per 1 s, poi freni di emergenza (A = +1,5 g) fino all'arresto.
+   Forze sulla persona: peso P = m g (giù) e spinta della bilancia N (su). Da terra (sistema inerziale)
+   N − m g = m A, quindi N = m (g + A); la bilancia divide N per g e segna m* = m (g + A) / g.
+   Dall'ascensore la persona è ferma: N + F_app − m g = 0, con la forza apparente F_app = −m A.
+   A sinistra la scena (vano con i piani ogni 3 m), a destra (o sotto, su schermi stretti) il display
+   della bilancia e il diagramma delle forze; fs = pixel per newton. */
+{
+  const g = 9.8, m = 60, Hc = 2.6, Wcab = 2.2, top = 15;          // g, massa (kg), altezza e larghezza cabina (m), quota del piano più alto (m)
+  const VIAGGIO = [[0.8, 0], [1.5, 2], [3, 0], [1.5, -2], [1.2, 0]];
+  const CAVO = [[0.8, 0], [1, -g], [0, 1.5 * g], [1.2, 0]];       // durata 0 = "fino all'arresto"
+  const nomi = { viaggio: ['fermo', 'parte verso l\'alto', 'sale a velocità costante', 'frena salendo', 'fermo'],
+                 cavo: ['fermo', 'cavo spezzato: caduta libera!', 'freni di emergenza', 'fermo'] };
+  let view = 0, st;
+  const ro = $('ro-ascensore');
+  const reset = (kind, run) => {
+    st = { kind, prog: kind === 'viaggio' ? VIAGGIO : CAVO, i: 0, ti: 0, run,
+           z: kind === 'viaggio' ? 0 : top - 3, v: 0, A: 0 };      // z = quota del pavimento della cabina (m)
+  };
+  reset('viaggio', false);
+  const lettura = () => m * (g + st.A) / g;                        // massa letta sulla bilancia (kg)
+  function report() {
+    const fase = st.run ? nomi[st.kind][st.i] : 'fermo';
+    let s = 'Ascensore: ' + fase + ' · la bilancia segna <b>' + num(lettura(), 1) + ' kg</b>';
+    if (Math.abs(st.A) < 0.01) s += ', cioè la massa vera';
+    else if (st.A <= -g + 0.01) s += ': la persona non preme più sulla bilancia, è in assenza di peso';
+    else s += st.A > 0 ? ': più della massa vera, perché l\'accelerazione è verso l\'alto' : ': meno della massa vera, perché l\'accelerazione è verso il basso';
+    ro.innerHTML = s;
+  }
+  report();
+  const S = Lab.create($('fig-ascensore'), {
+    step(S, dt) {
+      if (!st.run) return;
+      const [dur, A] = st.prog[st.i];
+      st.A = A;
+      st.v += A * dt; st.z += st.v * dt;
+      st.ti += dt;
+      // tratto "fino all'arresto": finisce quando la velocità torna a zero
+      const fine = dur === 0 ? st.v >= 0 : st.ti >= dur;
+      if (fine) {
+        if (dur === 0) st.v = 0;
+        st.i++; st.ti = 0;
+        if (st.i >= st.prog.length) { st.run = false; st.i = st.prog.length - 1; st.A = 0; st.v = 0; }
+        else st.A = st.prog[st.i][1];
+      }
+      report();
+    },
+    draw(S, c) {
+      const { W, H } = S;
+      const wide = W > 560;
+      // riquadri: scena (sx, sy, sw, sh) e pannello della bilancia (px, py, pw, ph)
+      const sw = wide ? W * 0.56 : W, sh = wide ? H : H * 0.56;
+      const px = wide ? sw : 0, py = wide ? 0 : sh, pw = W - px, ph = H - py;
+      // ---- scena ----
+      c.save(); c.beginPath(); c.rect(0, 0, sw, sh); c.clip();
+      const ppm = view === 0 ? (sh - 30) / (top + Hc + 1) : (sh - 40) / (Hc + 2.2);
+      const camZ = view === 0 ? -0.5 : st.z - 1.1;                  // quota (m) del bordo inferiore della scena
+      const Y = z => sh - 14 - (z - camZ) * ppm, cx = sw / 2;
+      // vano: pareti e solette dei piani ogni 3 m
+      const half = (Wcab / 2 + 0.25) * ppm;
+      c.fillStyle = alpha(C.obj, 0.06); c.fillRect(cx - half, 0, 2 * half, sh);
+      c.strokeStyle = alpha(C.obj, 0.5); c.lineWidth = 2;
+      c.beginPath(); c.moveTo(cx - half, 0); c.lineTo(cx - half, sh); c.moveTo(cx + half, 0); c.lineTo(cx + half, sh); c.stroke();
+      for (let f = 0; f * 3 <= top; f++) {
+        const y = Y(f * 3);
+        if (y < -10 || y > sh + 10) continue;
+        c.strokeStyle = alpha(C.obj, 0.5); c.lineWidth = 3;
+        c.beginPath(); c.moveTo(0, y); c.lineTo(cx - half, y); c.moveTo(cx + half, y); c.lineTo(sw, y); c.stroke();
+        text(c, f === 0 ? 'piano terra' : 'piano ' + f, 10, y - 10, { color: C.muted, font: UIF });
+      }
+      // cabina, cavo (assente dopo la rottura), persona sulla bilancia
+      const yf = Y(st.z), yt = Y(st.z + Hc), cw = Wcab * ppm;
+      const rotto = st.kind === 'cavo' && (st.i > 0 || !st.run && st.z < top - 3.01);
+      if (!rotto) { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, yt); c.stroke(); }
+      else { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, yt); c.lineTo(cx + 3, yt - 0.5 * ppm); c.stroke(); }
+      c.fillStyle = alpha(C.v, 0.1); rrect(c, cx - cw / 2, yt, cw, yf - yt, 6); c.fill();
+      c.strokeStyle = C.obj; c.lineWidth = 2.5; rrect(c, cx - cw / 2, yt, cw, yf - yt, 6); c.stroke();
+      const bh = Math.max(3, 0.1 * ppm);
+      c.fillStyle = C.obj; c.fillRect(cx - 0.35 * ppm, yf - bh - 2, 0.7 * ppm, bh);
+      persona(c, cx, yf - bh - 2, 1.7 * ppm, C.obj, 1);
+      // velocità e accelerazione della cabina misurate da terra
+      const k = clamp(ppm * 0.9, 8, 26), ka = clamp(ppm * 0.9, 6, 18);
+      const ax = cx + cw / 2 + 18, ay = (yt + yf) / 2;
+      if (view === 0) {
+        if (Math.abs(st.v) > 0.02) arrow(c, ax, ay, ax, ay - st.v * k, C.v, { width: 3, label: ['v'], lside: 14 });
+        if (Math.abs(st.A) > 0.01) arrow(c, ax + 34, ay, ax + 34, ay - st.A * ka, C.a, { width: 3, label: ['a'], lside: 14 });
+      } else if (Math.abs(st.v) > 0.02) {
+        text(c, st.v > 0 ? 'il vano scorre verso il basso' : 'il vano scorre verso l\'alto', 10, 38, { align: 'left', color: C.muted, font: UIF });
+      }
+      text(c, view === 0 ? 'Visto da terra' : 'Visto dall\'ascensore', 10, 16, { font: BIG });
+      c.restore();
+      // ---- pannello: display della bilancia e diagramma delle forze sulla persona ----
+      c.fillStyle = alpha(C.obj, 0.05); c.fillRect(px, py, pw, ph);
+      c.strokeStyle = C.line; c.lineWidth = 1;
+      c.beginPath(); if (wide) { c.moveTo(px + 0.5, 0); c.lineTo(px + 0.5, H); } else { c.moveTo(0, py + 0.5); c.lineTo(W, py + 0.5); } c.stroke();
+      const dw = Math.min(170, pw * (wide ? 0.7 : 0.42)), dh = 54;
+      const dx = wide ? px + (pw - dw) / 2 : px + 14, dy = wide ? py + 34 : py + (ph - dh) / 2 + 8;
+      text(c, 'La bilancia segna', dx + dw / 2, dy - 14, { align: 'center', color: C.muted, font: UIF });
+      c.fillStyle = C.ink; rrect(c, dx, dy, dw, dh, 10); c.fill();
+      c.fillStyle = C.bg; c.font = '700 28px "Atkinson Hyperlegible Next", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(num(lettura(), 1) + ' kg', dx + dw / 2, dy + dh / 2 + 1);
+      // diagramma di corpo libero: la persona è un punto, le forze sono frecce rosse
+      const N = m * (g + st.A), P = m * g, Fapp = -m * st.A;
+      const fcx = wide ? px + pw / 2 : px + dw + 28 + (pw - dw - 28) / 2;
+      const fcy = wide ? py + dh + 34 + (ph - dh - 34) / 2 : py + ph / 2;
+      const room = wide ? (ph - dh - 70) / 2 : ph / 2 - 16;
+      const fs = room / (2.5 * P);                                  // la forza più grande (frenata d'emergenza) è 2,5 m g
+      const off = view === 1 && Math.abs(Fapp) > 1 ? 16 : 0;       // sposta di lato N e P quando c'è anche la forza apparente
+      if (N > 1) arrow(c, fcx - off, fcy, fcx - off, fcy - N * fs, C.F, { width: 3.5, label: ['N'], lside: -14 });
+      arrow(c, fcx - off, fcy, fcx - off, fcy + P * fs, C.F, { width: 3.5, label: ['P'], lside: -14 });
+      if (view === 1 && Math.abs(Fapp) > 1) arrow(c, fcx + off, fcy, fcx + off, fcy - Fapp * fs, C.F, { width: 3.5, dash: [6, 4], label: ['F', 'app'], lside: 16 });
+      if (view === 0 && Math.abs(st.A) > 0.01) arrow(c, fcx + 30, fcy, fcx + 30, fcy - st.A * fs * m, C.a, { width: 3, label: ['a'], lside: 14 });
+      c.fillStyle = C.ink; c.beginPath(); c.arc(fcx, fcy, 5, 0, Math.PI * 2); c.fill();
+      const nota = view === 0 ? (Math.abs(st.A) > 0.01 ? 'N − P = m a' : 'N = P') : 'ferma: N + F app = P';
+      text(c, nota, fcx, wide ? H - 14 : py + ph - 12, { align: 'center', color: C.muted, font: UIF });
+    }
+  });
+  seg([$('b-asc-terra'), $('b-asc-asc')], b => { view = b.id === 'b-asc-asc' ? 1 : 0; S.render(); });
+  $('b-asc-viaggio').addEventListener('click', () => { reset('viaggio', true); report(); S.play(); });
+  $('b-asc-cavo').addEventListener('click', () => { reset('cavo', true); report(); S.play(); });
+}
+
+/* ---------- 8. La giostra: un sistema che ruota non è inerziale ----------
    Piattaforma di raggio R = 4 m che ruota in senso antiorario con velocità angolare ω (dal cursore in giri/min:
    ω = giri · 2π / 60 rad/s). La palla parte dal centro a u = 2 m/s verso l'amico seduto sul bordo e scivola
    senza attrito: nel sistema di terra il suo moto è rettilineo uniforme.
@@ -674,7 +799,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   $('b-giostra').addEventListener('click', lancia);
 }
 
-/* ---------- 8. I limiti: composizione delle velocità vicino a c ----------
+/* ---------- 9. I limiti: composizione delle velocità vicino a c ----------
    Confronto tra la somma galileiana v′ + V e la legge di composizione della relatività ristretta,
    v = (v′ + V) / (1 + v′V/c²). Tutte le velocità sono in unità di c (c = 1).
    Grafico a barre: la scala orizzontale va da 0 a 2c; la linea verticale segna c. Figura statica. */
@@ -714,7 +839,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   Lab.range('r-luce-v', x => num(x, 2) + ' c' + (x === 1 ? ' (luce)' : ''), x => { vp = x; report(); if (S) S.render(); });
 }
 
-/* ---------- 9. Quiz ----------
+/* ---------- 10. Quiz ----------
    Ogni domanda (.q con .opts) ha pulsanti; quello giusto ha l'attributo data-ok. Il clic colora la scelta
    e mostra la spiegazione scritta nell'attributo data-fb del pulsante. Gli esercizi svolti usano invece <details>. */
 for (const q of document.querySelectorAll('.q')) {
