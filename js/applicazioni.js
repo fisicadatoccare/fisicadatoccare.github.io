@@ -4,12 +4,13 @@
    - le grandezze fisiche sono in unità SI (m, s, kg, N); la conversione in pixel avviene solo nel disegno;
    - sullo schermo y cresce verso il basso, nel mondo fisico verso l'alto: per questo compaiono segni meno;
    - st contiene lo stato della simulazione, step() lo fa avanzare di dt secondi, draw() lo disegna;
+   - oggetti (casse, carrelli, veicoli...) e persone si disegnano con Disegni (js/disegni.js) e Persone (js/persone.js);
    - le frecce delle forze hanno una scala k (pixel per newton) scelta in ogni figura;
    - la riga di lettura numerica sotto la figura (.ro) si aggiorna al massimo ~10 volte al secondo.
    g = 9,8 m/s² in tutto il capitolo. */
 {
 const $ = id => document.getElementById(id);
-const { C, arrow, text, rrect, alpha, num } = Lab;
+const { C, arrow, text, alpha, num } = Lab;
 const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 const g = 9.8;
 const DEG = Math.PI / 180;
@@ -29,12 +30,12 @@ function setRange(id, v) {
   el.dispatchEvent(new Event('input'));
 }
 
-// Blocco pieno di larghezza w e altezza h, centrato in (cx, cy) e ruotato di ang radianti (antiorario sullo schermo)
-function box(c, cx, cy, w, h, ang = 0, fill = C.obj) {
+// Cassa di legno di larghezza w e altezza h, centrata in (cx, cy) e ruotata di ang radianti (antiorario sullo schermo);
+// a = opacità (1 = piena). Con metallo = true è invece un blocco di metallo (le masse appese).
+function box(c, cx, cy, w, h, ang = 0, a = 1, metallo = false) {
   c.save();
-  c.translate(cx, cy); c.rotate(-ang);
-  c.fillStyle = fill; rrect(c, -w / 2, -h / 2, w, h, 4); c.fill();
-  c.fillStyle = alpha(C.objhi, 0.5); c.fillRect(-w / 2 + 4, -h / 2 + 3, w - 8, 3); // riflesso sul bordo superiore
+  c.translate(cx, cy); c.rotate(-ang); c.globalAlpha *= a;
+  if (metallo) Disegni.blocco(c, 0, h / 2, w, h); else Disegni.cassa(c, 0, h / 2, w, h);
   c.restore();
 }
 
@@ -51,14 +52,19 @@ function floor(c, W, H, y, ppm, x = 0) {
   c.stroke();
 }
 
-// Carrello: cassone di larghezza w e altezza h con il fondo all'altezza y (sopra le ruote), centrato in cx
-function cart(c, cx, y, w, h) {
-  box(c, cx, y - h / 2, w, h);
+// Carrello: cassone verniciato di larghezza w e altezza h con il fondo all'altezza y, centrato in cx;
+// sotto, due ruote di raggio r ≤ 9 px che toccano terra a y + 2r e girano di rot radianti
+function cart(c, cx, y, w, h, rot = 0) {
   const r = Math.min(9, h * 0.3);
-  for (const dx of [-w * 0.3, w * 0.3]) {
-    c.fillStyle = C.paper; c.strokeStyle = C.obj; c.lineWidth = 3;
-    c.beginPath(); c.arc(cx + dx, y + r, r, 0, Math.PI * 2); c.fill(); c.stroke();
-  }
+  for (const dx of [-w * 0.3, w * 0.3]) Disegni.ruota(c, cx + dx, y + r, r, rot);
+  c.fillStyle = Disegni.colori().vernice; c.beginPath(); Disegni.rr(c, cx - w / 2, y - h, w, h, 6); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(cx - w / 2 + 6, y - h + 6, w - 12, 2);    // bordo del cassone
+}
+
+// Fune tesa lungo una spezzata di punti [[x, y], ...], nel colore delle funi
+function corda(c, punti) {
+  c.strokeStyle = Disegni.colori().fune; c.lineWidth = 2.5; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath(); punti.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
 }
 
 // Etichetta descrittiva in grigio, con l'alone del colore di fondo
@@ -80,6 +86,29 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     { nome: 'il cubetto di ghiaccio', ms: 0.10, md: 0.05, w: 32, h: 32 }
   ];
   let ogg = OGG[0];
+  /* oggetto(c, cx, cy, o, al): disegna l'oggetto o centrato in (cx, cy), ruotato come l'asse.
+     Moneta di taglio (dorata, con il bordo zigrinato), gomma da cancellare (metà chiara e metà colorata),
+     cubetto di ghiaccio (azzurro chiaro con un riflesso). */
+  function oggetto(c, cx, cy, o, al) {
+    const KD = Disegni.colori(), w = o.w, h = o.h;
+    c.save(); c.translate(cx, cy); c.rotate(-al);
+    const f = (col, x, y, ww, hh, r) => { c.fillStyle = col; c.beginPath(); Disegni.rr(c, x, y, ww, hh, r); c.fill(); };
+    if (o === OGG[0]) {
+      f(KD.vernice, -w / 2, -h / 2, w, h, h / 2);
+      c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1; c.beginPath();
+      for (let x = -w / 2 + 5; x < w / 2 - 3; x += 4) { c.moveTo(x, -h / 2 + 2); c.lineTo(x, h / 2 - 2); }
+      c.stroke();
+    } else if (o === OGG[1]) {
+      f(KD.chiaro, -w / 2, -h / 2, w, h, 5);
+      c.save(); c.beginPath(); Disegni.rr(c, -w / 2, -h / 2, w, h, 5); c.clip();
+      c.fillStyle = KD.stoffa; c.fillRect(-w / 2, -h / 2, w * 0.45, h); c.restore();
+    } else {
+      f(KD.vetro, -w / 2, -h / 2, w, h, 5);
+      f('rgba(255,255,255,.55)', -w / 2 + 5, -h / 2 + 5, w * 0.35, 4, 2);
+      c.strokeStyle = 'rgba(0,0,0,.15)'; c.lineWidth = 1.5; c.beginPath(); Disegni.rr(c, -w / 2, -h / 2, w, h, 5); c.stroke();
+    }
+    c.restore();
+  }
   const st = { s: S0, v: 0, moving: false, fondo: false, partenza: null };
   const ro = $('ro-asse');
   const ang = Lab.range('r-asse', v => num(v, 1) + '°');
@@ -107,7 +136,9 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
           if (st.v <= 0) { st.v = 0; st.moving = false; }
           st.s += st.v * dt;
           // fine corsa: l'oggetto si appoggia al fermo in fondo all'asse
-          if (st.s >= L - 0.06) { st.s = L - 0.06; st.v = 0; st.moving = false; st.fondo = true; }
+          // il fermo è a 6 px dalla cerniera: l'oggetto si ferma quando il suo bordo lo tocca (st.ppm dal disegno)
+          const sFine = L - (ogg.w / 2 + 6) / (st.ppm || 700);
+          if (st.s >= sFine) { st.s = sFine; st.v = 0; st.moving = false; st.fondo = true; }
         }
       }
       roT += dt;
@@ -118,17 +149,19 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const al = ang() * DEG;
       // ppm: pixel per metro, scelto perché l'asse ci stia anche a 45°
       const ppm = Math.min(W * 0.72, (H - 60) / 0.75) / L;
+      st.ppm = ppm;
       const x0 = (W - L * ppm) / 2, y0 = H - 34; // cerniera in basso a sinistra
       const ux = Math.cos(al), uy = -Math.sin(al); // direzione dell'asse verso l'alto, sullo schermo
       const x1 = x0 + ux * L * ppm, y1 = y0 + uy * L * ppm;
       floor(c, W, H, y0 + 8, 0);
-      // sostegno verticale che solleva l'estremità destra
-      c.strokeStyle = alpha(C.muted, 0.7); c.lineWidth = 6; c.lineCap = 'round';
+      // sostegno verticale (asta di metallo) che solleva l'estremità destra
+      const KD = Disegni.colori();
+      c.strokeStyle = KD.metallo; c.lineWidth = 6; c.lineCap = 'round';
       c.beginPath(); c.moveTo(x1, y0 + 8); c.lineTo(x1, y1 + 6); c.stroke();
-      // asse: un rettangolo spesso 10 px ruotato attorno alla cerniera
+      // asse di legno spessa 10 px, ruotata attorno alla cerniera, con il fermo in fondo
+      Disegni.asse(c, x0, y0, x1, y1, 10);
       c.save(); c.translate(x0, y0); c.rotate(-al);
-      c.fillStyle = alpha(C.obj, 0.55); rrect(c, 0, 0, L * ppm, 10, 3); c.fill();
-      c.fillStyle = C.obj; c.fillRect(0, -16, 6, 16); // fermo in fondo all'asse
+      c.fillStyle = KD.legno; c.fillRect(0, -16, 6, 16); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, -16, 6, 16);
       c.restore();
       // angolo α alla cerniera
       if (al > 0.02) {
@@ -140,9 +173,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const d = (L - st.s) * ppm;
       const nx = -uy, ny = ux; // perpendicolare all'asse (verso l'alto è −n)
       const cx = x0 + ux * d - nx * (ogg.h / 2), cy = y0 + uy * d - ny * (ogg.h / 2);
-      const fill = ogg === OGG[2] ? alpha(C.objhi, 0.75) : C.obj;
-      box(c, cx, cy, ogg.w, ogg.h, al, fill);
-      if (ogg === OGG[2]) { c.save(); c.translate(cx, cy); c.rotate(-al); c.strokeStyle = C.obj; c.lineWidth = 1.5; rrect(c, -16, -16, 32, 32, 4); c.stroke(); c.restore(); }
+      oggetto(c, cx, cy, ogg, al);
       // velocità, lungo l'asse verso il basso, disegnata sopra l'oggetto
       if (st.v > 0.01) {
         const bx = cx - nx * (ogg.h / 2 + 16), by = cy - ny * (ogg.h / 2 + 16), Lv = Math.min(st.v * 40, 160);
@@ -187,9 +218,15 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       floor(c, W / 2 - 10, H, fy, 0);
       box(c, cx, cy, bw, bh);
       // fune verso la mano, in alto a destra
-      const hx = cx + Math.cos(th) * W * 0.22, hy = cy - Math.sin(th) * W * 0.22;
-      c.strokeStyle = C.muted; c.lineWidth = 2.5; c.beginPath(); c.moveTo(cx + bw / 2, cy); c.lineTo(hx, hy); c.stroke();
-      c.fillStyle = alpha(C.muted, 0.8); c.beginPath(); c.arc(hx, hy, 9, 0, Math.PI * 2); c.fill();
+      // la fune parte dal lato destro della cassa, dove è applicata la tensione, e ha la sua stessa direzione (30°)
+      const hx = cx + bw / 2 + Math.cos(th) * W * 0.17, hy = cy - Math.sin(th) * W * 0.17;
+      corda(c, [[cx + bw / 2, cy], [hx, hy]]);
+      // la mano stringe la fune: dita verso la cassa, polso e manica oltre l'estremità della fune
+      const ux = Math.cos(th), uy = -Math.sin(th), hp = 360, u = hp / 430;   // (ux, uy) = direzione della fune verso la mano
+      c.save(); c.beginPath(); c.rect(0, 0, W / 2 - 10, H); c.clip();                 // la manica resta nella metà della scena
+      c.translate(hx, hy); c.rotate(Math.atan2(uy, ux));
+      c.fillStyle = Disegni.colori().stoffa; c.fillRect(8 * u, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
+      Persone.disegnaMano(c, hx + ux * 10 * u, hy + uy * 10 * u, Math.atan2(-uy, -ux), hp);
       lab(c, 'mano', hx, hy - 20, 'center');
       // velocità della cassa, sopra di essa
       arrow(c, cx - 30, cy - bh / 2 - 20, cx + 30, cy - bh / 2 - 20, C.v, { width: 4, label: ['v'] });
@@ -279,11 +316,10 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const cx = W * 0.3, cy = cy0 - (lift ? 18 : 0); // se si stacca, la cassa si alza un poco
       geo = { cx, cy, k };
       floor(c, W, H, fyl, 0);
-      box(c, cx, cy, bw, bh, 0, alpha(C.obj, 0.35)); // cassa semitrasparente: le frecce dal centro restano visibili
+      box(c, cx, cy, bw, bh, 0, 0.45); // cassa semitrasparente: le frecce dal centro restano visibili
       // fune: dal centro della cassa oltre la punta della freccia
       const ux = Math.cos(a), uy = -Math.sin(a), Lr = Math.max(f * k, 40) + 40;
-      c.strokeStyle = alpha(C.muted, 0.8); c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(cx + ux * bw * 0.3, cy + uy * bw * 0.3); c.lineTo(cx + ux * Lr, cy + uy * Lr); c.stroke();
+      corda(c, [[cx + ux * bw * 0.3, cy + uy * bw * 0.3], [cx + ux * Lr, cy + uy * Lr]]);
       // peso e normale, spostati a sinistra del centro per non sovrapporsi alle componenti
       const px = cx - bw * 0.25;
       arrow(c, px, cy, px, cy + P * k, C.F, { width: 3.5, label: ['P'] });
@@ -368,12 +404,13 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const bw = Math.min(90, W * 0.18), bh = bw * 0.75;
       const cx = W * 0.4 + (st.x - cam) * ppm, cy = fy - bh / 2;
       floor(c, W, sh, fy, ppm, cam);
+      // una persona spinge la cassa con le mani sul suo lato sinistro; cammina solo se la cassa si muove
+      const hp = Math.min(1.7 * ppm, fy - 22), o = { posa: 'spinge', ph: st.x * 4.5, testa: 'short-beard', busto: 'giacca', maglia: 'stoffa', pelle: '#915b3c' };
+      if (f > 0) { const mn = Persone.mano(hp, o); Persone.disegna(c, cx - bw / 2 - mn.x, fy, hp, o); }
       box(c, cx, cy, bw, bh);
       const k = Math.min(1.6, W * 0.3 / 80); // pixel per newton
-      if (f > 0) {
-        arrow(c, cx - bw / 2 - f * k - 4, cy, cx - bw / 2 - 4, cy, C.F, { width: 4 });
-        Lab.vlabel(c, 'F', cx - bw / 2 - f * k / 2 - 4, cy - 20, C.F);
-      }
+      // la spinta F parte dal lato sinistro della cassa, dove sono le mani, e la attraversa
+      if (f > 0) arrow(c, cx - bw / 2 + 4, cy + bh * 0.15, cx - bw / 2 + 4 + f * k, cy + bh * 0.15, C.F, { width: 4, label: ['F'] });
       if (st.att > 0.2) arrow(c, cx + 10, fy - 5, cx + 10 - st.att * k, fy - 5, C.F, { width: 4, label: ['F', 'att'], ldist: 22 });
       if (st.v > 0.01) arrow(c, cx - 20, cy - bh / 2 - 18, cx - 20 + Math.min(st.v * 40, 150), cy - bh / 2 - 18, C.v, { width: 4, label: ['v'] });
       // --- grafico attrito-spinta, nella parte bassa ---
@@ -700,13 +737,12 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const x0 = (W - (3 * cw + 3 * gap)) / 2;
       const left = i => x0 + (3 - i) * (cw + gap); // bordo sinistro del carrello i (1, 2, 3)
       const ry = fy - ch * 0.5;                    // altezza delle funi
-      c.strokeStyle = C.muted; c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(left(3) + cw, ry); c.lineTo(left(2), ry); c.moveTo(left(2) + cw, ry); c.lineTo(left(1), ry); c.stroke();
+      corda(c, [[left(3) + cw, ry], [left(2), ry]]); corda(c, [[left(2) + cw, ry], [left(1), ry]]);
       for (const i of [1, 2, 3]) {
-        cart(c, left(i) + cw / 2, fy, cw, ch);
+        cart(c, left(i) + cw / 2, fy, cw, ch, st.x * 80 / 9);       // ruote di 9 px; 80 px per metro come il pavimento
         lab(c, 'carrello ' + i, left(i) + cw / 2, fy + 44, 'center');
       }
-      if (carico.checked) { box(c, left(3) + cw * 0.3, fy - ch - 16, cw * 0.32, 32); box(c, left(3) + cw * 0.68, fy - ch - 16, cw * 0.32, 32); }
+      if (carico.checked) { box(c, left(3) + cw * 0.3, fy - ch - 16, cw * 0.32, 32, 0, 1, true); box(c, left(3) + cw * 0.68, fy - ch - 16, cw * 0.32, 32, 0, 1, true); }
       // tensioni: in ogni fune, una freccia in avanti sul carrello dietro e una all'indietro su quello davanti
       const tens = (iDietro, T, nome) => {
         const xa = left(iDietro) + cw, xb = xa + gap;
@@ -786,20 +822,18 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const pcx = xe + 6, pcy = ry + R;       // centro della carrucola
       const ppm = Math.min(170, (xe - W * 0.04 - 20 - bw) / (D0 + 0.05), (H - 30 - pcy - 30 - s2) / (D0 + 0.05));
       // tavolo con gambe e pavimento
-      c.fillStyle = alpha(C.obj, 0.55); c.fillRect(W * 0.03, tY, xe - W * 0.03, 10);
-      c.fillRect(W * 0.06, tY + 10, 8, H - 30 - tY - 10); c.fillRect(xe - 22, tY + 10, 8, H - 30 - tY - 10);
+      Disegni.tavolo(c, W * 0.03, xe, tY, H - 30);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H - 30); c.lineTo(W, H - 30); c.stroke();
-      // carrucola, fissata al bordo del tavolo
-      c.strokeStyle = C.obj; c.lineWidth = 4; c.beginPath(); c.moveTo(xe - 4, tY + 4); c.lineTo(pcx, pcy); c.stroke();
-      c.fillStyle = C.paper; c.lineWidth = 3; c.beginPath(); c.arc(pcx, pcy, R, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = C.obj; c.beginPath(); c.arc(pcx, pcy, 3, 0, Math.PI * 2); c.fill();
+      // carrucola, fissata al bordo del tavolo con una staffa di metallo; gira con la fune (angolo = strada / raggio)
+      c.strokeStyle = Disegni.colori().metallo; c.lineWidth = 4; c.beginPath(); c.moveTo(xe - 4, tY + 4); c.lineTo(pcx, pcy); c.stroke();
+      Disegni.carrucola(c, pcx, pcy, R, st.d * ppm / R);
       // posizioni: il bordo destro del blocco e la cima della massa appesa
       const bxR = pcx - 24 - (D0 - st.d) * ppm, bcx = bxR - bw / 2;
       const hx = pcx + R, hTop = pcy + 26 + st.d * ppm;
-      c.strokeStyle = C.muted; c.lineWidth = 2.5;
+      c.strokeStyle = Disegni.colori().fune; c.lineWidth = 2.5;
       c.beginPath(); c.moveTo(bxR, ry); c.lineTo(pcx, ry); c.arc(pcx, pcy, R, -Math.PI / 2, 0); c.lineTo(hx, hTop); c.stroke();
       box(c, bcx, tY - bh / 2, bw, bh);
-      box(c, hx, hTop + s2 / 2, s2, s2);
+      box(c, hx, hTop + s2 / 2, s2, s2, 0, 1, true);                 // la massa appesa è un blocco di metallo
       lab(c, num(m1, 1) + ' kg', bcx, tY - bh - 12, 'center', C.ink);
       lab(c, num(m2, 2) + ' kg', hx + s2 / 2 + 8, hTop + s2 / 2, 'left', C.ink);
       // forze lungo la fune (k pixel per newton)
@@ -889,17 +923,13 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const xl = pcx - R, xr = pcx + R;
       // pavimento, sostegno e carrucola
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H - 30); c.lineTo(W, H - 30); c.stroke();
-      c.lineWidth = 4; c.beginPath(); c.moveTo(pcx - 50, 6); c.lineTo(pcx + 50, 6); c.moveTo(pcx, 6); c.lineTo(pcx, pcy); c.stroke();
-      // funi
-      c.strokeStyle = C.muted; c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(xl, top1); c.lineTo(xl, pcy); c.arc(pcx, pcy, R, Math.PI, 0); c.lineTo(xr, top2); c.stroke();
-      c.fillStyle = alpha(C.paper, 0.6); c.strokeStyle = C.obj; c.lineWidth = 3;
-      c.beginPath(); c.arc(pcx, pcy, R - 3, 0, Math.PI * 2); c.fill(); c.stroke();
-      // raggi della ruota, ruotati di d / r (la ruota gira con la fune)
+      // carrucola appesa al soffitto (y = 6), un po' più grande del raggio R della fune, così la fune corre nella gola;
+      // gira con la fune: angolo = strada percorsa / raggio
       const rot = dir * q.d * ppm / R;
-      c.lineWidth = 2; c.beginPath();
-      for (let i = 0; i < 3; i++) { const t = rot + i * Math.PI / 1.5; c.moveTo(pcx, pcy); c.lineTo(pcx + Math.cos(t) * (R - 4), pcy + Math.sin(t) * (R - 4)); }
-      c.stroke();
+      Disegni.carrucola(c, pcx, pcy, R * 1.1, rot, 6);
+      // fune
+      c.strokeStyle = Disegni.colori().fune; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(xl, top1); c.lineTo(xl, pcy); c.arc(pcx, pcy, R, Math.PI, 0); c.lineTo(xr, top2); c.stroke();
       // righello accanto alla massa che scende, dalla sua base iniziale per 1 m (tacche ogni 10 cm)
       if (dir !== 0) {
         const sh = dir > 0 ? s2 : s1, side = dir > 0 ? 1 : -1;
@@ -914,9 +944,9 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
         lab(c, '1,00 m', rx + side * 18, y0 + DIST * ppm, side > 0 ? 'left' : 'right', C.F);
       }
       // masse
-      box(c, xl, top1 + s1 / 2, s1, s1); box(c, xr, top2 + s2 / 2, s2, s2);
-      text(c, 'm1', xl, top1 + s1 / 2, { align: 'center', color: C.paper, halo: C.obj, font: UIF });
-      text(c, 'm2', xr, top2 + s2 / 2, { align: 'center', color: C.paper, halo: C.obj, font: UIF });
+      box(c, xl, top1 + s1 / 2, s1, s1, 0, 1, true); box(c, xr, top2 + s2 / 2, s2, s2, 0, 1, true);   // blocchi di metallo
+      text(c, 'm1', xl, top1 + s1 / 2 + 3, { align: 'center', color: C.ink, halo: alpha(C.paper, 0.5), font: UIF });
+      text(c, 'm2', xr, top2 + s2 / 2 + 3, { align: 'center', color: C.ink, halo: alpha(C.paper, 0.5), font: UIF });
       // forze: tensione verso l'alto dalla cima, peso verso il basso dalla base (k pixel per newton)
       const k = 4.5; // pixel per newton
       for (const [x, top, s, mm, sd] of [[xl, top1, s1, q.m1, -1], [xr, top2, s2, q.m2, 1]]) {

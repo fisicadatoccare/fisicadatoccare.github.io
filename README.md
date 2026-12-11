@@ -26,6 +26,8 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `fonts/`: i caratteri del sito, con le loro licenze
 - `js/tema.js`: versione giorno (sfondo chiaro) e notte (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
+- `js/disegni.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli...) in stile piatto
+- `js/persone.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/dinamica.js`: le simulazioni del capitolo 1
 - `js/riferimento.js`: le simulazioni del capitolo 2
 - `js/applicazioni.js`: le simulazioni del capitolo 3
@@ -40,6 +42,9 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
   spiega che cosa mostra, il modello fisico usato e le unità di misura.
 - Il tema giorno/notte si applica con l'attributo `data-tema` su `<html>`; ogni colore in `css/stile.css` ha un valore
   per il giorno e uno per la notte, e le simulazioni leggono i colori da lì (`Lab.C`), ridisegnandosi al cambio di tema.
+- Oggetti e persone sono disegnati nel codice in stile piatto: forme piene senza contorni, in pochi colori tenui
+  (variabili `--d-*` di `css/stile.css`). Le persone si compongono scegliendo una delle 11 teste, uno dei 5 busti
+  (maglia, felpa, giacca, camice, dolcevita), i colori e uno dei due tipi di scarpe; braccia e gambe si piegano per camminare, spingere, lanciare.
 
 ## Aggiungere un capitolo
 
@@ -51,4 +56,5 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 
 - Codice (HTML, CSS, JavaScript): licenza MIT, file `LICENSE`.
 - Testi, figure ed esercizi: CC BY-SA 4.0, file `LICENZA-CONTENUTI.md`.
+- Teste delle persone (in `js/persone.js`): dalla raccolta [Humaaans](https://www.humaaans.com) di Pablo Stanley, licenza CC BY 4.0; da lì viene anche la sagoma della scarpa a punta.
 - Caratteri: Atkinson Hyperlegible Next e Red Hat Display, entrambi con licenza SIL Open Font License 1.1 (file `OFL-*.txt` nella cartella `fonts/`).

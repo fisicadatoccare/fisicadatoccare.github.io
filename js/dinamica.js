@@ -4,6 +4,7 @@
    - le grandezze fisiche sono in unità SI (m, s, kg, N); la conversione in pixel avviene solo nel disegno;
    - sullo schermo y cresce verso il basso, nel mondo fisico verso l'alto: per questo compaiono segni meno;
    - st contiene lo stato della simulazione, step() lo fa avanzare di dt secondi, draw() lo disegna;
+   - oggetti (casse, carrelli, veicoli...) e persone si disegnano con Disegni (js/disegni.js) e Persone (js/persone.js);
    - ro/report() aggiornano la riga di lettura numerica sotto la figura (al massimo ~10 volte al secondo). */
 {
 const $ = id => document.getElementById(id);
@@ -194,8 +195,7 @@ function seg(btns, on) {
       const bh = Math.max(28, 0.5 * ppm), bw = L * ppm;
       for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), gy - bh, bw, bh, 4); c.stroke(); }
       const bx = X(st.x);
-      c.fillStyle = C.obj; rrect(c, bx, gy - bh, bw, bh, 4); c.fill();
-      c.fillStyle = alpha(C.objhi, 0.55); c.fillRect(bx + 4, gy - bh + 3, bw - 8, 3);
+      Disegni.cassa(c, bx + bw / 2, gy, bw, bh);                    // il blocco è una cassa di legno
       if (st.v > 0) {
         arrow(c, bx + bw / 2, gy - bh - 16, bx + bw / 2 + st.v * 28, gy - bh - 16, C.v, { width: 4, label: ['v'] });
         const f = mu() * g;
@@ -284,7 +284,7 @@ function seg(btns, on) {
       const [bx, by] = P(p.x, p.y);
       const cxp = bx + p.nx * r, cyp = by - p.ny * r;
       c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(cxp + 2, cyp + 3, r, r * 0.9, 0, 0, Math.PI * 2); c.fill();
-      ball(c, cxp, cyp, r, C.F, alpha(C.objhi, 1));
+      Disegni.palla(c, cxp, cyp, r, st.s * 1.2);                    // la palla gira mentre avanza (solo per l'occhio)
       if (Math.abs(st.v) > 0.05) arrow(c, cxp, cyp, cxp + p.tx * st.v * 22, cyp - p.ty * st.v * 22, C.v, { width: 3.5, label: ['v'] });
     }
   });
@@ -298,6 +298,7 @@ function seg(btns, on) {
    all'osservatore (v − v_osservatore, a − a_osservatore). Dal treno la pallina accelera senza forza: sistema non inerziale. */
 {
   const A = 1, Lc = 6, rb = 0.3, Tacc = 5, Tend = 9; // accelerazione (m/s²), lunghezza vagone (m), raggio pallina (m), durata accelerazione e simulazione (s)
+  const sp = 0.15;                                     // spessore delle pareti del vagone (m): la pallina si ferma contro la faccia interna
   let st = { t: 0, run: false, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false };
   let view = 0; // 0 = osservatore sulla banchina, 1 = osservatore sul treno
   const ro = $('ro-treno');
@@ -317,9 +318,9 @@ function seg(btns, on) {
         st.t += dt;
         const a = st.t < Tacc ? A : 0;
         st.vc += a * dt; st.xc += st.vc * dt;
-        // contatto con la parete posteriore (in st.xc): da qui la pallina si muove insieme al vagone
-        if (!st.stuck && st.xb - rb <= st.xc) st.stuck = true;
-        if (st.stuck) { st.xb = st.xc + rb; st.vb = st.vc; }
+        // contatto con la faccia interna della parete posteriore (in st.xc + sp): da qui la pallina si muove insieme al vagone
+        if (!st.stuck && st.xb - rb <= st.xc + sp) st.stuck = true;
+        if (st.stuck) { st.xb = st.xc + sp + rb; st.vb = st.vc; }
         if (st.t > Tend) st.run = false;
         report();
       }
@@ -341,18 +342,16 @@ function seg(btns, on) {
         if (m % 4 === 0) text(c, m + ' m', x, gy + 20, { align: 'center', color: C.muted, font: UIF });
       }
       // vagone
-      const wr = Math.max(6, 0.35 * ppm), fy = gy - wr * 2, ch = Math.min(2.6 * ppm, H * 0.42);
-      const x0 = X(st.xc), x1 = X(st.xc + Lc);
-      c.fillStyle = alpha(C.v, 0.08); c.fillRect(x0, fy - ch, x1 - x0, ch);
-      c.strokeStyle = C.obj; c.lineWidth = 3; rrect(c, x0, fy - ch, x1 - x0, ch, 8); c.stroke();
-      c.fillStyle = C.obj; c.fillRect(x0, fy - 5, x1 - x0, 5);
-      for (const wx of [x0 + (x1 - x0) * 0.2, x0 + (x1 - x0) * 0.8]) { c.fillStyle = C.obj; c.beginPath(); c.arc(wx, gy - wr, wr, 0, Math.PI * 2); c.fill(); }
-      // pallina
-      const br = Math.max(7, rb * ppm), bxp = X(st.xb), byp = fy - 5 - br;
-      ball(c, bxp, byp, br, C.F, C.objhi);
+      // vagone: una carrozza con grandi finestrini, da cui si vede la pallina sul pavimento (fy = quota del pavimento)
+      const ch = Math.min(2.6 * ppm, H * 0.42), x0 = X(st.xc), x1 = X(st.xc + Lc);
+      const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // raggio delle ruote, come in Disegni.carrozza
+      const fy = Disegni.carrozza(c, x0, x1, gy, ch, st.xc * ppm / wr, sp * ppm);
+      // pallina: rotola sul pavimento, quindi ruota di (spostamento rispetto al vagone) / raggio
+      const br = Math.max(7, rb * ppm), bxp = X(st.xb), byp = fy - br;
+      Disegni.palla(c, bxp, byp, br, (st.xb - st.xc) / rb);
       // frecce (velocità e accelerazione relative all'osservatore)
       const vC = st.vc - vcam, vB = st.vb - vcam, aC = accC - acam, aB = (st.stuck ? accC : 0) - acam;
-      const ay = fy - ch - 16;
+      const ay = gy - Math.min(0.12 * (x1 - x0), 0.28 * ch) - ch - 16;
       const cm = (x0 + x1) / 2;
       if (Math.abs(vC) > 0.02) arrow(c, cm, ay, cm + vC * 14, ay, C.v, { width: 3.5, label: ['v'] });
       if (Math.abs(aC) > 0) arrow(c, cm, ay - 24, cm + aC * 40, ay - 24, C.a, { width: 3.5, label: ['a'] });
@@ -416,12 +415,12 @@ function seg(btns, on) {
         c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy + 8); c.stroke();
         if (k % (every * 2) === 0) text(c, k + ' m', x, gy + 20, { align: 'center', color: C.muted, font: UIF });
       }
-      const cw = 1.2 * ppm, chh = 18 + m * 5, wr = 7;
-      for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), gy - 2 * wr - chh, cw, chh, 4); c.stroke(); }
-      const bx = X(st.x), by = gy - 2 * wr - chh;
-      c.fillStyle = C.obj; rrect(c, bx, by, cw, chh, 5); c.fill();
-      c.fillStyle = C.obj; for (const wx of [bx + cw * 0.22, bx + cw * 0.78]) { c.beginPath(); c.arc(wx, gy - wr, wr, 0, Math.PI * 2); c.fill(); }
-      text(c, num(m, 1) + ' kg', bx + cw / 2, by + chh / 2, { align: 'center', color: C.paper, halo: C.obj, font: '700 13px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
+      // carrello da laboratorio: la cassa è più alta quando la massa è maggiore (chh in px)
+      const cw = 1.2 * ppm, chh = 18 + m * 5, wr = Math.min(0.1 * cw, 12), by = gy - 1.3 * wr - chh;  // by = cima del cassone
+      for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), by, cw, chh, 4); c.stroke(); }
+      const bx = X(st.x);
+      Disegni.carrello(c, bx + cw / 2, gy, cw, chh, st.x * ppm / wr);
+      text(c, num(m, 1) + ' kg', bx + cw / 2, by + chh / 2, { align: 'center', color: C.ink, halo: alpha(C.paper, 0.6), font: '700 13px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
       if (F > 0) {
         arrow(c, bx + cw, by + chh / 2, bx + cw + F * 18, by + chh / 2, C.F, { width: 4, label: ['F'] });
         arrow(c, bx + cw / 2, by - 14, bx + cw / 2 + a * 14, by - 14, C.a, { width: 4, label: ['a'] });
@@ -500,7 +499,7 @@ function seg(btns, on) {
       const moving = st.run || st.t > 0;
       st.b.forEach((b, i) => {
         const x = 44 + (W - 44) * (i ? 0.66 : 0.3), y = bot - b.y * ppm - 14;
-        ball(c, x, y, 14, i ? C.obj : alpha(C.obj, 0.55), C.objhi);
+        Disegni.palla(c, x, y, 14, 0, i ? 'metallo' : 'vernice');     // A: palla leggera, B: palla di metallo
         text(c, b.n + ' · ' + num(b.m, 1) + ' kg', x + 22, y - 2, { color: C.ink, font: UIF });
         const P = b.m * g;
         arrow(c, x, y, x, y + Math.max(6, P * fs), C.F, { width: 3.5, label: ['P'], lside: -14 });
@@ -556,22 +555,21 @@ function seg(btns, on) {
       c.fillStyle = alpha(C.v, 0.1); c.fillRect(0, gy, W, H - gy);
       c.strokeStyle = alpha(C.v, 0.5); c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       const touching = st.ph <= 1;
-      // fig: disegna un pattinatore stilizzato in x (m); larghezza del busto ~ radice della massa; dir = verso dell'altro
-      const fig = (x, m, name, dir) => {
-        const hh = 1.7 * ppm, bw = Math.sqrt(m / 70) * 0.42 * ppm, cx = X(x);
-        const hip = gy - hh * 0.45, sh = gy - hh * 0.8;
-        c.strokeStyle = C.obj; c.lineCap = 'round'; c.lineWidth = Math.max(3, bw * 0.28);
-        c.beginPath(); c.moveTo(cx - bw * 0.25, hip); c.lineTo(cx - bw * 0.3, gy - 4); c.moveTo(cx + bw * 0.25, hip); c.lineTo(cx + bw * 0.3, gy - 4); c.stroke();
-        c.lineWidth = 2; c.beginPath(); c.moveTo(cx - bw * 0.6, gy - 1); c.lineTo(cx + bw * 0.6, gy - 1); c.stroke();
-        c.fillStyle = C.obj; rrect(c, cx - bw / 2, sh - hh * 0.06, bw, hip - sh + hh * 0.1, bw * 0.3); c.fill();
-        ball(c, cx, sh - hh * 0.14, hh * 0.1, C.obj, C.objhi);
-        const handX = touching ? W / 2 : cx + dir * bw * 0.9;
-        c.lineWidth = Math.max(3, bw * 0.2); c.beginPath(); c.moveTo(cx + dir * bw * 0.3, sh + hh * 0.05); c.lineTo(handX, sh + hh * (touching ? 0.08 : 0.25)); c.stroke();
-        text(c, name, cx, (sh + hip) / 2, { align: 'center', color: C.paper, halo: C.obj, font: '700 14px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
-        text(c, m + ' kg', cx, gy + 18, { align: 'center', color: C.muted, font: UIF });
-        return { cx, sh, hh };
+      /* fig: un pattinatore in x (m), rivolto verso l'altro (dir); la statura cresce un po' con la massa (radice cubica).
+         Mentre si spingono tendono le braccia: ognuno è spostato indietro della lunghezza del proprio braccio
+         (fino al palmo, circa 8 unità davanti al polso) meno 0,5 m, così i palmi si toccano a metà quando i centri
+         sono a ±0,5 m, cioè all'inizio della spinta. */
+      const fig = (x, m, name, dir, o) => {
+        const hh = 1.7 * ppm * Math.cbrt(m / 70), posa = touching ? 'tende' : 'piedi';
+        const reach = Persone.mano(hh, { posa: 'tende' }).x - 12 * hh / 430;
+        const cx = X(x) - dir * Math.max(0, reach - 0.5 * ppm);
+        Persone.disegna(c, cx, gy, hh, Object.assign({ posa, dir, pattini: true }, o));
+        // etichette verso l'esterno (A a sinistra, B a destra), così non si sovrappongono quando i due sono vicini
+        text(c, name + ' · ' + m + ' kg', cx + dir * 10, gy + 18, { align: dir > 0 ? 'right' : 'left', color: C.muted, font: UIF });
+        return { cx, sh: gy - hh * 0.8, hh };
       };
-      const a = fig(st.xA, st.mA, 'A', 1), b = fig(st.xB, st.mB, 'B', -1);
+      const a = fig(st.xA, st.mA, 'A', 1, { testa: 'pony', busto: 'felpa', maglia: 'vernice', pelle: '#d4a181', scarpa: 'tennis' });
+      const b = fig(st.xB, st.mB, 'B', -1, { testa: 'short-beard', busto: 'maglia', maglia: 'stoffa', pelle: '#915b3c', scarpa: 'tennis' });
       if (st.ph === 1) {
         const L = Fp * Math.min(0.6, ppm / 60);
         arrow(c, a.cx, a.sh - a.hh * 0.42, a.cx - L, a.sh - a.hh * 0.42, C.F, { width: 4, label: ['F', 'BA'], ldist: 20 });
@@ -632,21 +630,20 @@ function seg(btns, on) {
       text(c, 'Terra', 16, H - 20, { color: C.ink, font: '700 14px "Atkinson Hyperlegible Next", system-ui, sans-serif', halo: 'rgba(0,0,0,0)' });
       // tavolo
       dim(mode !== 1);
-      c.fillStyle = '#9b6a3c';
-      c.fillRect(cx - tw / 2, ty, tw, tth);
-      c.fillRect(cx - tw / 2 + 14, ty + tth, 12, earthTop - ty - tth + 6);
-      c.fillRect(cx + tw / 2 - 26, ty + tth, 12, earthTop - ty - tth + 6);
+      Disegni.tavolo(c, cx - tw / 2, cx + tw / 2, ty, earthTop + 6);
       text(c, 'tavolo', cx - tw / 2 + 34, ty + tth + 16, { color: C.muted, font: UIF });
       // libro
       dim(true);
-      c.fillStyle = C.obj; rrect(c, cx - bw / 2, by, bw, bh, 4); c.fill();
-      c.fillStyle = C.paper; c.fillRect(cx - bw / 2 + 6, by + 6, bw - 10, bh - 14);
-      c.fillStyle = alpha(C.obj, 0.35); c.fillRect(cx - bw / 2 + 6, by + 11, bw - 10, 1.5); c.fillRect(cx - bw / 2 + 6, by + 17, bw - 10, 1.5);
-      // mano
+      Disegni.libro(c, cx, ty, bw, bh);
+      // mano: il palmo è appoggiato sul libro, a sinistra delle frecce; l'avambraccio (manica) arriva dall'alto a sinistra,
+      // inclinato di 30° sull'orizzontale. Come nelle persone, prima la mano e poi la manica, che copre il polso.
       if (Hm > 0 && mode === 0) {
-        const hy = by - 22 - Hm * fs;
-        c.fillStyle = alpha(C.obj, 0.85); rrect(c, cx - 26, hy - 30, 52, 30, 12); c.fill();
-        text(c, 'mano', cx + 34, hy - 15, { color: C.muted, font: UIF });
+        const hp = 480, u = hp / 430, wx = Math.max(cx - bw / 2 + 4, cx - 72), wy = by - 9 * u;  // hp: statura (px); (wx, wy) = polso
+        const fa = Math.PI + 0.52;                                    // direzione dal polso verso il gomito
+        Persone.disegnaMano(c, wx + Math.cos(fa) * 2 * u, wy + Math.sin(fa) * 2 * u, 0.12, hp);
+        c.save(); c.translate(wx, wy); c.rotate(fa);
+        c.fillStyle = Disegni.colori().stoffa; c.fillRect(0, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
+        text(c, 'mano', wx - 10, wy + 14 * u, { align: 'right', color: C.muted, font: UIF });
       }
       c.globalAlpha = 1;
       const mid = by + bh / 2;
