@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applicazioni dei principi della dinamica</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulle applicazioni dei principi della dinamica: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, corpi legati da funi e tensione, carrucola e macchina di Atwood. Simulazioni: oggetti che scivolano da un'asse che si inclina, un diagramma da costruire, una cassa tirata e spinta, un piano inclinato con attrito, blocchi e carrelli legati, una massa appesa a una carrucola. Chiude con esercizi svolti, riepilogo e quiz.">
+<link rel="stylesheet" href="css/stile.css?v=5">
+<script src="js/tema.js?v=5"></script>
+<style>
+/* Stile proprio di questa pagina: i pulsanti a scelta multipla della simulazione «Costruisci il diagramma».
+   aria-pressed="true" = forza scelta; .ok = scelta giusta, .no = scelta sbagliata (stessi colori del quiz). */
+.scelte{display:flex;flex-wrap:wrap;gap:8px}
+.scelte button{font-weight:500;padding:10px 14px;line-height:1.3;height:auto;text-align:left}
+.scelte button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.scelte button.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--bg));text-decoration:line-through}
+.formula{text-align:center;font-size:21px;margin:1em 0}
+table.coeff{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
+table.coeff th,table.coeff td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.coeff td+td,table.coeff th+th{text-align:right}
+/* pulsanti a scelta esclusiva dentro la fascia blu iniziale: testo chiaro, e la scelta attiva in bianco */
+.hero .seg{border-color:rgba(255,255,255,.4)}
+.hero .seg button{color:var(--bandink)}
+.hero .seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="index.html">Tutti i capitoli</a>
+  <button class="tema" id="b-tema" type="button">
+    <!-- icone: la luna si vede di giorno, il sole di notte (vedi .tema in stile.css) -->
+    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: oggetti su un'asse che si inclina -->
+<header class="hero band">
+  <div class="in">
+    <h1>Applicazioni dei principi della dinamica</h1>
+    <p class="lede">Conosciamo già le tre leggi di Newton. Adesso le mettiamo al lavoro su casi concreti: una cassa da trascinare, uno scivolo, due carrelli legati da una fune, un peso appeso a una carrucola. Cominciamo da un esperimento che puoi rifare sul tuo banco.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-asse" style="--h:clamp(240px,36vh,340px)" data-label="Un oggetto appoggiato su un'asse di legno che si può inclinare: a un certo angolo comincia a scivolare"></div>
+      <div class="ctl">
+        <label class="rng"><span>Inclinazione dell'asse <output for="r-asse"></output></span><input type="range" id="r-asse" min="0" max="45" step="0.5" value="10"></label>
+        <div class="seg" role="group" aria-label="Oggetto sull'asse">
+          <button data-ogg="0" aria-pressed="true">Moneta</button>
+          <button data-ogg="1" aria-pressed="false">Gomma</button>
+          <button data-ogg="2" aria-pressed="false">Cubetto di ghiaccio</button>
+        </div>
+        <button id="b-asse">Rimetti in cima</button>
+      </div>
+      <p class="ro" id="ro-asse"></p>
+      <figcaption>Alza piano piano l'asse con il cursore e guarda quando l'oggetto parte. Poi prova a riabbassarla di qualche grado mentre scivola: si ferma? Ripeti con gli altri oggetti.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#metodo">Corpo libero</a>
+    <a href="#componenti">Componenti e normale</a>
+    <a href="#attrito">Attrito</a>
+    <a href="#piano">Piano inclinato</a>
+    <a href="#contatto">Corpi a contatto</a>
+    <a href="#funi">Funi e tensione</a>
+    <a href="#carrucola">Carrucola</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<main>
+<div class="prose">
+  <p>Ogni oggetto ha il suo angolo: finché l'asse è poco inclinata resta fermo, come incollato; poi, superato un angolo preciso, parte di colpo. E c'è di più: una volta partito, puoi riabbassare un po' l'asse e l'oggetto continua a scivolare. Perché proprio quell'angolo? E perché per fermarlo non basta tornare indietro di poco? Alla fine della sezione sul piano inclinato sapremo rispondere con precisione, numeri alla mano.</p>
+  <p>Per arrivarci useremo soltanto i tre principi della dinamica, che ripassiamo in breve.</p>
+</div>
+
+<div class="law">
+  <b class="t">I tre principi in tre righe</b>
+  <p><b>1.</b> Se la forza risultante su un corpo è nulla, la sua velocità non cambia. <b>2.</b> Se non è nulla, il corpo accelera: <span class="vec">F</span> = <var>m</var> <span class="vec">a</span>. <b>3.</b> Le forze nascono in coppia: se A spinge B, B spinge A con una forza uguale e opposta.</p>
+</div>
+
+<div class="prose">
+  <p>Se qualcosa non ti torna, li trovi spiegati passo per passo nel capitolo <a href="dinamica.html">I principi della dinamica</a>. In tutta la pagina i colori sono quelli di sempre, e useremo <var>g</var> = 9,8 m/s².</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza</span>
+    <span class="cv"><i></i> velocità</span>
+    <span class="ca"><i></i> accelerazione</span>
+  </div>
+
+  <h2 id="metodo">Il diagramma di corpo libero</h2>
+  <p>I problemi di dinamica sembrano tutti diversi, ma si risolvono quasi sempre con lo stesso metodo, in quattro passi.</p>
+  <ol>
+    <li><b>Isola il corpo.</b> Scegli il corpo di cui vuoi studiare il moto e immagina di ritagliarlo dalla scena.</li>
+    <li><b>Elenca le forze che agiscono su di lui.</b> Solo quelle che altri corpi esercitano <em>su</em> di lui, non quelle che lui esercita sugli altri. Ogni forza deve avere un «autore»: la Terra, il pavimento, una fune, una mano.</li>
+    <li><b>Scegli gli assi.</b> Di solito conviene un asse nella direzione del moto e uno perpendicolare.</li>
+    <li><b>Applica il secondo principio lungo ciascun asse.</b> Somma le forze lungo <var>x</var> e uguagliale a <var>m a<sub>x</sub></var>; poi fai lo stesso lungo <var>y</var>.</li>
+  </ol>
+  <p>Il disegno del corpo isolato, con tutte e sole le forze che agiscono su di lui, si chiama <b>diagramma di corpo libero</b>. È il passo in cui si sbaglia più spesso, quindi proviamo subito. Una persona trascina una cassa sul pavimento con una fune. Quali forze agiscono sulla cassa? Attivale dalla lista: alcune sono trappole.</p>
+</div>
+
+<!-- S2: costruire il diagramma di corpo libero -->
+<figure class="exp">
+  <div class="fig" id="fig-dcl" style="--h:360px" data-label="Una cassa trascinata con una fune su un pavimento ruvido e, accanto, il suo diagramma di corpo libero"></div>
+  <div class="ctl">
+    <div class="scelte" id="scelte-dcl" role="group" aria-label="Forze da mettere nel diagramma">
+      <button data-f="P" aria-pressed="false">Peso: la Terra attira la cassa</button>
+      <button data-f="N" aria-pressed="false">Normale: il pavimento spinge la cassa verso l'alto</button>
+      <button data-f="T" aria-pressed="false">Tensione: la fune tira la cassa</button>
+      <button data-f="A" aria-pressed="false">Attrito: il pavimento frena la cassa</button>
+      <button data-f="moto" aria-pressed="false">La «forza del moto» che porta avanti la cassa</button>
+      <button data-f="fune" aria-pressed="false">La cassa tira la fune</button>
+      <button data-f="pav" aria-pressed="false">La cassa preme sul pavimento</button>
+    </div>
+    <button id="b-dcl">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-dcl" aria-live="polite"></p>
+  <figcaption>A sinistra la scena, a destra il diagramma di corpo libero, in cui la cassa è ridotta a un punto. La cassa ha massa 10 kg e scivola verso destra; la fune tira con 40 N, inclinata di 30° sull'orizzontale.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Le forze giuste sono quattro: peso, normale, tensione e attrito. Le altre tre sono gli errori tipici, e conviene riconoscerli.</p>
+  <ul>
+    <li><b>La «forza del moto» non esiste.</b> Un corpo che si muove non ha bisogno di una forza che lo porti avanti: lo dice il primo principio. Se non riesci a indicare chi la esercita, quella forza non c'è.</li>
+    <li><b>Le forze esercitate <em>dalla</em> cassa non vanno nel suo diagramma.</b> La cassa tira la fune e preme sul pavimento, ma quelle forze agiscono sulla fune e sul pavimento. Sono le reazioni, per il terzo principio, della tensione e della normale.</li>
+    <li><b>Azione e reazione non stanno mai nello stesso diagramma</b>, proprio perché agiscono su corpi diversi.</li>
+  </ul>
+
+  <h2 id="componenti">Scomporre una forza, e la forza normale</h2>
+  <p>Nel diagramma della cassa tre forze sono verticali o orizzontali, ma la tensione è obliqua. Per applicare il secondo principio lungo gli assi conviene sostituirla con due forze, una orizzontale e una verticale, che insieme hanno lo stesso effetto: sono le sue <b>componenti</b>. La freccia obliqua è la diagonale del rettangolo che ha per lati le due componenti.</p>
+  <p>Per calcolarle serve un po' di trigonometria. In un triangolo rettangolo, preso uno degli angoli acuti α, si definiscono tre rapporti tra i lati:</p>
+  <p class="formula">sin α = <span style="white-space:nowrap">cateto opposto / ipotenusa</span>, &nbsp; cos α = <span style="white-space:nowrap">cateto adiacente / ipotenusa</span>, &nbsp; tan α = <span style="white-space:nowrap">opposto / adiacente</span></p>
+  <p>Questi rapporti dipendono solo dall'angolo, non dalla grandezza del triangolo, e la calcolatrice li conosce: per esempio sin 30° = 0,5 e cos 30° ≈ 0,87. Per una forza <var>F</var> inclinata di un angolo α sull'orizzontale, la forza è l'ipotenusa e le componenti sono i cateti:</p>
+  <p class="formula"><var>F<sub>x</sub></var> = <var>F</var> cos α, &nbsp; <var>F<sub>y</sub></var> = <var>F</var> sin α</p>
+  <p>Proviamo con la cassa, questa volta ferma su un pavimento così liscio che possiamo ignorare l'attrito. Trascina la punta della freccia rossa, oppure usa i cursori, e guarda che cosa succede alla forza normale.</p>
+</div>
+
+<!-- S3: fune obliqua, componenti e normale -->
+<figure class="exp">
+  <div class="fig drag" id="fig-fune" style="--h:440px" data-label="Una cassa tirata da una fune obliqua: la forza della fune, le sue componenti e la forza normale; l'estremità della fune si può trascinare"></div>
+  <div class="ctl">
+    <label class="rng"><span>Forza della fune <output for="r-fF"></output></span><input type="range" id="r-fF" min="0" max="120" step="1" value="50"></label>
+    <label class="rng"><span>Angolo della fune <output for="r-fA"></output></span><input type="range" id="r-fA" min="0" max="90" step="1" value="30"></label>
+  </div>
+  <p class="ro" id="ro-fune"></p>
+  <figcaption>La cassa ha massa 10 kg, quindi pesa 98 N. Le frecce tratteggiate sono le componenti della forza della fune. Il pavimento è liscio: la componente orizzontale fa accelerare la cassa, ma qui guardiamo solo l'equilibrio in verticale.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>In verticale la cassa non si muove, quindi lungo <var>y</var> la forza risultante è zero: la normale, la componente verticale della fune e il peso si bilanciano.</p>
+  <p class="formula"><var>N</var> + <var>F</var> sin α − <var>P</var> = 0 &nbsp;⟹&nbsp; <var>N</var> = <var>P</var> − <var>F</var> sin α</p>
+  <p>Ecco la lezione importante: <b>la forza normale non è sempre uguale al peso</b>. Il pavimento non «sa» quanto pesa la cassa; spinge esattamente quanto serve perché la cassa non sprofondi. Se la fune alleggerisce la cassa tirandola un po' verso l'alto, il pavimento spinge di meno. Se invece qualcuno preme la cassa dall'alto, spinge di più. E quando la componente verticale della fune supera il peso, la normale arriva a zero e la cassa si stacca dal pavimento.</p>
+
+  <h2 id="attrito">Attrito statico e attrito dinamico</h2>
+  <p>Nel capitolo sui principi abbiamo incontrato l'attrito di un corpo che scivola: una forza opposta al moto che lo rallenta. Ma c'è un attrito anche quando il corpo è fermo. Prova a spingere un armadio pesante: spingi piano e non si muove. Eppure gli stai applicando una forza! Per il primo principio, se resta fermo, qualcos'altro deve bilanciare la tua spinta: è il pavimento, con una forza d'attrito uguale e opposta. Vediamo come si comporta.</p>
+</div>
+
+<!-- S4: spingere una cassa, attrito statico e dinamico -->
+<figure class="exp">
+  <div class="fig" id="fig-spinta" style="--h:440px" data-label="Una cassa spinta con forza crescente e il grafico della forza d'attrito in funzione della spinta"></div>
+  <div class="ctl">
+    <label class="rng"><span>Spinta <output for="r-sp"></output></span><input type="range" id="r-sp" min="0" max="80" step="0.5" value="0"></label>
+    <button class="go" id="b-sp-auto">Aumenta piano piano</button>
+    <button id="b-sp-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-spinta"></p>
+  <figcaption>Cassa di 10 kg su un pavimento di legno, con coefficiente d'attrito statico 0,50 e dinamico 0,35. In basso, ogni punto del grafico registra la spinta e la forza d'attrito in quell'istante. Le linee tratteggiate indicano l'attrito statico massimo (49 N) e l'attrito dinamico (34 N).</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Il grafico racconta tutta la storia. Finché la cassa è ferma, l'attrito si adatta: cresce insieme alla spinta e la bilancia esattamente, in ogni istante. Questa è la forza di <b>attrito statico</b>. Però non può crescere all'infinito: c'è un valore massimo, e quando la spinta lo supera la cassa parte. Da quel momento agisce l'<b>attrito dinamico</b>, che ha un valore fisso, più basso del massimo statico. Ecco perché un mobile pesante «parte di scatto»: appena si stacca, il freno diminuisce di colpo. Ed ecco perché, una volta in moto, puoi spingere un po' meno e continuare a muoverlo.</p>
+  <p>Entrambe le forze d'attrito sono proporzionali alla forza normale, cioè a quanto le due superfici sono premute l'una contro l'altra. Il fattore di proporzionalità è un numero puro che dipende dalle due superfici, il <b>coefficiente d'attrito</b>: μ<sub>s</sub> per l'attrito statico, μ<sub>d</sub> per quello dinamico.</p>
+</div>
+
+<div class="law">
+  <b class="t">Le leggi dell'attrito radente</b>
+  <p><b>Statico</b>, quando le superfici non scivolano: l'attrito si oppone al moto che ci sarebbe senza di lui, e vale quanto serve per impedirlo, fino a un massimo.</p>
+  <p class="eq"><var>F</var><sub>s</sub> ≤ μ<sub>s</sub> <var>N</var></p>
+  <p style="margin-top:14px"><b>Dinamico</b>, quando le superfici scivolano: l'attrito è opposto alla velocità e ha un valore fisso.</p>
+  <p class="eq"><var>F</var><sub>d</sub> = μ<sub>d</sub> <var>N</var></p>
+</div>
+
+<div class="prose">
+  <p>Di solito μ<sub>d</sub> è più piccolo di μ<sub>s</sub>. Ecco qualche valore indicativo: quelli veri dipendono molto da quanto le superfici sono pulite, lisce o umide.</p>
+  <table class="coeff">
+    <thead><tr><th>Superfici a contatto</th><th>μ<sub>s</sub></th><th>μ<sub>d</sub></th></tr></thead>
+    <tbody>
+      <tr><td>gomma su asfalto asciutto</td><td>0,9</td><td>0,7</td></tr>
+      <tr><td>gomma su asfalto bagnato</td><td>0,5</td><td>0,4</td></tr>
+      <tr><td>acciaio su acciaio, asciutti</td><td>0,7</td><td>0,5</td></tr>
+      <tr><td>legno su legno</td><td>0,4</td><td>0,3</td></tr>
+      <tr><td>ghiaccio su ghiaccio</td><td>0,1</td><td>0,03</td></tr>
+      <tr><td>teflon su teflon</td><td>0,04</td><td>0,04</td></tr>
+    </tbody>
+  </table>
+  <p>Due osservazioni che sorprendono. La prima: con buona approssimazione l'attrito <em>non dipende dall'area</em> di contatto. Un mattone scivola allo stesso modo appoggiato sulla faccia larga o su quella stretta: sulla faccia stretta la superficie è minore, ma è premuta di più. La seconda: l'attrito non è solo un fastidio. Senza attrito statico tra scarpe e pavimento non potremmo camminare, e un'auto non potrebbe né partire né frenare né curvare.</p>
+
+  <h2 id="piano">Il piano inclinato</h2>
+  <p>Torniamo all'asse inclinata dell'inizio. Su un corpo appoggiato a un piano inclinato il peso è sempre verticale, ma il moto può avvenire solo lungo il piano. Conviene quindi scegliere gli assi in modo diverso dal solito: uno parallelo al piano, uno perpendicolare. Allora la normale e l'attrito stanno già sugli assi, e l'unica forza da scomporre è il peso.</p>
+  <p>Le sue due componenti hanno un significato chiaro: la <b>componente parallela</b> <var>P</var><sub>∥</sub> tira il corpo giù lungo il piano; la <b>componente perpendicolare</b> <var>P</var><sub>⊥</sub> lo preme contro il piano. Trascina il vertice del piano per cambiarne l'inclinazione.</p>
+</div>
+
+<!-- S5: componenti del peso sul piano inclinato -->
+<figure class="exp">
+  <div class="fig drag" id="fig-scomponi" style="--h:460px" data-label="Il peso di un blocco su un piano inclinato e le sue componenti parallela e perpendicolare al piano; il vertice del piano si può trascinare"></div>
+  <div class="ctl">
+    <label class="rng"><span>Inclinazione α <output for="r-sc"></output></span><input type="range" id="r-sc" min="5" max="70" step="1" value="30"></label>
+    <label class="chk"><input type="checkbox" id="c-sc-tri" checked> Mostra i triangoli simili</label>
+  </div>
+  <p class="ro" id="ro-scomponi"></p>
+  <figcaption>Blocco di 2 kg, quindi peso 19,6 N. Il piano è lungo <var>l</var> e alto <var>h</var>. Il triangolo delle forze ha gli stessi angoli del triangolo del piano.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Il triangolo formato dal peso e dalle sue componenti ha gli stessi angoli del piano inclinato: i due triangoli sono simili. In particolare l'angolo tra il peso e la componente perpendicolare è proprio α. Per questo il peso, che è l'ipotenusa, si scompone così:</p>
+  <p class="formula"><var>P</var><sub>∥</sub> = <var>P</var> sin α = <var>P</var> · <var>h</var> / <var>l</var>, &nbsp; <var>P</var><sub>⊥</sub> = <var>P</var> cos α</p>
+  <p>La seconda forma, con altezza e lunghezza del piano, non richiede la trigonometria: un piano alto 1 m e lungo 4 m riduce la spinta lungo il piano a un quarto del peso. Con α = 0 la componente parallela sparisce; con α = 90° il piano è una parete verticale e tutto il peso diventa parallelo, cioè il corpo cade.</p>
+  <p>Se non c'è attrito, l'unica forza lungo il piano è <var>P</var><sub>∥</sub>, quindi <var>m a</var> = <var>m g</var> sin α:</p>
+  <p class="formula"><var>a</var> = <var>g</var> sin α = <var>g</var> · <var>h</var> / <var>l</var></p>
+  <p>Il piano inclinato «diluisce» la gravità. È per questo che Galileo lo usò per studiare la caduta dei corpi: con un piano poco inclinato il moto diventa abbastanza lento da poterlo misurare con gli strumenti dell'epoca.</p>
+  <p>Aggiungiamo l'attrito. Sul piano la forza normale bilancia la componente perpendicolare del peso, quindi <var>N</var> = <var>P</var> cos α, e da qui si ricavano gli attriti. Nel laboratorio qui sotto puoi cambiare l'inclinazione e i due coefficienti, lasciar andare il blocco dalla cima oppure lanciarlo verso l'alto dal fondo.</p>
+</div>
+
+<!-- S6: laboratorio del piano inclinato con attrito -->
+<figure class="exp">
+  <div class="fig" id="fig-piano" style="--h:440px" data-label="Un blocco su un piano inclinato con attrito, con le forze, la velocità e l'accelerazione"></div>
+  <div class="ctl">
+    <label class="rng"><span>Inclinazione α <output for="r-pa"></output></span><input type="range" id="r-pa" min="0" max="45" step="0.5" value="20"></label>
+    <label class="rng"><span><span>Attrito statico μ<sub>s</sub></span> <output for="r-pms"></output></span><input type="range" id="r-pms" min="0" max="1" step="0.01" value="0.50"></label>
+    <label class="rng"><span><span>Attrito dinamico μ<sub>d</sub></span> <output for="r-pmd"></output></span><input type="range" id="r-pmd" min="0" max="1" step="0.01" value="0.30"></label>
+  </div>
+  <div class="ctl" style="margin-top:4px">
+    <button class="go" id="b-pi-giu">Lascia andare dalla cima</button>
+    <button id="b-pi-su">Lancia verso l'alto</button>
+    <label class="chk"><input type="checkbox" id="c-pi-comp" checked> Mostra le componenti del peso</label>
+  </div>
+  <p class="ro" id="ro-piano"></p>
+  <figcaption>Blocco di 1 kg su un piano lungo 3 m. Il lancio verso l'alto parte dal fondo a 4 m/s. μ<sub>d</sub> non può superare μ<sub>s</sub>: se provi, il cursore di μ<sub>s</sub> lo segue.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Il blocco fermo resta fermo finché l'attrito statico riesce a bilanciare la componente parallela del peso, cioè finché <var>m g</var> sin α ≤ μ<sub>s</sub> <var>m g</var> cos α. Dividendo per <var>m g</var> cos α:</p>
+  <p class="formula">il blocco resta fermo finché tan α ≤ μ<sub>s</sub></p>
+  <p>La massa si semplifica: l'angolo a cui un corpo comincia a scivolare non dipende da quanto pesa, ma solo dalle superfici. L'angolo per cui tan α = μ<sub>s</sub> si chiama <b>angolo limite</b>, e misurarlo è il modo più semplice per ricavare μ<sub>s</sub>: basta inclinare piano piano un'asse, come all'inizio della pagina.</p>
+  <p>Quando scivola, cambia anche il verso dell'attrito, che è sempre opposto alla velocità:</p>
+  <ul>
+    <li>in <b>discesa</b> l'attrito punta verso l'alto e frena la discesa: <var>a</var> = <var>g</var> (sin α − μ<sub>d</sub> cos α), verso il basso;</li>
+    <li>in <b>salita</b> l'attrito punta verso il basso, come la componente del peso, e i due effetti si sommano: <var>a</var> = <var>g</var> (sin α + μ<sub>d</sub> cos α), verso il basso.</li>
+  </ul>
+  <p>Per questo un blocco lanciato verso l'alto rallenta in fretta, e poi riscende (se riscende) molto più piano. Se tan α sta tra μ<sub>d</sub> e μ<sub>s</sub>, una volta fermo in cima resta lì.</p>
+  <p>Adesso possiamo rispondere alle domande dell'inizio. La moneta resta ferma finché tan α ≤ μ<sub>s</sub>, e parte appena l'angolo supera l'angolo limite: ogni oggetto ha il suo, perché ha il suo μ<sub>s</sub>. Una volta in moto, però, conta μ<sub>d</sub>, che è più piccolo. Se riabbassi l'asse a un angolo con tan α compreso tra μ<sub>d</sub> e μ<sub>s</sub>, la componente del peso batte ancora l'attrito dinamico e la moneta continua ad accelerare. Per fermarla devi scendere sotto l'angolo per cui tan α = μ<sub>d</sub>.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 1. Una cassa di 20 kg è appoggiata su una rampa di carico inclinata di 25°. I coefficienti d'attrito tra cassa e rampa sono μ<sub>s</sub> = 0,45 e μ<sub>d</sub> = 0,30. La cassa resta ferma? Se scivola, con che accelerazione? Quale forza minima, parallela alla rampa, serve per tenerla ferma?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Si confronta tan 25° ≈ 0,47 con μ<sub>s</sub> = 0,45: la tangente è più grande, quindi l'angolo supera, anche se di poco, l'angolo limite. La cassa scivola.</p>
+      <p>In discesa <var>a</var> = <var>g</var> (sin α − μ<sub>d</sub> cos α) = 9,8 m/s² · (0,423 − 0,30 · 0,906) ≈ 9,8 m/s² · 0,151 ≈ 1,5 m/s².</p>
+      <p>Per tenerla ferma basta aiutare l'attrito statico, che al massimo vale μ<sub>s</sub> <var>m g</var> cos α = 0,45 · 20 kg · 9,8 m/s² · 0,906 ≈ 79,9 N. La componente parallela del peso vale <var>m g</var> sin α = 20 kg · 9,8 m/s² · 0,423 ≈ 82,8 N. Manca la differenza: circa 3 N, quanto il peso di tre etti di pane. Basta un dito, purché la cassa non sia ancora partita: una volta in moto l'attrito scende a 0,30 · 177,6 N ≈ 53 N, e per fermarla servirebbe molto di più.</p>
+    </details>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="contatto">Corpi a contatto</h2>
+  <p>Finora abbiamo studiato un corpo alla volta. Spesso però i corpi sono due o più, e si toccano o sono legati. Pensa a due scatoloni affiancati sul pavimento, spinti da una mano che preme solo sul primo. Il metodo resta lo stesso, con una libertà in più: possiamo scegliere quale corpo isolare. Se isoliamo il <em>sistema</em> formato dai due scatoloni, le forze che si scambiano tra loro sono interne: per il terzo principio sono uguali e opposte e, nella somma, si cancellano. Resta solo la spinta esterna, quindi</p>
+  <p class="formula"><var>a</var> = <var>F</var> / (<var>m</var><sub>A</sub> + <var>m</var><sub>B</sub>)</p>
+  <p>Per trovare la forza di contatto, invece, bisogna isolare uno scatolone. Su quello davanti agisce soltanto la spinta di quello dietro, che deve dargli tutta la sua accelerazione: <var>F</var><sub>contatto</sub> = <var>m</var><sub>davanti</sub> · <var>a</var>. Prova a scambiare l'ordine dei due blocchi.</p>
+</div>
+
+<!-- S7: due blocchi spinti -->
+<figure class="exp">
+  <div class="fig" id="fig-contatto" style="--h:380px" data-label="Due blocchi a contatto spinti da una forza su un pavimento liscio, con i diagrammi di corpo libero dei due blocchi"></div>
+  <div class="ctl">
+    <label class="rng"><span>Spinta <output for="r-ctF"></output></span><input type="range" id="r-ctF" min="0" max="30" step="0.5" value="12"></label>
+    <label class="rng"><span>Massa del blocco A <output for="r-ctA"></output></span><input type="range" id="r-ctA" min="1" max="10" step="0.5" value="1"></label>
+    <label class="rng"><span>Massa del blocco B <output for="r-ctB"></output></span><input type="range" id="r-ctB" min="1" max="10" step="0.5" value="5"></label>
+    <button id="b-ct-scambia">Scambia i blocchi</button>
+  </div>
+  <p class="ro" id="ro-contatto"></p>
+  <figcaption>Pavimento liscio, senza attrito; il pavimento scorre sotto i blocchi per mostrare che accelerano. Sotto la scena, i diagrammi di corpo libero dei due blocchi (solo le forze orizzontali: peso e normale si bilanciano).</figcaption>
+</figure>
+
+<div class="prose">
+  <p>L'accelerazione non cambia scambiando i blocchi: dipende solo dalla massa totale. La forza di contatto invece sì. Se davanti c'è il blocco leggero, gli basta una piccola spinta; se davanti c'è quello pesante, la forza di contatto si avvicina alla spinta della mano. In ogni caso le due frecce della forza di contatto sono uguali e opposte, come vuole il terzo principio, e agiscono su blocchi diversi.</p>
+
+  <h2 id="funi">Corpi legati da funi: la tensione</h2>
+  <p>Una fune tesa tira i corpi a cui è legata. La forza con cui tira si chiama <b>tensione</b>. Nei problemi si usa quasi sempre una <b>fune ideale</b>: inestensibile, così i corpi legati si muovono insieme con la stessa accelerazione, e di massa trascurabile, così la tensione è la stessa in tutti i punti e la fune tira con la stessa forza i due corpi alle sue estremità. Una fune può solo tirare, mai spingere: se si allenta, la tensione è zero.</p>
+  <p>Ecco un trenino di tre carrelli legati da due funi. La forza tira il primo carrello; gli altri vengono trascinati dalle funi.</p>
+</div>
+
+<!-- S8: trenino di carrelli -->
+<figure class="exp">
+  <div class="fig" id="fig-treno" style="--h:300px" data-label="Tre carrelli legati da funi, tirati per il primo: le tensioni delle funi"></div>
+  <div class="ctl">
+    <label class="rng"><span>Forza sul primo carrello <output for="r-trF"></output></span><input type="range" id="r-trF" min="0" max="30" step="0.5" value="18"></label>
+    <label class="rng"><span>Massa di ogni carrello <output for="r-trm"></output></span><input type="range" id="r-trm" min="1" max="5" step="0.5" value="2"></label>
+    <label class="chk"><input type="checkbox" id="c-tr-div"> Ultimo carrello carico (massa tripla)</label>
+  </div>
+  <p class="ro" id="ro-treno"></p>
+  <figcaption>Binario senza attrito, funi ideali. Per ogni fune sono disegnate le due forze con cui tira i carrelli alle sue estremità: in avanti quello dietro, all'indietro quello davanti.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Le tensioni crescono andando verso la testa del treno. Il motivo si vede isolando i pezzi giusti. La fune tra il secondo e il terzo carrello deve accelerare solo il terzo: <var>T</var><sub>2</sub> = <var>m</var><sub>3</sub> <var>a</var>. Quella tra il primo e il secondo deve accelerare il secondo <em>e</em> il terzo: <var>T</var><sub>1</sub> = (<var>m</var><sub>2</sub> + <var>m</var><sub>3</sub>) <var>a</var>. Ogni fune tira tutto quello che c'è dietro di lei. È lo stesso motivo per cui, in un treno vero, il gancio più sollecitato è quello subito dietro la locomotiva.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 2. Due blocchi, di 3 kg e 5 kg, sono legati da una fune e appoggiati su un pavimento orizzontale. Una forza di 24 N tira il blocco di 3 kg. Calcola accelerazione e tensione della fune se il pavimento è liscio. Ripeti il calcolo se tra blocchi e pavimento c'è un attrito dinamico con μ<sub>d</sub> = 0,20.</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p><b>Pavimento liscio.</b> Il sistema dei due blocchi ha massa 8 kg e l'unica forza esterna orizzontale è quella di 24 N: <var>a</var> = 24 N / 8 kg = 3,0 m/s². Isolando il blocco di 5 kg, l'unica forza orizzontale è la tensione: <var>T</var> = 5 kg · 3,0 m/s² = 15 N.</p>
+      <p><b>Con attrito.</b> L'attrito totale è μ<sub>d</sub> (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>) <var>g</var> = 0,20 · 8 kg · 9,8 m/s² ≈ 15,7 N, quindi <var>a</var> = (24 − 15,7) N / 8 kg ≈ 1,04 m/s². Sul blocco di 5 kg agiscono la tensione in avanti e l'attrito all'indietro, 0,20 · 5 kg · 9,8 m/s² = 9,8 N: <var>T</var> = 9,8 N + 5 kg · 1,04 m/s² ≈ 15 N.</p>
+      <p>La tensione è la stessa di prima! Non è un caso: con lo stesso μ<sub>d</sub> per i due blocchi, la forza si divide tra loro sempre in proporzione alle masse, <var>T</var> = <var>F</var> · 5/8, con o senza attrito.</p>
+    </details>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="carrucola">La carrucola e la macchina di Atwood</h2>
+  <p>Una fune può anche cambiare direzione passando su una <b>carrucola</b>, una ruota che gira libera attorno al suo asse. Se la carrucola è ideale, cioè leggera e senza attriti, la tensione è la stessa ai due lati: la carrucola cambia la direzione della forza, non la sua intensità.</p>
+  <p>Ecco un caso classico: un blocco su un tavolo, legato con una fune che passa su una carrucola sul bordo e regge una massa appesa. La massa appesa tira giù, la fune trasmette la trazione al blocco. Ma chi vince? Con il tavolo ruvido, cerca la massa appesa più piccola che riesce a far partire il blocco.</p>
+</div>
+
+<!-- S9: blocco sul tavolo e massa appesa -->
+<figure class="exp">
+  <div class="fig" id="fig-tavolo" style="--h:440px" data-label="Un blocco su un tavolo legato con una fune che passa su una carrucola a una massa appesa"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa del blocco sul tavolo <output for="r-tvA"></output></span><input type="range" id="r-tvA" min="0.5" max="5" step="0.1" value="2"></label>
+    <label class="rng"><span>Massa appesa <output for="r-tvB"></output></span><input type="range" id="r-tvB" min="0.1" max="3" step="0.05" value="0.5"></label>
+    <div class="seg" role="group" aria-label="Superficie del tavolo">
+      <button data-tv="0" aria-pressed="false">Tavolo liscio</button>
+      <button data-tv="1" aria-pressed="true">Tavolo ruvido</button>
+    </div>
+    <button class="go" id="b-tv">Lascia andare</button>
+  </div>
+  <p class="ro" id="ro-tavolo"></p>
+  <figcaption>Sul tavolo ruvido μ<sub>s</sub> = 0,40 e μ<sub>d</sub> = 0,30. Fune e carrucola sono ideali. Le frecce rosse sono le forze lungo la fune: tensione, attrito e peso della massa appesa.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Sul tavolo ruvido il blocco parte solo se il peso della massa appesa supera l'attrito statico massimo: <var>m</var><sub>2</sub> <var>g</var> &gt; μ<sub>s</sub> <var>m</var><sub>1</sub> <var>g</var>, cioè <var>m</var><sub>2</sub> &gt; μ<sub>s</sub> <var>m</var><sub>1</sub>. Con un blocco di 2 kg servono più di 0,8 kg.</p>
+  <p>E quando il sistema si muove, quanto vale la tensione? Viene spontaneo pensare che sia uguale al peso della massa appesa, ma non può essere: se lo fosse, sulla massa appesa le forze si bilancerebbero e non accelererebbe. Mentre scende, la tensione è <em>minore</em> del suo peso. Solo quando tutto è fermo le due forze sono uguali.</p>
+  <p>Mettiamo ora due masse appese ai due lati della stessa carrucola. Questo dispositivo fu inventato nel 1784 dall'inglese George Atwood proprio per misurare l'accelerazione di gravità. Applicando il secondo principio al sistema, la forza che lo mette in moto è la differenza dei due pesi, mentre la massa da accelerare è la somma delle due masse:</p>
+  <p class="formula"><var>a</var> = <var>g</var> · (<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
+  <p>L'idea di Atwood è proprio questa: con due masse quasi uguali l'accelerazione diventa piccola a piacere, e il moto, lento, si misura facilmente con un righello e un orologio. Dall'accelerazione misurata si risale a <var>g</var>. Prova tu: scegli le masse, lascia andare e leggi in quanto tempo la massa più pesante scende di 1 m.</p>
+</div>
+
+<!-- S10: macchina di Atwood -->
+<figure class="exp">
+  <div class="fig" id="fig-atwood" style="--h:460px" data-label="Macchina di Atwood: due masse appese ai lati di una carrucola, con cronometro e righello"></div>
+  <div class="ctl">
+    <label class="rng"><span><span>Massa di sinistra <var>m</var><sub>1</sub></span> <output for="r-at1"></output></span><input type="range" id="r-at1" min="0.5" max="3" step="0.05" value="1"></label>
+    <label class="rng"><span><span>Massa di destra <var>m</var><sub>2</sub></span> <output for="r-at2"></output></span><input type="range" id="r-at2" min="0.5" max="3" step="0.05" value="1.2"></label>
+    <button class="go" id="b-at">Lascia andare</button>
+    <button id="b-at-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-atwood"></p>
+  <figcaption>Fune e carrucola ideali. Il cronometro parte quando lasci andare e si ferma quando la massa che scende ha percorso 1,00 m (la tacca rossa sul righello). La tensione è disegnata su tutte e due le masse.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Se cronometri un tempo <var>t</var> per un percorso <var>d</var> = 1,00 m partendo da fermo, il moto è uniformemente accelerato e <var>d</var> = ½ <var>a t</var>², quindi <var>a</var> = 2<var>d</var> / <var>t</var>². Poi, rovesciando la formula di Atwood, <var>g</var> = <var>a</var> · (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>) / (<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>). Con masse molto diverse il moto è rapido e un errore di un decimo di secondo pesa molto; con masse quasi uguali il tempo è lungo e la misura più precisa. Il simulatore usa <var>g</var> = 9,8 m/s², quindi è questo il valore che dovresti ritrovare.</p>
+  <p>Anche qui la tensione sta in mezzo ai due pesi: è minore del peso della massa che scende, e maggiore del peso di quella che sale. Proprio così entrambe le masse possono accelerare, una verso il basso e una verso l'alto. Isolando una delle due masse si trova</p>
+  <p class="formula"><var>T</var> = 2 <var>g</var> <var>m</var><sub>1</sub> <var>m</var><sub>2</sub> / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 3. In una macchina di Atwood le masse sono <var>m</var><sub>1</sub> = 1,0 kg e <var>m</var><sub>2</sub> = 1,2 kg. Calcola l'accelerazione, la tensione della fune e il tempo che serve alla massa più pesante per scendere di 1,0 m partendo da ferma.</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Isoliamo le due masse e scegliamo come verso positivo, per ciascuna, quello del suo moto: verso il basso per <var>m</var><sub>2</sub>, verso l'alto per <var>m</var><sub>1</sub>. Le due equazioni sono <var>m</var><sub>2</sub> <var>g</var> − <var>T</var> = <var>m</var><sub>2</sub> <var>a</var> e <var>T</var> − <var>m</var><sub>1</sub> <var>g</var> = <var>m</var><sub>1</sub> <var>a</var>.</p>
+      <p>Sommandole la tensione si elimina: (<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>) <var>g</var> = (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>) <var>a</var>, quindi <var>a</var> = 0,2 kg · 9,8 m/s² / 2,2 kg ≈ 0,89 m/s².</p>
+      <p>Dalla seconda equazione <var>T</var> = <var>m</var><sub>1</sub> (<var>g</var> + <var>a</var>) = 1,0 kg · (9,8 + 0,89) m/s² ≈ 10,7 N: più del peso di <var>m</var><sub>1</sub> (9,8 N), meno di quello di <var>m</var><sub>2</sub> (11,8 N).</p>
+      <p>Il tempo si ricava da <var>d</var> = ½ <var>a t</var>²: <var>t</var> = √(2 · 1,0 m / 0,89 m/s²) ≈ 1,5 s. Una caduta libera di 1 m dura invece meno di mezzo secondo.</p>
+    </details>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="riepilogo">Riepilogo</h2>
+</div>
+
+<div class="sum">
+  <div>
+    <h3>Il metodo</h3>
+    <p class="eq">Σ<var>F<sub>x</sub></var> = <var>m a<sub>x</sub></var></p>
+    <p>Isola il corpo, disegna solo le forze che agiscono su di lui, scegli gli assi e applica il secondo principio lungo ciascuno.</p>
+  </div>
+  <div>
+    <h3>La forza normale</h3>
+    <p class="eq"><var>N</var> = quanto serve</p>
+    <p>È la spinta di una superficie, perpendicolare a essa. Non è sempre uguale al peso: dipende dalle altre forze.</p>
+  </div>
+  <div>
+    <h3>L'attrito</h3>
+    <p class="eq"><var>F</var><sub>s</sub> ≤ μ<sub>s</sub><var>N</var>, &nbsp;<var>F</var><sub>d</sub> = μ<sub>d</sub><var>N</var></p>
+    <p>Lo statico si adatta fino a un massimo; il dinamico ha un valore fisso, di solito più basso, ed è opposto alla velocità.</p>
+  </div>
+  <div>
+    <h3>Il piano inclinato</h3>
+    <p class="eq"><var>P</var><sub>∥</sub> = <var>P</var> sin α, &nbsp;<var>P</var><sub>⊥</sub> = <var>P</var> cos α</p>
+    <p>Senza attrito <var>a</var> = <var>g</var> sin α. Un corpo fermo resta fermo finché tan α ≤ μ<sub>s</sub>.</p>
+  </div>
+  <div>
+    <h3>Corpi legati</h3>
+    <p class="eq"><var>a</var> = <var>F</var><sub>est</sub> / <var>m</var><sub>tot</sub></p>
+    <p>Per l'accelerazione si guarda il sistema intero; per le forze di contatto e le tensioni si isola un corpo alla volta.</p>
+  </div>
+  <div>
+    <h3>Funi e carrucole</h3>
+    <p class="eq"><var>T</var> uguale ai due capi</p>
+    <p>Una fune ideale tira con la stessa forza alle due estremità, anche se passa su una carrucola ideale. Una fune può solo tirare.</p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p>Sette domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
+</div>
+
+<div class="quiz" id="quiz">
+  <div class="q">
+    <p class="d">1. Un pallone vola verso la porta dopo il calcio. Quali forze compaiono nel suo diagramma di corpo libero, trascurando l'aria?</p>
+    <div class="opts">
+      <button data-fb="No: il piede tocca il pallone solo durante il calcio. Dopo, nessuno lo spinge in avanti: prosegue per inerzia.">Il peso e la forza del calcio</button>
+      <button data-ok data-fb="Esatto: in volo l'unico corpo che agisce sul pallone è la Terra. Il moto in avanti continua per inerzia, senza bisogno di forze.">Solo il peso</button>
+      <button data-fb="No: una «forza del moto» non esiste, perché nessun corpo la esercita. Il pallone prosegue per inerzia.">Il peso e la forza del moto</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">2. Tiri verso l'alto, con una fune obliqua, una valigia appoggiata sul pavimento, senza riuscire a sollevarla. La forza normale del pavimento sulla valigia è…</p>
+    <div class="opts">
+      <button data-fb="No: la normale è uguale al peso solo se non ci sono altre forze verticali. Qui la fune tira anche un po' verso l'alto.">uguale al peso della valigia</button>
+      <button data-fb="No: la componente verticale della fune aiuta a reggere la valigia, quindi il pavimento deve spingere di meno, non di più.">maggiore del peso della valigia</button>
+      <button data-ok data-fb="Giusto: in verticale N + F sin α = P, quindi N = P − F sin α è minore del peso.">minore del peso della valigia</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">3. Una cassa di 10 kg è ferma sul pavimento, con μ<sub>s</sub> = 0,5. La spingi orizzontalmente con 20 N e resta ferma. Quanto vale la forza d'attrito?</p>
+    <div class="opts">
+      <button data-fb="No: 49 N è il valore massimo dell'attrito statico, ma l'attrito statico vale solo quanto serve per impedire il moto.">49 N</button>
+      <button data-ok data-fb="Esatto: la cassa è ferma, quindi la forza risultante è zero e l'attrito bilancia esattamente la spinta.">20 N</button>
+      <button data-fb="No: se l'attrito fosse zero la cassa partirebbe, perché nessuna forza bilancerebbe la spinta.">0 N, perché la cassa non si muove</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">4. Un'auto frena senza bloccare le ruote, oppure le blocca e slitta. In quale caso, in genere, si ferma in meno spazio?</p>
+    <div class="opts">
+      <button data-ok data-fb="Giusto: se le ruote rotolano, gomma e asfalto non scivolano e agisce l'attrito statico, che può arrivare più in alto di quello dinamico. È l'idea dei freni ABS.">Senza bloccare le ruote</button>
+      <button data-fb="No: con le ruote bloccate la gomma slitta e agisce l'attrito dinamico, di solito più debole di quello statico massimo.">Bloccando le ruote</button>
+      <button data-fb="No: con le ruote bloccate agisce l'attrito dinamico, senza bloccarle quello statico, che di solito può essere più intenso.">Lo spazio è lo stesso</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">5. Due blocchi identici scendono lungo lo stesso piano inclinato senza attrito; uno ha massa doppia dell'altro. Come sono le loro accelerazioni?</p>
+    <div class="opts">
+      <button data-fb="No: la componente del peso è doppia, ma anche la massa da accelerare è doppia. Gli effetti si compensano.">Quella del blocco più pesante è doppia</button>
+      <button data-ok data-fb="Esatto: a = g sin α non contiene la massa, come nella caduta libera.">Sono uguali</button>
+      <button data-fb="No: senza attrito l'accelerazione è g sin α per qualunque massa.">Quella del blocco più leggero è maggiore</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">6. In un trenino di carrelli tirato dalla testa, in quale fune la tensione è maggiore?</p>
+    <div class="opts">
+      <button data-ok data-fb="Giusto: ogni fune deve accelerare tutti i carrelli che ha dietro, e la prima ne ha dietro più di tutte.">Nella prima, subito dietro la testa</button>
+      <button data-fb="No: l'ultima fune deve accelerare un solo carrello, quindi è la meno tesa.">Nell'ultima</button>
+      <button data-fb="No: le funi ideali hanno la stessa tensione ai loro due capi, ma funi diverse trascinano carichi diversi.">È la stessa in tutte le funi</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">7. In una macchina di Atwood la massa di destra è maggiore e scende. La tensione della fune è…</p>
+    <div class="opts">
+      <button data-fb="No: se fosse uguale al peso della massa di destra, quella massa non accelererebbe verso il basso.">uguale al peso della massa di destra</button>
+      <button data-ok data-fb="Esatto: la tensione deve essere minore del peso che scende e maggiore di quello che sale, perché entrambe le masse accelerino.">compresa tra i due pesi</button>
+      <button data-fb="No: la tensione non è la somma dei due pesi; quella è, quando tutto è fermo, la forza che regge la carrucola.">uguale alla somma dei due pesi</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 3: applicazioni dei principi della dinamica</span>
+    <a href="index.html">Torna all'indice dei capitoli</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=5"></script>
+<script src="js/applicazioni.js?v=5"></script>
+</body>
+</html>

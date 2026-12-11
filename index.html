@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fisica da toccare</title>
-<meta name="claude:search" content="Sito didattico di fisica per il liceo, in italiano, con spiegazioni che alternano testo e simulazioni interattive. Questa è la pagina iniziale con l'elenco dei capitoli; il primo è dedicato ai tre principi della dinamica, il secondo ai sistemi di riferimento e alla relatività galileiana. Fascia blu scura, pagina bianca, illustrazione di un disco su ghiaccio con i vettori forza e velocità.">
+<meta name="claude:search" content="Sito didattico di fisica per il liceo, in italiano, con spiegazioni che alternano testo e simulazioni interattive. Questa è la pagina iniziale con l'elenco dei capitoli; il primo è dedicato ai tre principi della dinamica, il secondo ai sistemi di riferimento e alla relatività galileiana, il terzo alle applicazioni dei principi della dinamica (piano inclinato, attrito, funi e carrucole). Fascia blu scura, pagina bianca, illustrazione di un disco su ghiaccio con i vettori forza e velocità.">
 <link rel="stylesheet" href="css/stile.css?v=5">
 <script src="js/tema.js?v=5"></script>
 </head>
@@ -51,7 +51,7 @@
       </svg>
     </div>
     <div class="txt">
-      <p class="meta">Capitolo 1 · circa 40 minuti · 9 esperimenti interattivi</p>
+      <p class="meta">Capitolo 1</p>
       <h2>I principi della dinamica</h2>
       <p>Perché un disco sul ghiaccio non si ferma? Che cosa vuol dire <i>F</i> = <i>m a</i>? Perché un camion e un'utilitaria che si scontrano si scambiano forze uguali? Inerzia, forza e massa, azione e reazione, dal ragionamento di Galileo fino a un quiz finale.</p>
       <span class="cta">Inizia a leggere</span>
@@ -84,9 +84,38 @@
       </svg>
     </div>
     <div class="txt">
-      <p class="meta">Capitolo 2 · circa 35 minuti · 8 esperimenti interattivi</p>
+      <p class="meta">Capitolo 2</p>
       <h2>Sistemi di riferimento e relatività galileiana</h2>
       <p>Una palla lanciata dritta in alto da un vagone in moto sale in verticale o descrive una curva? Coordinate e moto relativo, le trasformazioni di Galileo, la nave senza finestre, le forze apparenti di un autobus che frena, la Terra che gira e i limiti della fisica di Galileo.</p>
+      <span class="cta">Inizia a leggere</span>
+    </div>
+  </a>
+
+  <a class="chap" href="applicazioni.html" style="margin-top:24px">
+    <div class="pic" aria-hidden="true">
+      <!-- un blocco su un piano inclinato con il peso e le sue due componenti, e una carrucola con una massa appesa -->
+      <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="q3" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+          <marker id="hF3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--F)"/></marker>
+        </defs>
+        <rect width="400" height="280" fill="url(#q3)"/>
+        <path d="M40 240H300V90z" fill="var(--obj)" fill-opacity=".12" stroke="var(--obj)" stroke-width="3" stroke-linejoin="round"/>
+        <g transform="translate(176 158) rotate(-30)"><rect x="-24" y="-20" width="48" height="40" rx="4" fill="var(--obj)"/></g>
+        <g stroke="var(--F)" stroke-linecap="round" fill="none">
+          <line x1="176" y1="158" x2="176" y2="238" stroke-width="6" marker-end="url(#hF3)"/>
+          <line x1="176" y1="158" x2="141" y2="178" stroke-width="4" stroke-dasharray="8 6" stroke-opacity=".7" marker-end="url(#hF3)"/>
+          <line x1="176" y1="158" x2="211" y2="218" stroke-width="4" stroke-dasharray="8 6" stroke-opacity=".7" marker-end="url(#hF3)"/>
+        </g>
+        <circle cx="316" cy="84" r="14" fill="var(--paper)" stroke="var(--obj)" stroke-width="4"/>
+        <path d="M230 128L302 87M330 84V170" stroke="var(--muted)" stroke-width="3" fill="none"/>
+        <rect x="316" y="170" width="28" height="28" rx="3" fill="var(--obj)"/>
+      </svg>
+    </div>
+    <div class="txt">
+      <p class="meta">Capitolo 3</p>
+      <h2>Applicazioni dei principi della dinamica</h2>
+      <p>Perché un oggetto su un'asse resta fermo e poi, a un certo angolo, parte di colpo? Diagramma di corpo libero, forza normale, attrito statico e dinamico, piano inclinato, corpi legati da funi, carrucola e macchina di Atwood.</p>
       <span class="cta">Inizia a leggere</span>
     </div>
   </a>
@@ -114,6 +143,7 @@
     <span>Fisica da toccare · testi e simulazioni originali</span>
     <a href="dinamica.html">Capitolo 1: i principi della dinamica</a>
     <a href="riferimento.html">Capitolo 2: sistemi di riferimento</a>
+    <a href="applicazioni.html">Capitolo 3: applicazioni dei principi</a>
     <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a></small>
   </div>
 </footer>

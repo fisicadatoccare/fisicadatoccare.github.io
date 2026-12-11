@@ -9,6 +9,7 @@ Il sito è online all'indirizzo https://fisicadatoccare.github.io.
 
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
+- **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 
 ## Come aprirlo sul proprio computer
 
@@ -20,12 +21,14 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `index.html`: indice dei capitoli
 - `dinamica.html`: capitolo 1, i principi della dinamica
 - `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
+- `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
 - `css/stile.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
 - `js/tema.js`: versione giorno (sfondo chiaro) e notte (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/dinamica.js`: le simulazioni del capitolo 1
 - `js/riferimento.js`: le simulazioni del capitolo 2
+- `js/applicazioni.js`: le simulazioni del capitolo 3
 
 In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni.
 
