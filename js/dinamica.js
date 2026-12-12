@@ -204,6 +204,20 @@ function seg(btns, on) {
     }
   });
   $('b-lancia').addEventListener('click', launch);
+  // Parole cliccabili nel testo sotto la figura (button.prova con data-mu): portano lo slider al valore indicato,
+  // avvisano Lab.range con un evento 'input' (così si aggiorna l'etichetta) e lanciano la cassa.
+  // Se la figura non è del tutto visibile, la pagina scorre quanto basta per mostrarla.
+  document.querySelectorAll('button.prova[data-mu]').forEach(b => b.addEventListener('click', () => {
+    const r = $('r-mu');
+    r.value = b.dataset.mu;
+    r.dispatchEvent(new Event('input'));
+    launch();
+    const fig = $('fig-attrito'), box = fig.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) {
+      const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      fig.scrollIntoView({ block: 'nearest', behavior: calma ? 'auto' : 'smooth' });
+    }
+  }));
 }
 
 /* ---------- 4. I due piani inclinati di Galileo ----------
