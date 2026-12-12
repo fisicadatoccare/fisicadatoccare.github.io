@@ -3,7 +3,7 @@
 Spiegazioni di fisica per il liceo in cui ogni idea si può provare con le mani: il testo si alterna a piccole
 simulazioni interattive (cursori, frecce da trascinare, esperimenti in movimento).
 
-Il sito è online all'indirizzo https://fisicadatoccare.github.io.
+Il sito è online all'indirizzo https://fisicadatoccare.it (anche https://fisicadatoccare.github.io porta lì).
 
 ## Capitoli
 
@@ -22,6 +22,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `dinamica.html`: capitolo 1, i principi della dinamica
 - `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
+- `chi-sono.html`: chi scrive il sito e perché, come è fatto, licenze e crediti
 - `css/stile.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
 - `js/tema.js`: versione giorno (sfondo chiaro) e notte (sfondo scuro), con il pulsante nella barra in alto

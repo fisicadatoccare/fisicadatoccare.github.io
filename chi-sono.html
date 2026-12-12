@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi sono · Fisica da toccare</title>
+<meta name="claude:search" content="Pagina di presentazione del sito Fisica da toccare: perché è nato, a chi si rivolge, come è fatto, licenze e crediti. Solo testo, con la fascia blu scura e la pagina bianca degli altri capitoli.">
+<link rel="stylesheet" href="css/stile.css?v=7">
+<script src="js/tema.js?v=7"></script>
+</head>
+<body>
+<!-- Pagina «Chi sono»: solo testo, nessuna simulazione.
+     Usa la stessa struttura delle altre pagine (barra, fascia iniziale, main con blocchi .prose, piè di pagina)
+     e quindi non carica gli script delle simulazioni, ma solo tema.js per il tema giorno/notte. -->
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="index.html">Tutti i capitoli</a>
+  <a href="chi-sono.html" aria-current="page">Chi sono</a>
+  <button class="tema" id="b-tema" type="button">
+    <!-- icone: la luna si vede di giorno, il sole di notte (vedi .tema in stile.css) -->
+    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<header class="hero band">
+  <div class="in">
+    <h1>Chi sono</h1>
+    <p class="lede">Ciao a tutti! Di mestiere faccio il docente e insegno matematica e fisica al liceo scientifico. Il sito in cui vi siete appena imbattuti (poveri voi!) ha lo scopo di aiutare studenti e curiosi ad esplorare la fisica "mettendo le mani in pasta": le spiegazioni sono alternate a piccoli esperimenti virtuali che potete manipolare voi stessi, modificando i parametri per vedere cosa succede.</p>
+  </div>
+</header>
+
+<main>
+<div class="prose">
+  <h2>Perché è nato questo sito</h2>
+  <p>Le leggi della natura sono prima di tutto movimento: gli oggetti cadono, scivolano, rotolano, dondolano, orbitano, si urtano, si respingono, si attraggono, si uniscono, si dividono...</p>
+  <p>E la fisica è quel settore della conoscenza umana che cerca di capire il come e il perché di questa stupefacente e meravigliosa confusione. Di spiare l'ordine profondo che si nasconde là dietro. È certamente una missione ambiziosa, forse impossibile da portare a termine completamente. A volte però, e questo è un fatto di per sè sorprendente, la fisica riesce nel suo intento!</p>
+  <p>Non sempre però è facile spiegare il modo in cui lo fa. E di certo non è facile farlo attraverso un libro di testo. Oggi esistono libri davvero ben scritti, che fanno un abbondante uso di esempi e immagini per illustrare i concetti. Ma le immagini, per quanto efficaci, hanno sempre una limitazione: tutto resta fermo, e il lettore deve immaginare.</p>
+  <p>Non che questo sia sempre un male: allenare la propria immaginazione è di certo uno sforzo utile. Tuttavia, mi sono chiesto che cosa succederebbe se la pagina stessa si potesse toccare: se, accanto a ogni ragionamento, ci fosse un piccolo esperimento che possa essere messo in moto, fermato e modificato, per vedere subito che cosa cambia. Mi hanno convinto i bellissimi saggi interattivi di <a href="https://ciechanow.ski">Bartosz Ciechanowski</a>, che spiegano orologi, motori e macchine fotografiche alternando il testo a figure animate. Ho provato a fare lo stesso con il programma di fisica del liceo.</p>
+
+  <h2>Come è fatto</h2>
+  <p>Ogni pagina è scritta a mano in HTML, CSS e JavaScript, senza librerie esterne. Ho fatto ricorso ad un generoso aiuto dall'IA, soprattutto nel gestire gli aspetti tecnici del sito e delle simulazioni. Gli esperimenti virtuali usano modelli fisici semplici, descritti brevemente nelle didascalie.</p>
+  <p>Il codice è pubblico e commentato in italiano, nel <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io">repository su GitHub</a>. Chi trova un errore, o ha un'idea per migliorare una spiegazione, può segnalarlo aprendo una <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/issues">segnalazione</a>.</p>
+
+  <h2>Licenze e crediti</h2>
+  <ul>
+    <li><b>Testi, figure ed esercizi</b>: licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>. Si possono copiare, adattare e usare in classe, citando la fonte e condividendo le versioni modificate con la stessa licenza.</li>
+    <li><b>Codice</b>: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a>.</li>
+    <li><b>Teste delle persone</b> nelle simulazioni: dalla raccolta <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>; da lì viene anche la sagoma della scarpa a punta.</li>
+    <li><b>Caratteri</b>: <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible Next</a> del Braille Institute, scelto per la sua leggibilità, e <a href="https://github.com/RedHatOfficial/RedHatFont">Red Hat Display</a> per i titoli, entrambi con licenza SIL Open Font License 1.1.</li>
+  </ul>
+</div>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Chi sono</span>
+    <a href="index.html">Torna all'indice dei capitoli</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Teste delle persone: <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a></small>
+  </div>
+</footer>
+</body>
+</html>

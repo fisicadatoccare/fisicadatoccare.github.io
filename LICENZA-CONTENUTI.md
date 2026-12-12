@@ -5,7 +5,7 @@ I testi, le figure e gli esercizi di *Fisica da toccare* sono distribuiti con li
 
 Puoi copiarli, adattarli e usarli in classe o altrove, anche per scopi commerciali, a patto di:
 
-- **citare la fonte**: "Fisica da toccare, https://fisicadatoccare.github.io";
+- **citare la fonte**: "Fisica da toccare, https://fisicadatoccare.it";
 - **condividere allo stesso modo**: le versioni modificate vanno distribuite con la stessa licenza.
 
 Testo completo della licenza: https://creativecommons.org/licenses/by-sa/4.0/legalcode.it
