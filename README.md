@@ -3,7 +3,7 @@
 Spiegazioni di fisica per il liceo in cui ogni idea si può provare con le mani: il testo si alterna a piccole
 simulazioni interattive (cursori, frecce da trascinare, esperimenti in movimento).
 
-Il sito è online all'indirizzo https://fisicadatoccare.github.io.
+Il sito è online all'indirizzo https://fisicadatoccare.it (anche https://fisicadatoccare.github.io porta lì).
 
 ## Capitoli
 
