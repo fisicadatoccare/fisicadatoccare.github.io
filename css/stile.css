@@ -166,6 +166,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--v)}
+/* parole cliccabili nel testo che comandano la simulazione vicina: sembrano testo sottolineato a tratti, con un piccolo ▸ */
+.prova{font:inherit;font-weight:600;min-height:0;padding:0 .2em;border:0;border-radius:4px;background:var(--panel);color:inherit;text-decoration:underline dashed var(--objhi);text-underline-offset:.2em;cursor:pointer}
+.prova::after{content:" ▸";font-size:.8em;color:var(--muted)}
+.prova:hover{background:var(--line)}
 .ro{font:15px/1.5 var(--ui);font-variant-numeric:tabular-nums;margin:10px 0 0;min-height:1.5em}
 .ro b{white-space:nowrap}
 figcaption{font:15px/1.5 var(--ui);color:var(--muted);margin-top:8px;max-width:760px}

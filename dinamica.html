@@ -80,21 +80,22 @@
 
   <h2 id="primo">Primo principio: senza forze, la velocità non cambia</h2>
   <p>Per quasi duemila anni si è pensato, seguendo Aristotele, che per tenere in movimento un corpo servisse una causa che agisse continuamente. Smetti di spingere un carrello e il carrello si ferma; smetti di pedalare e la bicicletta rallenta. L'esperienza sembra dare ragione ad Aristotele.</p>
-  <p>Ma perché il carrello si ferma? Non perché «finisce la spinta», bensì perché qualcosa lo frena: l'<b>attrito</b> con il pavimento e la resistenza dell'aria. Proviamo a togliere un po' alla volta questo freno. Il blocco qui sotto viene lanciato sempre alla stessa velocità, 4 m/s, su superfici sempre più lisce.</p>
+  <p>Ma perché il carrello si ferma? Non perché «finisce la spinta», bensì perché qualcosa lo frena: l'<b>attrito</b> con il pavimento e la resistenza dell'aria. Proviamo a togliere un po' alla volta questo freno. La cassa qui sotto viene lanciata sempre alla stessa velocità, 4 m/s, su superfici sempre più lisce.</p>
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-attrito" style="--h:260px" data-label="Un blocco lanciato su un pavimento che rallenta per l'attrito"></div>
+  <div class="fig" id="fig-attrito" style="--h:260px" data-label="Una cassa lanciata su un pavimento che rallenta per l'attrito"></div>
   <div class="ctl">
     <label class="rng"><span>Coefficiente d'attrito <output for="r-mu"></output></span><input type="range" id="r-mu" min="0" max="0.5" step="0.01" value="0.3"></label>
     <button class="go" id="b-lancia">Lancia</button>
   </div>
   <p class="ro" id="ro-attrito"></p>
-  <figcaption>Le sagome chiare mostrano dov'era il blocco ogni quarto di secondo: quando si avvicinano tra loro, il blocco sta rallentando. La freccia rossa è la forza d'attrito, che punta sempre all'indietro rispetto al moto.</figcaption>
+  <figcaption>Le sagome chiare mostrano dov'era la cassa ogni quarto di secondo: quando si avvicinano tra loro, la cassa sta rallentando. La freccia rossa è la forza d'attrito, che punta sempre all'indietro rispetto al moto.</figcaption>
 </figure>
 
 <div class="prose">
-  <p>Meno attrito c'è, più strada fa il blocco prima di fermarsi. Se l'attrito fosse esattamente zero, non ci sarebbe più niente a rallentarlo: le sagome resterebbero equidistanti e il blocco continuerebbe a scivolare con la stessa velocità, per sempre.</p>
+  <!-- Le parole in <button class="prova"> sono cliccabili: impostano il coefficiente d'attrito (data-mu) e lanciano la cassa -->
+  <p>Su un <button type="button" class="prova" data-mu="0.5" aria-controls="fig-attrito">pavimento ruvido</button> l'attrito è forte: la cassa perde velocità rapidamente e si ferma dopo poco più di un metro e mezzo. Se invece <button type="button" class="prova" data-mu="0.1" aria-controls="fig-attrito">riduciamo l'attrito</button>, per esempio levigando bene il pavimento, la cassa rallenta più dolcemente e arriva cinque volte più lontano, oltre gli otto metri: meno attrito c'è, più strada fa. Immagina infine una <button type="button" class="prova" data-mu="0" aria-controls="fig-attrito">superficie ideale, perfettamente liscia</button>: con attrito zero non c'è più niente che rallenti la cassa, le sagome restano equidistanti e la cassa continua a scivolare con la stessa velocità, per sempre.</p>
 
   <h3 id="galileo">L'esperimento ideale di Galileo</h3>
   <p>All'inizio del Seicento Galileo Galilei arrivò alla stessa conclusione con un ragionamento elegante. Immagina una sfera che scende lungo un piano inclinato perfettamente liscio e risale su un secondo piano. Galileo osservò che, se gli attriti sono piccoli, la sfera risale quasi fino all'<b>altezza da cui era partita</b>, qualunque sia l'inclinazione del secondo piano.</p>
