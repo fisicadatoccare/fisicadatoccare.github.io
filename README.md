@@ -58,5 +58,5 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 
 - Codice (HTML, CSS, JavaScript): licenza MIT, file `LICENSE`.
 - Testi, figure ed esercizi: CC BY-SA 4.0, file `LICENZA-CONTENUTI.md`.
-- Teste delle persone (in `js/persone.js`): dalla raccolta [Humaaans](https://www.humaaans.com) di Pablo Stanley, licenza CC BY 4.0; da lì viene anche la sagoma della scarpa a punta.
+- Illustrazioni dei personaggi (in `js/persone.js`): basate sulla raccolta [Humaaans](https://www.humaaans.com) di Pablo Stanley, licenza CC BY 4.0; da lì viene anche la sagoma della scarpa a punta.
 - Caratteri: Atkinson Hyperlegible Next e Red Hat Display, entrambi con licenza SIL Open Font License 1.1 (file `OFL-*.txt` nella cartella `fonts/`).
