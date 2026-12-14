@@ -10,6 +10,7 @@ Il sito è online all'indirizzo https://fisicadatoccare.it (anche https://fisica
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
+- **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
 
 ## Come aprirlo sul proprio computer
 
@@ -22,6 +23,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `dinamica.html`: capitolo 1, i principi della dinamica
 - `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
+- `fluidodinamica.html`: capitolo 5, i fluidi in movimento
 - `chi-sono.html`: chi scrive il sito e perché, come è fatto, licenze e crediti
 - `css/stile.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
@@ -33,6 +35,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/dinamica.js`: le simulazioni del capitolo 1
 - `js/riferimento.js`: le simulazioni del capitolo 2
 - `js/applicazioni.js`: le simulazioni del capitolo 3
+- `js/fluidodinamica.js`: le simulazioni del capitolo 5
 
 In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni.
 

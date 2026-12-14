@@ -69,6 +69,24 @@
       const pp = P * Math.sin(a), pn = P * Math.cos(a);
       arrow(c, cx, cy, cx - Math.cos(a) * pp, cy + Math.sin(a) * pp, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
       arrow(c, cx, cy, cx + Math.sin(a) * pn, cy + Math.cos(a) * pn, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
+    },
+    // Capitolo 5: una bottiglia bucata a tre altezze; i getti seguono la legge di Torricelli (v ∝ √profondità)
+    // e cadono sul tavolo a distanza 2√(d · y), con d = profondità sotto il pelo libero e y = altezza del foro
+    5(c) {
+      const KD = Disegni.colori(), acqua = KD.acqua || KD.vetro;
+      const yT = 236, x0 = 100, w = 56, liv = 156;                   // tavolo, bottiglia, livello dell'acqua
+      c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-400, yT); c.lineTo(800, yT); c.stroke();
+      const xr = x0 + w;
+      for (const y of [36, 84, 132]) {
+        const d = liv - y, R = 2 * Math.sqrt(d * y);
+        c.strokeStyle = acqua; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath();
+        for (let i = 0; i <= 20; i++) { const s = i / 20; c.lineTo(xr + R * s, yT - y + y * s * s); }
+        c.stroke();
+        arrow(c, xr + 4, yT - y - 14, xr + 4 + 5 * Math.sqrt(d), yT - y - 14, C.v, { width: 5 });
+      }
+      c.fillStyle = alpha(KD.vetro, 0.5); c.beginPath(); Disegni.rr(c, x0, yT - 176, w, 176, 8); c.fill();
+      c.fillStyle = acqua; c.fillRect(x0 + 3, yT - liv, w - 6, liv - 3);
+      c.strokeStyle = KD.metallo; c.lineWidth = 3; c.beginPath(); Disegni.rr(c, x0, yT - 176, w, 176, 8); c.stroke();
     }
   };
 
