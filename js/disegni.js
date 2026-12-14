@@ -7,7 +7,7 @@
    Per disegnare un oggetto inclinato (su un piano, su un'asse) basta ruotare la tela prima di chiamarlo. */
 window.Disegni = (() => {
   // ---- colori: le variabili CSS --d-* lette tramite <span> nascosti, come fa Lab per i colori del sito ----
-  const RUOLI = ['legno', 'stoffa', 'stoffa2', 'capelli', 'metallo', 'gomma', 'vernice', 'vetro', 'fondo', 'muro', 'fune', 'chiaro'];
+  const RUOLI = ['legno', 'stoffa', 'stoffa2', 'capelli', 'metallo', 'gomma', 'vernice', 'vetro', 'fondo', 'muro', 'fune', 'chiaro', 'acqua', 'olio'];
   const K = {};
   const sonda = document.createElement('div');
   sonda.setAttribute('aria-hidden', 'true');
@@ -245,6 +245,49 @@ window.Disegni = (() => {
     c.restore();
   }
 
+  /* ---- LIQUIDO dentro un recipiente qualsiasi: traccia() costruisce il contorno interno del recipiente,
+     il liquido lo riempie dalla quota y (superficie libera, px) in giù. ruolo = colore del liquido
+     ('acqua', 'olio', 'metallo' per il mercurio...) oppure un colore 'rgb(...)'/'#rrggbb'; a = opacità.
+     Una riga più chiara segna la superficie libera ---- */
+  function liquido(c, traccia, y, ruolo = 'acqua', a = 0.85) {
+    const K = colori(), col = K[ruolo] || ruolo;
+    c.save();
+    c.beginPath(); traccia(); c.clip();
+    c.globalAlpha *= a; c.fillStyle = col; c.fillRect(-1e4, y, 2e4, 2e4);
+    c.globalAlpha = Math.min(1, c.globalAlpha * 1.2); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-1e4, y, 2e4, 2);
+    c.restore();
+  }
+
+  /* ---- VASCA di vetro aperta in alto, vista di lato: interno da x0 a x1 e dal bordo y0 al fondo y1 (px),
+     pareti spesse sp all'esterno dell'interno. Se livello è un numero, contiene liquido fino a quella quota.
+     Restituisce la funzione che traccia l'interno (utile per ridisegnare il liquido sopra gli oggetti immersi) ---- */
+  function vasca(c, x0, y0, x1, y1, livello = null, ruolo = 'acqua', sp = 6) {
+    const P = penna(c, spess(x1 - x0)), interno = () => c.rect(x0, y0 - 50, x1 - x0, y1 - y0 + 50);
+    c.save(); c.globalAlpha *= 0.35; P.forma('vetro', () => c.rect(x0, y0, x1 - x0, y1 - y0)); c.restore();  // il vetro dietro
+    if (livello !== null) liquido(c, interno, livello, ruolo);
+    P.forma('metallo', () => { c.rect(x0 - sp, y0, sp, y1 - y0 + sp); c.rect(x1, y0, sp, y1 - y0 + sp); c.rect(x0 - sp, y1, x1 - x0 + 2 * sp, sp); });
+    P.forma('chiaro', () => { c.rect(x0 - sp, y0 - 2, sp, 3); c.rect(x1, y0 - 2, sp, 3); });          // bordo superiore
+    return interno;
+  }
+
+  /* ---- MANOMETRO a quadrante di centro (x, y) e raggio r: lancetta su un arco di 270°, frac (0–1) = fondo scala;
+     testo (facoltativo) = valore scritto nella finestrella sotto il centro ---- */
+  function manometro(c, x, y, r, frac, testo) {
+    const P = penna(c, spess(4 * r)), a0 = 0.75 * Math.PI, a1 = 2.25 * Math.PI;
+    const a = a0 + Math.max(0, Math.min(1, frac)) * (a1 - a0);
+    P.forma('metallo', () => cerchio(c, x, y, r));
+    P.forma('chiaro', () => cerchio(c, x, y, r * 0.84));
+    P.linea(() => { for (let i = 0; i <= 10; i++) { const t = a0 + i * (a1 - a0) / 10, l = i % 5 ? 0.12 : 0.22;
+      c.moveTo(x + Math.cos(t) * r * 0.8, y + Math.sin(t) * r * 0.8); c.lineTo(x + Math.cos(t) * r * (0.8 - l), y + Math.sin(t) * r * (0.8 - l)); } }, 0.6);
+    if (testo && r > 22) {
+      c.save(); c.fillStyle = '#2b3043'; c.font = '700 ' + Math.round(r * 0.28) + 'px "Atkinson Hyperlegible Next", system-ui, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(testo, x, y + r * 0.45); c.restore();
+    }
+    c.save(); c.strokeStyle = '#d1263b'; c.lineWidth = Math.max(1.5, r * 0.07); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x - Math.cos(a) * r * 0.15, y - Math.sin(a) * r * 0.15); c.lineTo(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7); c.stroke(); c.restore();
+    P.punto(x, y, r * 0.1, 'gomma');
+  }
+
   return { colori, penna, spess, rr, ruota, cassa, blocco, carrello, peso, carrucola, fune, bilancia, ascensore, autobus,
-           pianale, carrozza, palla, tavolo, libro, valigia, asse };
+           pianale, carrozza, palla, tavolo, libro, valigia, asse, liquido, vasca, manometro };
 })();
