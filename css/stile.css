@@ -5,7 +5,7 @@
    Caratteri: Red Hat Display (titoli) e Atkinson Hyperlegible Next (testo, formule, comandi, etichette delle simulazioni),
    un carattere progettato per l'alta leggibilità: lettere simili come I l 1, O 0, b d p q sono ben distinte.
    Entrambi sono ospitati nel sito (cartella fonts/, licenza SIL OFL 1.1): nessuna richiesta a servizi esterni.
-   Ogni colore è una variabile CSS con un valore per il giorno e uno per la notte (vedi sotto). */
+   Ogni colore è una variabile CSS con un valore per il tema light e uno per il tema dark (vedi sotto). */
 /* Caratteri ospitati nel sito. Atkinson Hyperlegible Next è un font variabile: un solo file copre i pesi da 200 a 800. */
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next.woff2") format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:italic;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next-corsivo.woff2") format("woff2")}
@@ -31,7 +31,7 @@
 --ok:#0d7a4a;
 --no:#b4232f;
 --on-v:#ffffff;}
-/* Tema notte. Si attiva in due modi:
+/* Tema dark. Si attiva in due modi:
    - con l'attributo data-tema="dark" su <html>, che js/tema.js imposta SEMPRE all'avvio (scelta salvata,
      poi tema del visualizzatore, poi sistema operativo) e a ogni clic sul pulsante;
    - senza JavaScript, se il sistema operativo è in modalità scura.
@@ -72,7 +72,7 @@
 --on-v:#081128;}}
 /* Colori dei disegni nelle simulazioni (oggetti e persone in stile piatto, vedi js/disegni.js e js/persone.js):
    pochi colori tenui, ognuno legato a un «ruolo» (legno, stoffa dei vestiti, metallo, vetro...). Anche questi
-   hanno un valore per il giorno e uno per la notte. I liquidi (acqua, olio) si disegnano un po' trasparenti
+   hanno un valore per il tema light e uno per il tema dark. I liquidi (acqua, olio) si disegnano un po' trasparenti
    (vedi Disegni.liquido), così si intravede quello che c'è dentro. */
 :root{--d-legno:#c98d4f;--d-stoffa:#2f8f87;--d-stoffa2:#46557c;--d-capelli:#3b2a22;--d-metallo:#a3abc0;
 --d-gomma:#2b3043;--d-vernice:#e8b02f;--d-vetro:#bcd6f2;--d-fondo:#eef2fa;--d-muro:#cdd3e2;--d-fune:#9a6c3c;--d-chiaro:#eef1f6;
@@ -100,7 +100,7 @@ p{margin:0 0 1em}
 .bar a{color:inherit;text-decoration:none}
 .bar .logo{font:700 18px/1 var(--disp);letter-spacing:-.01em;margin-right:auto}
 .bar .logo span{color:#ff8a98}
-/* pulsante giorno/notte: un cerchio con la sola icona del tema verso cui si passa (44 px, comodo anche col dito).
+/* pulsante light/dark: un cerchio con la sola icona del tema verso cui si passa (44 px, comodo anche col dito).
    È fissato all'angolo in alto a destra della finestra, così resta sempre raggiungibile mentre si scorre la pagina.
    All'inizio coincide con la barra del sito, che gli lascia lo spazio a destra (padding-right più ampio).
    Ha uno sfondo proprio (il blu della fascia) perché, scorrendo, finisce sopra il testo e le figure. */
@@ -110,8 +110,8 @@ p{margin:0 0 1em}
 .tema svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:0}
 .tema .i-sole path{fill:none;stroke-width:2;stroke-linecap:round}
 .tema .i-sole{display:none}
-.tema[data-notte] .i-sole{display:block}
-.tema[data-notte] .i-luna{display:none}
+.tema[data-dark] .i-sole{display:block}
+.tema[data-dark] .i-luna{display:none}
 
 /* fascia iniziale con titolo e prima simulazione */
 .hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
@@ -162,7 +162,7 @@ var{font-style:italic}
 .rng output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
 input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-color:var(--v);cursor:pointer}
 button,.btn{font:600 15px/1 var(--ui);min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.go{background:var(--v);border-color:var(--v);color:var(--on-v)} /* di notte il blu è chiaro: testo scuro per il contrasto */
+button.go{background:var(--v);border-color:var(--v);color:var(--on-v)} /* nel tema dark il blu è chiaro: testo scuro per il contrasto */
 button:hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--v);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}

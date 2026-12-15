@@ -285,7 +285,7 @@ window.Persone = (() => {
     const u = h / 430;                                                // pixel per unità
     const pelle = o.pelle || '#b28b67';
     const maglia = col(K, o.maglia || 'stoffa'), pant = col(K, o.pantaloni || 'stoffa2');
-    const chiaro = hex(K.chiaro);                                     // bianco sporco per camicie e camici (più scuro di notte)
+    const chiaro = hex(K.chiaro);                                     // bianco sporco per camicie e camici (più scuro nel tema dark)
     const manica = (o.busto === 'camice') ? chiaro : maglia;        // le maniche hanno il colore del capo esterno
     const scarpe = col(K, o.scarpe || 'gomma'), capelli = col(K, o.capelli || 'capelli');
     const scuro = v => hex(v, 0.82);                                 // arti dietro al corpo, un po' più scuri
