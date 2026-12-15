@@ -625,7 +625,8 @@ function strozzatura(t, k) {
   Lab.create($('fig-bern'), {
     resize(S) {
       const narrow = S.W < 640;
-      const bars = narrow ? 0 : Math.min(300, S.W * 0.36);
+      // spazio a destra per colonne e legenda: almeno 290 px, perché la legenda («2,00 → 8,00 kPa») non venga tagliata
+      const bars = narrow ? 0 : Math.min(300, Math.max(290, S.W * 0.36));
       const r1 = 22;
       geo = { x0: 16, len: (narrow ? S.W : S.W - bars) - 40, yb: narrow ? S.H * 0.42 : S.H - 50, rise: narrow ? S.H * 0.26 : S.H - 150, r1, bars, narrow };
       rebuild();
