@@ -69,6 +69,28 @@
       const pp = P * Math.sin(a), pn = P * Math.cos(a);
       arrow(c, cx, cy, cx - Math.cos(a) * pp, cy + Math.sin(a) * pp, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
       arrow(c, cx, cy, cx + Math.sin(a) * pn, cy + Math.cos(a) * pn, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
+    },
+    // Capitolo 4: una vasca d'acqua; un cubo di legno galleggia (peso e spinta uguali e opposti),
+    // un cubo sommerso riceve dall'acqua forze su ogni faccia, più grandi in basso
+    4(c) {
+      const KD = Disegni.colori(), ys = 110, yb = 250;
+      Disegni.vasca(c, 40, 70, 360, yb, ys);
+      // cubo che galleggia, per metà immerso
+      c.fillStyle = KD.legno; c.beginPath(); Disegni.rr(c, 90, ys - 30, 60, 60, 4); c.fill();
+      // cubo sommerso, poi un velo d'acqua sulle parti immerse
+      const x0 = 230, y0 = 160, s = 50;
+      c.fillStyle = KD.vernice; c.beginPath(); Disegni.rr(c, x0, y0, s, s, 4); c.fill();
+      Disegni.liquido(c, () => c.rect(40, 70, 320, yb - 70), ys, 'acqua', 0.3);
+      // peso e spinta del cubo che galleggia; forze dell'acqua sulle facce del cubo sommerso
+      arrow(c, 112, ys, 112, ys + 62, C.F, { width: 5 });
+      arrow(c, 128, ys, 128, ys - 62, C.F, { width: 5 });
+      for (const t of [0.25, 0.75]) {
+        const xx = x0 + t * s, yy = y0 + t * s, L = 14 + 18 * t;
+        arrow(c, xx, y0 - 22, xx, y0 - 2, C.F, { width: 3 });
+        arrow(c, xx, y0 + s + 38, xx, y0 + s + 2, C.F, { width: 3 });
+        arrow(c, x0 - L - 2, yy, x0 - 2, yy, C.F, { width: 3 });
+        arrow(c, x0 + s + L + 2, yy, x0 + s + 2, yy, C.F, { width: 3 });
+      }
     }
   };
 
