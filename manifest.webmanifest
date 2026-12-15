@@ -1,6 +1,5 @@
 {
   "name": "Fisica da toccare",
-  "short_name": "Fisica",
   "description": "Spiegazioni di fisica per il liceo con simulazioni interattive.",
   "lang": "it",
   "start_url": "./",
