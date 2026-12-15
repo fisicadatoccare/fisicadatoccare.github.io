@@ -988,7 +988,8 @@ function strozzatura(t, k) {
         const x0 = i * cw, xc = x0 + cw * 0.42, wc = Math.min(70, cw * 0.36);
         const d = campione(cr, st.t);
         // cilindro con il liquido
-        c.fillStyle = alpha(KD[cr.l.ruolo] || KD[cr.l.riserva], 0.75);     // ruoli 'acqua' e 'olio' se la libreria li offre c.fillRect(xc - wc / 2, top, wc, bot - top);
+        // colore del liquido: ruoli 'acqua' e 'olio' dei disegni, oppure il colore di riserva
+        c.fillStyle = alpha(KD[cr.l.ruolo] || KD[cr.l.riserva], 0.75); c.fillRect(xc - wc / 2, top, wc, bot - top);
         c.strokeStyle = KD.metallo; c.lineWidth = 3;
         c.beginPath(); c.moveTo(xc - wc / 2, top - 8); c.lineTo(xc - wc / 2, bot); c.lineTo(xc + wc / 2, bot); c.lineTo(xc + wc / 2, top - 8); c.stroke();
         lab(c, cr.l.nome, xc, 16, 'center', C.ink);

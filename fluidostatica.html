@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La statica dei fluidi</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla statica dei fluidi: densità, pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino, paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento. Simulazioni: recipienti di forme diverse con un manometro sul fondo, una persona sulla neve con scarpe, ciaspole o sci, una sonda in una vasca, un sollevatore idraulico, una colonna d'acqua in equilibrio, una sonda che scende in un lago, vasi comunicanti e tubo a U, il tubo di Torricelli, un cubo immerso con le forze sulle facce, un dinamometro, oggetti che galleggiano o affondano. Chiude con esercizi svolti, riepilogo e quiz.">
+<link rel="stylesheet" href="css/stile.css?v=8">
+<script src="js/tema.js?v=8"></script>
+<style>
+/* Stile proprio di questa pagina: formule centrate e la tabella delle densità */
+.formula{text-align:center;font-size:21px;margin:1em 0}
+table.dati{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
+table.dati th,table.dati td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.dati td+td,table.dati th+th{text-align:right}
+/* pulsanti a scelta esclusiva dentro la fascia blu iniziale: testo chiaro, e la scelta attiva in bianco */
+.hero .seg{border-color:rgba(255,255,255,.4)}
+.hero .seg button{color:var(--bandink)}
+.hero .seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
+.hero button:not(.seg button){background:transparent;color:var(--bandink);border-color:rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="index.html">Tutti i capitoli</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="tema" id="b-tema" type="button">
+    <!-- icone: la luna si vede di giorno, il sole di notte (vedi .tema in stile.css) -->
+    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: il paradosso idrostatico -->
+<header class="hero band">
+  <div class="in">
+    <h1>La statica dei fluidi</h1>
+    <p class="lede">Tre recipienti di forma diversa hanno il fondo della stessa misura e si riempiono d'acqua fino alla stessa altezza. Il primo è un cilindro, il secondo si allarga verso l'alto come un imbuto, il terzo è una bottiglia dal collo sottile. Sul fondo di ognuno c'è un manometro, che misura quanto preme l'acqua. Quale segnerà di più? Prova a deciderlo prima di guardare.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-paradosso" style="--h:clamp(260px,40vh,360px)" data-label="Tre recipienti di forma diversa, con lo stesso fondo, riempiti d'acqua alla stessa altezza, con un manometro sul fondo"></div>
+      <div class="ctl">
+        <label class="rng"><span>Altezza dell'acqua <output for="r-par"></output></span><input type="range" id="r-par" min="0" max="30" step="0.5" value="24"></label>
+        <button id="b-par">Mostra i manometri</button>
+      </div>
+      <p class="ro" id="ro-paradosso"></p>
+      <figcaption>Il fondo è un cerchio di 10 cm di diametro in tutti e tre i recipienti. Sotto ogni recipiente è scritta la massa dell'acqua che contiene. I manometri misurano la pressione dell'acqua in più rispetto a quella dell'aria.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#fluidi">Fluidi e densità</a>
+    <a href="#pressione">Pressione</a>
+    <a href="#pressione-fluidi">Nei fluidi</a>
+    <a href="#pascal">Pascal</a>
+    <a href="#stevino">Stevino</a>
+    <a href="#vasi">Vasi comunicanti</a>
+    <a href="#atmosfera">Atmosfera</a>
+    <a href="#archimede">Archimede</a>
+    <a href="#galleggiamento">Galleggiare</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<main>
+<div class="prose">
+  <p>Il recipiente a imbuto contiene parecchia acqua in più del cilindro, la bottiglia molto meno. Eppure i tre manometri segnano lo stesso valore, a qualunque altezza porti l'acqua. Sembra impossibile: il fondo dell'imbuto non dovrebbe reggere tutto quel peso in più? Il fatto è noto da secoli come <b>paradosso idrostatico</b>, e alla fine della sezione sulla legge di Stevino sapremo spiegarlo.</p>
+  <p>Per arrivarci ci servono due idee nuove, la densità e la pressione, e gli strumenti dei capitoli precedenti: le forze come vettori, il diagramma di corpo libero, la condizione di equilibrio. Come sempre, le forze sono rosse. In tutta la pagina useremo <var>g</var> = 9,8 m/s².</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza</span>
+  </div>
+
+  <h2 id="fluidi">Che cos'è un fluido</h2>
+  <p>Un sasso ha una forma sua; l'acqua invece prende la forma del bicchiere, e l'aria riempie qualunque stanza. Liquidi e gas si chiamano insieme <b>fluidi</b>: sono sostanze che <em>scorrono</em>, perché le loro molecole non sono legate a posti fissi e possono scivolare le une sulle altre. La differenza tra i due è che un liquido ha un volume suo (un litro d'acqua resta un litro in qualunque recipiente), mentre un gas si espande fino a occupare tutto lo spazio disponibile e si lascia comprimere facilmente.</p>
+  <p>In questo capitolo studiamo i fluidi <b>in equilibrio</b>, cioè fermi: è la <b>statica dei fluidi</b>, o idrostatica. Dei fluidi in movimento si occupa il capitolo successivo.</p>
+  <p>Un fluido non ha una forma da descrivere, e non ha senso chiedersi «quanto pesa l'acqua» senza dire quanta. Per questo si usa la <b>densità</b>: la massa contenuta in ogni unità di volume.</p>
+  <p class="formula">ρ = <var>m</var> / <var>V</var></p>
+  <p>La lettera greca ρ si legge «ro». Nel Sistema Internazionale la densità si misura in kg/m³. Un metro cubo d'acqua (un cubo con lo spigolo di un metro) ha una massa di circa 1000 kg; un litro, cioè un decimetro cubo, ha massa 1 kg. Ecco qualche valore, a temperatura ambiente.</p>
+  <table class="dati">
+    <thead><tr><th>Sostanza</th><th>Densità (kg/m³)</th></tr></thead>
+    <tbody>
+      <tr><td>Aria (al livello del mare)</td><td>1,2</td></tr>
+      <tr><td>Sughero</td><td>240</td></tr>
+      <tr><td>Legno di abete</td><td>circa 500</td></tr>
+      <tr><td>Alcol etilico</td><td>790</td></tr>
+      <tr><td>Ghiaccio</td><td>917</td></tr>
+      <tr><td>Olio d'oliva</td><td>920</td></tr>
+      <tr><td>Acqua dolce</td><td>1000</td></tr>
+      <tr><td>Acqua di mare</td><td>1030</td></tr>
+      <tr><td>Alluminio</td><td>2700</td></tr>
+      <tr><td>Ferro</td><td>7870</td></tr>
+      <tr><td>Mercurio</td><td>13 600</td></tr>
+      <tr><td>Oro</td><td>19 300</td></tr>
+    </tbody>
+  </table>
+  <p>Dalla definizione si ricava anche <var>m</var> = ρ <var>V</var>: conoscendo la densità e il volume si trova la massa, e quindi il peso <var>P</var> = <var>m g</var> = ρ <var>V g</var>. Questa formula tornerà più volte.</p>
+
+  <h2 id="pressione">La pressione</h2>
+  <p>Prova a premere sul palmo della mano con la punta di una matita, e poi con la parte piatta di una gomma, spingendo con la stessa forza. L'effetto è molto diverso. Conta non solo la forza, ma anche la superficie su cui si distribuisce. La grandezza che tiene conto di entrambe è la <b>pressione</b>: la forza perpendicolare a una superficie divisa per l'area della superficie.</p>
+  <p class="formula"><var>p</var> = <var>F</var><sub>⊥</sub> / <var>A</var></p>
+  <p>La pressione si misura in N/m², un'unità che si chiama <b>pascal</b> (Pa). Un pascal è una pressione piccolissima: è quella di un foglio di carta appoggiato sul tavolo. Per questo si usano spesso il kilopascal (1 kPa = 1000 Pa) e il megapascal (1 MPa = 10<sup>6</sup> Pa).</p>
+  <p>Attenzione: la pressione non è un vettore. Ha un valore in ogni punto della superficie, ma non ha una direzione sua: la direzione ce l'ha la forza, che è sempre perpendicolare alla superficie su cui agisce. Qui sotto la stessa persona sta sulla neve fresca in tre modi diversi. Le frecce rosse sotto i piedi rappresentano la forza che si distribuisce su ogni pezzetto della superficie d'appoggio.</p>
+</div>
+
+<!-- S2: una persona sulla neve -->
+<figure class="exp">
+  <div class="fig" id="fig-neve" style="--h:380px" data-label="Una persona in piedi sulla neve fresca con scarpe, ciaspole o sci: quanto affonda dipende dalla pressione"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Che cosa ha ai piedi">
+      <button data-ap="0" aria-pressed="true">Scarpe</button>
+      <button data-ap="1" aria-pressed="false">Ciaspole</button>
+      <button data-ap="2" aria-pressed="false">Sci</button>
+    </div>
+    <label class="rng"><span>Massa (persona e zaino) <output for="r-neve"></output></span><input type="range" id="r-neve" min="40" max="110" step="1" value="70"></label>
+  </div>
+  <p class="ro" id="ro-neve"></p>
+  <figcaption>Aree d'appoggio indicative, per due piedi: scarpe 0,05 m², ciaspole 0,40 m², sci 0,32 m². Il modello della neve è semplificato: affonda in proporzione alla pressione, fino a un massimo di 40 cm.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>La forza totale è sempre il peso, e non cambia. Cambia l'area su cui si distribuisce: con le ciaspole è otto volte più grande che con le scarpe, quindi la pressione è otto volte più piccola, e la neve regge. Ogni freccia è più corta, ma ce ne sono molte di più.</p>
+  <p>Gli esempi sono ovunque. Gli zaini hanno spallacci larghi per ridurre la pressione sulle spalle; i trattori e i carri armati hanno ruote larghe o cingoli per non affondare nel fango. Al contrario, quando si vuole una pressione grande si riduce l'area: la lama di un coltello, la punta di un chiodo, l'ago di una siringa concentrano la forza su una superficie minuscola.</p>
+
+  <h2 id="pressione-fluidi">La pressione nei fluidi</h2>
+  <p>Un fluido fermo spinge su tutte le superfici con cui è a contatto: sul fondo e sulle pareti del recipiente, e su qualunque oggetto immerso. Lo si capisce con un sacchetto pieno d'acqua: se ci fai un buco sul fondo o sul fianco, l'acqua esce in tutti e due i casi. Queste forze hanno due proprietà importanti.</p>
+  <ul>
+    <li><b>Sono sempre perpendicolari alla superficie.</b> Se un fluido fermo esercitasse anche una forza parallela alla superficie, per il terzo principio la superficie spingerebbe il fluido nel verso opposto, e il fluido, che non oppone resistenza allo scorrimento, comincerebbe a scorrere. Ma allora non sarebbe fermo.</li>
+    <li><b>In un punto, la pressione è la stessa in tutte le direzioni.</b> Una piccola superficie posta in un punto del fluido riceve la stessa forza in qualunque modo la si orienti.</li>
+  </ul>
+  <p>Per misurare la pressione dentro un liquido si usa una <b>sonda</b>: una piccola scatola chiusa da una membrana elastica, collegata con un tubo a un manometro. Trascina la sonda nella vasca e ruotala con il cursore.</p>
+</div>
+
+<!-- S3: la sonda nella vasca -->
+<figure class="exp">
+  <div class="fig drag" id="fig-sonda" style="--h:420px" data-label="Una sonda con membrana che si può trascinare e ruotare in una vasca d'acqua, collegata a un manometro"></div>
+  <div class="ctl">
+    <label class="rng"><span>Orientamento della membrana <output for="r-sonda"></output></span><input type="range" id="r-sonda" min="0" max="360" step="5" value="90"></label>
+    <label class="chk"><input type="checkbox" id="c-sonda"> Mostra le forze in tutte le direzioni</label>
+  </div>
+  <p class="ro" id="ro-sonda" aria-live="polite"></p>
+  <figcaption>Vasca d'acqua profonda 60 cm. La freccia rossa è la forza dell'acqua sulla membrana, che ha un'area di 10 cm². Il manometro misura la pressione dell'acqua in più rispetto a quella dell'aria.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Girando la sonda la lettura non cambia: la freccia ruota con la membrana, ma resta perpendicolare a essa e lunga uguale. Spostandola in orizzontale non cambia nemmeno. L'unica cosa che conta è la <b>profondità</b>: più la sonda scende, più la pressione cresce. Fra poco scopriremo con quale legge. Prima però vediamo una conseguenza molto pratica della pressione nei fluidi.</p>
+
+  <h2 id="pascal">Il principio di Pascal</h2>
+  <p>Prendi una siringa piena d'acqua con l'ago chiuso e spingi lo stantuffo. L'acqua, che quasi non si lascia comprimere, spinge a sua volta su tutte le pareti della siringa. Se la siringa avesse tanti fori, l'acqua uscirebbe da tutti, non solo da quello davanti allo stantuffo. Lo studiò Blaise Pascal a metà del Seicento, e il risultato porta il suo nome.</p>
+</div>
+
+<div class="law">
+  <b class="t">Il principio di Pascal</b>
+  <p>Una pressione esercitata in un punto di un fluido in equilibrio si trasmette con la stessa intensità in ogni punto del fluido e su ogni superficie a contatto con esso.</p>
+</div>
+
+<div class="prose">
+  <p>L'applicazione più importante è il <b>torchio idraulico</b>. Due cilindri di area diversa, <var>A</var><sub>1</sub> piccola e <var>A</var><sub>2</sub> grande, sono collegati e pieni d'olio, e ognuno è chiuso da un pistone. Se spingi il pistone piccolo con una forza <var>F</var><sub>1</sub>, crei nell'olio una pressione <var>p</var> = <var>F</var><sub>1</sub> / <var>A</var><sub>1</sub>. Per il principio di Pascal la stessa pressione arriva sotto il pistone grande, che riceve una forza <var>F</var><sub>2</sub> = <var>p A</var><sub>2</sub>. Uguagliando le due pressioni:</p>
+  <p class="formula"><var>F</var><sub>1</sub> / <var>A</var><sub>1</sub> = <var>F</var><sub>2</sub> / <var>A</var><sub>2</sub> &nbsp; cioè &nbsp; <var>F</var><sub>2</sub> = <var>F</var><sub>1</sub> · <var>A</var><sub>2</sub> / <var>A</var><sub>1</sub></p>
+  <p>La forza viene moltiplicata per il rapporto fra le aree. È così che in officina si solleva un'automobile con la forza di un braccio. Trascina in basso la maniglia del pistone piccolo, poi lasciala: risale da sola, pescando altro olio dal serbatoio, e tu puoi spingere di nuovo.</p>
+</div>
+
+<!-- S4: il sollevatore idraulico -->
+<figure class="exp">
+  <div class="fig drag" id="fig-torchio" style="--h:420px" data-label="Un sollevatore idraulico: una mano spinge in basso il pistone piccolo e il pistone grande solleva un'automobile"></div>
+  <div class="ctl">
+    <label class="rng"><span><span>Rapporto fra le aree <var>A</var><sub>2</sub>/<var>A</var><sub>1</sub></span> <output for="r-torchio"></output></span><input type="range" id="r-torchio" min="5" max="60" step="1" value="25"></label>
+    <button class="go" id="b-pompa">Fai 10 pompate</button>
+    <button id="b-torchio">Riabbassa l'auto</button>
+  </div>
+  <p class="ro" id="ro-torchio" aria-live="polite"></p>
+  <figcaption>Automobile di 1000 kg, quindi peso 9800 N. Una valvola fa passare l'olio solo dal cilindro piccolo a quello grande: quando il pistone piccolo risale, l'auto resta dov'è. Cambiare il rapporto fra le aree riporta l'auto in basso. Trascuriamo il peso dei pistoni e gli attriti.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Non c'è niente di gratis, però. Il volume d'olio che esce dal cilindro piccolo è lo stesso che entra in quello grande: <var>A</var><sub>1</sub> <var>d</var><sub>1</sub> = <var>A</var><sub>2</sub> <var>d</var><sub>2</sub>. Se l'area è 25 volte più grande, il pistone grande sale 25 volte meno di quanto scende quello piccolo. Si guadagna in forza e si perde in spostamento, esattamente nella stessa proporzione. Ritroveremo questo scambio quando parleremo di lavoro ed energia.</p>
+  <p>Funzionano così anche i freni delle automobili: il piede preme su un pistone piccolo, e il liquido dei freni trasmette la pressione a pistoni più grandi vicino alle ruote, che stringono le pastiglie contro i dischi.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 1. Il sollevatore di un'officina ha un pistone grande di 30 cm di diametro e un pistone piccolo di 3,0 cm di diametro. Quale forza serve sul pistone piccolo per reggere un'auto di 1200 kg? Se ogni pompata fa scendere il pistone piccolo di 20 cm, quante pompate servono per alzare l'auto di 10 cm?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>L'area di un cerchio è proporzionale al quadrato del diametro: un diametro 10 volte più grande dà un'area 10² = 100 volte più grande. Quindi <var>A</var><sub>2</sub> / <var>A</var><sub>1</sub> = 100, senza bisogno di calcolare le aree.</p>
+      <p>Il peso dell'auto è <var>P</var> = 1200 kg · 9,8 m/s² = 11 760 N. Sul pistone piccolo serve <var>F</var><sub>1</sub> = <var>P</var> · <var>A</var><sub>1</sub> / <var>A</var><sub>2</sub> = 11 760 N / 100 ≈ 118 N, la forza che serve a reggere una borsa della spesa di 12 kg.</p>
+      <p>Per alzare l'auto di 10 cm il pistone piccolo deve spostare un volume d'olio pari a quello che serve sotto il pistone grande: in tutto deve scendere di 100 · 10 cm = 10 m. Con pompate da 20 cm ne servono 10 m / 0,20 m = 50.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">In un torchio idraulico il pistone grande ha un'area 40 volte più grande di quello piccolo. Spingi in basso il pistone piccolo di 8 cm. Che cosa fa il pistone grande?</p>
+    <div class="opts">
+      <button data-fb="No: il volume d'olio che si sposta è lo stesso nei due cilindri, e il cilindro grande è molto più largo.">Sale di 8 cm, con una forza 40 volte più grande</button>
+      <button data-ok data-fb="Esatto: A₁ d₁ = A₂ d₂, quindi d₂ = 8 cm / 40 = 0,2 cm = 2 mm, mentre la forza è 40 volte quella applicata.">Sale di 2 mm, con una forza 40 volte più grande</button>
+      <button data-fb="No: lo spostamento è 40 volte più piccolo, ma la forza è 40 volte più grande, non uguale.">Sale di 2 mm, con la stessa forza</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="stevino">La legge di Stevino</h2>
+  <p>Con la sonda abbiamo visto che la pressione cresce con la profondità. Il motivo è semplice: ogni strato di liquido deve reggere il peso di tutto il liquido che ha sopra. Per trovare la legge esatta usiamo il metodo del capitolo <a href="applicazioni.html">Applicazioni dei principi della dinamica</a>: isoliamo un corpo e scriviamo la condizione di equilibrio.</p>
+  <p>Il «corpo» è una colonna di liquido immaginaria, un parallelepipedo con le basi orizzontali di area <var>A</var>, alto <var>h</var>. Il liquido intorno è fermo, quindi anche la colonna è in equilibrio. Le forze verticali su di lei sono tre: il suo peso, verso il basso; la forza del liquido sopra la base superiore, verso il basso; la forza del liquido sotto la base inferiore, verso l'alto. Le forze sulle pareti laterali sono orizzontali e si bilanciano a due a due. Trascina le due basi della colonna.</p>
+</div>
+
+<!-- S5: la colonna d'acqua in equilibrio -->
+<figure class="exp">
+  <div class="fig drag" id="fig-colonna" style="--h:440px" data-label="Una colonna d'acqua immaginaria dentro una vasca, con il suo peso e le forze dell'acqua sulle due basi; le basi si possono trascinare"></div>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="c-col-lat" checked> Mostra le forze sulle pareti laterali</label>
+  </div>
+  <p class="ro" id="ro-colonna" aria-live="polite"></p>
+  <figcaption>Vasca profonda 1 m, base della colonna di area 0,010 m² (un quadrato di 10 cm di lato). Le frecce non comprendono la parte dovuta alla pressione dell'aria, che aggiunge la stessa forza, 1013 N, sopra e sotto, e quindi nel bilancio si cancella.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Chiamiamo <var>p</var><sub>1</sub> la pressione sulla base superiore e <var>p</var><sub>2</sub> quella sulla base inferiore, <var>h</var> più in basso. Il peso della colonna è <var>m g</var> = ρ <var>V g</var> = ρ <var>A h g</var>. L'equilibrio delle forze verticali dice che la forza verso l'alto bilancia le due verso il basso:</p>
+  <p class="formula"><var>p</var><sub>2</sub> <var>A</var> = <var>p</var><sub>1</sub> <var>A</var> + ρ <var>g A h</var></p>
+  <p>L'area <var>A</var> compare in tutti i termini e si semplifica. Se poi la base superiore è proprio sulla superficie del liquido, lì la pressione è quella dell'aria, <var>p</var><sub>0</sub>. Otteniamo così la legge trovata alla fine del Cinquecento dall'ingegnere fiammingo Simon Stevin, in italiano Stevino.</p>
+</div>
+
+<div class="law">
+  <b class="t">La legge di Stevino</b>
+  <p>In un liquido fermo di densità ρ, alla profondità <var>h</var> sotto la superficie libera la pressione è</p>
+  <p class="eq"><var>p</var> = <var>p</var><sub>0</sub> + ρ <var>g h</var></p>
+</div>
+
+<div class="prose">
+  <p><var>p</var><sub>0</sub> è la pressione sulla superficie, quella dell'aria se il recipiente è aperto. Il termine ρ<var>gh</var> si chiama <b>pressione idrostatica</b>, ed è proprio quella che misurano i manometri di questa pagina. La legge dice che la pressione cresce in modo lineare con la profondità, cioè in proporzione diretta: a profondità doppia, pressione idrostatica doppia. E dice anche che cosa <em>non</em> conta: né la forma del recipiente, né la quantità di liquido, né la posizione orizzontale. Contano solo la densità del liquido e la profondità.</p>
+  <p>Con questa legge la pressione si può calcolare anche dove nessuna sonda è mai arrivata. Fai scendere la sonda in un lago, e prova a cambiare il liquido.</p>
+</div>
+
+<!-- S6: la sonda nel lago e il grafico p(h) -->
+<figure class="exp">
+  <div class="fig" id="fig-lago" style="--h:460px" data-label="Una sonda appesa a un cavo scende in un lago fino a 50 metri; accanto, il grafico della pressione in funzione della profondità"></div>
+  <div class="ctl">
+    <label class="rng"><span>Profondità della sonda <output for="r-lago"></output></span><input type="range" id="r-lago" min="0" max="50" step="0.5" value="10"></label>
+    <div class="seg" role="group" aria-label="Liquido">
+      <button data-liq="0" aria-pressed="true">Acqua dolce</button>
+      <button data-liq="1" aria-pressed="false">Acqua di mare</button>
+      <button data-liq="2" aria-pressed="false">Olio</button>
+      <button data-liq="3" aria-pressed="false">Mercurio</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-lago" aria-live="polite"></p>
+  <figcaption>Il grafico mostra la pressione totale <var>p</var> = <var>p</var><sub>0</sub> + ρ<var>gh</var>, con <var>p</var><sub>0</sub> = 101,3 kPa, la pressione dell'aria al livello del mare. Le profondità del grafico sono le stesse della scena: ogni riga orizzontale è a 10 m. Un lago d'olio o di mercurio non esiste, naturalmente: serve a confrontare le densità.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Il grafico è una retta che parte da <var>p</var><sub>0</sub> in superficie, e la sua pendenza è ρ<var>g</var>: più il liquido è denso, più la retta è ripida. In acqua ogni 10 m circa di profondità la pressione aumenta di quanto vale la pressione dell'aria. Un subacqueo a 30 m sente sulla pelle una pressione quattro volte quella che sente in spiaggia, e per questo le immersioni profonde richiedono tanta prudenza. Nel mercurio, 13,6 volte più denso dell'acqua, basta scendere di 76 cm per raddoppiare la pressione.</p>
+  <p>Ora possiamo sciogliere il paradosso dell'inizio. La pressione sul fondo è ρ<var>gh</var> più quella dell'aria in tutti e tre i recipienti, perché l'altezza dell'acqua è la stessa; la forma non conta. E siccome il fondo ha la stessa area, anche la forza sul fondo è la stessa. Ma che fine fa il peso dell'acqua in più dell'imbuto? Lo reggono le pareti oblique: l'acqua spinge su di loro perpendicolarmente, cioè un po' verso il basso, e quindi le pareti spingono l'acqua un po' verso l'alto. Nella bottiglia succede il contrario: la parte di parete inclinata che fa da «tetto» sopra l'acqua spinge l'acqua verso il basso, e aggiunge al peso dell'acqua proprio la forza che manca. Il fondo, in tutti e tre i casi, sente solo la pressione della colonna d'acqua che ha sopra.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 2. Una subacquea scende a 25 m di profondità in mare (ρ = 1030 kg/m³). Quanto vale la pressione intorno a lei? A quale profondità la pressione è il doppio di quella in superficie?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>La pressione idrostatica è ρ<var>gh</var> = 1030 kg/m³ · 9,8 m/s² · 25 m ≈ 252 000 Pa = 252 kPa. Aggiungendo la pressione dell'aria, <var>p</var> = 101 kPa + 252 kPa ≈ 353 kPa, cioè circa 3,5 volte la pressione in superficie.</p>
+      <p>La pressione è doppia di quella in superficie quando la parte idrostatica è uguale a <var>p</var><sub>0</sub>: ρ<var>gh</var> = <var>p</var><sub>0</sub>, quindi <var>h</var> = <var>p</var><sub>0</sub> / (ρ<var>g</var>) = 101 300 Pa / (1030 kg/m³ · 9,8 m/s²) ≈ 10,0 m.</p>
+      <p>Su una superficie di 1 cm², come una piccola zona del timpano, a 25 m l'acqua spinge con 353 kPa · 0,0001 m² ≈ 35 N, quanto il peso di una massa di 3,6 kg. Per questo i subacquei, scendendo, devono «compensare»: spingere aria nell'orecchio interno perché il timpano sia premuto ugualmente dai due lati.</p>
+    </details>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="vasi">I vasi comunicanti</h2>
+  <p>Se più recipienti sono collegati alla base da un tubo, il liquido passa dall'uno all'altro: si chiamano <b>vasi comunicanti</b>. Quando tutto si ferma, a che altezza si trova il liquido nei vari recipienti? La legge di Stevino risponde subito. Nel tubo di collegamento, alla stessa quota, la pressione deve essere la stessa da tutte le parti, altrimenti il liquido si muoverebbe dalla pressione più alta verso quella più bassa. Ma la pressione in un punto dipende solo da quanto quel punto sta sotto la superficie libera. Quindi la superficie libera deve stare alla stessa altezza in tutti i recipienti, qualunque sia la loro forma.</p>
+  <p>Aggiungi acqua in uno dei vasi e guarda come si ridistribuisce. Poi passa al tubo a U e versaci dell'olio, che non si mescola con l'acqua.</p>
+</div>
+
+<!-- S7: vasi comunicanti e tubo a U -->
+<figure class="exp">
+  <div class="fig" id="fig-vasi" style="--h:400px" data-label="Quattro vasi di forma diversa collegati alla base, in cui l'acqua si porta alla stessa altezza; oppure un tubo a U con acqua e olio"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Esperimento">
+      <button data-vasi="0" aria-pressed="true">Vasi comunicanti</button>
+      <button data-vasi="1" aria-pressed="false">Tubo a U con olio</button>
+    </div>
+    <button class="go" id="b-vasi">Versa acqua nel primo vaso</button>
+    <button id="b-vasi-reset">Ricomincia</button>
+    <label class="rng" id="l-olio"><span>Olio nel ramo destro <output for="r-olio"></output></span><input type="range" id="r-olio" min="0" max="20" step="0.5" value="10"></label>
+  </div>
+  <p class="ro" id="ro-vasi" aria-live="polite"></p>
+  <figcaption>Nei vasi comunicanti il liquido scorre lentamente nel tubo di collegamento finché non si ferma. Nel tubo a U, acqua (1000 kg/m³) e olio d'oliva (920 kg/m³); le altezze sono misurate dalla linea tratteggiata, dove acqua e olio si toccano.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Con due liquidi diversi le superfici non sono più alla stessa altezza. Il ragionamento però è lo stesso: alla quota tratteggiata, dove finisce l'olio, c'è acqua da tutte e due le parti del tubo, quindi la pressione deve essere uguale. A sinistra sopra quella quota c'è una colonna d'acqua alta <var>h</var><sub>acqua</sub>, a destra una colonna d'olio alta <var>h</var><sub>olio</sub>, e sopra tutte e due l'aria. Uguagliando le pressioni e semplificando <var>p</var><sub>0</sub> e <var>g</var>:</p>
+  <p class="formula">ρ<sub>acqua</sub> <var>h</var><sub>acqua</sub> = ρ<sub>olio</sub> <var>h</var><sub>olio</sub></p>
+  <p>Le altezze sono inversamente proporzionali alle densità: il liquido meno denso sta più in alto. Misurando le due altezze si può trovare la densità di un liquido sconosciuto confrontandolo con l'acqua.</p>
+  <p>I vasi comunicanti sono dappertutto. L'acquedotto porta l'acqua in un serbatoio posto in alto, su una collina o su una torre, e da lì l'acqua sale da sola nelle case fino a quasi la stessa quota. Il sifone del lavandino trattiene sempre un po' d'acqua che blocca i cattivi odori. E i muratori usano un tubo trasparente pieno d'acqua, la livella ad acqua, per segnare punti alla stessa altezza su pareti lontane.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Un annaffiatoio ha il beccuccio che parte dal fondo e sale fino a metà altezza del contenitore. Fino a che livello si può riempire?</p>
+    <div class="opts">
+      <button data-fb="No: contenitore e beccuccio sono vasi comunicanti, e il livello dev'essere lo stesso in entrambi. Sopra la bocca del beccuccio, l'acqua esce.">Fino all'orlo del contenitore</button>
+      <button data-ok data-fb="Esatto: contenitore e beccuccio sono vasi comunicanti. Quando l'acqua arriva all'altezza della bocca del beccuccio, comincia a uscire da lì.">Fino all'altezza della bocca del beccuccio</button>
+      <button data-fb="No: il beccuccio, essendo stretto, non regge «meno pressione». Conta solo l'altezza: il livello sarà lo stesso nei due vasi.">Più in alto della bocca, perché il beccuccio è stretto</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">In un tubo a U con acqua, versi alcol (790 kg/m³) in un ramo finché la colonna di alcol è alta 10 cm. Quanto è alta, sopra la linea di separazione, la colonna d'acqua dall'altra parte?</p>
+    <div class="opts">
+      <button data-fb="No: le altezze sarebbero uguali solo con due liquidi della stessa densità.">10 cm</button>
+      <button data-fb="No: il liquido più denso deve stare più in basso, non più in alto. Hai invertito il rapporto.">12,7 cm</button>
+      <button data-ok data-fb="Giusto: 1000 · h = 790 · 10 cm, quindi h = 7,9 cm. L'acqua, più densa, sta più in basso.">7,9 cm</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="atmosfera">La pressione atmosferica</h2>
+  <p>Anche l'aria è un fluido, e ha un peso: un metro cubo d'aria ha una massa di circa 1,2 kg. Noi viviamo sul fondo di un oceano d'aria alto parecchie decine di chilometri, e il peso di tutta quell'aria crea una pressione, la <b>pressione atmosferica</b>, che agisce su ogni cosa: su di noi, sulle pareti, sulla superficie del mare.</p>
+  <p>Non ce ne accorgiamo perché agisce da tutte le parti, anche dall'interno del nostro corpo, e le forze si bilanciano. Ma la si può mettere in evidenza. Nel 1644 Evangelista Torricelli, allievo di Galileo, riempì di mercurio un tubo di vetro lungo circa un metro, chiuso a un'estremità, lo capovolse tappandolo con un dito e lo immerse in una bacinella di mercurio. Tolto il dito, il mercurio scese un po', ma si fermò con la colonna alta circa 76 cm sopra la superficie della bacinella. Sopra il mercurio, in cima al tubo, rimase uno spazio vuoto.</p>
+</div>
+
+<!-- S8: l'esperimento di Torricelli -->
+<figure class="exp">
+  <div class="fig" id="fig-torricelli" style="--h:460px" data-label="L'esperimento di Torricelli: un tubo pieno di liquido capovolto in una bacinella; la pressione dell'aria regge una colonna di altezza fissa"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Liquido nel tubo">
+      <button data-tor="0" aria-pressed="true">Mercurio</button>
+      <button data-tor="1" aria-pressed="false">Acqua</button>
+    </div>
+    <label class="rng"><span>Inclinazione del tubo <output for="r-tor-a"></output></span><input type="range" id="r-tor-a" min="0" max="60" step="1" value="0"></label>
+    <label class="rng"><span>Altitudine <output for="r-tor-q"></output></span><input type="range" id="r-tor-q" min="0" max="5000" step="50" value="0"></label>
+  </div>
+  <p class="ro" id="ro-torricelli" aria-live="polite"></p>
+  <figcaption>Tubo lungo 1,0 m per il mercurio e 12 m per l'acqua (la scala del disegno cambia). La pressione dell'aria diminuisce con l'altitudine; qui si usa un modello semplice, con temperatura costante. Le frecce rosse sulla bacinella rappresentano la spinta dell'aria.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Che cosa regge la colonna? La pressione dell'aria, che preme sulla superficie del mercurio nella bacinella. Nel tubo, alla quota di quella superficie, la pressione deve essere la stessa che fuori; sopra la colonna c'è il vuoto, con pressione nulla. Per Stevino, allora, la pressione atmosferica è uguale alla pressione idrostatica della colonna:</p>
+  <p class="formula"><var>p</var><sub>0</sub> = ρ<sub>Hg</sub> <var>g h</var> = 13 600 kg/m³ · 9,8 m/s² · 0,760 m ≈ 101 300 Pa</p>
+  <p>Inclinando il tubo, il mercurio lo riempie per un tratto più lungo, ma la sua <em>altezza</em> verticale resta 76 cm: Stevino parla di profondità, non di lunghezza. Con l'acqua, 13,6 volte meno densa, la colonna è alta più di 10 m. Per questo Torricelli scelse il mercurio, e per lo stesso motivo nessuna pompa aspirante riesce a sollevare l'acqua più di 10 m: «aspirare» vuol dire solo togliere l'aria sopra l'acqua, ed è la pressione atmosferica a spingerla su, fino a un massimo di circa 10 m. Anche quando bevi con la cannuccia, non sei tu a tirare su la bibita: abbassi la pressione nella bocca, e l'aria spinge il liquido verso l'alto.</p>
+  <p>Salendo in montagna resta meno aria sopra di noi, e la colonna di mercurio si accorcia: a 3000 m è alta circa 53 cm. Uno strumento che misura la pressione atmosferica si chiama <b>barometro</b>; il tubo di Torricelli è stato il primo.</p>
+  <p>Per la pressione si usano ancora diverse unità, oltre al pascal:</p>
+  <ul>
+    <li>l'<b>atmosfera</b>: 1 atm = 101 325 Pa, la pressione media dell'aria al livello del mare;</li>
+    <li>il <b>millimetro di mercurio</b> (mmHg), cioè la pressione di una colonna di mercurio alta 1 mm: 1 atm = 760 mmHg. Si usa ancora per la pressione del sangue;</li>
+    <li>il <b>bar</b>: 1 bar = 100 000 Pa, poco meno di un'atmosfera; nelle previsioni del tempo si usa il millibar, che equivale all'ettopascal (1 hPa = 100 Pa).</li>
+  </ul>
+  <p>Molti manometri, come quello del gommista o quelli di questa pagina, misurano la <b>pressione relativa</b>, cioè quanto la pressione supera quella dell'aria. Se il manometro dice che una gomma della bicicletta è gonfia a 3 bar, la pressione <b>assoluta</b> dell'aria nella gomma è circa 4 bar.</p>
+</div>
+
+<div class="prose">
+  <h2 id="archimede">La spinta di Archimede</h2>
+  <p>Sott'acqua un sasso sembra più leggero, e un pallone gonfio è difficilissimo da tenere giù. L'acqua spinge verso l'alto i corpi immersi. Questa forza si chiama <b>spinta di Archimede</b>, dal matematico siracusano del III secolo a.C. che per primo la descrisse. Oggi possiamo ricavarla dalla legge di Stevino.</p>
+  <p>Immergiamo un cubo. L'acqua spinge perpendicolarmente su ognuna delle sue facce. Le forze sulle facce laterali sono orizzontali e, a due a due, uguali e opposte: si cancellano. La faccia superiore è spinta verso il basso, quella inferiore verso l'alto. Ma la faccia inferiore è più profonda, dove la pressione è maggiore: la spinta verso l'alto vince. Trascina il cubo nella vasca e guarda le frecce.</p>
+</div>
+
+<!-- S9: le forze sulle facce di un cubo immerso -->
+<figure class="exp">
+  <div class="fig drag" id="fig-cubo" style="--h:460px" data-label="Un cubo trascinabile in una vasca d'acqua, con le forze dell'acqua su ogni faccia e la loro risultante, la spinta di Archimede"></div>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="c-cubo-ris" checked> Mostra la risultante</label>
+  </div>
+  <p class="ro" id="ro-cubo" aria-live="polite"></p>
+  <figcaption>Cubo di 20 cm di lato in una vasca profonda 1 m. Su ogni faccia, le frecce rappresentano la forza dell'acqua su strisce della faccia: sulle facce laterali crescono con la profondità. Come prima, non è disegnata la parte dovuta alla pressione dell'aria, uguale su tutte le facce, che si cancella.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Facciamo il conto per un cubo di lato <var>l</var>, con la faccia superiore alla profondità <var>h</var><sub>1</sub> e quella inferiore alla profondità <var>h</var><sub>2</sub> = <var>h</var><sub>1</sub> + <var>l</var>. Le due facce hanno area <var>A</var> = <var>l</var>². La spinta risultante verso l'alto è la differenza fra le due forze:</p>
+  <p class="formula"><var>F</var> = <var>p</var><sub>2</sub> <var>A</var> − <var>p</var><sub>1</sub> <var>A</var> = ρ<sub>fluido</sub> <var>g</var> (<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub>) <var>A</var> = ρ<sub>fluido</sub> <var>g l A</var> = ρ<sub>fluido</sub> <var>V g</var></p>
+  <p>La profondità <var>h</var><sub>1</sub> è sparita: la spinta non dipende da quanto il cubo è in basso, purché sia tutto sommerso. E ρ<sub>fluido</sub> <var>V</var> è la massa del liquido che starebbe al posto del cubo, cioè del <b>liquido spostato</b>. Il risultato vale per corpi di qualunque forma e per qualunque fluido, anche per i gas.</p>
+</div>
+
+<div class="law">
+  <b class="t">Il principio di Archimede</b>
+  <p>Un corpo immerso in un fluido riceve una spinta verticale verso l'alto uguale al peso del fluido spostato:</p>
+  <p class="eq"><var>F</var><sub>A</sub> = ρ<sub>fluido</sub> <var>V</var><sub>imm</sub> <var>g</var></p>
+</div>
+
+<div class="prose">
+  <p>Qui <var>V</var><sub>imm</sub> è il volume della parte immersa del corpo. C'è un modo semplice per convincersi che la regola vale per qualunque forma. Immagina al posto del corpo una «sacca» d'acqua della stessa forma: è ferma, quindi l'acqua intorno la regge con una forza uguale al suo peso. Ma l'acqua intorno non sa che cosa c'è dentro la sacca: se ci mettiamo il corpo, spinge allo stesso modo.</p>
+  <p>Con un dinamometro la spinta si misura facilmente. Appendi un oggetto, leggi il peso, poi immergilo in un liquido: il dinamometro segna di meno, e la differenza è proprio la spinta. Il valore segnato si chiama a volte <b>peso apparente</b>.</p>
+</div>
+
+<!-- S10: il dinamometro -->
+<figure class="exp">
+  <div class="fig" id="fig-dinamometro" style="--h:440px" data-label="Un cilindro appeso a un dinamometro viene immerso in un liquido: la lettura del dinamometro diminuisce"></div>
+  <div class="ctl">
+    <label class="rng"><span>Parte immersa <output for="r-din"></output></span><input type="range" id="r-din" min="0" max="100" step="1" value="0"></label>
+    <div class="seg" role="group" aria-label="Cilindro appeso">
+      <button data-cil="0" aria-pressed="true">Alluminio</button>
+      <button data-cil="1" aria-pressed="false">Ottone</button>
+    </div>
+    <div class="seg" role="group" aria-label="Liquido nel becher">
+      <button data-ld="0" aria-pressed="true">Acqua</button>
+      <button data-ld="1" aria-pressed="false">Acqua salata</button>
+      <button data-ld="2" aria-pressed="false">Alcol</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-dinamometro" aria-live="polite"></p>
+  <figcaption>Due cilindri con lo stesso volume, 200 cm³: alluminio (2700 kg/m³) e ottone (8500 kg/m³). Acqua salata: 1200 kg/m³, una salamoia molto concentrata. Il cursore solleva il becher. Sul cilindro agiscono il peso, la forza della molla del dinamometro e la spinta.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Due osservazioni. La spinta cresce finché il cilindro entra nel liquido, poi resta costante: dipende dal volume immerso, non dalla profondità. E i due cilindri, che hanno pesi molto diversi ma lo stesso volume, ricevono esattamente la stessa spinta: la spinta non dipende dal materiale del corpo, ma solo dal volume immerso e dal liquido.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 3. Una statuetta di metallo, appesa a un dinamometro, pesa 4,90 N in aria e 4,34 N quando è tutta immersa in acqua. Qual è il suo volume? E la sua densità?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>La spinta è la differenza fra le due letture: <var>F</var><sub>A</sub> = 4,90 N − 4,34 N = 0,56 N.</p>
+      <p>Dalla legge di Archimede, <var>V</var> = <var>F</var><sub>A</sub> / (ρ<sub>acqua</sub> <var>g</var>) = 0,56 N / (1000 kg/m³ · 9,8 m/s²) ≈ 5,7 · 10<sup>−5</sup> m³, cioè 57 cm³.</p>
+      <p>La massa è <var>m</var> = 4,90 N / 9,8 m/s² = 0,500 kg, e la densità ρ = <var>m</var> / <var>V</var> = 0,500 kg / 5,7 · 10<sup>−5</sup> m³ ≈ 8800 kg/m³. È il valore tipico del bronzo. Il metodo funziona per oggetti di forma qualsiasi, anche quando misurarne il volume con un righello sarebbe impossibile.</p>
+      <p>Un'osservazione utile: il rapporto fra il peso in aria e la spinta, 4,90 / 0,56 ≈ 8,8, è proprio il rapporto fra la densità dell'oggetto e quella dell'acqua. Peso e spinta hanno infatti la stessa formula, con la densità del corpo al posto di quella del liquido.</p>
+    </details>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="galleggiamento">Galleggiare, affondare, risalire</h2>
+  <p>Un corpo lasciato libero in un liquido è soggetto a due forze verticali: il suo peso <var>P</var> = ρ<sub>corpo</sub> <var>V g</var> verso il basso e la spinta di Archimede verso l'alto. Se il corpo è tutto sommerso, la spinta è ρ<sub>fluido</sub> <var>V g</var>. Le due formule differiscono solo per la densità, quindi basta confrontare le densità:</p>
+  <ul>
+    <li>se ρ<sub>corpo</sub> &gt; ρ<sub>fluido</sub> il peso vince e il corpo <b>affonda</b>;</li>
+    <li>se ρ<sub>corpo</sub> = ρ<sub>fluido</sub> le forze si bilanciano e il corpo resta fermo dove si trova, a qualunque profondità;</li>
+    <li>se ρ<sub>corpo</sub> &lt; ρ<sub>fluido</sub> la spinta vince e il corpo <b>risale</b> fino alla superficie, dove esce in parte dal liquido e <b>galleggia</b>.</li>
+  </ul>
+  <p>Un corpo che galleggia è in equilibrio, quindi la spinta della sua parte immersa è uguale al peso: ρ<sub>fluido</sub> <var>V</var><sub>imm</sub> <var>g</var> = ρ<sub>corpo</sub> <var>V g</var>. Ne segue che la frazione immersa è il rapporto fra le densità:</p>
+  <p class="formula"><var>V</var><sub>imm</sub> / <var>V</var> = ρ<sub>corpo</sub> / ρ<sub>fluido</sub></p>
+  <p>Lascia cadere quattro cubi di materiali diversi in una vasca, e cambia il liquido.</p>
+</div>
+
+<!-- S11: corpi che galleggiano o affondano -->
+<figure class="exp">
+  <div class="fig" id="fig-galleggia" style="--h:420px" data-label="Quattro cubi di sughero, legno, ghiaccio e ferro lasciati cadere in una vasca: alcuni galleggiano con una parte immersa diversa, il ferro affonda"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Liquido nella vasca">
+      <button data-lg="0" aria-pressed="true">Acqua dolce</button>
+      <button data-lg="1" aria-pressed="false">Acqua di mare</button>
+      <button data-lg="2" aria-pressed="false">Alcol</button>
+    </div>
+    <button class="go" id="b-galleggia">Lascia cadere</button>
+    <label class="chk"><input type="checkbox" id="c-gal-forze" checked> Mostra peso e spinta</label>
+  </div>
+  <p class="ro" id="ro-galleggia" aria-live="polite"></p>
+  <figcaption>Cubi di 10 cm di lato: sughero (240 kg/m³), legno di abete (500 kg/m³), ghiaccio (917 kg/m³), ferro (7870 kg/m³). Il moto in acqua è frenato dalla resistenza del liquido, di cui parla il capitolo successivo; qui interessa solo dove i cubi si fermano.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Il ghiaccio galleggia in acqua con circa il 92% del volume sotto la superficie, e in mare con l'89%: di un iceberg vediamo solo un decimo. In alcol, che è meno denso del ghiaccio, il cubetto affonda.</p>
+  <p>Ma allora come fa a galleggiare una nave d'acciaio, se l'acciaio è quasi otto volte più denso dell'acqua? Conta la densità <em>media</em> della nave, cioè la sua massa totale divisa per tutto il volume che occupa, compresa l'aria all'interno dello scafo. Una nave è un guscio d'acciaio pieno d'aria: la sua densità media è minore di quella dell'acqua. Più la si carica, più affonda, finché la parte immersa sposta un'acqua che pesa quanto la nave e il carico insieme.</p>
+  <p>Un sottomarino sfrutta la stessa idea in modo regolabile: ha delle casse che può riempire d'acqua per aumentare la densità media e immergersi, o svuotare con aria compressa per risalire. Molti pesci fanno qualcosa di simile con la vescica natatoria.</p>
+  <p>E il principio vale anche nell'aria. Una mongolfiera sale perché l'aria calda nel pallone è meno densa dell'aria fredda intorno: la spinta di Archimede dell'aria supera il peso del pallone, della cesta e dei passeggeri. Per sollevare qualche centinaio di chili servono migliaia di metri cubi d'aria calda, perché la differenza di densità fra aria calda e fredda è piccola.</p>
+  <p>Tutto quello che abbiamo visto riguarda fluidi fermi. Che cosa succede quando un fluido scorre in un tubo, o quando un corpo si muove dentro un fluido? Lo vediamo nel capitolo <a href="fluidodinamica.html">I fluidi in movimento</a>.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Un cubetto di ghiaccio galleggia in un bicchiere d'acqua pieno fino all'orlo. Quando il ghiaccio si scioglie, l'acqua…</p>
+    <div class="opts">
+      <button data-fb="No: il ghiaccio galleggiando sposta un'acqua che pesa quanto lui. Sciolto, diventa proprio quella quantità d'acqua, e riempie esattamente lo spazio che occupava la sua parte immersa.">trabocca</button>
+      <button data-ok data-fb="Esatto: il ghiaccio sposta un peso d'acqua uguale al suo peso. Quando si scioglie diventa la stessa massa d'acqua, che occupa esattamente il volume della parte che era immersa. Il livello non cambia.">resta allo stesso livello</button>
+      <button data-fb="No: l'acqua di fusione ha la stessa massa del ghiaccio, che è la stessa dell'acqua spostata. Occupa quindi lo stesso volume della parte immersa: il livello non cambia.">si abbassa</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">Una barca passa dal mare a un fiume, dove l'acqua è dolce. Che cosa succede alla sua linea di galleggiamento?</p>
+    <div class="opts">
+      <button data-ok data-fb="Giusto: la spinta deve restare uguale al peso della barca. L'acqua dolce è meno densa, quindi serve un volume immerso maggiore: la barca affonda un po' di più.">La barca affonda un po' di più</button>
+      <button data-fb="No: con un'acqua meno densa, per avere la stessa spinta bisogna spostarne un volume maggiore, quindi la barca scende.">La barca sale un po'</button>
+      <button data-fb="No: la frazione immersa dipende dal rapporto fra le densità, e quella dell'acqua dolce è minore di quella di mare.">Non cambia</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="riepilogo">Riepilogo</h2>
+</div>
+
+<div class="sum">
+  <div>
+    <h3>Densità</h3>
+    <p class="eq">ρ = <var>m</var> / <var>V</var></p>
+    <p>Massa per unità di volume, in kg/m³. L'acqua ha densità 1000 kg/m³.</p>
+  </div>
+  <div>
+    <h3>Pressione</h3>
+    <p class="eq"><var>p</var> = <var>F</var><sub>⊥</sub> / <var>A</var></p>
+    <p>Si misura in pascal (Pa). In un fluido fermo agisce perpendicolarmente a ogni superficie ed è uguale in tutte le direzioni.</p>
+  </div>
+  <div>
+    <h3>Principio di Pascal</h3>
+    <p class="eq"><var>F</var><sub>1</sub> / <var>A</var><sub>1</sub> = <var>F</var><sub>2</sub> / <var>A</var><sub>2</sub></p>
+    <p>Una pressione applicata a un fluido si trasmette ovunque nel fluido. Il torchio idraulico moltiplica le forze.</p>
+  </div>
+  <div>
+    <h3>Legge di Stevino</h3>
+    <p class="eq"><var>p</var> = <var>p</var><sub>0</sub> + ρ<var>gh</var></p>
+    <p>La pressione cresce in modo lineare con la profondità e non dipende dalla forma del recipiente.</p>
+  </div>
+  <div>
+    <h3>Vasi comunicanti</h3>
+    <p class="eq">ρ<sub>1</sub><var>h</var><sub>1</sub> = ρ<sub>2</sub><var>h</var><sub>2</sub></p>
+    <p>Con un solo liquido le superfici libere sono alla stessa altezza; con due liquidi le altezze sono inversamente proporzionali alle densità.</p>
+  </div>
+  <div>
+    <h3>Pressione atmosferica</h3>
+    <p class="eq"><var>p</var><sub>0</sub> ≈ 1,013 · 10<sup>5</sup> Pa</p>
+    <p>Regge 76 cm di mercurio o più di 10 m d'acqua. 1 atm = 760 mmHg ≈ 1,013 bar.</p>
+  </div>
+  <div>
+    <h3>Spinta di Archimede</h3>
+    <p class="eq"><var>F</var><sub>A</sub> = ρ<sub>fluido</sub> <var>V</var><sub>imm</sub> <var>g</var></p>
+    <p>Verso l'alto, uguale al peso del fluido spostato. Non dipende dal materiale del corpo né dalla profondità.</p>
+  </div>
+  <div>
+    <h3>Galleggiamento</h3>
+    <p class="eq"><var>V</var><sub>imm</sub> / <var>V</var> = ρ<sub>corpo</sub> / ρ<sub>fluido</sub></p>
+    <p>Un corpo meno denso del fluido galleggia, uno più denso affonda. Conta la densità media.</p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p>Sette domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
+</div>
+
+<div class="quiz" id="quiz">
+  <div class="q">
+    <p class="d">1. Una persona di 60 kg sta in piedi su un pavimento, prima con scarpe da ginnastica e poi con scarpe a tacco a spillo. Che cosa cambia?</p>
+    <div class="opts">
+      <button data-fb="No: la forza sul pavimento è sempre il peso della persona, che non cambia con le scarpe.">La forza sul pavimento</button>
+      <button data-ok data-fb="Esatto: la forza è sempre il peso, ma con i tacchi a spillo l'area d'appoggio è molto più piccola, quindi la pressione è molto più grande. Per questo i tacchi a spillo possono rovinare un pavimento di legno.">La pressione sul pavimento</button>
+      <button data-fb="No: la forza resta uguale al peso, ma l'area d'appoggio cambia, e con essa la pressione.">Niente: forza e pressione restano le stesse</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">2. Una diga deve trattenere un lago profondo 40 m. Dove il muro della diga deve essere più spesso?</p>
+    <div class="opts">
+      <button data-fb="No: in cima la profondità è zero, e lì l'acqua spinge pochissimo.">In cima</button>
+      <button data-ok data-fb="Giusto: la pressione cresce con la profondità, quindi la spinta sul muro è massima vicino al fondo. Per questo le dighe hanno una sezione a trapezio, larga alla base.">Alla base</button>
+      <button data-fb="No: la pressione dell'acqua cresce con la profondità, quindi il muro alla base deve reggere molto di più.">Lo spessore deve essere uguale ovunque</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">3. Un serbatoio ha un piccolo rubinetto a 2 m sotto la superficie dell'acqua. Il serbatoio viene sostituito con uno largo il doppio, con l'acqua alla stessa altezza. La pressione al rubinetto…</p>
+    <div class="opts">
+      <button data-fb="No: c'è il doppio dell'acqua, ma la pressione dipende solo dalla profondità, non dalla quantità di liquido.">raddoppia</button>
+      <button data-fb="No: la pressione idrostatica non dipende dalla larghezza del recipiente.">si dimezza</button>
+      <button data-ok data-fb="Esatto: per Stevino conta solo la profondità, che è sempre 2 m.">non cambia</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">4. Torricelli ripete l'esperimento con un tubo di sezione doppia. Quanto è alta la colonna di mercurio?</p>
+    <div class="opts">
+      <button data-ok data-fb="Giusto: la pressione della colonna dipende solo dalla sua altezza, non dalla sezione. La colonna più larga pesa il doppio, ma preme anche su un'area doppia.">Sempre 76 cm</button>
+      <button data-fb="No: con sezione doppia raddoppiano sia il peso della colonna sia l'area su cui l'aria deve spingere. L'altezza resta la stessa.">38 cm</button>
+      <button data-fb="No: l'altezza non dipende dalla sezione, perché conta la pressione, non la forza.">152 cm</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">5. Una sfera di ferro e una di alluminio hanno lo stesso volume e sono tutte e due sul fondo di una piscina. Quale riceve la spinta di Archimede maggiore?</p>
+    <div class="opts">
+      <button data-fb="No: la spinta dipende dal volume immerso e dalla densità del liquido, non dal materiale della sfera.">Quella di ferro, perché è più pesante</button>
+      <button data-fb="No: la spinta non dipende dal peso della sfera. L'alluminio è più leggero, ma sposta la stessa acqua.">Quella di alluminio, perché è più leggera</button>
+      <button data-ok data-fb="Esatto: stesso volume, stesso liquido, stessa spinta. Cambia il peso, e quindi la forza con cui ciascuna preme sul fondo.">Ricevono la stessa spinta</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">6. Un cubo di legno galleggia in acqua con metà del volume immerso. Qual è la densità del legno?</p>
+    <div class="opts">
+      <button data-ok data-fb="Giusto: la frazione immersa è il rapporto fra le densità, quindi ρ = 0,5 · 1000 kg/m³ = 500 kg/m³.">500 kg/m³</button>
+      <button data-fb="No: un corpo con la stessa densità dell'acqua resterebbe del tutto sommerso, a qualunque profondità.">1000 kg/m³</button>
+      <button data-fb="No: un corpo più denso dell'acqua affonderebbe, invece di galleggiare.">2000 kg/m³</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">7. In una barca che galleggia in una piscina c'è una grossa pietra. La butti in acqua, e la pietra va a fondo. Il livello dell'acqua della piscina…</p>
+    <div class="opts">
+      <button data-fb="No: è l'intuizione più comune, ma è sbagliata. Nella barca la pietra spostava un'acqua che pesava quanto lei; sul fondo sposta solo un'acqua del suo stesso volume, che pesa meno.">si alza</button>
+      <button data-ok data-fb="Esatto: nella barca la pietra spostava un peso d'acqua uguale al proprio peso, cioè un volume d'acqua più grande del suo, perché la pietra è più densa dell'acqua. Sul fondo sposta solo il suo volume. Il livello scende.">si abbassa</button>
+      <button data-fb="No: l'acqua spostata dalla pietra cambia. Nella barca ne spostava un peso uguale al suo, sul fondo solo un volume uguale al suo, cioè meno acqua.">non cambia</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 4: la statica dei fluidi</span>
+    <a href="index.html">Torna all'indice dei capitoli</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=8"></script>
+<script src="js/disegni.js?v=8"></script>
+<script src="js/persone.js?v=8"></script>
+<script src="js/fluidostatica.js?v=8"></script>
+</body>
+</html>
