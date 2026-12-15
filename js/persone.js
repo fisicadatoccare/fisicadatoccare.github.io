@@ -1,30 +1,30 @@
-/* Persone: le figure umane delle simulazioni, viste di lato e animabili.
-   Ogni persona è composta da parti: una TESTA presa dalla raccolta Humaaans di Pablo Stanley
-   (https://www.humaaans.com, licenza CC BY 4.0: vedi i crediti in fondo alle pagine), un BUSTO senza braccia
-   scelto fra cinque capi, braccia e gambe disegnate nel codice (ognuna un solo contorno che si piega
-   morbido a gomito e ginocchio), mani a manopola e due tipi di scarpe. Niente contorni: forme piene, stile piatto.
+/* Persone: the human figures of the simulations, seen from the side and animatable.
+   Each person is made of parts: a HEAD taken from Pablo Stanley's Humaaans collection
+   (https://www.humaaans.com, CC BY 4.0 licence: see the credits at the bottom of the pages), an armless TORSO
+   chosen among five garments, arms and legs drawn in code (each a single outline that bends
+   smoothly at elbow and knee), mitten hands and two kinds of shoes. No outlines: filled shapes, flat style.
 
-   Persone.disegna(c, x, y, h, o): piedi in (x, y), altezza h (px); o = opzioni, tutte facoltative:
-   - testa: una di Persone.TESTE ('short-1', 'short-2', 'short-beard', 'top', 'no-hair', 'chongo',
+   Persone.disegna(c, x, y, h, o): feet at (x, y), height h (px); o = options, all optional:
+   - testa: one of Persone.TESTE ('short-1', 'short-2', 'short-beard', 'top', 'no-hair', 'chongo',
             'curly', 'wavy', 'airy', 'long', 'pony');
    - busto: 'maglia' | 'felpa' | 'giacca' | 'camice' | 'dolcevita';
-   - scarpa: 'punta' (della raccolta) | 'tennis';
-   - pelle: colore '#rrggbb'; maglia, pantaloni, scarpe, capelli: un «ruolo» dei colori dei disegni
-     ('stoffa', 'stoffa2', 'vernice', 'legno', 'metallo', 'muro', 'gomma', 'capelli': vedi js/disegni.js) o un colore '#rrggbb';
-   - posa: 'piedi' (ferma), 'cammina', 'spinge' (busto inclinato, braccia contro un oggetto),
-           'braccia' (braccia alzate), 'tende' (braccia tese in avanti, dritta), 'lancia' (gomito avanti e mano in alto, per lanciare);
-   - ph: fase del passo (radianti) per 'cammina' e 'spinge'; dir: +1 guarda a destra, −1 a sinistra;
-   - pattini: true aggiunge le lame da pattinaggio sotto le scarpe.
-   Persone.sbiadita(c, x, y, h, o, a): la stessa persona, trasparente con opacità a (per le sagome lasciate indietro).
-   Persone.mano(h, o): posizione della mano più avanti rispetto ai piedi, per appoggiarla a un oggetto.
-   Persone.disegnaMano(c, x, y, ang, h, pelle): una mano da sola (polso in (x, y), dita verso ang), grande come in una persona alta h.
+   - scarpa: 'punta' (from the collection) | 'tennis';
+   - pelle: colour '#rrggbb'; maglia, pantaloni, scarpe, capelli: a drawing colour "role"
+     ('stoffa', 'stoffa2', 'vernice', 'legno', 'metallo', 'muro', 'gomma', 'capelli': see js/disegni.js) or a '#rrggbb' colour;
+   - posa: 'piedi' (standing still), 'cammina' (walking), 'spinge' (pushing: torso leaning, arms against an object),
+           'braccia' (arms raised), 'tende' (arms stretched forward, upright), 'lancia' (elbow forward and hand up, to throw);
+   - ph: step phase (radians) for 'cammina' and 'spinge'; dir: +1 faces right, −1 faces left;
+   - pattini: true adds skate blades under the shoes.
+   Persone.sbiadita(c, x, y, h, o, a): the same person, transparent with opacity a (for the silhouettes left behind).
+   Persone.mano(h, o): position of the frontmost hand relative to the feet, to rest it on an object.
+   Persone.disegnaMano(c, x, y, ang, h, pelle): a hand on its own (wrist at (x, y), fingers towards ang), sized as for a person h tall.
 
-   Unità: u = h/430 pixel per unità; 430 unità sono l'altezza di una figura intera della raccolta, quindi le
-   misure scritte qui sotto (larghezze degli arti, forme dei busti e delle scarpe) sono in quelle unità. */
+   Units: u = h/430 pixels per unit; 430 units is the height of a full figure in the collection, so the
+   measures written below (limb widths, torso and shoe shapes) are in those units. */
 window.Persone = (() => {
-  /* ---- Le 11 teste: percorsi SVG della raccolta (solo posizione e colore originali, metadati tolti).
-     Ogni testa è un elenco di parti [ruolo, percorso]: 'P' = pelle, 'C' = capelli, nell'ordine in cui si disegnano.
-     Tutte hanno la base del collo nel punto (66, 104) del riquadro originale 136 × 104. */
+  /* ---- The 11 heads: SVG paths from the collection (original position and colour only, metadata removed).
+     Each head is a list of parts [role, path]: 'P' = skin, 'C' = hair, in drawing order.
+     All have the base of the neck at the point (66, 104) of the original 136 × 104 box. */
   const DATI = {
     'short-1': [
       ['P', 'M62.26,65.49 C57.65,60.08 54.53,53.45 55.05,46.02 C56.55,24.63 86.34,29.34 92.14,40.13 C97.93,50.93 97.24,78.33 89.76,80.26 C86.77,81.03 80.41,79.14 73.93,75.24 L78,104 L54,104 L62.26,65.49 Z'],
@@ -73,40 +73,40 @@ window.Persone = (() => {
 
   };
   const TESTE = Object.keys(DATI);
-  // i percorsi diventano Path2D una volta sola, alla prima richiesta
+  // the paths become Path2D only once, on first request
   const PERCORSI = {};
   const percorsi = n => PERCORSI[n] || (PERCORSI[n] = DATI[n].map(([r, d]) => [r, new Path2D(d)]));
 
-  // colore 'rgb(r, g, b)' o '#rrggbb' → '#rrggbb', scurito (f < 1) o schiarito (f > 1)
+  // colour 'rgb(r, g, b)' or '#rrggbb' → '#rrggbb', darkened (f < 1) or lightened (f > 1)
   function hex(col, f = 1) {
     let m;
     if (col[0] === '#') m = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16));
     else m = String(col).match(/[\d.]+/g).slice(0, 3).map(Number);
     return '#' + m.map(v => { v = f <= 1 ? v * f : v + (255 - v) * (f - 1); return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0'); }).join('');
   }
-  // un ruolo dei colori dei disegni ('stoffa', 'vernice'...) o un colore già scritto
+  // a drawing colour role ('stoffa', 'vernice'...) or an already written colour
   const col = (K, v) => v[0] === '#' ? v : hex(K[v]);
 
-  // testa nel sistema del file originale (base del collo in (66, 104)): riempie le parti con pelle e capelli
+  // head in the original file's coordinates (base of the neck at (66, 104)): fills the parts with skin and hair
   function testa(c, n, pelle, capelli) {
     for (const [r, p] of percorsi(TESTE.includes(n) ? n : 'short-1')) { c.fillStyle = r === 'P' ? pelle : capelli; c.fill(p, 'evenodd'); }
   }
 
-  /* ---- Articolazioni ----
-     Nel sistema della persona: origine tra i piedi, x in avanti, y verso il basso; h = altezza (px).
-     Restituisce anca (0, ay), per ogni gamba ginocchio e caviglia (gin, cav, sh = inclinazione dello stinco),
-     per ogni braccio spalla, gomito e polso (sp, gom, man), l'inclinazione del busto e il raggio del piede rp.
-     Indice 0 = arto vicino a chi guarda, 1 = arto lontano. */
+  /* ---- Joints ----
+     In the person's coordinates: origin between the feet, x forwards, y downwards; h = height (px).
+     Returns the hip (0, ay), for each leg the knee and ankle (gin, cav, sh = shin tilt),
+     for each arm the shoulder, elbow and wrist (sp, gom, man), the torso tilt and the foot radius rp.
+     Index 0 = limb nearer the viewer, 1 = far limb. */
   function geometria(h, o) {
     const posa = o.posa || 'piedi', p = o.ph || 0;
     const passo = posa === 'cammina' || posa === 'spinge';
-    const inclina = posa === 'spinge' ? 0.32 : 0;                    // busto in avanti (rad)
-    const L1 = 0.245 * h, L2 = 0.235 * h, rp = 0.024 * h;            // coscia, stinco, raggio del piede
-    // gamba: angolo della coscia dalla verticale (positivo = avanti) e piega del ginocchio
+    const inclina = posa === 'spinge' ? 0.32 : 0;                    // torso leaning forward (rad)
+    const L1 = 0.245 * h, L2 = 0.235 * h, rp = 0.024 * h;            // thigh, shin, foot radius
+    // leg: thigh angle from the vertical (positive = forwards) and knee bend
     const gamba = q => {
-      if (!passo) return { th: 0.05 * q, k: 0 };                      // in piedi: q = ±1, gambe appena divaricate
+      if (!passo) return { th: 0.05 * q, k: 0 };                      // standing: q = ±1, legs slightly apart
       const th = 0.38 * Math.sin(q) - (posa === 'spinge' ? 0.22 : 0);
-      const k = 0.75 * Math.max(0, Math.cos(q));                     // il ginocchio si piega mentre la gamba avanza
+      const k = 0.75 * Math.max(0, Math.cos(q));                     // the knee bends while the leg moves forward
       return { th, k };
     };
     const G = [passo ? p : 1, passo ? p + Math.PI : -1].map(q => {
@@ -115,18 +115,18 @@ window.Persone = (() => {
       const cav = { x: gin.x + L2 * Math.sin(th - k), y: gin.y + L2 * Math.cos(th - k) };
       return { gin, cav, sh: th - k };
     });
-    // l'anca si alza o si abbassa così che il piede più basso tocchi terra
+    // the hip rises or drops so that the lower foot touches the ground
     const ay = -(Math.max(G[0].cav.y, G[1].cav.y) + rp);
-    // braccia: angolo dalla verticale verso il basso (positivo = avanti) e piega del gomito
+    // arms: angle from the downward vertical (positive = forwards) and elbow bend
     const braccio = (i, q) => {
-      if (posa === 'spinge') return { a: 1.0 - inclina, e: 0.15 };   // tese in avanti e un po' in basso, contro l'oggetto
+      if (posa === 'spinge') return { a: 1.0 - inclina, e: 0.15 };   // stretched forward and slightly down, against the object
       if (posa === 'braccia') return { a: i ? 2.5 : 2.75, e: 0.2 };
-      if (posa === 'tende') return { a: i ? 1.35 : 1.45, e: 0.05 };  // quasi orizzontali, verso chi sta davanti
-      if (posa === 'lancia') return i ? { a: 0.06, e: 0.12 } : { a: 1.45, e: 1.35 }; // gomito avanti, avambraccio verso l'alto
+      if (posa === 'tende') return { a: i ? 1.35 : 1.45, e: 0.05 };  // almost horizontal, towards whoever is in front
+      if (posa === 'lancia') return i ? { a: 0.06, e: 0.12 } : { a: 1.45, e: 1.35 }; // elbow forward, forearm upward
       if (passo) return { a: -0.45 * Math.sin(q), e: 0.35 };
       return { a: 0.06, e: 0.12 };
     };
-    /* Le braccia sono lunghe come nelle figure della raccolta: con il braccio disteso la mano arriva a metà coscia. */
+    /* The arms are as long as in the collection's figures: with the arm straight, the hand reaches mid-thigh. */
     const ls = 0.177 * h, la = 0.165 * h;
     const B = [0, 1].map(i => {
       const { a, e } = braccio(i, passo ? p + i * Math.PI : 0);
@@ -137,30 +137,30 @@ window.Persone = (() => {
     });
     return { ay, G, B, inclina, rp };
   }
-  // testa più grande del 35 % rispetto alle unità del corpo, come nelle figure intere della raccolta
+  // head 35 % larger than the body units, as in the collection's full figures
   const TS = 1.35;
 
-  /* Arto piegato in un solo contorno morbido (gamba: anca-ginocchio-caviglia; braccio: spalla-gomito-polso).
-     P0, P1, P2 = attacco, articolazione, estremità; w0, w1, w2 = larghezze in quei punti.
-     Su ciascun lato i bordi dei due segmenti si incontrerebbero in un angolo Q: invece dell'angolo si traccia
-     una curva tangente ai due bordi che parte r prima di Q e finisce r dopo, così l'articolazione è tonda
-     sia fuori (ginocchio, gomito) sia nell'incavo. Attacco tondo, estremità tagliata dritta. */
+  /* Bent limb as a single smooth outline (leg: hip-knee-ankle; arm: shoulder-elbow-wrist).
+     P0, P1, P2 = root, joint, end; w0, w1, w2 = widths at those points.
+     On each side the edges of the two segments would meet at a corner Q: instead of the corner we draw
+     a curve tangent to both edges that starts r before Q and ends r after it, so the joint is rounded
+     both outside (knee, elbow) and in the hollow. Rounded root, end cut straight. */
   function artoPiegato(c, P0, P1, P2, w0, w1, w2, r, colore) {
     const dir = (A, B) => { const l = Math.hypot(B.x - A.x, B.y - A.y) || 1; return { x: (B.x - A.x) / l, y: (B.y - A.y) / l, l }; };
     const a = dir(P0, P1), b = dir(P1, P2);
-    const lato = s => {                                               // s = +1 o −1: i due lati dell'arto
-      const E0 = { x: P0.x - a.y * s * w0 / 2, y: P0.y + a.x * s * w0 / 2 };   // bordo del primo segmento: E0 → E1
+    const lato = s => {                                               // s = +1 or −1: the two sides of the limb
+      const E0 = { x: P0.x - a.y * s * w0 / 2, y: P0.y + a.x * s * w0 / 2 };   // edge of the first segment: E0 → E1
       const E1 = { x: P1.x - a.y * s * w1 / 2, y: P1.y + a.x * s * w1 / 2 };
-      const F1 = { x: P1.x - b.y * s * w1 / 2, y: P1.y + b.x * s * w1 / 2 };   // bordo del secondo: F1 → F2
+      const F1 = { x: P1.x - b.y * s * w1 / 2, y: P1.y + b.x * s * w1 / 2 };   // edge of the second: F1 → F2
       const F2 = { x: P2.x - b.y * s * w2 / 2, y: P2.y + b.x * s * w2 / 2 };
       const e = dir(E0, E1), f = dir(F1, F2), cr = e.x * f.y - e.y * f.x;
-      // Q = incontro delle due rette dei bordi (se sono quasi parallele, il punto di mezzo)
+      // Q = intersection of the two edge lines (if they are almost parallel, the midpoint)
       let Q = { x: (E1.x + F1.x) / 2, y: (E1.y + F1.y) / 2 };
       if (Math.abs(cr) > 1e-3) {
         const t = ((F1.x - E0.x) * f.y - (F1.y - E0.y) * f.x) / cr;
         Q = { x: E0.x + e.x * t, y: E0.y + e.y * t };
       }
-      const d = Math.min(r, e.l * 0.45, f.l * 0.45);                  // la curva non supera metà dei segmenti
+      const d = Math.min(r, e.l * 0.45, f.l * 0.45);                  // the curve does not go past half of the segments
       return { E0, F2, Q, A: { x: Q.x - e.x * d, y: Q.y - e.y * d }, B: { x: Q.x + f.x * d, y: Q.y + f.y * d } };
     };
     const L1 = lato(1), L2 = lato(-1);
@@ -169,45 +169,45 @@ window.Persone = (() => {
     c.lineTo(L1.F2.x, L1.F2.y); c.lineTo(L2.F2.x, L2.F2.y);
     c.lineTo(L2.B.x, L2.B.y); c.quadraticCurveTo(L2.Q.x, L2.Q.y, L2.A.x, L2.A.y);
     c.lineTo(L2.E0.x, L2.E0.y); c.closePath(); c.fill();
-    c.beginPath(); c.arc(P0.x, P0.y, w0 / 2, 0, Math.PI * 2); c.fill(); // attacco tondo (anca, spalla)
+    c.beginPath(); c.arc(P0.x, P0.y, w0 / 2, 0, Math.PI * 2); c.fill(); // rounded root (hip, shoulder)
   }
-  /* Mano a manopola: palmo e dita in un'unica forma a goccia allungata, con il pollice staccato.
-     Nel sistema della mano il polso è nell'origine e la mano punta lungo +x; il pollice sta dal lato −y,
-     che con il braccio lungo il fianco guarda in avanti. */
+  /* Mitten hand: palm and fingers in a single elongated drop shape, with the thumb separate.
+     In the hand's coordinates the wrist is at the origin and the hand points along +x; the thumb is on the −y side,
+     which faces forwards when the arm hangs by the side. */
   function mano(c, x, y, ang, u, colore) {
     c.save(); c.translate(x, y); c.rotate(ang); c.scale(u, u); c.fillStyle = colore;
     c.beginPath();
-    c.moveTo(-2, -8); c.bezierCurveTo(14, -10.5, 33, -7, 34, 1);     // dorso, che si stringe verso la punta delle dita
-    c.bezierCurveTo(34, 8, 14, 10.5, -2, 8); c.closePath();          // palmo
-    c.ellipse(9, -9.5, 7.5, 4, -0.55, 0, Math.PI * 2);                // pollice
+    c.moveTo(-2, -8); c.bezierCurveTo(14, -10.5, 33, -7, 34, 1);     // back of the hand, narrowing towards the fingertips
+    c.bezierCurveTo(34, 8, 14, 10.5, -2, 8); c.closePath();          // palm
+    c.ellipse(9, -9.5, 7.5, 4, -0.55, 0, Math.PI * 2);                // thumb
     c.fill(); c.restore();
   }
 
-  /* ---- Busti (senza braccia, che sono disegnate a parte) ----
-     Sistema del busto: origine nell'anca, x in avanti, unità della figura (u = pixel per unità);
-     ys = quota delle spalle (negativa). Curve morbide: schiena arrotondata, spalla che scende sul petto, orlo appena curvo.
-     fase = 'dietro' (disegnata prima della testa: il cappuccio) o 'davanti' (dopo la testa: copre il collo).
-     m = colore del capo, chiaro = bianco sporco per camicie e camici.
-     - 'maglia': maglione semplice;
-     - 'felpa': felpa con cappuccio sulla schiena, tasca a marsupio, cordini e polsino in vita;
-     - 'giacca': giacca aperta, lunga fino ai fianchi, con la camicia che si vede davanti e il bavero;
-     - 'camice': camice da laboratorio lungo fino a metà coscia, chiaro, con la maglia (colore m) che si vede davanti;
-     - 'dolcevita': maglione con il collo alto e il bordo in vita. */
+  /* ---- Torsos (without arms, which are drawn separately) ----
+     Torso coordinates: origin at the hip, x forwards, figure units (u = pixels per unit);
+     ys = shoulder height (negative). Smooth curves: rounded back, shoulder sloping down to the chest, slightly curved hem.
+     fase = 'dietro' (drawn before the head: the hood) or 'davanti' (after the head: covers the neck).
+     m = colour of the garment, chiaro = off-white for shirts and lab coats.
+     - 'maglia': plain sweater;
+     - 'felpa': hoodie with the hood on the back, kangaroo pocket, drawstrings and waistband;
+     - 'giacca': open jacket, hip length, with the shirt showing in front and the lapel;
+     - 'camice': light lab coat down to mid-thigh, with the sweater (colour m) showing in front;
+     - 'dolcevita': turtleneck sweater with a waistband. */
   const BUSTI = ['maglia', 'felpa', 'giacca', 'camice', 'dolcevita'];
-  // sagoma del busto, dalle spalle all'orlo alla quota yb; "allarga" = unità in più per lato all'orlo
+  // torso outline, from the shoulders to the hem at height yb; "allarga" = extra units per side at the hem
   function sagoma(c, u, ys, yb = 14, allarga = 0) {
-    const B = -34 - allarga, F = 42 + allarga;                       // estremi dell'orlo: dietro e davanti
+    const B = -34 - allarga, F = 42 + allarga;                       // ends of the hem: back and front
     const P = (x, y) => [x * u, y * u];
     c.beginPath();
     c.moveTo(...P(B, yb));
-    c.bezierCurveTo(...P(B - 6, yb - 50), ...P(-39, ys + 30), ...P(-27, ys - 4));   // schiena, che si arrotonda verso la spalla
-    c.quadraticCurveTo(...P(-18, ys - 16), ...P(0, ys - 15));                         // sommità, dietro il collo
-    c.bezierCurveTo(...P(20, ys - 14), ...P(31, ys - 2), ...P(31, ys + 16));         // spalla davanti
-    c.bezierCurveTo(...P(31, ys + 60), ...P(F - 4, yb - 40), ...P(F, yb));           // petto e pancia
-    c.quadraticCurveTo(...P((B + F) / 2, yb + 7), ...P(B, yb));                        // orlo, appena curvo
+    c.bezierCurveTo(...P(B - 6, yb - 50), ...P(-39, ys + 30), ...P(-27, ys - 4));   // back, rounding towards the shoulder
+    c.quadraticCurveTo(...P(-18, ys - 16), ...P(0, ys - 15));                         // top, behind the neck
+    c.bezierCurveTo(...P(20, ys - 14), ...P(31, ys - 2), ...P(31, ys + 16));         // front shoulder
+    c.bezierCurveTo(...P(31, ys + 60), ...P(F - 4, yb - 40), ...P(F, yb));           // chest and belly
+    c.quadraticCurveTo(...P((B + F) / 2, yb + 7), ...P(B, yb));                        // hem, slightly curved
     c.closePath();
   }
-  // forma libera: f riceve P(x, y) → pixel e traccia il percorso; poi lo si riempie con il colore dato
+  // free shape: f receives P(x, y) → pixels and traces the path; then it is filled with the given colour
   function forma(c, u, colore, f) {
     const P = (x, y) => [x * u, y * u];
     c.fillStyle = colore; c.beginPath(); f(P); c.closePath(); c.fill();
@@ -215,7 +215,7 @@ window.Persone = (() => {
   function busto(c, u, ys, tipo, fase, m, chiaro) {
     const sc = f => hex(m, f);
     if (fase === 'dietro') {
-      if (tipo === 'felpa') forma(c, u, sc(0.8), P => {               // cappuccio abbassato, sulla schiena
+      if (tipo === 'felpa') forma(c, u, sc(0.8), P => {               // hood down, on the back
         c.moveTo(...P(-4, ys - 12));
         c.bezierCurveTo(...P(-30, ys - 24), ...P(-48, ys - 6), ...P(-42, ys + 18));
         c.bezierCurveTo(...P(-38, ys + 32), ...P(-22, ys + 28), ...P(-18, ys + 10));
@@ -224,26 +224,26 @@ window.Persone = (() => {
     }
     if (tipo === 'camice') {
       c.fillStyle = chiaro; sagoma(c, u, ys, 95, 6); c.fill();
-      forma(c, u, m, P => {                                           // maglia sotto il camice
+      forma(c, u, m, P => {                                           // sweater under the lab coat
         c.moveTo(...P(12, ys - 14)); c.quadraticCurveTo(...P(28, ys - 12), ...P(30, ys + 14));
         c.quadraticCurveTo(...P(32, ys + 34), ...P(30, ys + 50)); c.quadraticCurveTo(...P(20, ys + 20), ...P(12, ys + 4));
       });
-      forma(c, u, hex(chiaro, 0.88), P => {                           // bavero
+      forma(c, u, hex(chiaro, 0.88), P => {                           // lapel
         c.moveTo(...P(4, ys - 14)); c.quadraticCurveTo(...P(16, ys - 8), ...P(19, ys + 12));
         c.quadraticCurveTo(...P(24, ys + 34), ...P(28, ys + 56)); c.quadraticCurveTo(...P(14, ys + 32), ...P(6, ys + 4));
       });
-      forma(c, u, hex(chiaro, 0.9), P => {                            // tasca
+      forma(c, u, hex(chiaro, 0.9), P => {                            // pocket
         c.moveTo(...P(14, 30)); c.quadraticCurveTo(...P(30, 27), ...P(46, 32)); c.lineTo(...P(46, 36)); c.quadraticCurveTo(...P(30, 31), ...P(14, 34));
       });
       return;
     }
     if (tipo === 'giacca') {
       c.fillStyle = m; sagoma(c, u, ys, 28, 2); c.fill();
-      forma(c, u, chiaro, P => {                                      // camicia, tra i due lembi della giacca
+      forma(c, u, chiaro, P => {                                      // shirt, between the two flaps of the jacket
         c.moveTo(...P(12, ys - 14)); c.quadraticCurveTo(...P(30, ys - 12), ...P(31, ys + 20));
         c.quadraticCurveTo(...P(36, -20), ...P(44, 28)); c.lineTo(...P(34, 28)); c.quadraticCurveTo(...P(24, -30), ...P(14, ys + 10));
       });
-      forma(c, u, sc(0.78), P => {                                    // bavero
+      forma(c, u, sc(0.78), P => {                                    // lapel
         c.moveTo(...P(4, ys - 14)); c.quadraticCurveTo(...P(17, ys - 8), ...P(20, ys + 10));
         c.quadraticCurveTo(...P(24, ys + 32), ...P(27, ys + 54)); c.quadraticCurveTo(...P(15, ys + 30), ...P(7, ys + 4));
       });
@@ -252,48 +252,48 @@ window.Persone = (() => {
     c.fillStyle = m; sagoma(c, u, ys); c.fill();
     if (tipo === 'felpa') {
       c.save(); sagoma(c, u, ys); c.clip();
-      c.fillStyle = sc(0.85); c.fillRect(-60 * u, 5 * u, 120 * u, 20 * u);         // polsino in vita (segue la curva dell'orlo)
-      forma(c, u, sc(0.85), P => {                                    // tasca a marsupio
+      c.fillStyle = sc(0.85); c.fillRect(-60 * u, 5 * u, 120 * u, 20 * u);         // waistband (follows the curve of the hem)
+      forma(c, u, sc(0.85), P => {                                    // kangaroo pocket
         c.moveTo(...P(6, -2)); c.lineTo(...P(6, -24)); c.quadraticCurveTo(...P(12, -38), ...P(30, -36));
         c.quadraticCurveTo(...P(44, -30), ...P(48, -2));
       });
       c.restore();
-      c.strokeStyle = chiaro; c.lineWidth = 2.5 * u; c.lineCap = 'round';           // cordini del cappuccio
+      c.strokeStyle = chiaro; c.lineWidth = 2.5 * u; c.lineCap = 'round';           // hood drawstrings
       c.beginPath();
       c.moveTo(16 * u, (ys - 10) * u); c.quadraticCurveTo(19 * u, (ys + 6) * u, 17 * u, (ys + 22) * u);
       c.moveTo(22 * u, (ys - 10) * u); c.quadraticCurveTo(26 * u, (ys + 4) * u, 25 * u, (ys + 18) * u);
       c.stroke();
     } else if (tipo === 'dolcevita') {
-      forma(c, u, sc(0.88), P => {                                    // collo alto, morbido
+      forma(c, u, sc(0.88), P => {                                    // soft high collar
         c.moveTo(...P(-12, ys - 8)); c.quadraticCurveTo(...P(-14, ys - 28), ...P(4, ys - 30));
         c.quadraticCurveTo(...P(22, ys - 31), ...P(24, ys - 10)); c.quadraticCurveTo(...P(6, ys - 4), ...P(-12, ys - 8));
       });
-      c.save(); sagoma(c, u, ys); c.clip(); c.fillStyle = sc(0.88); c.fillRect(-60 * u, 7 * u, 120 * u, 20 * u); c.restore(); // bordo in vita
+      c.save(); sagoma(c, u, ys); c.clip(); c.fillStyle = sc(0.88); c.fillRect(-60 * u, 7 * u, 120 * u, 20 * u); c.restore(); // waistband
     }
   }
 
-  /* ---- Scarpe, in unità della figura: tallone a sinistra, punta a destra, suola a y = 40, caviglia in (11, 22) ---- */
-  // scarpa a punta, con la sagoma della raccolta
+  /* ---- Shoes, in figure units: heel on the left, toe on the right, sole at y = 40, ankle at (11, 22) ---- */
+  // pointed shoe, with the collection's outline
   const SCARPA = new Path2D('M0,40 L1,19 L22,19 C31.96,26 44.96,31.67 61,36 L61,40 L23,40 L10,38 L10,40 L0,40 Z');
-  // scarpa da tennis: un'unica sagoma senza tacco, con la tomaia alta sulla caviglia e la punta tonda e rialzata
+  // tennis shoe: a single outline without a heel, with the upper high on the ankle and a round, raised toe
   const TENNIS = new Path2D('M0,40 L0,18 Q0,13 6,13 L23,13 C30,17 38,20 47,22 Q61,24 64,31 Q66,40 58,40 Z');
-  // lama da pattinaggio sotto la scarpa (alta 10 unità): supporti e lama con la punta arrotondata
+  // skate blade under the shoe (10 units tall): supports and blade with a rounded tip
   const LAMA = new Path2D('M6,40 L12,40 L12,46 L46,46 L46,40 L52,40 L52,46 L60,46 Q66,46 66,50 L0,50 L0,46 L6,46 Z');
 
   function disegna(c, x, y, h, o = {}) {
     const K = Disegni.colori(), g = geometria(h, o);
-    const u = h / 430;                                                // pixel per unità
+    const u = h / 430;                                                // pixels per unit
     const pelle = o.pelle || '#b28b67';
     const maglia = col(K, o.maglia || 'stoffa'), pant = col(K, o.pantaloni || 'stoffa2');
-    const chiaro = hex(K.chiaro);                                     // bianco sporco per camicie e camici (più scuro nel tema dark)
-    const manica = (o.busto === 'camice') ? chiaro : maglia;        // le maniche hanno il colore del capo esterno
+    const chiaro = hex(K.chiaro);                                     // off-white for shirts and lab coats (darker in the dark theme)
+    const manica = (o.busto === 'camice') ? chiaro : maglia;        // the sleeves have the colour of the outer garment
     const scarpe = col(K, o.scarpe || 'gomma'), capelli = col(K, o.capelli || 'capelli');
-    const scuro = v => hex(v, 0.82);                                 // arti dietro al corpo, un po' più scuri
+    const scuro = v => hex(v, 0.82);                                 // limbs behind the body, slightly darker
     c.save();
-    // la suola sta 18 unità sotto la caviglia (28 con i pattini): si alza la figura perché poggi a terra
+    // the sole is 18 units below the ankle (28 with skates): the figure is raised so it rests on the ground
     c.translate(x, y - ((o.pattini ? 28 : 18) * u - g.rp)); c.scale(o.dir || 1, 1);
     const ay = g.ay;
-    // una gamba: scarpa (ruotata con lo stinco), poi coscia e stinco in un solo contorno
+    // one leg: shoe (rotated with the shin), then thigh and shin in a single outline
     const gamba = (L, lontano) => {
       const p = lontano ? scuro(pant) : pant, cx = L.cav.x, cy = ay + L.cav.y;
       c.save(); c.translate(cx, cy); c.rotate(-L.sh); c.scale(u, u); c.translate(-11, -22);
@@ -301,54 +301,54 @@ window.Persone = (() => {
       c.fillStyle = lontano ? scuro(scarpe) : scarpe;
       c.fill(o.scarpa === 'tennis' ? TENNIS : SCARPA);
       c.restore();
-      // l'orlo dei pantaloni è dritto e allungato di 4 unità per coprire l'attacco della scarpa
+      // the trouser hem is straight and extended by 4 units to cover where the shoe joins
       const ls = Math.hypot(cx - L.gin.x, cy - ay - L.gin.y) || 1, ex = (cx - L.gin.x) / ls * 4 * u, ey = (cy - ay - L.gin.y) / ls * 4 * u;
       artoPiegato(c, { x: 0, y: ay }, { x: L.gin.x, y: ay + L.gin.y }, { x: cx + ex, y: cy + ey }, 50 * u, 34 * u, 26 * u, 40 * u, p);
     };
-    // un braccio: mano, poi manica (che copre il polso)
+    // one arm: hand, then sleeve (covering the wrist)
     const braccio = (A, lontano) => {
       const m = lontano ? scuro(manica) : manica;
       const dx = A.man.x - A.gom.x, dy = A.man.y - A.gom.y, L = Math.hypot(dx, dy) || 1;
-      // spingendo (o tendendo le braccia) il palmo si appoggia all'oggetto: la mano si alza invece di proseguire l'avambraccio
+      // when pushing (or stretching the arms) the palm rests on the object: the hand turns up instead of continuing the forearm
       const am = o.posa === 'spinge' ? -1.35 - g.inclina : o.posa === 'tende' ? -1.25 : Math.atan2(dy, dx);
       mano(c, A.man.x - dx / L * 2 * u, A.man.y - dy / L * 2 * u, am, u, lontano ? scuro(pelle) : pelle);
       artoPiegato(c, A.sp, A.gom, A.man, 28 * u, 22 * u, 20 * u, 28 * u, m);
     };
-    // busto, testa e braccia ruotano con l'inclinazione attorno all'anca
+    // torso, head and arms rotate with the tilt around the hip
     const su = f => { c.save(); c.translate(0, ay); c.rotate(g.inclina); f(); c.restore(); };
-    // ordine: braccio e gamba dietro, gamba davanti, cappuccio, testa, bacino, busto, braccio davanti
+    // order: back arm and leg, front leg, hood, head, pelvis, torso, front arm
     su(() => braccio(g.B[1], true));
     gamba(g.G[1], true);
     gamba(g.G[0], false);
     su(() => {
-      const ys = -0.295 * h / u, tipo = o.busto || 'maglia';          // ys = quota delle spalle (unità)
+      const ys = -0.295 * h / u, tipo = o.busto || 'maglia';          // ys = shoulder height (units)
       busto(c, u, ys, tipo, 'dietro', maglia, chiaro);
-      // la testa ha la base del collo in (66, 104) nel suo file: la si porta sopra le spalle; il busto poi copre il collo
+      // the head has the base of the neck at (66, 104) in its file: move it above the shoulders; the torso then covers the neck
       c.save(); c.translate(2 * u, (ys + 10) * u); c.scale(u * TS, u * TS); c.translate(-66, -104);
       testa(c, o.testa, pelle, capelli); c.restore();
-      c.fillStyle = pant;                                            // bacino: unisce le due cosce
+      c.fillStyle = pant;                                            // pelvis: joins the two thighs
       c.beginPath(); c.roundRect(-27 * u, -10 * u, 54 * u, 30 * u, 12 * u); c.fill();
       busto(c, u, ys, tipo, 'davanti', maglia, chiaro);
     });
     su(() => braccio(g.B[0], false));
     c.restore();
   }
-  /* Posizione della mano più avanti rispetto ai piedi (px; x nel verso in cui guarda la persona).
-     Spingendo o tendendo le braccia è il palmo (20 unità davanti al polso), altrimenti il centro della mano,
-     15 unità oltre il polso nella direzione dell'avambraccio. */
+  /* Position of the frontmost hand relative to the feet (px; x in the direction the person faces).
+     When pushing or stretching the arms it is the palm (20 units ahead of the wrist), otherwise the centre of the hand,
+     15 units past the wrist along the forearm. */
   function puntoMano(h, o = {}) {
     const g = geometria(h, o), A = g.B[0], ci = Math.cos(g.inclina), si = Math.sin(g.inclina), u = h / 430;
     let mx = A.man.x, my = A.man.y;
     if (o.posa === 'spinge' || o.posa === 'tende') mx += 20 * u;
     else { const dx = A.man.x - A.gom.x, dy = A.man.y - A.gom.y, L = Math.hypot(dx, dy) || 1; mx += dx / L * 15 * u; my += dy / L * 15 * u; }
-    // la parte alta è ruotata di "inclina" attorno all'anca (0, ay); la figura è alzata perché le scarpe poggino a terra
+    // the upper part is rotated by "inclina" around the hip (0, ay); the figure is raised so the shoes rest on the ground
     return { x: -my * si + mx * ci, y: g.ay + mx * si + my * ci - ((o.pattini ? 28 : 18) * u - g.rp) };
   }
-  /* Persona sbiadita (sagome che restano indietro): opacità a (0–1). Con l'opacità applicata a ogni forma si vedrebbero
-     le parti sovrapposte; per questo la figura si disegna piena su una tela nascosta, che poi si copia trasparente. */
+  /* Faded person (silhouettes left behind): opacity a (0–1). With the opacity applied to each shape the overlapping
+     parts would show; so the figure is drawn solid on a hidden canvas, which is then copied with transparency. */
   let tela = null;
   function sbiadita(c, x, y, h, o, a) {
-    const T = c.getTransform(), k = Math.hypot(T.a, T.b);            // pixel del dispositivo per pixel della figura
+    const T = c.getTransform(), k = Math.hypot(T.a, T.b);            // device pixels per figure pixel
     const w = Math.ceil(1.2 * h * k), hh = Math.ceil(1.25 * h * k), base = Math.ceil(0.08 * h * k);
     if (!tela) tela = document.createElement('canvas');
     if (tela.width < w || tela.height < hh) { tela.width = Math.max(w, tela.width); tela.height = Math.max(hh, tela.height); }
@@ -360,7 +360,7 @@ window.Persone = (() => {
     c.drawImage(tela, 0, 0, w, hh, T.a * x + T.c * y + T.e - w / 2, T.b * x + T.d * y + T.f - (hh - base), w, hh);
     c.restore();
   }
-  // mano da sola: polso in (x, y), dita nella direzione ang (radianti), alta h/430 pixel per unità come in una persona alta h
+  // a hand on its own: wrist at (x, y), fingers in direction ang (radians), h/430 pixels per unit as in a person h tall
   const disegnaMano = (c, x, y, ang, h, pelle = '#b28b67') => mano(c, x, y, ang, h / 430, pelle);
   return { disegna, sbiadita, mano: puntoMano, disegnaMano, TESTE, BUSTI };
 })();

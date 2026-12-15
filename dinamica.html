@@ -6,8 +6,8 @@
 <title>I principi della dinamica</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui tre principi della dinamica: inerzia, F = ma, azione e reazione. Il testo si alterna a simulazioni che si muovono con le mani: un disco su ghiaccio da spingere, piani inclinati di Galileo, un carrello con grafico velocità-tempo, cadute nel vuoto e nell'aria, pattinatori che si spingono. Pagina bianca con fascia blu scura e vettori colorati, in stile spiegazione interattiva; chiude con un riepilogo e un quiz.">
 <link rel="stylesheet" href="css/stile.css?v=9">
-<!-- logo del sito: icona della scheda e dei segnalibri (favicon), della schermata home su iPhone (apple-touch-icon)
-     e su Android (manifest). I file stanno nella radice e nella cartella icone/. -->
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icone/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -22,7 +22,7 @@
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
   <button class="tema" id="b-tema" type="button">
-    <!-- icone: la luna si vede nel tema light, il sole nel tema dark (vedi .tema in stile.css) -->
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
     <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
@@ -102,7 +102,7 @@
 </figure>
 
 <div class="prose">
-  <!-- Le parole in <button class="prova"> sono cliccabili: impostano il coefficiente d'attrito (data-mu) e lanciano la cassa -->
+  <!-- The words in <button class="prova"> are clickable: they set the friction coefficient (data-mu) and launch the crate -->
   <p>Su un <button type="button" class="prova" data-mu="0.5" aria-controls="fig-attrito">pavimento ruvido</button> l'attrito è forte: la cassa perde velocità rapidamente e si ferma dopo poco più di un metro e mezzo. Se invece <button type="button" class="prova" data-mu="0.1" aria-controls="fig-attrito">riduciamo l'attrito</button>, per esempio levigando bene il pavimento, la cassa rallenta più dolcemente e arriva cinque volte più lontano, oltre gli otto metri: meno attrito c'è, più strada fa. Immagina infine una <button type="button" class="prova" data-mu="0" aria-controls="fig-attrito">superficie ideale, perfettamente liscia</button>: con attrito zero non c'è più niente che rallenti la cassa, le sagome restano equidistanti e la cassa continua a scivolare con la stessa velocità, per sempre.</p>
 
   <h3 id="galileo">L'esperimento ideale di Galileo</h3>

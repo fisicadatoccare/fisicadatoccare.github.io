@@ -1,15 +1,15 @@
-/* Simulazioni del capitolo «La statica dei fluidi».
-   Ogni blocco { } è una simulazione indipendente, legata a un <div class="fig"> di fluidostatica.html.
-   Convenzioni comuni (le stesse degli altri capitoli):
-   - le grandezze fisiche sono in unità SI (m, kg, N, Pa); la conversione in pixel avviene solo nel disegno,
-     con una scala ppm (pixel per metro) scelta in ogni figura;
-   - sullo schermo y cresce verso il basso; le profondità h si misurano dalla superficie libera verso il basso;
-   - st contiene lo stato della simulazione, step() lo fa avanzare di dt secondi, draw() lo disegna;
-   - recipienti e liquidi si disegnano con Disegni.vasca e Disegni.liquido (js/disegni.js), le persone con Persone;
-   - le frecce delle forze sono rosse e hanno una scala k (pixel per newton, o per pascal) scelta in ogni figura;
-   - dove non è detto altrimenti, le pressioni disegnate sono quelle idrostatiche ρ g h, cioè in più rispetto
-     alla pressione dell'aria p0, che agisce allo stesso modo da tutte le parti e nei bilanci si cancella.
-   g = 9,8 m/s², ρ dell'acqua = 1000 kg/m³, p0 = 101 300 Pa in tutto il capitolo. */
+/* Simulations of the chapter "La statica dei fluidi" (fluid statics).
+   Each { } block is an independent simulation, bound to a <div class="fig"> in fluidostatica.html.
+   Shared conventions (the same as in the other chapters):
+   - physical quantities are in SI units (m, kg, N, Pa); conversion to pixels happens only when drawing,
+     with a scale ppm (pixels per metre) chosen in each figure;
+   - on screen y grows downwards; depths h are measured from the free surface downwards;
+   - st holds the state of the simulation, step() advances it by dt seconds, draw() draws it;
+   - containers and liquids are drawn with Disegni.vasca and Disegni.liquido (js/disegni.js), people with Persone;
+   - force arrows are red and have a scale k (pixels per newton, or per pascal) chosen in each figure;
+   - unless stated otherwise, the pressures drawn are the hydrostatic ones ρ g h, i.e. on top of
+     the air pressure p0, which acts the same way on all sides and cancels out in the balances.
+   g = 9.8 m/s², water ρ = 1000 kg/m³, p0 = 101 300 Pa throughout the chapter. */
 {
 const $ = id => document.getElementById(id);
 const { C, arrow, text, alpha, num } = Lab;
@@ -17,7 +17,7 @@ const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 const BIG = '600 20px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 const g = 9.8, RHO_W = 1000, P0 = 101300;
 
-// Gruppo di pulsanti esclusivi (uno solo premuto): aggiorna aria-pressed e chiama on(pulsante)
+// Group of exclusive buttons (only one pressed): updates aria-pressed and calls on(button)
 function seg(btns, on) {
   btns.forEach(b => b.addEventListener('click', () => {
     btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
@@ -25,14 +25,14 @@ function seg(btns, on) {
   }));
 }
 
-// Etichetta descrittiva in grigio (o nel colore col), con l'alone del colore di fondo
+// Descriptive label in grey (or in colour col), with a halo in the background colour
 const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { align, color: col, font: UIF });
 
-// Pressione in kPa con 2 decimali sotto i 10 kPa e 1 decimale sopra
+// Pressure in kPa with 2 decimals below 10 kPa and 1 decimal above
 const kPa = p => num(p / 1000, Math.abs(p) < 10000 ? 2 : 1) + ' kPa';
 
-// Righello verticale delle profondità sul bordo x, dalla superficie ys in giù fino a hmax metri:
-// tacche ogni passo metri, etichette ogni ogni passi; side = −1 scrive a sinistra, +1 a destra
+// Vertical depth ruler on edge x, from the surface ys down to hmax metres:
+// ticks every passo metres, labels every ogni ticks; side = −1 writes on the left, +1 on the right
 function righello(c, x, ys, ppm, hmax, passo, ogni, fmt, side = -1) {
   c.strokeStyle = C.muted; c.lineWidth = 1.5;
   c.beginPath(); c.moveTo(x, ys); c.lineTo(x, ys + hmax * ppm); c.stroke();
@@ -44,19 +44,19 @@ function righello(c, x, ys, ppm, hmax, passo, ogni, fmt, side = -1) {
   }
 }
 
-// Forza dell'acqua su una superficie, come freccia che arriva sul punto (x, y) dalla direzione (nx, ny)
-// (versore che punta fuori dal corpo, verso l'acqua): la freccia parte a distanza L e punta verso il corpo
+// Water force on a surface, as an arrow reaching the point (x, y) from the direction (nx, ny)
+// (unit vector pointing out of the body, towards the water): the arrow starts at distance L and points towards the body
 function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   if (L < 1.5) return;
   arrow(c, x + nx * L, y + ny * L, x, y, col, { width: w });
 }
 
-/* ---------- S1. Il paradosso idrostatico (in cima alla pagina) ----------
-   Tre recipienti a simmetria circolare, alti 30 cm, con il fondo di raggio 5 cm. Il profilo r(y) dà il raggio
-   all'altezza y sopra il fondo (m): cilindro; imbuto che si allarga (r = 5 cm + 0,25 y); bottiglia larga
-   in basso, che dai 10 ai 16 cm si stringe fino al collo di 1,5 cm. Il volume d'acqua fino all'altezza h è
-   l'integrale di π r² dy, calcolato a passi di 0,5 mm. La pressione idrostatica sul fondo è ρ g h per tutti e tre,
-   e la forza sul fondo è ρ g h · π (5 cm)². */
+/* ---------- S1. The hydrostatic paradox (at the top of the page) ----------
+   Three axially symmetric containers, 30 cm tall, with a bottom of radius 5 cm. The profile r(y) gives the radius
+   at height y above the bottom (m): cylinder; funnel widening upwards (r = 5 cm + 0.25 y); bottle wide
+   at the bottom, narrowing from 10 to 16 cm down to a 1.5 cm neck. The volume of water up to height h is
+   the integral of π r² dy, computed in 0.5 mm steps. The hydrostatic pressure on the bottom is ρ g h for all three,
+   and the force on the bottom is ρ g h · π (5 cm)². */
 {
   const R0 = 0.05, HV = 0.30;
   const FORME = [
@@ -78,13 +78,13 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   const sim = Lab.create($('fig-paradosso'), {
     draw(S, c) {
       const { W, H } = S, KD = Disegni.colori();
-      const yb = H - 58;                                                     // quota del fondo dei recipienti
-      const gr = W < 600 ? 15 : 24;                                           // raggio dei manometri (più piccoli sui telefoni)
-      const ppm = Math.min((yb - 22) / HV, (W / 3 - 2 * gr - 24) / (2 * 0.125)); // l'imbuto (25 cm in cima) e il manometro stanno nel loro terzo
+      const yb = H - 58;                                                     // height of the bottom of the containers
+      const gr = W < 600 ? 15 : 24;                                           // radius of the pressure gauges (smaller on phones)
+      const ppm = Math.min((yb - 22) / HV, (W / 3 - 2 * gr - 24) / (2 * 0.125)); // the funnel (25 cm at the top) and the gauge fit in their third
       const h = liv() / 100, p = RHO_W * g * h;
       FORME.forEach((f, i) => {
         const cx = W * (2 * i + 1) / 6 - gr - 4;
-        // contorno del recipiente: lato sinistro dall'alto in basso, poi lato destro dal basso in alto
+        // outline of the container: left side from top to bottom, then right side from bottom to top
         const pts = [];
         for (let i = 60; i >= 0; i--) pts.push([cx - f.r(i * HV / 60) * ppm, yb - i * HV / 60 * ppm]);
         for (let i = 0; i <= 60; i++) pts.push([cx + f.r(i * HV / 60) * ppm, yb - i * HV / 60 * ppm]);
@@ -93,14 +93,14 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
         if (h > 0) Disegni.liquido(c, traccia, yb - h * ppm);
         c.strokeStyle = KD.metallo; c.lineWidth = 5; c.lineJoin = 'round';
         c.beginPath(); traccia(); c.stroke();
-        // manometro a destra del fondo, collegato da un tubicino
+        // pressure gauge to the right of the bottom, connected by a small tube
         const gx = cx + R0 * ppm + gr + 14, gy = yb + 2;
         c.strokeStyle = KD.metallo; c.lineWidth = 5; c.beginPath(); c.moveTo(cx + R0 * ppm, yb - 3); c.lineTo(gx - 20, yb - 3); c.stroke();
         Disegni.manometro(c, gx, gy, gr, mostra ? p / 3000 : 0, mostra ? num(p / 1000, 2) : '?');
         lab(c, f.nome, cx, yb + 20, 'center', C.ink);
         lab(c, num(RHO_W * volume(f, h), 2) + (W < 600 ? ' kg' : ' kg d\'acqua'), cx, yb + 38, 'center');
       });
-      // linea tratteggiata all'altezza dell'acqua, comune ai tre recipienti
+      // dashed line at the water height, shared by the three containers
       if (h > 0) {
         c.strokeStyle = alpha(C.muted, 0.7); c.lineWidth = 1; c.setLineDash([5, 5]);
         c.beginPath(); c.moveTo(10, yb - h * ppm); c.lineTo(W - 10, yb - h * ppm); c.stroke(); c.setLineDash([]);
@@ -117,14 +117,14 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S2. Una persona sulla neve fresca ----------
-   Il peso P = m g si distribuisce sull'area d'appoggio A (due piedi): p = P / A.
-   Aree indicative: scarpe 0,05 m², ciaspole 0,40 m², sci 0,32 m²; lunghezza d'appoggio vista di lato
-   (per il disegno): 0,28 m, 0,60 m, 1,70 m.
-   Modello della neve, molto semplificato: affonda di d = p / K, con K = 45 kPa/m, fino a un massimo di 40 cm.
-   La profondità disegnata insegue quella di equilibrio con un ritardo di circa 0,3 s.
-   Le frecce sotto i piedi sono la forza su strisce uguali della superficie d'appoggio: la loro lunghezza
-   è proporzionale alla pressione (2,5 px per kPa), il loro numero alla lunghezza d'appoggio. */
+/* ---------- S2. A person on fresh snow ----------
+   The weight P = m g is spread over the support area A (two feet): p = P / A.
+   Indicative areas: shoes 0.05 m², snowshoes 0.40 m², skis 0.32 m²; support length seen from the side
+   (for the drawing): 0.28 m, 0.60 m, 1.70 m.
+   Snow model, very simplified: it sinks by d = p / K, with K = 45 kPa/m, up to a maximum of 40 cm.
+   The drawn depth chases the equilibrium one with a lag of about 0.3 s.
+   The arrows under the feet are the force on equal strips of the support surface: their length
+   is proportional to the pressure (2.5 px per kPa), their number to the support length. */
 {
   const AP = [
     { nome: 'le scarpe', A: 0.05, L: 0.28 },
@@ -147,14 +147,14 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
     },
     draw(S, c) {
       const { W, H } = S, KD = Disegni.colori();
-      const ppm = Math.min((H - 30) / 2.6, W / 4.2), ys = H - 0.75 * ppm;   // ys = superficie della neve
-      const xp = W * 0.42, yf = ys + d * ppm;                                 // xp = piedi della persona
+      const ppm = Math.min((H - 30) / 2.6, W / 4.2), ys = H - 0.75 * ppm;   // ys = snow surface
+      const xp = W * 0.42, yf = ys + d * ppm;                                 // xp = feet of the person
       const hp = 1.72 * ppm;
       const o = { posa: 'piedi', testa: 'curly', busto: 'felpa', maglia: 'stoffa', pantaloni: 'stoffa2', pelle: '#c58c68', scarpa: 'tennis' };
-      // cielo invisibile: solo la neve; dietro, la neve più lontana appena più scura
+      // invisible sky: only the snow; behind, the farther snow slightly darker
       c.fillStyle = alpha(C.obj, 0.06); c.fillRect(0, ys - 14, W, 14);
       Persone.disegna(c, xp, yf - (ap === AP[0] ? 0 : 5), hp, o);
-      // ciaspole o sci sotto le scarpe, centrati sotto la pianta del piede
+      // snowshoes or skis under the shoes, centred under the sole of the foot
       const xc = xp + 0.04 * ppm, Lp = ap.L * ppm;
       if (ap === AP[1]) {
         c.fillStyle = KD.gomma; c.beginPath(); Disegni.rr(c, xc - Lp / 2, yf - 5, Lp, 5, 2.5); c.fill();
@@ -162,27 +162,27 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       } else if (ap === AP[2]) {
         c.fillStyle = KD.vernice; c.beginPath(); Disegni.rr(c, xc - Lp / 2, yf - 5, Lp, 5, 2.5); c.fill();
         c.beginPath(); c.moveTo(xc + Lp / 2 - 4, yf - 5); c.quadraticCurveTo(xc + Lp / 2 + 10, yf - 6, xc + Lp / 2 + 14, yf - 16);
-        c.lineTo(xc + Lp / 2 + 10, yf - 17); c.quadraticCurveTo(xc + Lp / 2 + 6, yf - 9, xc + Lp / 2 - 4, yf - 1); c.fill();  // punta rialzata
+        c.lineTo(xc + Lp / 2 + 10, yf - 17); c.quadraticCurveTo(xc + Lp / 2 + 6, yf - 9, xc + Lp / 2 - 4, yf - 1); c.fill();  // raised tip
       }
-      // la neve davanti, un po' trasparente: si intravede la parte affondata
+      // the snow in front, slightly transparent: the sunken part shows through
       c.save(); c.globalAlpha = 0.88; c.fillStyle = KD.chiaro;
       const neve = () => { c.beginPath(); c.moveTo(0, ys);
-      if (d > 0.005) {                                                        // la buca lasciata dall'appoggio
+      if (d > 0.005) {                                                        // the hollow left by the support
         c.lineTo(xc - Lp / 2 - 8, ys); c.quadraticCurveTo(xc - Lp / 2, ys, xc - Lp / 2, yf);
         c.lineTo(xc + Lp / 2, yf); c.quadraticCurveTo(xc + Lp / 2, ys, xc + Lp / 2 + 8, ys);
       }
       c.lineTo(W, ys); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); };
       neve(); c.fill();
-      c.globalAlpha = 0.3; c.fillStyle = KD.vetro; neve(); c.fill();                // un velo azzurrino, perché la neve si distingua dal foglio
+      c.globalAlpha = 0.3; c.fillStyle = KD.vetro; neve(); c.fill();                // a light blue film, so the snow stands out from the page
       c.globalAlpha = 1; c.strokeStyle = alpha(C.obj, 0.35); c.lineWidth = 1.5; neve(); c.stroke(); c.restore();
       lab(c, 'neve fresca', 12, ys + 18);
-      // forze sulle strisce della superficie d'appoggio, ogni 14 px circa
+      // forces on the strips of the support surface, every 14 px or so
       const p = massa() * g / ap.A, L = p / 1000 * 2.5, n = Math.max(2, Math.round(Lp / 14));
       for (let i = 0; i < n; i++) {
         const x = xc - Lp / 2 + (i + 0.5) * Lp / n;
         arrow(c, x, yf, x, yf + L, C.F, { width: 2, head: Math.min(9, 3 + L * 0.4) });
       }
-      // peso totale, dal baricentro (circa a metà altezza)
+      // total weight, from the centre of gravity (about half height)
       const P = massa() * g, kP = 0.12;
       arrow(c, xp - 0.13 * ppm, yf - hp * 0.55, xp - 0.13 * ppm, yf - hp * 0.55 + P * kP, C.F, { width: 4, label: ['P'], ldist: 14 });
       lab(c, 'stessa forza totale,', W - 12, 22, 'right', C.ink);
@@ -195,15 +195,15 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S3. La sonda nella vasca ----------
-   Vasca d'acqua profonda 60 cm. La sonda è una scatoletta con una membrana di area A = 10 cm² = 0,001 m²;
-   la sua posizione si trascina, l'orientamento della membrana si sceglie con il cursore (0° = membrana verso destra,
-   90° = verso l'alto, angoli in senso antiorario).
-   Pressione idrostatica alla profondità h: p = ρ g h; forza sulla membrana F = p A, perpendicolare a essa e diretta
-   verso la sonda. Scala delle frecce: 12 px per kPa. Il manometro ha fondo scala 6 kPa. */
+/* ---------- S3. The probe in the tank ----------
+   A water tank 60 cm deep. The probe is a small box with a membrane of area A = 10 cm² = 0.001 m²;
+   its position is dragged, the orientation of the membrane is chosen with the slider (0° = membrane facing right,
+   90° = facing up, angles anticlockwise).
+   Hydrostatic pressure at depth h: p = ρ g h; force on the membrane F = p A, perpendicular to it and directed
+   towards the probe. Arrow scale: 12 px per kPa. The gauge has a full scale of 6 kPa. */
 {
   const DEPTH = 0.60, AREA = 0.001;
-  const st = { x: 0.5, h: 0.30 };                    // x = posizione orizzontale come frazione della vasca; h = profondità (m)
+  const st = { x: 0.5, h: 0.30 };                    // x = horizontal position as a fraction of the tank; h = depth (m)
   const ro = $('ro-sonda');
   let tutte = false;
   const ang = Lab.range('r-sonda', v => num(v, 0) + '°');
@@ -211,36 +211,36 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
     const p = RHO_W * g * st.h;
     ro.textContent = 'Profondità ' + num(st.h * 100, 0) + ' cm · pressione idrostatica ρgh = ' + kPa(p) + ' · forza sulla membrana ' + num(p * AREA, 2) + ' N';
   }
-  let G = null;                                      // geometria dell'ultimo disegno (per il trascinamento)
+  let G = null;                                      // geometry of the last drawing (for dragging)
   const sim = Lab.create($('fig-sonda'), {
     draw(S, c) {
       const { W, H } = S, KD = Disegni.colori();
-      const yb = H - 24, ppm = (yb - 40) / 0.7, ys = yb - DEPTH * ppm;      // ys = superficie dell'acqua
+      const yb = H - 24, ppm = (yb - 40) / 0.7, ys = yb - DEPTH * ppm;      // ys = water surface
       const x0 = Math.max(66, W * 0.08), x1 = Math.min(W * 0.66, x0 + 1.4 * ppm);
       G = { x0, x1, ys, yb, ppm };
       Disegni.vasca(c, x0, yb - 0.7 * ppm, x1, yb, ys);
       righello(c, x0 - 10, ys, ppm, DEPTH, 0.05, 2, v => num(v * 100, 0) + ' cm');
       const px = x0 + 22 + st.x * (x1 - x0 - 44), py = ys + st.h * ppm;
       const p = RHO_W * g * st.h, L = p / 1000 * 12;
-      // manometro e tubo che lo collega alla sonda, passando sopra il bordo della vasca
+      // pressure gauge and the tube linking it to the probe, running over the rim of the tank
       const gx = Math.min(W - 52, x1 + (W - x1) / 2), gy = Math.max(70, ys - 10), gr = Math.min(46, (W - x1) / 2 - 8);
       c.strokeStyle = KD.gomma; c.lineWidth = 4; c.lineCap = 'round';
-      const a = ang() * Math.PI / 180, nx = Math.cos(a), ny = -Math.sin(a);  // normale della membrana (verso l'esterno)
-      const tx = px - nx * 14, ty = py - ny * 14;                            // attacco del tubo, sul retro della sonda
+      const a = ang() * Math.PI / 180, nx = Math.cos(a), ny = -Math.sin(a);  // normal of the membrane (outwards)
+      const tx = px - nx * 14, ty = py - ny * 14;                            // tube attachment, at the back of the probe
       c.beginPath(); c.moveTo(tx, ty); c.bezierCurveTo(tx - nx * 30, ty - ny * 30, px, ys - 70, (px + gx) / 2, ys - 60);
       c.quadraticCurveTo(gx, ys - 60, gx, gy + gr); c.stroke();
       Disegni.manometro(c, gx, gy, gr, p / 6000, num(p / 1000, 2) + ' kPa');
-      // forze in tutte le direzioni, attorno alla sonda (sbiadite)
+      // forces in all directions, around the probe (faded)
       if (tutte) for (let i = 0; i < 12; i++) {
         const t = i * Math.PI / 6, ux = Math.cos(t), uy = Math.sin(t);
         spinta(c, px + ux * 24, py + uy * 24, ux, uy, L, alpha(C.F, 0.4), 2);
       }
-      // sonda: corpo grigio e membrana colorata sul lato verso cui punta la normale
+      // probe: grey body and coloured membrane on the side the normal points to
       c.save(); c.translate(px, py); c.rotate(-a);
       c.fillStyle = KD.metallo; c.beginPath(); Disegni.rr(c, -14, -15, 22, 30, 4); c.fill();
       c.fillStyle = KD.vernice; c.beginPath(); Disegni.rr(c, 6, -15, 6, 30, 3); c.fill();
       c.restore();
-      // velo d'acqua sopra la sonda: si vede che è immersa
+      // film of water over the probe: it shows that it is submerged
       Disegni.liquido(c, () => c.rect(x0, ys, x1 - x0, yb - ys), ys, 'acqua', 0.25);
       spinta(c, px + nx * 13, py + ny * 13, nx, ny, L, C.F, 3.5);
       if (L > 12) Lab.vlabel(c, 'F', px + nx * (L + 26), py + ny * (L + 26), C.F);
@@ -264,25 +264,25 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S4. Il sollevatore idraulico (torchio) ----------
-   Due cilindri collegati, pieni d'olio: area grande A2 = 0,05 m², area piccola A1 = A2 / r, con r scelto dal cursore.
-   L'auto ha massa 1000 kg: per reggerla serve sotto il pistone grande la pressione p = m g / A2 (196 kPa),
-   e quindi sul pistone piccolo la forza F1 = p A1 = m g / r.
-   Il pistone piccolo si trascina (corsa massima 0,20 m). Una valvola lascia passare l'olio solo verso il cilindro grande:
-   quando il pistone piccolo scende di Δs, l'auto sale di Δs / r (stesso volume d'olio: A1 Δs = A2 Δz);
-   quando risale, l'olio arriva dal serbatoio e l'auto resta ferma. Lasciato, il pistone piccolo risale a 0,6 m/s.
-   Il pulsante «Riabbassa l'auto» apre la valvola di scarico. Disegno: stessa scala ppm per i due cilindri,
-   ma l'auto non è in scala (sarebbe troppo grande). */
+/* ---------- S4. The hydraulic lift (press) ----------
+   Two connected cylinders, full of oil: large area A2 = 0.05 m², small area A1 = A2 / r, with r chosen by the slider.
+   The car has a mass of 1000 kg: to hold it, the pressure p = m g / A2 (196 kPa) is needed under the large piston,
+   and so on the small piston the force F1 = p A1 = m g / r.
+   The small piston is dragged (maximum stroke 0.20 m). A valve lets the oil through only towards the large cylinder:
+   when the small piston goes down by Δs, the car rises by Δs / r (same oil volume: A1 Δs = A2 Δz);
+   when it goes back up, oil comes from the reservoir and the car stays still. When released, the small piston rises at 0.6 m/s.
+   The «Riabbassa l'auto» (lower the car) button opens the release valve. Drawing: same ppm scale for both cylinders,
+   but the car is not to scale (it would be too large). */
 {
   const A2 = 0.05, M = 1000, CORSA = 0.20, ZMAX = 0.30;
-  const st = { s: 0, z: 0, presa: false, auto: 0 };   // s = discesa del pistone piccolo, z = salita dell'auto (m)
+  const st = { s: 0, z: 0, presa: false, auto: 0 };   // s = descent of the small piston, z = rise of the car (m)
   const ro = $('ro-torchio');
   const rap = Lab.range('r-torchio', v => num(v, 0));
   function report() {
     const r = rap(), p = M * g / A2, F1 = M * g / r;
     ro.textContent = 'Pressione nell\'olio ' + kPa(p) + ' · forza sul pistone piccolo ' + num(F1, 0) + ' N, sul grande ' + num(M * g, 0) + ' N · auto sollevata di ' + num(st.z * 1000, 1) + ' mm';
   }
-  // sposta il pistone piccolo alla discesa s: se scende, l'olio spinto alza l'auto
+  // move the small piston to descent s: if it goes down, the pushed oil lifts the car
   function muovi(s) {
     s = Math.max(0, Math.min(CORSA, s));
     if (s > st.s) st.z = Math.min(ZMAX, st.z + (s - st.s) / rap());
@@ -291,7 +291,7 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   let G = null, roT = 0;
   const sim = Lab.create($('fig-torchio'), {
     step(S, dt) {
-      if (st.auto > 0) {                               // pompate automatiche: 0,4 s in giù, 0,3 s in su
+      if (st.auto > 0) {                               // automatic pumping: 0.4 s down, 0.3 s up
         st.auto -= dt;
         const t = (10 * 0.7 - st.auto) % 0.7;
         muovi(t < 0.4 ? CORSA * t / 0.4 : CORSA * (1 - (t - 0.4) / 0.3));
@@ -301,55 +301,55 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
     },
     draw(S, c) {
       const { W, H } = S, KD = Disegni.colori(), r = rap();
-      const yf = H - 22, yp = yf - 26;                                     // pavimento e tubo di collegamento
-      const ppm = (yp - 150) / 0.9;                                        // cilindri alti 0,5 m, sopra 0,4 m di spazio per l'auto
-      const wB = Math.min(W * 0.3, 190), wS = Math.max(8, wB / Math.sqrt(r)); // larghezze proporzionali alla radice delle aree
+      const yf = H - 22, yp = yf - 26;                                     // floor and connecting pipe
+      const ppm = (yp - 150) / 0.9;                                        // cylinders 0.5 m tall, with 0.4 m of room for the car above
+      const wB = Math.min(W * 0.3, 190), wS = Math.max(8, wB / Math.sqrt(r)); // widths proportional to the square root of the areas
       const xS = Math.max(W * 0.2, 96), xB = W * 0.6, ytop = yp - 0.5 * ppm;
-      // pavimento
+      // floor
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, yf); c.lineTo(W, yf); c.stroke();
-      // serbatoio a sinistra del cilindro piccolo
+      // reservoir to the left of the small cylinder
       const xr = xS - wS / 2 - 70;
       Disegni.vasca(c, xr, yp - 60, xr + 44, yp, yp - 40, 'olio', 4);
-      // interni: tubo in basso, cilindro piccolo, cilindro grande
+      // insides: pipe at the bottom, small cylinder, large cylinder
       const interno = () => { c.rect(xr + 44, yp - 12, xB - xr - 44, 12); c.rect(xS - wS / 2, ytop, wS, yp - ytop); c.rect(xB - wB / 2, ytop, wB, yp - ytop); };
       c.save(); c.globalAlpha = 0.3; c.fillStyle = KD.vetro; c.beginPath(); interno(); c.fill(); c.restore();
-      const yS = ytop + 0.1 * ppm + st.s * ppm;                            // faccia inferiore del pistone piccolo
-      const yB = yp - 0.15 * ppm - st.z * ppm;                              // faccia inferiore del pistone grande
+      const yS = ytop + 0.1 * ppm + st.s * ppm;                            // lower face of the small piston
+      const yB = yp - 0.15 * ppm - st.z * ppm;                              // lower face of the large piston
       Disegni.liquido(c, () => c.rect(xr + 44, yp - 12, xB - xr - 44, 12), yp - 12, 'olio');
       Disegni.liquido(c, () => c.rect(xS - wS / 2, ytop, wS, yp - ytop), yS, 'olio');
       Disegni.liquido(c, () => c.rect(xB - wB / 2, ytop, wB, yp - ytop), yB, 'olio');
-      // basamento e pareti
+      // base and walls
       c.fillStyle = KD.muro; c.fillRect(xr - 6, yp + 5, xB + wB / 2 - xr + 12, yf - yp - 5);
       c.fillStyle = KD.metallo;
       for (const [x, w] of [[xS, wS], [xB, wB]]) { c.fillRect(x - w / 2 - 5, ytop, 5, yp - ytop + 5); c.fillRect(x + w / 2, ytop, 5, yp - ytop + 5); }
       c.fillRect(xr + 44, yp, xB + wB / 2 - xr - 44, 5); c.fillRect(xr + 44, yp - 17, xS - wS / 2 - xr - 49, 5); c.fillRect(xS + wS / 2, yp - 17, xB - wB / 2 - xS - wS / 2, 5);
-      c.fillStyle = alpha(C.obj, 0.5); c.fillRect(xr + 44 + 8, yp - 12, 4, 12);   // valvola
-      // pistone piccolo, asta e maniglia
+      c.fillStyle = alpha(C.obj, 0.5); c.fillRect(xr + 44 + 8, yp - 12, 4, 12);   // valve
+      // small piston, rod and handle
       c.fillStyle = KD.gomma; c.fillRect(xS - wS / 2, yS - 12, wS, 12);
       c.fillStyle = KD.metallo; c.fillRect(xS - 3, yS - 0.32 * ppm, 6, 0.32 * ppm - 12);
-      const yh = yS - 0.32 * ppm;                                          // maniglia
+      const yh = yS - 0.32 * ppm;                                          // handle
       c.fillStyle = KD.gomma; c.beginPath(); Disegni.rr(c, xS - 26, yh - 10, 52, 12, 5); c.fill();
-      // pistone grande, asta e piattaforma
+      // large piston, rod and platform
       c.fillStyle = KD.gomma; c.fillRect(xB - wB / 2, yB - 18, wB, 18);
-      const ypl = yB - 0.4 * ppm;                                          // piattaforma
+      const ypl = yB - 0.4 * ppm;                                          // platform
       c.fillStyle = KD.metallo; c.fillRect(xB - 10, ypl, 20, yB - 18 - ypl); c.fillRect(xB - wB / 2 - 20, ypl - 8, wB + 40, 8);
       auto(c, xB, ypl - 8, Math.min(W * 0.36, 230));
-      // la mano spinge la maniglia dall'alto, con la manica
+      // the hand pushes the handle from above, with the sleeve
       const u = 300 / 430;
       c.fillStyle = KD.stoffa; c.fillRect(xS - 10 * u * 1.6, 0, 20 * u * 1.6, Math.max(0, yh - 10 - 22));
       Persone.disegnaMano(c, xS, yh - 10 - 22, Math.PI / 2, 300, '#a66a4a');
-      // forze: F1 sulla maniglia (verso il basso) e F2 sul pistone grande (verso l'alto), stessa scala
+      // forces: F1 on the handle (downwards) and F2 on the large piston (upwards), same scale
       const k = 150 / (M * g), F1 = M * g / r;
       arrow(c, xS + 34, yh - 4, xS + 34, yh - 4 + F1 * k, C.F, { width: 3.5 });
       arrow(c, xB + wB / 2 + 22, yB, xB + wB / 2 + 22, yB - M * g * k, C.F, { width: 4 });
       Lab.vlabel(c, 'F', xS + 48, yh - 4, C.F, '1'); if (W >= 600) lab(c, '= ' + num(F1, 0) + ' N', xS + 60, yh - 2, 'left', C.F);
       if (W - xB - wB / 2 > 130) { Lab.vlabel(c, 'F', xB + wB / 2 + 38, yB - M * g * k / 2, C.F, '2'); lab(c, '= ' + num(M * g, 0) + ' N', xB + wB / 2 + 50, yB - M * g * k / 2 + 2, 'left', C.F); }
-      else Lab.vlabel(c, 'F', xB + wB / 2 + 38, yB - M * g * k / 2, C.F, '2');      // schermo stretto: solo il nome
+      else Lab.vlabel(c, 'F', xB + wB / 2 + 38, yB - M * g * k / 2, C.F, '2');      // narrow screen: name only
       lab(c, 'serbatoio', xr + 22, yp - 74, 'center');
       lab(c, 'olio', xB, yp - 0.07 * ppm, 'center', C.ink);
       G = { xS, yh, ppm };
     },
-    // trascinamento della maniglia: la discesa segue lo spostamento verticale del puntatore da dove l'ha presa
+    // dragging the handle: the descent follows the vertical movement of the pointer from where it was grabbed
     down(S, q) {
       if (!G || Math.abs(q.x - G.xS) > 50 || Math.abs(q.y - G.yh) > 50 || st.auto > 0) return false;
       st.presa = true; st.y0 = q.y; st.s0 = st.s;
@@ -358,18 +358,18 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
     up() { st.presa = false; sim.play(); },
     hover(S, q) { return G && Math.abs(q.x - G.xS) < 50 && Math.abs(q.y - G.yh) < 50; }
   });
-  // Automobile vista di lato, ruote appoggiate in (x, y), lunga L (non in scala)
+  // Car seen from the side, wheels resting at (x, y), L long (not to scale)
   function auto(c, x, y, L) {
     const KD = Disegni.colori(), h = 0.36 * L, r = 0.11 * L;
     c.fillStyle = KD.stoffa;
-    c.beginPath(); Disegni.rr(c, x - L / 2, y - r - 0.5 * h, L, 0.5 * h, 0.1 * h); c.fill();               // carrozzeria
+    c.beginPath(); Disegni.rr(c, x - L / 2, y - r - 0.5 * h, L, 0.5 * h, 0.1 * h); c.fill();               // body
     c.beginPath(); c.moveTo(x - 0.3 * L, y - r - 0.5 * h + 1); c.lineTo(x - 0.2 * L, y - r - h); c.lineTo(x + 0.15 * L, y - r - h);
-    c.lineTo(x + 0.3 * L, y - r - 0.5 * h + 1); c.closePath(); c.fill();                                       // abitacolo
+    c.lineTo(x + 0.3 * L, y - r - 0.5 * h + 1); c.closePath(); c.fill();                                       // cabin
     c.save(); c.globalAlpha = 0.8; c.fillStyle = KD.vetro;
     c.beginPath(); c.moveTo(x - 0.25 * L, y - r - 0.52 * h); c.lineTo(x - 0.18 * L, y - r - 0.92 * h); c.lineTo(x - 0.03 * L, y - r - 0.92 * h); c.lineTo(x - 0.03 * L, y - r - 0.52 * h); c.closePath(); c.fill();
     c.beginPath(); c.moveTo(x + 0.01 * L, y - r - 0.52 * h); c.lineTo(x + 0.01 * L, y - r - 0.92 * h); c.lineTo(x + 0.13 * L, y - r - 0.92 * h); c.lineTo(x + 0.25 * L, y - r - 0.52 * h); c.closePath(); c.fill();
     c.restore();
-    c.fillStyle = KD.chiaro; c.beginPath(); c.arc(x + L / 2 - 6, y - r - 0.32 * h, 4, 0, 7); c.fill();       // faro
+    c.fillStyle = KD.chiaro; c.beginPath(); c.arc(x + L / 2 - 6, y - r - 0.32 * h, 4, 0, 7); c.fill();       // headlight
     Disegni.ruota(c, x - 0.3 * L, y - r, r); Disegni.ruota(c, x + 0.3 * L, y - r, r);
   }
   $('r-torchio').addEventListener('input', () => { st.z = 0; st.s = 0; st.auto = 0; report(); sim.render(); });
@@ -378,14 +378,14 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S5. La colonna d'acqua in equilibrio ----------
-   Vasca profonda 1 m. La colonna immaginaria ha base quadrata di area A = 0,010 m² e va dalla profondità h1
-   (base superiore) alla profondità h2 (base inferiore); le due basi si trascinano.
-   Forze verticali sulla colonna (senza la parte p0·A, uguale sopra e sotto):
-   F1 = ρ g h1 A verso il basso, peso P = ρ g (h2 − h1) A verso il basso, F2 = ρ g h2 A verso l'alto.
-   Il diagramma a destra le mette in fila: F1 e P una dopo l'altra, F2 accanto, lunga come la loro somma.
-   Scala: 2 px per newton (al massimo 98 N, per h2 = 1 m). Le forze sulle pareti laterali sono orizzontali
-   e crescono con la profondità: sono disegnate a strisce, con la scala delle pressioni (8 px per kPa). */
+/* ---------- S5. The water column in equilibrium ----------
+   A tank 1 m deep. The imaginary column has a square base of area A = 0.010 m² and goes from depth h1
+   (upper base) to depth h2 (lower base); both bases can be dragged.
+   Vertical forces on the column (without the p0·A part, the same above and below):
+   F1 = ρ g h1 A downwards, weight P = ρ g (h2 − h1) A downwards, F2 = ρ g h2 A upwards.
+   The diagram on the right lines them up: F1 and P one after the other, F2 beside them, as long as their sum.
+   Scale: 2 px per newton (at most 98 N, for h2 = 1 m). The forces on the side walls are horizontal
+   and grow with depth: they are drawn in strips, with the pressure scale (8 px per kPa). */
 {
   const D = 1.0, A = 0.010, LATO = 0.1;
   const st = { h1: 0.25, h2: 0.70, presa: 0 };
@@ -404,12 +404,12 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       Disegni.vasca(c, x0, ys - 0.08 * ppm, x1, yb, ys);
       righello(c, x0 - 10, ys, ppm, D, 0.05, 2, v => num(v * 100, 0) + ' cm');
       const y1 = ys + st.h1 * ppm, y2 = ys + st.h2 * ppm;
-      // la colonna: riquadro tratteggiato, un po' più scuro dell'acqua intorno
+      // the column: dashed box, slightly darker than the surrounding water
       c.fillStyle = alpha(C.v, 0.12); c.fillRect(xc - wc / 2, y1, wc, y2 - y1);
       c.strokeStyle = C.ink; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.strokeRect(xc - wc / 2, y1, wc, y2 - y1); c.setLineDash([]);
-      // maniglie delle due basi
+      // handles of the two bases
       for (const y of [y1, y2]) { c.fillStyle = C.ink; c.beginPath(); Disegni.rr(c, xc - 16, y - 4, 32, 8, 4); c.fill(); }
-      // forze sulle pareti laterali, a strisce, verso la colonna
+      // forces on the side walls, in strips, towards the column
       if (laterali) {
         const n = Math.max(2, Math.round((y2 - y1) / 18));
         for (let i = 0; i < n; i++) {
@@ -418,12 +418,12 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
           spinta(c, xc + wc / 2, y, 1, 0, L, alpha(C.F, 0.55), 2);
         }
       }
-      // forze verticali sulla colonna, nel disegno
+      // vertical forces on the column, in the drawing
       const k = 2, F1 = RHO_W * g * st.h1 * A, F2 = RHO_W * g * st.h2 * A, P = F2 - F1;
       if (F1 * k > 3) spinta(c, xc, y1, 0, -1, Math.min(F1 * k, y1 - ys + 30), C.F, 3);
       arrow(c, xc + 8, (y1 + y2) / 2, xc + 8, (y1 + y2) / 2 + Math.min(P * k, (y2 - y1) / 2 - 2), C.F, { width: 3 });
       lab(c, 'colonna', xc, y1 - 12, 'center', C.ink);
-      // --- diagramma delle forze, a destra: F1 e P in fila, F2 accanto ---
+      // --- force diagram, on the right: F1 and P in a row, F2 beside them ---
       const dx = x1 + (W - x1) * 0.42, top = 60;
       lab(c, 'forze verticali sulla colonna', dx + 20, 22, 'center', C.ink);
       if (F1 * k > 2) arrow(c, dx, top, dx, top + F1 * k, C.F, { width: 4 });
@@ -457,11 +457,11 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S6. La sonda nel lago e il grafico p(h) ----------
-   A sinistra un lago profondo 50 m, con una barca e una sonda appesa a un cavo; a destra il grafico della pressione
-   totale p = p0 + ρ g h in funzione della profondità, con l'asse delle profondità in comune con la scena
-   (le righe orizzontali sono ogni 10 m). Asse delle pressioni da 0 a 700 kPa.
-   Densità: acqua dolce 1000, acqua di mare 1030, olio 920, mercurio 13 600 kg/m³. */
+/* ---------- S6. The probe in the lake and the p(h) graph ----------
+   On the left a lake 50 m deep, with a boat and a probe hanging from a cable; on the right the graph of the total
+   pressure p = p0 + ρ g h as a function of depth, with the depth axis shared with the scene
+   (the horizontal lines are every 10 m). Pressure axis from 0 to 700 kPa.
+   Densities: fresh water 1000, sea water 1030, oil 920, mercury 13 600 kg/m³. */
 {
   const LIQ = [
     { nome: 'acqua dolce', rho: 1000, col: 'acqua' },
@@ -480,27 +480,27 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   const sim = Lab.create($('fig-lago'), {
     draw(S, c) {
       const { W, H } = S, KD = Disegni.colori();
-      const ys = 64, yb = H - 26, ppm = (yb - ys) / HMAX;                  // ppm: pixel per metro di profondità
-      const xl = 52, xr = Math.max(xl + 90, W * 0.42);                   // il lago va da xl a xr
+      const ys = 64, yb = H - 26, ppm = (yb - ys) / HMAX;                  // ppm: pixels per metre of depth
+      const xl = 52, xr = Math.max(xl + 90, W * 0.42);                   // the lake goes from xl to xr
       const h = prof();
-      // lago: fondale inclinato ai lati, liquido fino alla superficie
+      // lake: bed sloping at the sides, liquid up to the surface
       const fondo = () => { c.moveTo(xl, ys); c.lineTo(xl + 30, yb); c.lineTo(xr - 30, yb); c.lineTo(xr, ys); c.closePath(); };
       Disegni.liquido(c, fondo, ys, liq.col, 0.8);
-      if (liq === LIQ[1]) Disegni.liquido(c, fondo, ys, 'rgb(20,90,90)', 0.12);     // il mare un po' più verde
+      if (liq === LIQ[1]) Disegni.liquido(c, fondo, ys, 'rgb(20,90,90)', 0.12);     // the sea a little greener
       c.fillStyle = KD.muro; c.beginPath(); c.moveTo(xl - 20, ys); c.lineTo(xl, ys); c.lineTo(xl + 30, yb); c.lineTo(xr - 30, yb); c.lineTo(xr, ys); c.lineTo(xr + 14, ys); c.lineTo(xr + 14, yb + 14); c.lineTo(xl - 20, yb + 14); c.closePath(); c.fill();
-      // righe ogni 10 m, lungo tutta la figura (anche nel grafico)
+      // lines every 10 m, across the whole figure (graph included)
       c.strokeStyle = alpha(C.muted, 0.35); c.lineWidth = 1;
       for (let d = 0; d <= HMAX; d += 10) { const y = ys + d * ppm; c.beginPath(); c.moveTo(xl, y); c.lineTo(W - 16, y); c.stroke(); }
       for (let d = 0; d <= HMAX; d += 10) lab(c, d + ' m', xl - 8, ys + d * ppm, 'right');
-      // barca, cavo e sonda
+      // boat, cable and probe
       const xs = (xl + xr) / 2, yp = ys + h * ppm;
       c.fillStyle = KD.vernice; c.beginPath(); c.moveTo(xs - 46, ys - 16); c.lineTo(xs + 46, ys - 16); c.lineTo(xs + 34, ys + 4); c.lineTo(xs - 34, ys + 4); c.closePath(); c.fill();
       c.fillStyle = KD.metallo; c.fillRect(xs - 3, ys - 40, 6, 24); c.fillRect(xs - 3, ys - 40, 22, 5);
       c.strokeStyle = KD.gomma; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xs + 17, ys - 36); c.lineTo(xs + 17, yp - 9); c.stroke();
       c.fillStyle = KD.vernice; c.beginPath(); Disegni.rr(c, xs + 9, yp - 9, 16, 20, 5); c.fill();
       c.fillStyle = KD.metallo; c.fillRect(xs + 9, yp + 5, 16, 6);
-      // --- grafico ---
-      const gx0 = xr + 46, gx1 = W - 24, kp = (gx1 - gx0) / PMAX;         // kp: pixel per pascal
+      // --- graph ---
+      const gx0 = xr + 46, gx1 = W - 24, kp = (gx1 - gx0) / PMAX;         // kp: pixels per pascal
       c.strokeStyle = C.ink; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(gx0, ys); c.lineTo(gx0, yb + 4); c.moveTo(gx0, ys); c.lineTo(gx1, ys); c.stroke();
       for (let pk = 0; pk <= 700; pk += 100) {
@@ -509,11 +509,11 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
         if (pk % (gx1 - gx0 > 250 ? 200 : 600) === 0) lab(c, String(pk), x, ys - 14, 'center');
       }
       lab(c, 'p (kPa)', gx1, ys - 32, 'right', C.ink);
-      // p0 in superficie
+      // p0 at the surface
       c.strokeStyle = alpha(C.muted, 0.6); c.setLineDash([4, 4]);
       c.beginPath(); c.moveTo(gx0 + P0 * kp, ys); c.lineTo(gx0 + P0 * kp, yb); c.stroke(); c.setLineDash([]);
       lab(c, 'p0', gx0 + P0 * kp + 4, yb - 10);
-      // rette p = p0 + ρ g h: quella del liquido scelto in evidenza, le altre sbiadite
+      // lines p = p0 + ρ g h: the one of the chosen liquid highlighted, the others faded
       c.save(); c.beginPath(); c.rect(gx0, ys - 2, gx1 - gx0 + 2, yb - ys + 4); c.clip();
       for (const L of LIQ) {
         const sel = L === liq, hEnd = Math.min(HMAX, (PMAX - P0) / (L.rho * g));
@@ -526,7 +526,7 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
         if (L.rho > 5000) lab(c, L.nome, x - 4, y + 12, 'right', L === liq ? C.ink : C.muted);
         else if (L === liq || L.rho === 920) lab(c, L.nome, x - 6, y - 12 + (L.rho === 920 ? 22 : 0), 'right', L === liq ? C.ink : C.muted);
       }
-      // punto della sonda sul grafico, collegato da una linea tratteggiata
+      // point of the probe on the graph, joined by a dashed line
       const p = P0 + liq.rho * g * h, xp = gx0 + Math.min(p, PMAX) * kp;
       c.strokeStyle = alpha(C.ink, 0.5); c.lineWidth = 1; c.setLineDash([3, 4]);
       c.beginPath(); c.moveTo(xs + 28, yp); c.lineTo(xp, yp); c.stroke(); c.setLineDash([]);
@@ -539,28 +539,28 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S7. Vasi comunicanti e tubo a U ----------
-   Vasi comunicanti: quattro vasi alti 0,40 m, larghi w(y) all'altezza y sopra il tubo di collegamento (vista di lato;
-   il volume per unità di spessore è l'integrale di w dy). Il tubo in basso è sempre pieno.
-   Il flusso dal tubo verso il vaso i è Q_i = k (h̄ − h_i), dove h̄ è la media dei livelli: è proporzionale alla
-   differenza di pressione ρ g (h̄ − h_i) fra il nodo del tubo (dove arrivano quattro rami uguali) e il fondo del vaso;
-   la somma dei Q_i è zero, quindi il liquido si conserva. k = 0,08 m/s; i livelli si ricavano dai volumi.
-   «Versa acqua» aggiunge 0,012 m² di liquido nel primo vaso in 1,2 s.
-   Tubo a U: rami larghi 4 cm, acqua inizialmente a 25 cm. Si versano h_olio cm di olio nel ramo destro:
-   la superficie di separazione scende di s e l'acqua a sinistra sale di s, con ρ_acqua · 2s = ρ_olio · h_olio. */
+/* ---------- S7. Communicating vessels and U-tube ----------
+   Communicating vessels: four vessels 0.40 m tall, of width w(y) at height y above the connecting pipe (side view;
+   the volume per unit thickness is the integral of w dy). The pipe at the bottom is always full.
+   The flow from the pipe into vessel i is Q_i = k (h̄ − h_i), where h̄ is the average of the levels: it is proportional to the
+   pressure difference ρ g (h̄ − h_i) between the pipe junction (where four equal branches meet) and the bottom of the vessel;
+   the sum of the Q_i is zero, so the liquid is conserved. k = 0.08 m/s; the levels are found from the volumes.
+   «Versa acqua» (pour water) adds 0.012 m² of liquid into the first vessel in 1.2 s.
+   U-tube: branches 4 cm wide, water initially at 25 cm. h_olio cm of oil are poured into the right branch:
+   the interface goes down by s and the water on the left rises by s, with ρ_water · 2s = ρ_oil · h_olio. */
 {
   const HV = 0.40, K = 0.08, RHO_O = 920;
   const VASI = [
-    { w: () => 0.08, off: () => 0 },                                // cilindro
-    { w: y => 0.05 + 0.45 * y, off: () => 0 },                       // imbuto
-    { w: () => 0.025, off: () => 0 },                                // tubo stretto
-    { w: () => 0.045, off: y => 0.5 * y }                            // tubo inclinato (spostato verso destra salendo)
+    { w: () => 0.08, off: () => 0 },                                // cylinder
+    { w: y => 0.05 + 0.45 * y, off: () => 0 },                       // funnel
+    { w: () => 0.025, off: () => 0 },                                // narrow tube
+    { w: () => 0.045, off: y => 0.5 * y }                            // slanted tube (shifted to the right going up)
   ];
-  // tabella volume → livello di ogni vaso (passi di 1 mm)
+  // volume → level table for each vessel (1 mm steps)
   for (const v of VASI) { v.tab = [0]; for (let i = 1; i <= 400; i++) v.tab.push(v.tab[i - 1] + v.w((i - 0.5) / 1000) / 1000); }
   const livello = (v, V) => { let i = 0; while (i < 400 && v.tab[i + 1] < V) i++; return i < 400 ? (i + (V - v.tab[i]) / (v.tab[i + 1] - v.tab[i])) / 1000 : HV; };
   const st = { modo: 0, V: [], versa: 0, olio: 0 };
-  const reset = () => { st.V = VASI.map(v => v.tab[100]); st.versa = 0; };         // tutti pieni fino a 10 cm
+  const reset = () => { st.V = VASI.map(v => v.tab[100]); st.versa = 0; };         // all filled up to 10 cm
   reset();
   const ro = $('ro-vasi');
   const olio = Lab.range('r-olio', v => num(v, 1) + ' cm');
@@ -577,12 +577,12 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   const sim = Lab.create($('fig-vasi'), {
     step(S, dt) {
       if (st.modo !== 0) return;
-      for (let n = 0; n < 4; n++) {                                  // quattro passi piccoli per fotogramma, per stabilità
+      for (let n = 0; n < 4; n++) {                                  // four small steps per frame, for stability
         const t = dt / 4, h = VASI.map((v, i) => livello(v, st.V[i])), hm = h.reduce((a, b) => a + b) / 4;
         VASI.forEach((v, i) => { st.V[i] += K * (hm - h[i]) * t; });
         if (st.versa > 0) { const q = Math.min(st.versa, 0.01 * t); st.V[0] += q; st.versa -= q; }
       }
-      // non oltre l'orlo: il vaso più alto si ferma a 39 cm
+      // not beyond the rim: the highest vessel stops at 39 cm
       if (VASI.some((v, i) => livello(v, st.V[i]) > HV - 0.01)) st.versa = 0;
       roT += dt; if (roT > 0.1) { roT = 0; report(); }
     },
@@ -590,9 +590,9 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const { W, H } = S, KD = Disegni.colori();
       const yb = H - 50, ppm = Math.min((yb - 40) / 0.45, W / 1.3);
       if (st.modo === 0) {
-        const yt = yb - 0.03 * ppm;                                  // quota sopra il tubo di collegamento
+        const yt = yb - 0.03 * ppm;                                  // height above the connecting pipe
         const xs = VASI.map((v, i) => W * (0.14 + 0.22 * i));
-        // contorni dei vasi e del tubo, come un'unica forma
+        // outlines of the vessels and of the pipe, as a single shape
         const forma = () => {
           c.rect(xs[0] - 0.04 * ppm, yt, xs[3] - xs[0] + 0.08 * ppm, 0.03 * ppm);
           VASI.forEach((v, i) => {
@@ -614,19 +614,19 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
           }, yt - h * ppm);
         });
         c.strokeStyle = KD.metallo; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); forma(); c.stroke();
-        // ricopre i tratti di contorno fra vasi e tubo, dove il liquido passa
+        // cover the outline segments between vessels and pipe, where the liquid flows through
         Disegni.liquido(c, () => VASI.forEach((v, i) => c.rect(xs[i] - v.w(0) / 2 * ppm + 2, yt - 3, v.w(0) * ppm - 4, 6)), yt - 3, 'acqua', 1);
-        // getto d'acqua mentre si versa
+        // water jet while pouring
         if (st.versa > 0) {
           c.fillStyle = KD.acqua; c.fillRect(xs[0] - 3, 10, 6, yt - livello(VASI[0], st.V[0]) * ppm - 10);
         }
-        // linea tratteggiata al livello del primo vaso
+        // dashed line at the level of the first vessel
         const y0 = yt - livello(VASI[0], st.V[0]) * ppm;
         c.strokeStyle = alpha(C.muted, 0.7); c.lineWidth = 1; c.setLineDash([5, 5]);
         c.beginPath(); c.moveTo(10, y0); c.lineTo(W - 10, y0); c.stroke(); c.setLineDash([]);
       } else {
-        // tubo a U: rami larghi wt, fondo a semicerchio; quote in metri sopra il fondo interno
-        const wt = 0.04 * ppm, xa = W * 0.4, xbr = W * 0.4 + 0.22 * ppm, R = (xbr - xa) / 2, ycu = yb - R - wt / 2; // ycu = centro della curva
+        // U-tube: branches wt wide, semicircular bottom; heights in metres above the inner bottom
+        const wt = 0.04 * ppm, xa = W * 0.4, xbr = W * 0.4 + 0.22 * ppm, R = (xbr - xa) / 2, ycu = yb - R - wt / 2; // ycu = centre of the bend
         const L0 = 0.25, ho = olio() / 100, s = RHO_O * ho / (2 * RHO_W);
         const yL = yb - (L0 + s) * ppm, yI = yb - (L0 - s) * ppm, yO = yI - ho * ppm, yTop = yb - 0.48 * ppm;
         const tubo = () => {
@@ -635,18 +635,18 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
           c.lineTo(xa + wt / 2, yTop); c.closePath();
         };
         c.save(); c.globalAlpha = 0.3; c.fillStyle = KD.vetro; c.beginPath(); tubo(); c.fill(); c.restore();
-        // acqua: ramo sinistro fino a yL, curva, ramo destro fino a yI; olio nel ramo destro da yI a yO
-        // (i liquidi si ritagliano dentro il tubo: metà sinistra e metà destra hanno livelli diversi)
+        // water: left branch up to yL, bend, right branch up to yI; oil in the right branch from yI to yO
+        // (the liquids are clipped inside the tube: the left and right halves have different levels)
         c.save(); c.beginPath(); tubo(); c.clip();
         Disegni.liquido(c, () => c.rect(xa - wt, yTop, R + wt + 1, yb - yTop + 10), yL);
         Disegni.liquido(c, () => c.rect(xa + R, yTop, R + wt, yb - yTop + 10), yI);
         if (ho > 0) Disegni.liquido(c, () => c.rect(xbr - wt, yO, 2 * wt, yI - yO), yO, 'olio');
         c.restore();
-        // pareti del tubo
+        // tube walls
         c.strokeStyle = KD.metallo; c.lineWidth = 4; c.lineJoin = 'round';
         c.beginPath(); c.moveTo(xa - wt / 2, yTop); c.lineTo(xa - wt / 2, ycu); c.arc(xa + R, ycu, R + wt / 2, Math.PI, 0, true); c.lineTo(xbr + wt / 2, yTop); c.stroke();
         c.beginPath(); c.moveTo(xa + wt / 2, yTop); c.lineTo(xa + wt / 2, ycu); c.arc(xa + R, ycu, R - wt / 2, Math.PI, 0, true); c.lineTo(xbr - wt / 2, yTop); c.stroke();
-        // la linea di separazione e le due altezze
+        // the interface line and the two heights
         c.strokeStyle = C.ink; c.lineWidth = 1.2; c.setLineDash([6, 4]);
         c.beginPath(); c.moveTo(xa - 70, yI); c.lineTo(xbr + 70, yI); c.stroke(); c.setLineDash([]);
         const quota = (x, ya, yb2, testo, side) => {
@@ -664,7 +664,7 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   });
   function modo(m) {
     st.modo = m;
-    // si mostrano solo i comandi dell'esperimento scelto (style.display, perché .rng ha già un suo display)
+    // show only the controls of the chosen experiment (style.display, because .rng already has its own display)
     $('b-vasi').style.display = $('b-vasi-reset').style.display = m === 0 ? '' : 'none';
     $('l-olio').style.display = m === 1 ? '' : 'none';
     report(); sim.render(); sim.play();
@@ -677,12 +677,12 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S8. L'esperimento di Torricelli ----------
-   Pressione dell'aria all'altitudine q (m), con un modello a temperatura costante: p0(q) = 101 300 Pa · e^(−q / 8400 m).
-   Il liquido nel tubo sale fino all'altezza verticale H = p0 / (ρ g) sopra la superficie della bacinella
-   (sopra la colonna c'è il vuoto, pressione nulla). Se il tubo è inclinato di θ, il liquido lo riempie per la lunghezza
-   H / cos θ; se questa supera la lunghezza del tubo, il tubo resta tutto pieno.
-   Mercurio: ρ = 13 600 kg/m³, tubo di 1,0 m; acqua: ρ = 1000 kg/m³, tubo di 12 m. La scala del disegno si adatta al tubo. */
+/* ---------- S8. Torricelli's experiment ----------
+   Air pressure at altitude q (m), with a constant-temperature model: p0(q) = 101 300 Pa · e^(−q / 8400 m).
+   The liquid in the tube rises to the vertical height H = p0 / (ρ g) above the surface of the dish
+   (above the column there is vacuum, zero pressure). If the tube is tilted by θ, the liquid fills it for a length of
+   H / cos θ; if this exceeds the length of the tube, the tube stays completely full.
+   Mercury: ρ = 13 600 kg/m³, 1.0 m tube; water: ρ = 1000 kg/m³, 12 m tube. The drawing scale adapts to the tube. */
 {
   const LIQ = [{ nome: 'mercurio', rho: 13600, L: 1.0, col: 'metallo' }, { nome: 'acqua', rho: 1000, L: 12, col: 'acqua' }];
   let liq = LIQ[0];
@@ -703,33 +703,33 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const ysup = H - 56, ppm = (ysup - 40) / (liq.L * 1.02), th = ang() * Math.PI / 180;
       const p = p0(), Hc = p / (liq.rho * g), l = Math.min(liq.L, Hc / Math.cos(th));
       const xb = W * 0.4, bw = Math.min(260, W * 0.4);
-      // bacinella con il liquido
+      // dish with the liquid
       const yfb = H - 20;
       c.fillStyle = KD.metallo;
       c.beginPath(); c.moveTo(xb - bw / 2, ysup - 14); c.lineTo(xb - bw / 2 + 14, yfb); c.lineTo(xb + bw / 2 - 14, yfb); c.lineTo(xb + bw / 2, ysup - 14); c.lineTo(xb + bw / 2 - 6, ysup - 14); c.lineTo(xb + bw / 2 - 19, yfb - 6); c.lineTo(xb - bw / 2 + 19, yfb - 6); c.lineTo(xb - bw / 2 + 6, ysup - 14); c.closePath(); c.fill();
       Disegni.liquido(c, () => { c.moveTo(xb - bw / 2 + 6, ysup - 14); c.lineTo(xb - bw / 2 + 19, yfb - 6); c.lineTo(xb + bw / 2 - 19, yfb - 6); c.lineTo(xb + bw / 2 - 6, ysup - 14); c.closePath(); }, ysup, liq.col, 0.9);
-      // tubo: parte dalla bocca, 22 px sotto la superficie, inclinato di θ verso destra
+      // tube: starts from the mouth, 22 px below the surface, tilted by θ to the right
       const tw = 18, mx = xb, my = ysup + 22, ux = Math.sin(th), uy = -Math.cos(th);
-      const Lt = liq.L * ppm + 22 / Math.cos(th);                              // lunghezza del tubo in px, dalla bocca
+      const Lt = liq.L * ppm + 22 / Math.cos(th);                              // length of the tube in px, from the mouth
       c.save(); c.translate(mx, my); c.rotate(th);
       c.save(); c.globalAlpha = 0.35; c.fillStyle = KD.vetro; c.fillRect(-tw / 2, -Lt, tw, Lt); c.restore();
-      const lpx = 22 / Math.cos(th) + l * ppm;                                 // tratto pieno di liquido, dalla bocca
+      const lpx = 22 / Math.cos(th) + l * ppm;                                 // stretch full of liquid, from the mouth
       c.fillStyle = Disegni.colori()[liq.col]; c.globalAlpha = 0.95; c.fillRect(-tw / 2, -lpx, tw, lpx); c.globalAlpha = 1;
       c.fillStyle = KD.metallo; c.fillRect(-tw / 2 - 3, -Lt, 3, Lt); c.fillRect(tw / 2, -Lt, 3, Lt);
-      c.beginPath(); c.arc(0, -Lt, tw / 2 + 3, Math.PI, 0); c.fill();                   // estremità chiusa
+      c.beginPath(); c.arc(0, -Lt, tw / 2 + 3, Math.PI, 0); c.fill();                   // closed end
       c.restore();
-      if (lpx < Lt - 4) {                                                      // il vuoto in cima
+      if (lpx < Lt - 4) {                                                      // the vacuum at the top
         const vx = mx + ux * (lpx + Lt) / 2, vy = my + uy * (lpx + Lt) / 2;
         lab(c, 'vuoto', vx + 18, vy, 'left', C.ink);
       }
-      // altezza verticale della colonna, con la linea tratteggiata
+      // vertical height of the column, with the dashed line
       const yc = ysup - Math.min(Hc, liq.L * Math.cos(th)) * ppm;
       c.strokeStyle = C.ink; c.lineWidth = 1.2; c.setLineDash([6, 4]);
       c.beginPath(); c.moveTo(xb - 90, yc); c.lineTo(Math.max(mx + ux * (lpx) + 30, xb + 40), yc); c.stroke(); c.setLineDash([]);
       const xq = xb - 70;
       c.beginPath(); c.moveTo(xq, ysup); c.lineTo(xq, yc); c.moveTo(xq - 5, ysup); c.lineTo(xq + 5, ysup); c.moveTo(xq - 5, yc); c.lineTo(xq + 5, yc); c.stroke();
       lab(c, altezza(Math.min(Hc, liq.L * Math.cos(th))), xq - 10, (ysup + yc) / 2, 'right', C.ink);
-      // la spinta dell'aria sulla superficie della bacinella: frecce verso il basso, lunghe in proporzione a p0
+      // the push of the air on the surface of the dish: downward arrows, with length proportional to p0
       const La = p / P0 * 26;
       for (let i = 0; i < 6; i++) {
         const x = xb - bw / 2 + 20 + i * (bw - 40) / 5;
@@ -738,7 +738,7 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       }
       lab(c, 'aria: ' + kPa(p), xb + bw / 2 + 10, ysup - 18, 'left', C.F);
       lab(c, 'altitudine ' + num(quota(), 0) + ' m', W - 14, 22, 'right', C.ink);
-      // righello verticale accanto al tubo: tacche ogni 10 cm (mercurio) o ogni metro (acqua)
+      // vertical ruler next to the tube: ticks every 10 cm (mercury) or every metre (water)
       const passo = liq.rho > 5000 ? 0.1 : 1, n = Math.round(liq.L / passo);
       const xr = Math.max(xb + bw / 2 + 40, W * 0.78);
       c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xr, ysup); c.lineTo(xr, ysup - liq.L * ppm); c.stroke();
@@ -753,18 +753,18 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S9. Le forze dell'acqua sulle facce di un cubo ----------
-   Vasca con 1 m d'acqua; cubo di lato l = 0,20 m che si trascina (anche in parte fuori dall'acqua).
-   Su ogni faccia la pressione idrostatica ρ g h dipende dalla profondità h del punto (zero sopra la superficie).
-   Le frecce sono la forza su 5 strisce di ogni faccia (scala: 7 px per kPa). La risultante verticale è
-   F = p_inf A − p_sup A = ρ g V_imm (spinta di Archimede); le forze laterali si cancellano.
-   La risultante è disegnata dal centro del cubo con scala 1,4 px per newton. */
+/* ---------- S9. The water forces on the faces of a cube ----------
+   A tank with 1 m of water; a cube of side l = 0.20 m that can be dragged (even partly out of the water).
+   On each face the hydrostatic pressure ρ g h depends on the depth h of the point (zero above the surface).
+   The arrows are the force on 5 strips of each face (scale: 7 px per kPa). The vertical resultant is
+   F = p_bottom A − p_top A = ρ g V_sub (Archimedes' buoyant force); the side forces cancel out.
+   The resultant is drawn from the centre of the cube at a scale of 1.4 px per newton. */
 {
   const D = 1.0, l = 0.20, A = l * l;
-  const st = { x: 0.5, h: 0.45 };                    // h = profondità del centro del cubo (m); può essere negativa
+  const st = { x: 0.5, h: 0.45 };                    // h = depth of the centre of the cube (m); it can be negative
   let ris = true, G = null;
   const ro = $('ro-cubo');
-  const pr = h => RHO_W * g * Math.max(0, h);        // pressione idrostatica alla profondità h
+  const pr = h => RHO_W * g * Math.max(0, h);        // hydrostatic pressure at depth h
   function forze() {
     const h1 = st.h - l / 2, h2 = st.h + l / 2;
     const Fsup = pr(h1) * A, Finf = pr(h2) * A;
@@ -784,15 +784,15 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       righello(c, x0 - 10, ys, ppm, D, 0.05, 2, v => num(v * 100, 0) + ' cm');
       const s = l * ppm, cx = x0 + s / 2 + 8 + st.x * (x1 - x0 - s - 16), cy = ys + st.h * ppm;
       Disegni.blocco(c, cx, cy + s / 2, s, s, 'vernice');
-      Disegni.liquido(c, interno, ys, 'acqua', 0.3);                      // velo d'acqua sulla parte immersa
+      Disegni.liquido(c, interno, ys, 'acqua', 0.3);                      // film of water over the submerged part
       const k = 7 / 1000, n = 5;
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n;
-        // facce laterali: profondità della striscia
+        // side faces: depth of the strip
         const yy = cy - s / 2 + t * s, hh = (yy - ys) / ppm;
         spinta(c, cx - s / 2, yy, -1, 0, pr(hh) * k, C.F, 2);
         spinta(c, cx + s / 2, yy, 1, 0, pr(hh) * k, C.F, 2);
-        // facce superiore e inferiore
+        // top and bottom faces
         const xx = cx - s / 2 + t * s;
         spinta(c, xx, cy - s / 2, 0, -1, pr(st.h - l / 2) * k, C.F, 2);
         spinta(c, xx, cy + s / 2, 0, 1, pr(st.h + l / 2) * k, C.F, 2);
@@ -802,7 +802,7 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
         arrow(c, cx, cy, cx, cy - f.FA * 1.4, C.F, { width: 5 });
         Lab.vlabel(c, 'F', cx + 22, cy - f.FA * 0.7, C.F, 'A');
       }
-      // bilancio a destra
+      // balance on the right
       const bx = x1 + (W - x1) / 2;
       if (W - x1 > 150) {
         lab(c, 'faccia inferiore', bx, 40, 'center'); text(c, num(f.Finf, 1) + ' N ↑', bx, 62, { align: 'center', color: C.F, font: BIG });
@@ -835,13 +835,13 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S10. Il dinamometro e la spinta ----------
-   Cilindro di volume V = 200 cm³ (diametro 5 cm, altezza 10,2 cm), di alluminio (2700 kg/m³) o di ottone (8500 kg/m³),
-   appeso a un dinamometro. Il cursore dà la frazione f del cilindro sotto la superficie del liquido.
-   Lettura del dinamometro (forza della molla): T = m g − ρ_liquido · f V · g. La molla si allunga di 4 px per newton,
-   quindi il cilindro si alza un po' quando la lettura cala; il becher si sposta in modo che la superficie del liquido
-   sia proprio alla quota giusta. Liquidi: acqua 1000, acqua salata 1200, alcol 790 kg/m³.
-   Frecce sul cilindro (6 px per newton): peso, forza della molla, spinta. */
+/* ---------- S10. The spring scale and the buoyant force ----------
+   A cylinder of volume V = 200 cm³ (diameter 5 cm, height 10.2 cm), made of aluminium (2700 kg/m³) or brass (8500 kg/m³),
+   hanging from a spring scale. The slider gives the fraction f of the cylinder below the surface of the liquid.
+   Spring scale reading (spring force): T = m g − ρ_liquid · f V · g. The spring stretches by 4 px per newton,
+   so the cylinder rises a little when the reading drops; the beaker moves so that the surface of the liquid
+   is exactly at the right height. Liquids: water 1000, salt water 1200, alcohol 790 kg/m³.
+   Arrows on the cylinder (6 px per newton): weight, spring force, buoyant force. */
 {
   const V = 0.0002, HC = 0.102, DC = 0.05;
   const CIL = [{ nome: 'alluminio', rho: 2700, col: 'metallo' }, { nome: 'ottone', rho: 8500, col: 'vernice' }];
@@ -858,11 +858,11 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
     draw(S, c) {
       const { W, H } = S, KD = Disegni.colori(), f = conti();
       const ppm = Math.min(700, (H - 60) / 0.58), xc = W * 0.4;
-      // supporto: base, asta verticale e braccio
+      // stand: base, vertical rod and arm
       const yf = H - 14;
       c.fillStyle = KD.gomma; c.fillRect(xc - 150, yf - 8, 100, 8); c.fillRect(xc - 108, 10, 8, yf - 18); c.fillRect(xc - 108, 10, 120, 8);
-      // dinamometro: corpo con la scala da 0 a 20 N
-      const y0 = 30, hb = 0.2 * ppm, kd = 4;                                 // kd: px di allungamento per newton
+      // spring scale: body with the 0 to 20 N scale
+      const y0 = 30, hb = 0.2 * ppm, kd = 4;                                 // kd: px of stretch per newton
       c.fillStyle = KD.chiaro; c.beginPath(); Disegni.rr(c, xc - 14, y0, 28, hb, 6); c.fill();
       c.strokeStyle = KD.metallo; c.lineWidth = 3; c.beginPath(); Disegni.rr(c, xc - 14, y0, 28, hb, 6); c.stroke();
       c.strokeStyle = C.muted; c.lineWidth = 1;
@@ -870,30 +870,30 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
         const y = y0 + 14 + i * kd; c.beginPath(); c.moveTo(xc + 14, y); c.lineTo(xc + (i % 5 ? 8 : 4), y); c.stroke();
         if (i % 5 === 0) lab(c, i + ' N', xc + 20, y);
       }
-      // molla dentro il corpo, dall'alto fino all'indice
+      // spring inside the body, from the top down to the pointer
       const yi = y0 + 14 + f.T * kd;
       c.strokeStyle = KD.metallo; c.lineWidth = 1.6; c.beginPath(); c.moveTo(xc, y0 + 4);
       for (let i = 1; i <= 12; i++) c.lineTo(xc + (i % 2 ? -6 : 6), y0 + 4 + (yi - y0 - 4) * i / 12);
       c.lineTo(xc, yi); c.stroke();
-      c.fillStyle = C.F; c.fillRect(xc - 10, yi - 1.5, 20, 3);                              // indice
-      // asta e gancio, poi il cilindro
+      c.fillStyle = C.F; c.fillRect(xc - 10, yi - 1.5, 20, 3);                              // pointer
+      // rod and hook, then the cylinder
       const yg = y0 + hb + 10 + f.T * kd;
       c.strokeStyle = KD.metallo; c.lineWidth = 3; c.beginPath(); c.moveTo(xc, yi); c.lineTo(xc, yg); c.stroke();
       const hc = HC * ppm, dc = DC * ppm, ytc = yg + 6;
       c.strokeStyle = KD.gomma; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xc, yg); c.lineTo(xc, ytc); c.stroke();
       Disegni.blocco(c, xc, ytc + hc, dc, hc, cil.col);
-      // becher su un sollevatore: la superficie del liquido è a f dell'altezza del cilindro dal suo fondo
+      // beaker on a lab jack: the surface of the liquid is at f of the cylinder's height from its bottom
       const ysl = ytc + hc - imm() / 100 * hc, prof = 0.13 * ppm, bw2 = 0.06 * ppm;
-      const ybb = ysl + prof;                                                 // fondo del becher
+      const ybb = ysl + prof;                                                 // bottom of the beaker
       const interno = Disegni.vasca(c, xc - bw2, ysl - 0.04 * ppm, xc + bw2, ybb, ysl, ld.rho === 790 ? 'vetro' : 'acqua', 4);
-      Disegni.blocco(c, xc, ytc + hc, dc, hc, cil.col);                      // il cilindro ridisegnato davanti al liquido
+      Disegni.blocco(c, xc, ytc + hc, dc, hc, cil.col);                      // the cylinder redrawn in front of the liquid
       Disegni.liquido(c, interno, ysl, ld.rho === 790 ? 'vetro' : 'acqua', 0.35 * ld.a);
-      c.fillStyle = KD.metallo; c.fillRect(xc - bw2 - 10, ybb + 4, 2 * bw2 + 20, 6);                       // piano del sollevatore
-      c.strokeStyle = KD.metallo; c.lineWidth = 3; c.beginPath();                                          // forbici
+      c.fillStyle = KD.metallo; c.fillRect(xc - bw2 - 10, ybb + 4, 2 * bw2 + 20, 6);                       // top plate of the lab jack
+      c.strokeStyle = KD.metallo; c.lineWidth = 3; c.beginPath();                                          // scissors
       c.moveTo(xc - bw2, ybb + 10); c.lineTo(xc + bw2, yf); c.moveTo(xc + bw2, ybb + 10); c.lineTo(xc - bw2, yf); c.stroke();
       c.fillStyle = KD.metallo; c.fillRect(xc - bw2 - 10, yf - 6, 2 * bw2 + 20, 6);
       lab(c, ld.nome, xc + bw2 + 12, ysl + 16);
-      // forze sul cilindro, accanto a lui
+      // forces on the cylinder, beside it
       const k = 6, xa = xc + dc / 2 + 26, ym = ytc + hc / 2;
       arrow(c, xa, ytc, xa, ytc - f.T * k, C.F, { width: 3.5 });
       Lab.vlabel(c, 'T', xa + 16, ytc - f.T * k / 2, C.F);
@@ -909,16 +909,16 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   report();
 }
 
-/* ---------- S11. Galleggiare o affondare ----------
-   Quattro cubi di lato l = 0,10 m (V = 1 dm³) lasciati cadere da 15 cm sopra la superficie in una vasca con 45 cm di liquido.
-   Moto verticale di ciascun cubo; z = profondità della faccia inferiore sotto la superficie (positiva in basso):
-   m a = m g − ρ_f g l² s − b v (s/l) − ½ ρ_f C l² v|v| (s/l), con s = parte immersa (tra 0 e l),
-   b = 6 N·s/m e C = 1,2: la resistenza del liquido, di cui parla il capitolo successivo, smorza le oscillazioni.
-   Alla massa si aggiunge un po' di «massa trascinata», 0,5 ρ_f l² s, perché un corpo che si muove in un liquido
-   deve spostare anche il liquido intorno. Sul fondo il cubo si ferma. Integrazione a passi di 1 ms.
-   Frecce: peso e spinta dal centro del cubo, 4 px per newton (al massimo 110 px; il peso del ferro, 77 N, è tagliato e tratteggiato). */
+/* ---------- S11. Float or sink ----------
+   Four cubes of side l = 0.10 m (V = 1 dm³) dropped from 15 cm above the surface into a tank with 45 cm of liquid.
+   Vertical motion of each cube; z = depth of the lower face below the surface (positive downwards):
+   m a = m g − ρ_f g l² s − b v (s/l) − ½ ρ_f C l² v|v| (s/l), with s = submerged part (between 0 and l),
+   b = 6 N·s/m and C = 1.2: the drag of the liquid, covered in the next chapter, damps the oscillations.
+   A little "added mass", 0.5 ρ_f l² s, is added to the mass, because a body moving in a liquid
+   must also move the liquid around it. On the bottom the cube stops. Integration in 1 ms steps.
+   Arrows: weight and buoyant force from the centre of the cube, 4 px per newton (at most 110 px; the weight of the iron, 77 N, is cut and dashed). */
 {
-  const l = 0.10, D = 0.45, Z0 = -0.15;              // Z0: all'inizio la faccia inferiore è 15 cm sopra la superficie
+  const l = 0.10, D = 0.45, Z0 = -0.15;              // Z0: at the start the lower face is 15 cm above the surface
   const CUBI = [
     { nome: 'sughero', rho: 240, col: 'fune' },
     { nome: 'legno', rho: 500, col: 'legno' },
@@ -930,7 +930,7 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
   const ro = $('ro-galleggia');
   const reset = () => CUBI.forEach(q => { q.z = Z0; q.v = 0; });
   reset();
-  const s = q => Math.max(0, Math.min(l, q.z));                       // parte immersa del cubo q
+  const s = q => Math.max(0, Math.min(l, q.z));                       // submerged part of cube q
   function report() {
     ro.textContent = CUBI.map(q => {
       const nome = q.nome.charAt(0).toUpperCase() + q.nome.slice(1);
@@ -973,7 +973,7 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
           if (FA * k > 3) Lab.vlabel(c, 'F', cx + 26, cy - FA * k + 8, C.F, 'A');
         }
       });
-      Disegni.liquido(c, () => c.rect(x0, yt, x1 - x0, yb - yt), ys, 'acqua', 0.25 * lg.a);    // velo sulle parti immerse
+      Disegni.liquido(c, () => c.rect(x0, yt, x1 - x0, yb - yt), ys, 'acqua', 0.25 * lg.a);    // film over the submerged parts
       lab(c, lg.nome + ' (' + lg.rho + ' kg/m³)', x0 + 10, yb - 14);
     }
   });
@@ -984,8 +984,8 @@ function spinta(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
 }
 
 /* ---------- Quiz ----------
-   Ogni domanda (.q) con pulsanti di risposta; quello giusto ha l'attributo data-ok. Il clic colora la scelta
-   e mostra la spiegazione scritta nell'attributo data-fb del pulsante. Gli esercizi svolti (.q senza .opts) non sono toccati. */
+   Each question (.q) with answer buttons; the right one has the data-ok attribute. A click colours the choice
+   and shows the explanation written in the button's data-fb attribute. Worked exercises (.q without .opts) are left untouched. */
 for (const q of document.querySelectorAll('.q')) {
   const fb = q.querySelector('.fb');
   const opts = [...q.querySelectorAll('.opts button')];

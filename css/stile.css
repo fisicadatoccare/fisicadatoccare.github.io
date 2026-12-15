@@ -1,17 +1,17 @@
-/* Foglio di stile comune a tutte le pagine del sito.
-   Idea grafica: un quaderno di laboratorio. Testo ed esperimenti stanno nella stessa colonna, larga al massimo 700 px (--col).
-   Colori: fascia blu scuro, pagina bianca; i vettori hanno colori fissi in tutto il sito:
-   forza = rosso (--F), velocità = blu (--v), accelerazione = viola (--a).
-   Caratteri: Red Hat Display (titoli) e Atkinson Hyperlegible Next (testo, formule, comandi, etichette delle simulazioni),
-   un carattere progettato per l'alta leggibilità: lettere simili come I l 1, O 0, b d p q sono ben distinte.
-   Entrambi sono ospitati nel sito (cartella fonts/, licenza SIL OFL 1.1): nessuna richiesta a servizi esterni.
-   Ogni colore è una variabile CSS con un valore per il tema light e uno per il tema dark (vedi sotto). */
-/* Caratteri ospitati nel sito. Atkinson Hyperlegible Next è un font variabile: un solo file copre i pesi da 200 a 800. */
+/* Stylesheet shared by every page of the site.
+   Visual idea: a lab notebook. Text and experiments share one column, at most 700 px wide (--col).
+   Colours: dark blue band, white page; vectors have fixed colours across the whole site:
+   force = red (--F), velocity = blue (--v), acceleration = purple (--a).
+   Fonts: Red Hat Display (headings) and Atkinson Hyperlegible Next (text, formulas, controls, simulation labels),
+   a typeface designed for high legibility: similar letters such as I l 1, O 0, b d p q are clearly distinct.
+   Both are hosted on the site (fonts/ folder, SIL OFL 1.1 licence): no requests to external services.
+   Every colour is a CSS variable with one value for the light theme and one for the dark theme (see below). */
+/* Fonts hosted on the site. Atkinson Hyperlegible Next is a variable font: a single file covers weights 200 to 800. */
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next.woff2") format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:italic;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next-corsivo.woff2") format("woff2")}
 @font-face{font-family:"Red Hat Display";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/red-hat-display-700.woff2") format("woff2")}
 :root{color-scheme:light;
---col:700px; /* larghezza della colonna di lettura: la usano sia il testo sia le simulazioni */
+--col:700px; /* width of the reading column: used by both the text and the simulations */
 --bandink:#ffffff;
 --disp:"Red Hat Display",system-ui,sans-serif;
 --ui:"Atkinson Hyperlegible Next",system-ui,sans-serif;
@@ -32,11 +32,11 @@
 --ok:#0d7a4a;
 --no:#b4232f;
 --on-v:#ffffff;}
-/* Tema dark. Si attiva in due modi:
-   - con l'attributo data-tema="dark" su <html>, che js/tema.js imposta SEMPRE all'avvio (scelta salvata,
-     poi tema del visualizzatore, poi sistema operativo) e a ogni clic sul pulsante;
-   - senza JavaScript, se il sistema operativo è in modalità scura.
-   I colori sono scritti per esteso, senza light-dark(), così funzionano anche nei browser meno recenti. */
+/* Dark theme. It is enabled in two ways:
+   - with the attribute data-tema="dark" on <html>, which js/tema.js ALWAYS sets at startup (saved choice,
+     then viewer theme, then operating system) and on every click of the button;
+   - without JavaScript, if the operating system is in dark mode.
+   Colours are written out in full, without light-dark(), so they also work in older browsers. */
 :root[data-tema=dark]{color-scheme:dark;
 --bg:#081128;
 --ink:#e7eaf4;
@@ -71,10 +71,10 @@
 --ok:#4fd49b;
 --no:#ff7b86;
 --on-v:#081128;}}
-/* Colori dei disegni nelle simulazioni (oggetti e persone in stile piatto, vedi js/disegni.js e js/persone.js):
-   pochi colori tenui, ognuno legato a un «ruolo» (legno, stoffa dei vestiti, metallo, vetro...). Anche questi
-   hanno un valore per il tema light e uno per il tema dark. I liquidi (acqua, olio) si disegnano un po' trasparenti
-   (vedi Disegni.liquido), così si intravede quello che c'è dentro. */
+/* Colours of the drawings in the simulations (flat-style objects and people, see js/disegni.js and js/persone.js):
+   a few soft colours, each tied to a "role" (wood, clothing fabric, metal, glass...). These too
+   have one value for the light theme and one for the dark theme. Liquids (water, oil) are drawn slightly transparent
+   (see Disegni.liquido), so what is inside shows through. */
 :root{--d-legno:#c98d4f;--d-stoffa:#2f8f87;--d-stoffa2:#46557c;--d-capelli:#3b2a22;--d-metallo:#a3abc0;
 --d-gomma:#2b3043;--d-vernice:#e8b02f;--d-vetro:#bcd6f2;--d-fondo:#eef2fa;--d-muro:#cdd3e2;--d-fune:#9a6c3c;--d-chiaro:#eef1f6;
 --d-acqua:#8cc4ea;--d-olio:#d8c25e}
@@ -96,15 +96,15 @@ h3{font-size:20px;margin:1.6em 0 .4em}
 p{margin:0 0 1em}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 
-/* barra del sito */
+/* site bar */
 .bar{background:var(--band);color:var(--bandink);font:600 15px/1 var(--ui);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px max(5vw,16px)}
 .bar a{color:inherit;text-decoration:none}
 .bar .logo{font:700 18px/1 var(--disp);letter-spacing:-.01em;margin-right:auto}
 .bar .logo span{color:#ff8a98}
-/* pulsante light/dark: un cerchio con la sola icona del tema verso cui si passa (44 px, comodo anche col dito).
-   È fissato all'angolo in alto a destra della finestra, così resta sempre raggiungibile mentre si scorre la pagina.
-   All'inizio coincide con la barra del sito, che gli lascia lo spazio a destra (padding-right più ampio).
-   Ha uno sfondo proprio (il blu della fascia) perché, scorrendo, finisce sopra il testo e le figure. */
+/* light/dark button: a circle with only the icon of the theme it switches to (44 px, easy to tap with a finger too).
+   It is fixed to the top right corner of the window, so it is always reachable while scrolling.
+   At first it overlaps the site bar, which leaves room for it on the right (wider padding-right).
+   It has its own background (the blue of the band) because, when scrolling, it ends up over text and figures. */
 .bar{padding-right:calc(max(5vw,16px) + 60px)}
 .tema{position:fixed;z-index:20;top:14px;right:max(5vw,16px);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:var(--band);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .tema:hover{border-color:#fff;background:var(--band);filter:brightness(1.25)}
@@ -114,29 +114,29 @@ p{margin:0 0 1em}
 .tema[data-dark] .i-sole{display:block}
 .tema[data-dark] .i-luna{display:none}
 
-/* fascia iniziale con titolo e prima simulazione */
+/* opening band with title and first simulation */
 .hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
 .hero .in{max-width:1000px;margin:0 auto}
 .hero p.lede{font-size:clamp(17px,1.8vw,19px);max-width:44em;opacity:.92}
-/* nei capitoli la fascia contiene la prima simulazione: titolo, introduzione e simulazione
-   stanno nella stessa colonna del testo che segue (sulla pagina iniziale la fascia resta larga 1000 px) */
+/* in the chapters the band holds the first simulation: title, introduction and simulation
+   sit in the same column as the text that follows (on the home page the band stays 1000 px wide) */
 .hero .in:has(.exp){max-width:var(--col)}
 .hero .exp{margin-top:20px;max-width:var(--col)}
 .hero .exp .ctl,.hero .exp figcaption,.hero .exp .ro{color:var(--bandink)}
 .hero .exp figcaption{opacity:.9}
 .hero .exp .fig{border-color:transparent}
 
-/* indice delle sezioni (fisso in alto sugli schermi larghi) */
+/* table of contents of the sections (fixed at the top on wide screens) */
 .toc{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .toc .scroll{display:flex;gap:6px;max-width:1000px;margin:0 auto;padding:10px max(5vw,16px);font:600 14px/1 var(--ui);white-space:nowrap}
 .toc a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:8px}
 .toc a:hover,.toc a:focus-visible{background:var(--panel)}
-/* sugli schermi larghi l'indice resta in alto: occupa tutta la larghezza, si ferma prima del pulsante
-   (margin-right; se le voci non ci stanno scorrono di lato) per lasciare posto al pulsante del tema ed è alto quanto basta (circa 58 px) perché il pulsante ci stia dentro */
+/* on wide screens the table of contents stays at the top: it spans the full width, stops before the button
+   (margin-right; if the entries do not fit they scroll sideways) to leave room for the theme button, and is just tall enough (about 58 px) for the button to fit inside */
 @media(min-width:900px){.toc{position:sticky;top:0}.toc .scroll{max-width:none;gap:2px;padding-block:13px;padding-right:0;margin-right:calc(max(5vw,16px) + 56px)}.toc a{padding-inline:9px}}
 .scroll{overflow-x:auto}
 
-/* colonna di lettura; .vec disegna la freccetta sopra i simboli dei vettori */
+/* reading column; .vec draws the small arrow above vector symbols */
 main{padding:0 max(5vw,16px) 40px}
 .prose{max-width:var(--col);margin:0 auto}
 .prose ul,.prose ol{padding-left:1.3em;margin:0 0 1em}
@@ -149,14 +149,14 @@ var{font-style:italic}
 .cv{color:var(--v);font-weight:600}
 .ca{color:var(--a);font-weight:600}
 
-/* riquadri con gli enunciati dei principi */
+/* boxes with the statements of the principles */
 .law{max-width:760px;margin:1.8em auto;background:var(--panel);border-radius:14px;padding:22px clamp(18px,3vw,30px)}
 .law b.t{display:block;font:700 15px/1.3 var(--ui);color:var(--muted);margin-bottom:8px}
 .law p{font-size:18px;margin:0}
 .law .eq{font:600 clamp(26px,4vw,34px)/1.2 var(--read);margin-top:12px}
 
-/* esperimenti: .fig contiene la tela, .ctl i comandi, .ro la lettura numerica.
-   Sono larghi quanto la colonna di testo, così i bordi della figura sono allineati con quelli dei paragrafi. */
+/* experiments: .fig holds the canvas, .ctl the controls, .ro the numeric readout.
+   They are as wide as the text column, so the edges of the figure line up with those of the paragraphs. */
 .exp{max-width:var(--col);margin:1.6em auto 2em}
 .fig{position:relative;height:var(--h,340px);background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -167,7 +167,7 @@ var{font-style:italic}
 .rng output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
 input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-color:var(--v);cursor:pointer}
 button,.btn{font:600 15px/1 var(--ui);min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.go{background:var(--v);border-color:var(--v);color:var(--on-v)} /* nel tema dark il blu è chiaro: testo scuro per il contrasto */
+button.go{background:var(--v);border-color:var(--v);color:var(--on-v)} /* in the dark theme the blue is light: dark text for contrast */
 button:hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--v);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--v)}
-/* parole cliccabili nel testo che comandano la simulazione vicina: sembrano testo sottolineato a tratti, con un piccolo ▸ */
+/* clickable words in the text that drive the nearby simulation: they look like text with a dashed underline, plus a small ▸ */
 .prova{font:inherit;font-weight:600;min-height:0;padding:0 .2em;border:0;border-radius:4px;background:var(--panel);color:inherit;text-decoration:underline dashed var(--objhi);text-underline-offset:.2em;cursor:pointer}
 .prova::after{content:" ▸";font-size:.8em;color:var(--muted)}
 .prova:hover{background:var(--line)}
@@ -187,14 +187,14 @@ figcaption{font:15px/1.5 var(--ui);color:var(--muted);margin-top:8px;max-width:7
 .key i{width:26px;height:3px;border-radius:2px;background:currentColor;position:relative}
 .key i::after{content:"";position:absolute;right:-4px;top:-4px;border:solid transparent;border-width:5px 0 5px 7px;border-left-color:currentColor}
 
-/* riepilogo finale */
+/* final summary */
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;max-width:1000px;margin:1.5em auto}
 .sum div{background:var(--panel);border-radius:14px;padding:18px 20px}
 .sum h3{margin:0 0 .4em;font-size:19px}
 .sum p{font-size:16px;margin:0}
 .sum .eq{font:600 22px/1.2 var(--read);margin:.2em 0 .5em}
 
-/* quiz: .ok risposta giusta, .no risposta sbagliata */
+/* quiz: .ok right answer, .no wrong answer */
 .quiz{max-width:760px;margin:0 auto;display:grid;gap:18px}
 .q{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .q p.d{font-weight:600;margin-bottom:.7em}
@@ -205,7 +205,7 @@ figcaption{font:15px/1.5 var(--ui);color:var(--muted);margin-top:8px;max-width:7
 .q .fb{font:15px/1.5 var(--ui);margin:10px 0 0}
 .q .fb:empty{display:none}
 
-/* pagina iniziale: schede dei capitoli */
+/* home page: chapter cards */
 .chap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;max-width:1000px;margin:0 auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg)}
 .chap .pic{background:var(--paper);min-height:280px;position:relative}
 .chap .pic>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -219,7 +219,7 @@ figcaption{font:15px/1.5 var(--ui);color:var(--muted);margin-top:8px;max-width:7
 
 footer{border-top:1px solid var(--line);font:14px/1.5 var(--ui);color:var(--muted)}
 footer .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-footer .lic{flex-basis:100%;font-size:13px} /* riga delle licenze, a capo sotto il resto */
+footer .lic{flex-basis:100%;font-size:13px} /* licence line, wrapped below the rest */
 
 @media(max-width:700px){.chap{grid-template-columns:minmax(0,1fr)}.chap .pic{min-height:220px}}
 @media(max-width:600px){body{font-size:16.5px}.rng{max-width:none}.ctl{gap:6px 16px}}

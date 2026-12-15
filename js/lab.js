@@ -1,12 +1,12 @@
-/* Lab: piccola libreria condivisa per le simulazioni di tutti i capitoli.
-   Lab.create(figura, {resize, draw, step, down, move, up}) crea una tela che:
-   - si ridimensiona da sola (anche su schermi ad alta densità),
-   - si anima solo quando è visibile,
-   - gestisce il trascinamento con mouse e touch.
-   Lab.C contiene i colori del tema corrente (chiaro o scuro) già risolti. */
+/* Lab: small shared library for the simulations of every chapter.
+   Lab.create(figure, {resize, draw, step, down, move, up}) creates a canvas that:
+   - resizes itself (high-density screens included),
+   - animates only while visible,
+   - handles dragging with mouse and touch.
+   Lab.C holds the colours of the current theme (light or dark), already resolved. */
 window.Lab = (() => {
-  // Le variabili CSS dei colori vengono lette tramite <span> nascosti: getComputedStyle restituisce
-  // il colore già risolto (rgb), anche quando nel CSS è scritto con light-dark().
+  // The CSS colour variables are read through hidden <span>s: getComputedStyle returns
+  // the resolved colour (rgb), even when the CSS writes it with light-dark().
   const names = ['bg','ink','muted','line','paper','grid','panel','F','v','a','obj','objhi','ok'];
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -21,21 +21,21 @@ window.Lab = (() => {
   }
   const C = {};
   const sims = [];
-  // rilegge i colori e ridisegna tutte le simulazioni (chiamata al cambio di tema chiaro/scuro)
+  // re-read the colours and redraw every simulation (called when the light/dark theme changes)
   function refresh() {
     for (const n of names) C[n] = getComputedStyle(spans[n]).color;
     for (const s of sims) s.render();
   }
   refresh();
-  // le tele vengono disegnate subito, magari prima che il carattere del sito sia caricato:
-  // quando i caratteri sono pronti si ridisegna tutto, così anche le figure ferme usano il carattere giusto
+  // canvases are drawn right away, possibly before the site font has loaded:
+  // once the fonts are ready everything is redrawn, so still figures use the right font too
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
   const themeObs = new MutationObserver(refresh);
   themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tema', 'class', 'style'] });
   const mq = matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', refresh);
 
-  // stesso colore con trasparenza a (0–1); col è nel formato 'rgb(r, g, b)'
+  // same colour with opacity a (0–1); col is in the form 'rgb(r, g, b)'
   function alpha(col, a) {
     const m = String(col).match(/[\d.]+/g);
     if (!m || m.length < 3) return col;
@@ -44,7 +44,7 @@ window.Lab = (() => {
 
   const UI = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 
-  // testo con un alone del colore di fondo, leggibile anche sopra linee e griglia
+  // text with a halo in the background colour, readable even over lines and grid
   function text(ctx, s, x, y, o = {}) {
     ctx.save();
     ctx.font = o.font || UI;
@@ -59,7 +59,7 @@ window.Lab = (() => {
     ctx.restore();
   }
 
-  // etichetta di un vettore: lettera in corsivo con la freccetta sopra e un eventuale pedice
+  // vector label: italic letter with the small arrow above and an optional subscript
   function vlabel(ctx, name, x, y, col, sub) {
     ctx.save();
     ctx.font = 'italic 600 17px "Atkinson Hyperlegible Next", system-ui, sans-serif';
@@ -76,7 +76,7 @@ window.Lab = (() => {
       ctx.font = '600 11px "Atkinson Hyperlegible Next", system-ui, sans-serif';
       ctx.strokeText(sub, x0 + w + 1, y + 9); ctx.fillText(sub, x0 + w + 1, y + 9);
     }
-    // freccetta
+    // small arrow
     const ay = y - 8;
     ctx.strokeStyle = col; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x0 + 1, ay); ctx.lineTo(x0 + w + 1, ay); ctx.stroke();
@@ -84,7 +84,7 @@ window.Lab = (() => {
     ctx.restore();
   }
 
-  // freccia da (x1,y1) a (x2,y2); o.label = [nome, pedice] disegna l'etichetta oltre la punta
+  // arrow from (x1,y1) to (x2,y2); o.label = [name, subscript] draws the label past the tip
   function arrow(ctx, x1, y1, x2, y2, col, o = {}) {
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
     if (L < 2) return;
@@ -108,7 +108,7 @@ window.Lab = (() => {
     }
   }
 
-  // griglia a quadretti di lato step (px), allineata al punto (ox, oy); +.5 rende nitide le linee di 1 px
+  // square grid with side step (px), aligned to the point (ox, oy); +.5 keeps 1 px lines sharp
   function grid(ctx, W, H, step, col, ox = 0, oy = 0) {
     ctx.save();
     ctx.strokeStyle = col; ctx.lineWidth = 1;
@@ -119,7 +119,7 @@ window.Lab = (() => {
     ctx.restore();
   }
 
-  // tracciato di un rettangolo con angoli arrotondati di raggio r (poi si chiama fill o stroke)
+  // path of a rectangle with rounded corners of radius r (then call fill or stroke)
   function rrect(ctx, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -127,7 +127,7 @@ window.Lab = (() => {
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
-  // sfera con luce dall'alto a sinistra e ombra
+  // sphere lit from the top left, with shading
   function ball(ctx, x, y, r, base, hi) {
     ctx.save();
     const g = ctx.createRadialGradient(x - r * .4, y - r * .45, r * .1, x, y, r);
@@ -148,7 +148,7 @@ window.Lab = (() => {
       if (!S.ready) return;
       ctx.save(); ctx.clearRect(0, 0, S.W, S.H); opt.draw(S, ctx); ctx.restore();
     };
-    // adatta la tela alla figura; d = densità dei pixel dello schermo (al massimo 2, per non appesantire)
+    // fit the canvas to the figure; d = screen pixel density (at most 2, to keep it light)
     const resize = () => {
       const r = fig.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -163,7 +163,7 @@ window.Lab = (() => {
     const ro = new ResizeObserver(resize);
     ro.observe(fig);
     let last = 0;
-    // ciclo di animazione: dt in secondi, limitato a 0,05 s per evitare salti dopo una pausa
+    // animation loop: dt in seconds, capped at 0.05 s to avoid jumps after a pause
     const frame = ts => {
       S.raf = 0;
       if (!S.visible || document.hidden) return;
@@ -174,11 +174,11 @@ window.Lab = (() => {
       S.raf = requestAnimationFrame(frame);
     };
     S.play = () => { if (!S.raf && S.visible && opt.step) { last = 0; S.raf = requestAnimationFrame(frame); } };
-    // l'animazione parte quando la figura entra nello schermo e si ferma quando ne esce
+    // the animation starts when the figure enters the screen and stops when it leaves
     const io = new IntersectionObserver(es => { S.visible = es[es.length - 1].isIntersecting; if (S.visible) S.play(); }, { rootMargin: '80px' });
     io.observe(fig);
     document.addEventListener('visibilitychange', () => S.play());
-    // trascinamento: down() decide se iniziare (restituendo false lo ignora), move() e up() lo seguono
+    // dragging: down() decides whether to start (returning false ignores it), move() and up() follow it
     const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     cv.addEventListener('pointerdown', e => {
       if (!opt.down) return;
@@ -200,7 +200,7 @@ window.Lab = (() => {
     return S;
   }
 
-  // collega un cursore al suo <output>; fmt formatta il valore
+  // link a slider to its <output>; fmt formats the value
   function range(id, fmt, on) {
     const el = document.getElementById(id);
     const out = document.querySelector('output[for="' + id + '"]');
@@ -210,7 +210,7 @@ window.Lab = (() => {
     return () => parseFloat(el.value);
   }
 
-  // numero con d decimali e virgola italiana; evita la scritta "-0,00"
+  // number with d decimals and Italian decimal comma; avoids printing "-0,00"
   const num = (x, d = 2) => x.toFixed(d).replace('.', ',').replace(/^-(0,0*)$/, '$1');
 
   return { C, create, arrow, vlabel, text, grid, rrect, ball, alpha, range, num };
