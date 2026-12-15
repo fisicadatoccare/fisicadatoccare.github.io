@@ -1,17 +1,17 @@
-/* Simulazioni del capitolo «I principi della dinamica».
-   Ogni blocco { } è una simulazione indipendente, legata a un <div class="fig"> di dinamica.html.
-   Convenzioni comuni:
-   - le grandezze fisiche sono in unità SI (m, s, kg, N); la conversione in pixel avviene solo nel disegno;
-   - sullo schermo y cresce verso il basso, nel mondo fisico verso l'alto: per questo compaiono segni meno;
-   - st contiene lo stato della simulazione, step() lo fa avanzare di dt secondi, draw() lo disegna;
-   - oggetti (casse, carrelli, veicoli...) e persone si disegnano con Disegni (js/disegni.js) e Persone (js/persone.js);
-   - ro/report() aggiornano la riga di lettura numerica sotto la figura (al massimo ~10 volte al secondo). */
+/* Simulations of the chapter "I principi della dinamica" (the laws of motion).
+   Each { } block is an independent simulation, bound to a <div class="fig"> in dinamica.html.
+   Shared conventions:
+   - physical quantities are in SI units (m, s, kg, N); conversion to pixels happens only when drawing;
+   - on screen y grows downwards, in the physical world upwards: hence the minus signs;
+   - st holds the state of the simulation, step() advances it by dt seconds, draw() draws it;
+   - objects (crates, carts, vehicles...) and people are drawn with Disegni (js/disegni.js) and Persone (js/persone.js);
+   - ro/report() update the numeric readout line below the figure (at most ~10 times per second). */
 {
 const $ = id => document.getElementById(id);
 const { C, arrow, vlabel, text, grid, rrect, ball, alpha, num } = Lab;
 const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 
-// Gruppo di pulsanti esclusivi (uno solo premuto): aggiorna aria-pressed e chiama on(pulsante)
+// Group of exclusive buttons (only one pressed): updates aria-pressed and calls on(button)
 function seg(btns, on) {
   btns.forEach(b => b.addEventListener('click', () => {
     btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
@@ -19,14 +19,14 @@ function seg(btns, on) {
   }));
 }
 
-/* ---------- 1. Disco su ghiaccio (in cima alla pagina) ----------
-   Mostra primo e secondo principio insieme. Pista senza attrito: senza forza la velocità resta costante.
-   Tenendo premuto, il puntatore tira il disco con una forza proporzionale alla distanza (come una molla):
-   a = K · (puntatore − disco). Qui si lavora in pixel; solo la lettura converte in m/s (PX px = 1 m).
-   Gli urti con i bordi sono elastici: si inverte la componente di velocità perpendicolare al bordo. */
+/* ---------- 1. Puck on ice (at the top of the page) ----------
+   Shows the first and second laws together. Frictionless rink: with no force the velocity stays constant.
+   While pressed, the pointer pulls the puck with a force proportional to the distance (like a spring):
+   a = K · (pointer − puck). Here we work in pixels; only the readout converts to m/s (PX px = 1 m).
+   Collisions with the edges are elastic: the velocity component perpendicular to the edge is reversed. */
 {
   const fig = $('fig-disco');
-  const R = 17, K = 3.2, PX = 100; // R raggio del disco (px), K costante della "molla" (1/s²), PX = pixel per metro
+  const R = 17, K = 3.2, PX = 100; // R puck radius (px), K "spring" constant (1/s²), PX = pixels per metre
   const st = { x: 0, y: 0, vx: 0, vy: 0, trail: [], acc: 0, pull: null, init: false, touched: false, scia: true };
   const roEl = $('ro-disco');
   let roT = 1;
@@ -41,16 +41,16 @@ function seg(btns, on) {
     step(S, dt) {
       let ax = 0, ay = 0;
       if (st.pull) { ax = (st.pull.x - st.x) * K; ay = (st.pull.y - st.y) * K; }
-      // Eulero semi-implicito: prima la velocità (v += a·dt), poi la posizione (x += v·dt)
+      // semi-implicit Euler: first the velocity (v += a·dt), then the position (x += v·dt)
       st.vx += ax * dt; st.vy += ay * dt;
-      const sp = Math.hypot(st.vx, st.vy), max = 1500; // velocità massima, per non perdere il disco
+      const sp = Math.hypot(st.vx, st.vy), max = 1500; // maximum speed, so the puck is not lost
       if (sp > max) { st.vx *= max / sp; st.vy *= max / sp; }
       st.x += st.vx * dt; st.y += st.vy * dt;
       if (st.x < R) { st.x = R; st.vx = Math.abs(st.vx); }
       if (st.x > S.W - R) { st.x = S.W - R; st.vx = -Math.abs(st.vx); }
       if (st.y < R) { st.y = R; st.vy = Math.abs(st.vy); }
       if (st.y > S.H - R) { st.y = S.H - R; st.vy = -Math.abs(st.vy); }
-      // scia: un punto ogni 0,1 s, gli ultimi 40
+      // trail: one point every 0.1 s, the last 40
       st.acc += dt;
       if (st.acc >= 0.1) { st.acc = 0; st.trail.push([st.x, st.y]); if (st.trail.length > 40) st.trail.shift(); }
       roT += dt;
@@ -63,7 +63,7 @@ function seg(btns, on) {
     draw(S, c) {
       const { W, H } = S;
       grid(c, W, H, 40, C.grid, W / 2, H / 2);
-      // segni della pista
+      // rink markings
       c.save();
       c.lineWidth = 4; c.strokeStyle = alpha(C.F, 0.22);
       c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.stroke();
@@ -75,7 +75,7 @@ function seg(btns, on) {
         const n = st.trail.length;
         st.trail.forEach((p, i) => { c.fillStyle = alpha(C.v, 0.1 + 0.45 * i / n); c.beginPath(); c.arc(p[0], p[1], 3, 0, Math.PI * 2); c.fill(); });
       }
-      // ombra e disco
+      // shadow and puck
       c.fillStyle = 'rgba(0,0,0,.18)';
       c.beginPath(); c.ellipse(st.x + 3, st.y + 5, R, R * 0.9, 0, 0, Math.PI * 2); c.fill();
       ball(c, st.x, st.y, R, C.obj, C.objhi);
@@ -88,15 +88,15 @@ function seg(btns, on) {
   $('c-disco-scia').addEventListener('change', e => { st.scia = e.target.checked; });
 }
 
-/* ---------- 2. Somma di forze ----------
-   Tre forze applicate alla stessa scatola; la risultante R è la somma vettoriale R = F1 + F2 + F3.
-   Le forze sono in newton, con y verso l'alto; sc = pixel per newton (un quadretto = 1 N).
-   Le punte si trascinano e si agganciano a mezzo newton. Figura statica: si ridisegna solo quando cambia. */
+/* ---------- 2. Adding forces ----------
+   Three forces applied to the same box; the resultant R is the vector sum R = F1 + F2 + F3.
+   Forces are in newtons, with y upwards; sc = pixels per newton (one square = 1 N).
+   The tips are dragged and snap to half a newton. Static figure: it is redrawn only when it changes. */
 {
   const fig = $('fig-somma');
   const start = () => [{ x: 4, y: 2 }, { x: -1, y: 4 }, { x: -1, y: -3 }];
   let F = start(), sc = 30, cx = 0, cy = 0, sel = -1, chain = false, S;
-  // tip: posizione sullo schermo della punta della forza f; hit: indice della punta sotto il puntatore (o -1)
+  // tip: screen position of the tip of force f; hit: index of the tip under the pointer (or -1)
   const tip = f => ({ x: cx + f.x * sc, y: cy - f.y * sc });
   const hit = p => { let best = -1, bd = 24; F.forEach((f, i) => { const t = tip(f), d = Math.hypot(t.x - p.x, t.y - p.y); if (d < bd) { bd = d; best = i; } }); return best; };
   const ro = $('ro-somma');
@@ -120,7 +120,7 @@ function seg(btns, on) {
     draw(S, c) {
       grid(c, S.W, S.H, sc, C.grid, cx, cy);
       const R = F.reduce((s, f) => ({ x: s.x + f.x, y: s.y + f.y }), { x: 0, y: 0 });
-      // scatola
+      // box
       c.fillStyle = 'rgba(0,0,0,.15)'; rrect(c, cx - 19, cy - 15, 42, 38, 5); c.fill();
       c.fillStyle = C.obj; rrect(c, cx - 21, cy - 19, 42, 38, 5); c.fill();
       c.fillStyle = alpha(C.objhi, 0.5); c.fillRect(cx - 17, cy - 16, 34, 4);
@@ -144,12 +144,12 @@ function seg(btns, on) {
   $('b-somma-reset').addEventListener('click', () => { F = start(); report(); S.render(); });
 }
 
-/* ---------- 3. Blocco che rallenta per l'attrito ----------
-   Blocco lanciato a v0 su un piano orizzontale. Attrito dinamico: F = μ·m·g, quindi decelerazione a = μ·g
-   (non dipende dalla massa). Con μ = 0 il blocco prosegue a velocità costante: è il principio d'inerzia.
-   La telecamera segue il blocco; le sagome ("ghosts") sono posizioni ogni 0,25 s, come in una foto stroboscopica. */
+/* ---------- 3. Block slowed down by friction ----------
+   Block launched at v0 on a horizontal plane. Kinetic friction: F = μ·m·g, hence deceleration a = μ·g
+   (independent of mass). With μ = 0 the block keeps going at constant velocity: the law of inertia.
+   The camera follows the block; the silhouettes ("ghosts") are positions every 0.25 s, as in a stroboscopic photo. */
 {
-  const g = 9.8, v0 = 4, L = 0.7; // g (m/s²), velocità di lancio (m/s), lunghezza del blocco (m)
+  const g = 9.8, v0 = 4, L = 0.7; // g (m/s²), launch speed (m/s), block length (m)
   let st = { x: 0, v: v0, t: 0, ghosts: [0], gT: 0, done: false };
   const surf = m => m === 0 ? 'nessun attrito' : m < 0.05 ? 'ghiaccio' : m < 0.15 ? 'molto liscia' : m < 0.3 ? 'liscia' : 'ruvida';
   const mu = Lab.range('r-mu', v => num(v, 2) + ' (' + surf(v) + ')');
@@ -161,7 +161,7 @@ function seg(btns, on) {
       if (!st.done) {
         const dec = mu() * g;
         st.t += dt;
-        // se in questo passo il blocco si fermerebbe, si usa lo spazio di frenata esatto v²/(2a) per non oltrepassare lo zero
+        // if the block would stop during this step, use the exact braking distance v²/(2a) so as not to overshoot zero
         if (dec > 0 && st.v - dec * dt <= 0) { st.x += st.v * st.v / (2 * dec); st.v = 0; st.done = true; }
         else { st.v -= dec * dt; st.x += st.v * dt; }
         st.gT += dt;
@@ -179,11 +179,11 @@ function seg(btns, on) {
     },
     draw(S, c) {
       const { W, H } = S;
-      // ppm = pixel per metro (circa 9 m visibili), vw = metri visibili, cam = ascissa (m) del bordo sinistro
+      // ppm = pixels per metre (about 9 m visible), vw = visible metres, cam = abscissa (m) of the left edge
       const ppm = Math.max(36, Math.min(110, W / 9)), vw = W / ppm;
       const cam = Math.max(0, st.x - vw * 0.5) - 0.4;
       const X = x => (x - cam) * ppm, gy = H * 0.68;
-      // pavimento
+      // floor
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       const every = ppm < 55 ? 2 : 1;
@@ -195,7 +195,7 @@ function seg(btns, on) {
       const bh = Math.max(28, 0.5 * ppm), bw = L * ppm;
       for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), gy - bh, bw, bh, 4); c.stroke(); }
       const bx = X(st.x);
-      Disegni.cassa(c, bx + bw / 2, gy, bw, bh);                    // il blocco è una cassa di legno
+      Disegni.cassa(c, bx + bw / 2, gy, bw, bh);                    // the block is a wooden crate
       if (st.v > 0) {
         arrow(c, bx + bw / 2, gy - bh - 16, bx + bw / 2 + st.v * 28, gy - bh - 16, C.v, { width: 4, label: ['v'] });
         const f = mu() * g;
@@ -204,9 +204,9 @@ function seg(btns, on) {
     }
   });
   $('b-lancia').addEventListener('click', launch);
-  // Parole cliccabili nel testo sotto la figura (button.prova con data-mu): portano lo slider al valore indicato,
-  // avvisano Lab.range con un evento 'input' (così si aggiorna l'etichetta) e lanciano la cassa.
-  // Se la figura non è del tutto visibile, la pagina scorre quanto basta per mostrarla.
+  // Clickable words in the text below the figure (button.prova with data-mu): they set the slider to the given value,
+  // notify Lab.range with an 'input' event (so the label updates) and launch the crate.
+  // If the figure is not fully visible, the page scrolls just enough to show it.
   document.querySelectorAll('button.prova[data-mu]').forEach(b => b.addEventListener('click', () => {
     const r = $('r-mu');
     r.value = b.dataset.mu;
@@ -220,12 +220,12 @@ function seg(btns, on) {
   }));
 }
 
-/* ---------- 4. I due piani inclinati di Galileo ----------
-   Sfera senza attrito su due piani: il primo inclinato di 30° e alto h0 = 1 m, il secondo di inclinazione regolabile.
-   Si usa un'unica coordinata s lungo il percorso: s < 0 sul primo piano, s > 0 sul secondo, s = 0 nel punto più basso.
-   Accelerazione lungo il percorso: a = g·sin(t1) in discesa, a = −g·sin(th) in salita.
-   Per l'energia la sfera risale sempre a h0; con th = 0 non risale mai e prosegue all'infinito.
-   (Modello semplificato: punto materiale che scivola, si trascura la rotazione della sfera.) */
+/* ---------- 4. Galileo's two inclined planes ----------
+   Frictionless sphere on two planes: the first tilted at 30° and h0 = 1 m high, the second with adjustable slope.
+   A single coordinate s along the path is used: s < 0 on the first plane, s > 0 on the second, s = 0 at the lowest point.
+   Acceleration along the path: a = g·sin(t1) going down, a = −g·sin(th) going up.
+   By energy the sphere always climbs back to h0; with th = 0 it never climbs and goes on forever.
+   (Simplified model: a sliding point mass, the rotation of the sphere is neglected.) */
 {
   const g = 9.8, h0 = 1, t1 = Math.PI / 6, L1 = h0 / Math.sin(t1);
   let st = { s: -L1, v: 0, maxY: 0, out: 0 };
@@ -233,10 +233,10 @@ function seg(btns, on) {
   const reset = () => { st = { s: -L1, v: 0, maxY: 0, out: 0 }; };
   const deg = Lab.range('r-th', v => v + '°', () => { reset(); });
   const ro = $('ro-galileo');
-  // pos(s): posizione (x, y in m), normale (nx, ny) e tangente (tx, ty) del piano nel punto s
+  // pos(s): position (x, y in m), normal (nx, ny) and tangent (tx, ty) of the plane at point s
   const pos = s => s < 0 ? { x: s * Math.cos(t1), y: -s * Math.sin(t1), nx: Math.sin(t1), ny: Math.cos(t1), tx: Math.cos(t1), ty: -Math.sin(t1) }
                          : { x: s * Math.cos(th), y: s * Math.sin(th), nx: -Math.sin(th), ny: Math.cos(th), tx: Math.cos(th), ty: Math.sin(th) };
-  // target: intervallo di ascisse (m) da inquadrare, così da vedere fin dove risale la sfera (max 15 m)
+  // target: range of abscissas (m) to frame, so we see how far the sphere climbs (max 15 m)
   const target = W => {
     const xmin = -L1 * Math.cos(t1) - 0.3;
     const xmax = th > 0.001 ? Math.min(h0 / Math.tan(th), 15) + 0.5 : 8;
@@ -252,7 +252,7 @@ function seg(btns, on) {
   Lab.create($('fig-galileo'), {
     step(S, dt) {
       th = deg() * Math.PI / 180;
-      // 20 sottopassi per fotogramma: l'integrazione resta precisa e la sfera torna alla quota giusta
+      // 20 substeps per frame: the integration stays accurate and the sphere returns to the right height
       const n = 20, h = dt / n;
       for (let i = 0; i < n; i++) {
         const a = st.s < 0 ? g * Math.sin(t1) : -g * Math.sin(th);
@@ -262,7 +262,7 @@ function seg(btns, on) {
       if (st.s > 0) st.maxY = Math.max(st.maxY, st.s * Math.sin(th));
       const tg = target(S.W);
       if (!view) view = tg;
-      // l'inquadratura si adatta gradualmente quando cambia l'inclinazione
+      // the framing adapts gradually when the slope changes
       const k = Math.min(1, dt * 5);
       view.xmin += (tg.xmin - view.xmin) * k; view.xmax += (tg.xmax - view.xmax) * k;
       if (deg() === 0 && st.s > view.xmax + 0.5) { st.out += dt; if (st.out > 0.8) reset(); }
@@ -275,47 +275,47 @@ function seg(btns, on) {
       const ppm = Math.min((W - 32) / span, (H - 70) / (1.3 * h0));
       const ox = (W - span * ppm) / 2 - v.xmin * ppm, oy = H - 36;
       const P = (x, y) => [ox + x * ppm, oy - y * ppm];
-      // terreno
+      // ground
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, oy, W, H - oy);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, oy); c.lineTo(W, oy); c.stroke();
-      // altezza di partenza
+      // starting height
       const [, hy] = P(0, h0);
       c.save(); c.setLineDash([6, 6]); c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
-      // scritta a sinistra, sopra il primo piano: lì la linea non incrocia mai i piani inclinati
+      // label on the left, above the first plane: there the line never crosses the inclined planes
       text(c, 'altezza di partenza: 1 m', 10, hy - 12, { align: 'left', color: C.muted, font: UIF });
-      // piani
+      // planes
       const wedge = pts => { c.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); c.fillStyle = alpha(C.obj, 0.22); c.fill(); };
       const x1 = -L1 * Math.cos(t1);
       wedge([[x1, 0], [x1, h0], [0, 0]]);
       if (th > 0.001) { const xr = Math.min(1.3 * h0 / Math.tan(th), (W - ox) / ppm + 1); wedge([[0, 0], [xr, xr * Math.tan(th)], [xr, 0]]); c.strokeStyle = C.obj; c.lineWidth = 3; c.beginPath(); c.moveTo(...P(0, 0)); c.lineTo(...P(xr, xr * Math.tan(th))); c.stroke(); }
       c.strokeStyle = C.obj; c.lineWidth = 3; c.beginPath(); c.moveTo(...P(x1, h0)); c.lineTo(...P(0, 0)); c.stroke();
-      // altezza massima raggiunta
+      // maximum height reached
       if (th > 0.001 && st.maxY > 0.02) {
         const xm = st.maxY / Math.tan(th), [mx, my] = P(xm, st.maxY);
         c.fillStyle = C.v; c.beginPath(); c.arc(mx, my, 4, 0, Math.PI * 2); c.fill();
       }
-      // sfera
+      // sphere
       const p = pos(st.s), r = 11;
       const [bx, by] = P(p.x, p.y);
       const cxp = bx + p.nx * r, cyp = by - p.ny * r;
       c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(cxp + 2, cyp + 3, r, r * 0.9, 0, 0, Math.PI * 2); c.fill();
-      Disegni.palla(c, cxp, cyp, r, st.s * 1.2);                    // la palla gira mentre avanza (solo per l'occhio)
+      Disegni.palla(c, cxp, cyp, r, st.s * 1.2);                    // the ball spins as it moves (only for the eye)
       if (Math.abs(st.v) > 0.05) arrow(c, cxp, cyp, cxp + p.tx * st.v * 22, cyp - p.ty * st.v * 22, C.v, { width: 3.5, label: ['v'] });
     }
   });
   $('b-galileo').addEventListener('click', reset);
 }
 
-/* ---------- 5. Il treno che accelera: sistemi inerziali e non ----------
-   Il vagone accelera con A = 1 m/s² per Tacc secondi; la pallina sul pavimento non subisce forze orizzontali,
-   quindi rispetto a terra resta ferma finché non tocca la parete posteriore (poi viene trascinata col vagone).
-   La stessa scena si disegna da due osservatori: velocità e accelerazioni mostrate sono quelle RELATIVE
-   all'osservatore (v − v_osservatore, a − a_osservatore). Dal treno la pallina accelera senza forza: sistema non inerziale. */
+/* ---------- 5. The accelerating train: inertial and non-inertial frames ----------
+   The coach accelerates with A = 1 m/s² for Tacc seconds; the ball on the floor feels no horizontal force,
+   so relative to the ground it stays still until it touches the rear wall (then it is dragged along with the coach).
+   The same scene is drawn from two observers: the velocities and accelerations shown are RELATIVE
+   to the observer (v − v_observer, a − a_observer). From the train the ball accelerates with no force: non-inertial frame. */
 {
-  const A = 1, Lc = 6, rb = 0.3, Tacc = 5, Tend = 9; // accelerazione (m/s²), lunghezza vagone (m), raggio pallina (m), durata accelerazione e simulazione (s)
-  const sp = 0.15;                                     // spessore delle pareti del vagone (m): la pallina si ferma contro la faccia interna
+  const A = 1, Lc = 6, rb = 0.3, Tacc = 5, Tend = 9; // acceleration (m/s²), coach length (m), ball radius (m), duration of the acceleration and of the simulation (s)
+  const sp = 0.15;                                     // thickness of the coach walls (m): the ball stops against the inner face
   let st = { t: 0, run: false, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false };
-  let view = 0; // 0 = osservatore sulla banchina, 1 = osservatore sul treno
+  let view = 0; // 0 = observer on the platform, 1 = observer on the train
   const ro = $('ro-treno');
   const reset = () => { st = { t: 0, run: true, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false }; };
   function report() {
@@ -333,7 +333,7 @@ function seg(btns, on) {
         st.t += dt;
         const a = st.t < Tacc ? A : 0;
         st.vc += a * dt; st.xc += st.vc * dt;
-        // contatto con la faccia interna della parete posteriore (in st.xc + sp): da qui la pallina si muove insieme al vagone
+        // contact with the inner face of the rear wall (at st.xc + sp): from here on the ball moves together with the coach
         if (!st.stuck && st.xb - rb <= st.xc + sp) st.stuck = true;
         if (st.stuck) { st.xb = st.xc + sp + rb; st.vb = st.vc; }
         if (st.t > Tend) st.run = false;
@@ -344,11 +344,11 @@ function seg(btns, on) {
       const { W, H } = S;
       const ppm = Math.max(14, W / 20), vw = W / ppm;
       const accC = st.run && st.t < Tacc ? A : 0;
-      // dalla banchina la telecamera è ferma; dal treno è centrata sul vagone e si muove con lui
+      // from the platform the camera is still; from the train it is centred on the coach and moves with it
       const cam = view === 0 ? -1 : st.xc - (vw - Lc) / 2;
       const vcam = view === 0 ? 0 : st.vc, acam = view === 0 ? 0 : accC;
       const X = x => (x - cam) * ppm, gy = H - 44;
-      // banchina e pali
+      // platform and poles
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       for (let m = Math.ceil(cam / 2) * 2; m < cam + vw + 2; m += 2) {
@@ -356,15 +356,15 @@ function seg(btns, on) {
         c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 2; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy - Math.min(3.4 * ppm, H * 0.5)); c.stroke();
         if (m % 4 === 0) text(c, m + ' m', x, gy + 20, { align: 'center', color: C.muted, font: UIF });
       }
-      // vagone
-      // vagone: una carrozza con grandi finestrini, da cui si vede la pallina sul pavimento (fy = quota del pavimento)
+      // coach
+      // coach: a carriage with large windows, through which the ball on the floor is visible (fy = floor height)
       const ch = Math.min(2.6 * ppm, H * 0.42), x0 = X(st.xc), x1 = X(st.xc + Lc);
-      const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // raggio delle ruote, come in Disegni.carrozza
+      const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // wheel radius, as in Disegni.carrozza
       const fy = Disegni.carrozza(c, x0, x1, gy, ch, st.xc * ppm / wr, sp * ppm);
-      // pallina: rotola sul pavimento, quindi ruota di (spostamento rispetto al vagone) / raggio
+      // ball: it rolls on the floor, so it turns by (displacement relative to the coach) / radius
       const br = Math.max(7, rb * ppm), bxp = X(st.xb), byp = fy - br;
       Disegni.palla(c, bxp, byp, br, (st.xb - st.xc) / rb);
-      // frecce (velocità e accelerazione relative all'osservatore)
+      // arrows (velocity and acceleration relative to the observer)
       const vC = st.vc - vcam, vB = st.vb - vcam, aC = accC - acam, aB = (st.stuck ? accC : 0) - acam;
       const ay = gy - Math.min(0.12 * (x1 - x0), 0.28 * ch) - ch - 16;
       const cm = (x0 + x1) / 2;
@@ -379,14 +379,14 @@ function seg(btns, on) {
   $('b-treno').addEventListener('click', () => { reset(); $('b-treno').textContent = 'Riparti'; });
 }
 
-/* ---------- 6. Il carrello: F = m a ----------
-   Carrello senza attrito tirato da una forza costante F per T = 4 s: accelerazione a = F/m, velocità v = a·t.
-   In alto il binario (la telecamera segue il carrello), in basso il grafico v-t con scala fissa 0–20 m/s,
-   così le pendenze di corse diverse si confrontano a colpo d'occhio. Le ultime 5 corse restano in grigio. */
+/* ---------- 6. The cart: F = m a ----------
+   Frictionless cart pulled by a constant force F for T = 4 s: acceleration a = F/m, velocity v = a·t.
+   At the top the track (the camera follows the cart), at the bottom the v-t graph with a fixed 0–20 m/s scale,
+   so the slopes of different runs can be compared at a glance. The last 5 runs stay in grey. */
 {
   const T = 4, VMAX = 20;
   let st = { x: 0, v: 0, t: 0, run: false, ghosts: [] };
-  let runs = [], cur = null, S = null; // runs: corse concluse {F, m, pts: [[t, v], ...]}; cur: corsa in svolgimento
+  let runs = [], cur = null, S = null; // runs: completed runs {F, m, pts: [[t, v], ...]}; cur: run in progress
   const ro = $('ro-carrello');
   function report() {
     if (!getF || !getM) return;
@@ -394,11 +394,11 @@ function seg(btns, on) {
     ro.innerHTML = '<b class="ca">a = F / m = ' + num(F, 1) + ' N / ' + num(m, 1) + ' kg = ' + num(F / m, 2) + ' m/s²</b>' + (st.t > 0 ? ' · velocità ' + num(st.v, 2) + ' m/s dopo ' + num(st.t, 1) + ' s' : '');
     if (S) S.render();
   }
-  // i cursori chiamano report() già durante la creazione: report esce finché non esistono entrambi
+  // the sliders call report() already during creation: report returns early until both exist
   let getF = null, getM = null;
   getF = Lab.range('r-F', v => num(v, 1) + ' N', report);
   getM = Lab.range('r-m', v => num(v, 1) + ' kg', report);
-  // una corsa di esempio già nel grafico, per confronto: F = 1 N, m = 1 kg
+  // a sample run already in the graph, for comparison: F = 1 N, m = 1 kg
   runs.push({ F: 1, m: 1, pts: [[0, 0], [T, T]] });
   const go = () => {
     st = { x: 0, v: 0, t: 0, run: true, ghosts: [0], gT: 0 };
@@ -408,8 +408,8 @@ function seg(btns, on) {
     step(S, dt) {
       if (!st.run) return;
       const a = getF() / getM(), h = Math.min(dt, T - st.t);
-      // h non supera il tempo che manca alla fine, così la corsa termina esattamente a T
-      st.v += a * h; st.x += st.v * h - a * h * h / 2; st.t += h; // x += v·h − a·h²/2 con la v già aggiornata = moto uniformemente accelerato esatto
+      // h does not exceed the time left to the end, so the run ends exactly at T
+      st.v += a * h; st.x += st.v * h - a * h * h / 2; st.t += h; // x += v·h − a·h²/2 with the already updated v = exact uniformly accelerated motion
       st.gT += h; if (st.gT >= 0.5 - 1e-9) { st.gT -= 0.5; st.ghosts.push(st.x); }
       cur.pts.push([st.t, st.v]);
       if (st.t >= T - 1e-9) { st.run = false; runs.push(cur); if (runs.length > 5) runs.shift(); cur = null; }
@@ -418,7 +418,7 @@ function seg(btns, on) {
     draw(S, c) {
       const { W, H } = S;
       const F = getF(), m = getM(), a = F / m;
-      // binario (parte alta)
+      // track (upper part)
       const th = Math.round(H * 0.4), gy = th - 30;
       const ppm = Math.max(40, Math.min(90, W / 11)), vw = W / ppm;
       const cam = Math.max(0, st.x - vw * 0.4) - 0.3;
@@ -430,8 +430,8 @@ function seg(btns, on) {
         c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy + 8); c.stroke();
         if (k % (every * 2) === 0) text(c, k + ' m', x, gy + 20, { align: 'center', color: C.muted, font: UIF });
       }
-      // carrello da laboratorio: la cassa è più alta quando la massa è maggiore (chh in px)
-      const cw = 1.2 * ppm, chh = 18 + m * 5, wr = Math.min(0.1 * cw, 12), by = gy - 1.3 * wr - chh;  // by = cima del cassone
+      // lab cart: the body is taller when the mass is larger (chh in px)
+      const cw = 1.2 * ppm, chh = 18 + m * 5, wr = Math.min(0.1 * cw, 12), by = gy - 1.3 * wr - chh;  // by = top of the body
       for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), by, cw, chh, 4); c.stroke(); }
       const bx = X(st.x);
       Disegni.carrello(c, bx + cw / 2, gy, cw, chh, st.x * ppm / wr);
@@ -440,8 +440,8 @@ function seg(btns, on) {
         arrow(c, bx + cw, by + chh / 2, bx + cw + F * 18, by + chh / 2, C.F, { width: 4, label: ['F'] });
         arrow(c, bx + cw / 2, by - 14, bx + cw / 2 + a * 14, by - 14, C.a, { width: 4, label: ['a'] });
       }
-      // grafico v-t (parte bassa)
-      // margini del grafico (px); gx e gyy convertono tempo (s) e velocità (m/s) in coordinate dello schermo
+      // v-t graph (lower part)
+      // graph margins (px); gx and gyy convert time (s) and velocity (m/s) to screen coordinates
       const L = 52, Rm = 18, top = th + 22, bot = H - 34;
       const gx = t => L + t / T * (W - L - Rm), gyy = v => bot - Math.min(v, VMAX) / VMAX * (bot - top);
       c.strokeStyle = C.grid; c.lineWidth = 1;
@@ -464,17 +464,17 @@ function seg(btns, on) {
   $('b-carrello-pulisci').addEventListener('click', () => { runs = []; S.render(); });
 }
 
-/* ---------- 7. Caduta libera nel vuoto e nell'aria ----------
-   Due sfere della stessa dimensione (A di 1 kg, B di massa regolabile) cadono da h = 20 m.
-   Nel vuoto: a = P/m = g per entrambe, arrivano insieme.
-   Con l'aria: resistenza D = cd·v² verso l'alto, uguale per sfere uguali; quindi a = g − D/m,
-   e la sfera più leggera rallenta di più. Frecce: P e D in scala fs (px per N), accelerazione 6 px per m/s². */
+/* ---------- 7. Free fall in vacuum and in air ----------
+   Two spheres of the same size (A of 1 kg, B of adjustable mass) fall from h = 20 m.
+   In vacuum: a = P/m = g for both, they arrive together.
+   With air: drag D = cd·v² upwards, the same for equal spheres; so a = g − D/m,
+   and the lighter sphere slows down more. Arrows: P and D at scale fs (px per N), acceleration 6 px per m/s². */
 {
-  const g = 9.8, h = 20, cd = 0.06; // g (m/s²), altezza (m), coefficiente di resistenza (kg/m)
+  const g = 9.8, h = 20, cd = 0.06; // g (m/s²), height (m), drag coefficient (kg/m)
   let air = false, st;
   const ro = $('ro-caduta');
   let S = null;
-  // fresh: stato iniziale con le due sfere ferme in alto; tl = istante di arrivo a terra (null se ancora in volo)
+  // fresh: initial state with both spheres at rest at the top; tl = landing time (null while still in flight)
   const fresh = m2 => ({ run: false, t: 0, b: [{ n: 'A', m: 1, y: h, v: 0, tl: null }, { n: 'B', m: m2, y: h, v: 0, tl: null }] });
   st = fresh(5);
   const getM2 = Lab.range('r-m2', v => num(v, 1) + ' kg', v => { if (!st.run) { st = fresh(v); report(); if (S) S.render(); } });
@@ -493,7 +493,7 @@ function seg(btns, on) {
           if (b.tl !== null) continue;
           const a = g - (air ? cd * b.v * b.v / b.m : 0);
           b.v += a * hh; b.y -= b.v * hh;
-          // b.y è leggermente negativo: si torna indietro di b.y / b.v secondi per l'istante esatto d'arrivo
+          // b.y is slightly negative: step back by b.y / b.v seconds to get the exact landing time
           if (b.y <= 0) { b.tl = st.t + b.y / b.v; b.y = 0; }
         }
       }
@@ -514,7 +514,7 @@ function seg(btns, on) {
       const moving = st.run || st.t > 0;
       st.b.forEach((b, i) => {
         const x = 44 + (W - 44) * (i ? 0.66 : 0.3), y = bot - b.y * ppm - 14;
-        Disegni.palla(c, x, y, 14, 0, i ? 'metallo' : 'vernice');     // A: palla leggera, B: palla di metallo
+        Disegni.palla(c, x, y, 14, 0, i ? 'metallo' : 'vernice');     // A: light ball, B: metal ball
         text(c, b.n + ' · ' + num(b.m, 1) + ' kg', x + 22, y - 2, { color: C.ink, font: UIF });
         const P = b.m * g;
         arrow(c, x, y, x, y + Math.max(6, P * fs), C.F, { width: 3.5, label: ['P'], lside: -14 });
@@ -531,11 +531,11 @@ function seg(btns, on) {
   $('b-caduta').addEventListener('click', () => { st = fresh(getM2()); st.run = true; report(); });
 }
 
-/* ---------- 8. Pattinatori: azione e reazione ----------
-   Due pattinatori fermi sul ghiaccio senza attrito. Durante la spinta (Tp = 0,5 s) ciascuno riceve una forza
-   di Fp = 120 N in verso opposto (terzo principio): aA = −Fp/mA, aB = +Fp/mB.
-   Alla fine vA = Fp·Tp/mA e vB = Fp·Tp/mB, quindi mA·vA = mB·vB (= 60 kg·m/s): anticipa la quantità di moto.
-   Fasi (st.ph): 0 = fermi, 1 = spinta, 2 = scivolano a velocità costante fino al bordo. */
+/* ---------- 8. Skaters: action and reaction ----------
+   Two skaters at rest on frictionless ice. During the push (Tp = 0.5 s) each one receives a force
+   of Fp = 120 N in opposite directions (third law): aA = −Fp/mA, aB = +Fp/mB.
+   At the end vA = Fp·Tp/mA and vB = Fp·Tp/mB, so mA·vA = mB·vB (= 60 kg·m/s): a preview of momentum.
+   Phases (st.ph): 0 = at rest, 1 = pushing, 2 = gliding at constant velocity up to the edge. */
 {
   const Fp = 120, Tp = 0.5;
   let st = { ph: 0, t: 0, xA: -0.5, xB: 0.5, vA: 0, vB: 0, mA: 50, mB: 80 };
@@ -545,7 +545,7 @@ function seg(btns, on) {
     if (st.ph < 2) ro.innerHTML = 'Durante la spinta: <b class="cF">' + Fp + ' N</b> su ciascun pattinatore, in versi opposti.';
     else ro.innerHTML = '<b class="cv">v<sub>A</sub> = ' + num(Math.abs(st.vA), 2) + ' m/s</b> · <b class="cv">v<sub>B</sub> = ' + num(st.vB, 2) + ' m/s</b> · m<sub>A</sub>·v<sub>A</sub> = ' + num(st.mA * Math.abs(st.vA), 0) + ' kg·m/s · m<sub>B</sub>·v<sub>B</sub> = ' + num(st.mB * st.vB, 0) + ' kg·m/s';
   }
-  // le masse si possono cambiare solo prima della spinta
+  // the masses can be changed only before the push
   const getA = Lab.range('r-mA', v => v + ' kg', v => { if (st.ph === 0) { st.mA = v; if (S) S.render(); } });
   const getB = Lab.range('r-mB', v => v + ' kg', v => { if (st.ph === 0) { st.mB = v; if (S) S.render(); } });
   report();
@@ -564,22 +564,22 @@ function seg(btns, on) {
     },
     draw(S, c) {
       const { W, H } = S;
-      // ppm = pixel per metro (16 m visibili), gy = linea del ghiaccio
+      // ppm = pixels per metre (16 m visible), gy = ice line
       const ppm = Math.min(W / 16, (H - 70) / 2.6), gy = H - 40;
       const X = x => W / 2 + x * ppm;
       c.fillStyle = alpha(C.v, 0.1); c.fillRect(0, gy, W, H - gy);
       c.strokeStyle = alpha(C.v, 0.5); c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       const touching = st.ph <= 1;
-      /* fig: un pattinatore in x (m), rivolto verso l'altro (dir); la statura cresce un po' con la massa (radice cubica).
-         Mentre si spingono tendono le braccia: ognuno è spostato indietro della lunghezza del proprio braccio
-         (fino al palmo, circa 8 unità davanti al polso) meno 0,5 m, così i palmi si toccano a metà quando i centri
-         sono a ±0,5 m, cioè all'inizio della spinta. */
+      /* fig: a skater at x (m), facing the other one (dir); the height grows a little with the mass (cube root).
+         While pushing they stretch their arms: each one is moved back by the length of their own arm
+         (up to the palm, about 8 units ahead of the wrist) minus 0.5 m, so the palms touch in the middle when the centres
+         are at ±0.5 m, i.e. at the start of the push. */
       const fig = (x, m, name, dir, o) => {
         const hh = 1.7 * ppm * Math.cbrt(m / 70), posa = touching ? 'tende' : 'piedi';
         const reach = Persone.mano(hh, { posa: 'tende' }).x - 12 * hh / 430;
         const cx = X(x) - dir * Math.max(0, reach - 0.5 * ppm);
         Persone.disegna(c, cx, gy, hh, Object.assign({ posa, dir, pattini: true }, o));
-        // etichette verso l'esterno (A a sinistra, B a destra), così non si sovrappongono quando i due sono vicini
+        // labels on the outside (A on the left, B on the right), so they do not overlap when the two are close
         text(c, name + ' · ' + m + ' kg', cx + dir * 10, gy + 18, { align: dir > 0 ? 'right' : 'left', color: C.muted, font: UIF });
         return { cx, sh: gy - hh * 0.8, hh };
       };
@@ -605,14 +605,14 @@ function seg(btns, on) {
   });
 }
 
-/* ---------- 9. Il libro sul tavolo: chi agisce su chi ----------
-   Libro di 1 kg fermo sul tavolo. Forze sul libro: peso P (Terra → libro), normale N (tavolo → libro),
-   eventuale spinta della mano H; equilibrio verticale: N = P + H (primo principio, non terzo!).
-   Le tre viste mostrano le forze sul libro e le due coppie azione-reazione: P con P' (libro → Terra)
-   e N con N' (libro → tavolo). Gli oggetti non coinvolti nella vista vengono attenuati. Figura statica. */
+/* ---------- 9. The book on the table: who acts on whom ----------
+   A 1 kg book at rest on the table. Forces on the book: weight P (Earth → book), normal N (table → book),
+   optional push of the hand H; vertical equilibrium: N = P + H (first law, not third!).
+   The three views show the forces on the book and the two action-reaction pairs: P with P' (book → Earth)
+   and N with N' (book → table). Objects not involved in the view are faded. Static figure. */
 {
   const P = 9.8;
-  let mode = 0, S = null; // mode: 0 forze sul libro, 1 coppia del peso, 2 coppia del contatto
+  let mode = 0, S = null; // mode: 0 forces on the book, 1 weight pair, 2 contact pair
   const ro = $('ro-libro');
   function report() {
     const Hm = getH ? getH() : 0, N = P + Hm;
@@ -630,31 +630,31 @@ function seg(btns, on) {
     draw(S, c) {
       const { W, H } = S;
       const Hm = getH(), N = P + Hm;
-      // fs = pixel per newton, scelto perché la forza massima (P + 15 N) occupi al più il 40% dell'altezza
+      // fs = pixels per newton, chosen so that the largest force (P + 15 N) takes at most 40% of the height
       const fs = Math.min(9, (H * 0.4) / (P + 15));
       const cx = W / 2;
       const earthTop = H - 64, ER = Math.max(W, 600) * 1.4;
       const tw = Math.min(360, W * 0.72), ty = Math.round(H * 0.5), tth = 14;
       const bw = Math.min(130, W * 0.32), bh = 34, by = ty - bh;
       const dim = on => { c.globalAlpha = on ? 1 : 0.3; };
-      // Terra
+      // Earth
       dim(mode !== 2);
       const eg = c.createLinearGradient(0, earthTop, 0, H);
       eg.addColorStop(0, alpha(C.v, 0.45)); eg.addColorStop(1, alpha(C.v, 0.2));
       c.fillStyle = eg; c.beginPath(); c.arc(cx, earthTop + ER, ER, 0, Math.PI * 2); c.fill();
       text(c, 'Terra', 16, H - 20, { color: C.ink, font: '700 14px "Atkinson Hyperlegible Next", system-ui, sans-serif', halo: 'rgba(0,0,0,0)' });
-      // tavolo
+      // table
       dim(mode !== 1);
       Disegni.tavolo(c, cx - tw / 2, cx + tw / 2, ty, earthTop + 6);
       text(c, 'tavolo', cx - tw / 2 + 34, ty + tth + 16, { color: C.muted, font: UIF });
-      // libro
+      // book
       dim(true);
       Disegni.libro(c, cx, ty, bw, bh);
-      // mano: il palmo è appoggiato sul libro, a sinistra delle frecce; l'avambraccio (manica) arriva dall'alto a sinistra,
-      // inclinato di 30° sull'orizzontale. Come nelle persone, prima la mano e poi la manica, che copre il polso.
+      // hand: the palm rests on the book, to the left of the arrows; the forearm (sleeve) comes from the top left,
+      // tilted 30° from the horizontal. As for people, first the hand and then the sleeve, which covers the wrist.
       if (Hm > 0 && mode === 0) {
-        const hp = 480, u = hp / 430, wx = Math.max(cx - bw / 2 + 4, cx - 72), wy = by - 9 * u;  // hp: statura (px); (wx, wy) = polso
-        const fa = Math.PI + 0.52;                                    // direzione dal polso verso il gomito
+        const hp = 480, u = hp / 430, wx = Math.max(cx - bw / 2 + 4, cx - 72), wy = by - 9 * u;  // hp: height (px); (wx, wy) = wrist
+        const fa = Math.PI + 0.52;                                    // direction from the wrist towards the elbow
         Persone.disegnaMano(c, wx + Math.cos(fa) * 2 * u, wy + Math.sin(fa) * 2 * u, 0.12, hp);
         c.save(); c.translate(wx, wy); c.rotate(fa);
         c.fillStyle = Disegni.colori().stoffa; c.fillRect(0, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
@@ -689,8 +689,8 @@ function seg(btns, on) {
 }
 
 /* ---------- 10. Quiz ----------
-   Ogni domanda (.q) ha pulsanti; quello giusto ha l'attributo data-ok. Il clic colora la scelta
-   e mostra la spiegazione scritta nell'attributo data-fb del pulsante. */
+   Each question (.q) has buttons; the right one has the data-ok attribute. A click colours the choice
+   and shows the explanation written in the button's data-fb attribute. */
 for (const q of document.querySelectorAll('.q')) {
   const fb = q.querySelector('.fb');
   const opts = [...q.querySelectorAll('.opts button')];

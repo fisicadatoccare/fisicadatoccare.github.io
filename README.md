@@ -47,7 +47,7 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 
 - Solo HTML, CSS e JavaScript scritti a mano: nessun framework, nessuno strumento di build, nessuna dipendenza da installare, nessun server.
 - Per il testo si usa Atkinson Hyperlegible Next, un carattere ad alta leggibilità; i caratteri sono ospitati nel sito, senza richieste a servizi esterni.
-- Il codice è commentato in italiano: ogni file si apre con un commento che ne descrive il contenuto, e ogni simulazione
+- Il codice è commentato in inglese (i testi del sito restano in italiano): ogni file si apre con un commento che ne descrive il contenuto, e ogni simulazione
   spiega che cosa mostra, il modello fisico usato e le unità di misura.
 - Il tema light/dark si applica con l'attributo `data-tema` su `<html>`; ogni colore in `css/stile.css` ha un valore
   per il tema light e uno per il tema dark, e le simulazioni leggono i colori da lì (`Lab.C`), ridisegnandosi al cambio di tema.

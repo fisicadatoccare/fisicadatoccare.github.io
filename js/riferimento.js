@@ -1,13 +1,13 @@
-/* Simulazioni del capitolo «Sistemi di riferimento e relatività galileiana».
-   Ogni blocco { } è una simulazione indipendente, legata a un <div class="fig"> di riferimento.html.
-   Convenzioni comuni (le stesse del capitolo 1):
-   - le grandezze fisiche sono in unità SI (m, s, m/s); la conversione in pixel avviene solo nel disegno;
-   - sullo schermo y cresce verso il basso, nel mondo fisico verso l'alto: per questo compaiono segni meno;
-   - ppm = pixel per metro; una "telecamera" (cam) è l'ascissa in metri del bordo sinistro della figura:
-     un osservatore fermo ha la telecamera ferma, un osservatore in moto se la porta dietro;
-   - oggetti (casse, carrelli, veicoli...) e persone si disegnano con Disegni (js/disegni.js) e Persone (js/persone.js);
-   - i vettori velocità sono blu (C.v), le forze rosse (C.F), le accelerazioni viola (C.a);
-     le forze apparenti sono rosse tratteggiate. */
+/* Simulations of the chapter "Sistemi di riferimento e relatività galileiana" (reference frames and Galilean relativity).
+   Each { } block is an independent simulation, bound to a <div class="fig"> in riferimento.html.
+   Shared conventions (the same as in chapter 1):
+   - physical quantities are in SI units (m, s, m/s); conversion to pixels happens only when drawing;
+   - on screen y grows downwards, in the physical world upwards: hence the minus signs;
+   - ppm = pixels per metre; a "camera" (cam) is the abscissa in metres of the left edge of the figure:
+     an observer at rest has a still camera, a moving observer carries it along;
+   - objects (crates, carts, vehicles...) and people are drawn with Disegni (js/disegni.js) and Persone (js/persone.js);
+   - velocity vectors are blue (C.v), forces red (C.F), accelerations purple (C.a);
+     fictitious forces are dashed red. */
 {
 const $ = id => document.getElementById(id);
 const { C, arrow, text, grid, rrect, ball, alpha, num } = Lab;
@@ -15,7 +15,7 @@ const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 const BIG = '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-// Gruppo di pulsanti esclusivi (uno solo premuto): aggiorna aria-pressed e chiama on(pulsante)
+// Group of exclusive buttons (only one pressed): updates aria-pressed and calls on(button)
 function seg(btns, on) {
   btns.forEach(b => b.addEventListener('click', () => {
     btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
@@ -23,7 +23,7 @@ function seg(btns, on) {
   }));
 }
 
-// Parentesi orizzontale con etichetta, da x1 a x2 alla quota y (pixel); up = etichetta sopra o sotto
+// Horizontal bracket with a label, from x1 to x2 at height y (pixels); up = label above or below
 function bracket(c, x1, x2, y, label, col, up = true) {
   if (Math.abs(x2 - x1) < 2) return;
   c.save();
@@ -34,54 +34,54 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   text(c, label, (x1 + x2) / 2, y + (up ? -10 : 12), { align: 'center', color: col, font: 'italic 600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
 }
 
-/* ---------- 1. Lancio verticale dal vagone (in cima alla pagina) ----------
-   Una ragazza su un vagone scoperto che viaggia a velocità costante V lancia una palla verso l'alto con u = 6 m/s.
-   Modello: caduta libera senza aria, y(t) = h0 + u t − g t²/2; in orizzontale la palla conserva la velocità
-   del vagone (principio d'inerzia), quindi resta sempre sopra la mano della ragazza.
-   La figura ha due riquadri: sopra il sistema di terra (telecamera ferma), sotto il sistema del vagone
-   (telecamera che si muove con il vagone: è il terreno a scorrere all'indietro).
-   Il vagone ricompare da sinistra quando esce a destra; i lanci partono solo se la palla ricade dentro la figura. */
+/* ---------- 1. Vertical throw from the flatcar (at the top of the page) ----------
+   A girl on an open flatcar travelling at constant velocity V throws a ball upwards with u = 6 m/s.
+   Model: free fall without air, y(t) = h0 + u t − g t²/2; horizontally the ball keeps the velocity
+   of the flatcar (law of inertia), so it always stays above the girl's hand.
+   The figure has two panels: above the ground frame (still camera), below the flatcar frame
+   (camera moving with the flatcar: it is the ground that slides backwards).
+   The flatcar reappears from the left when it leaves on the right; throws start only if the ball lands inside the figure. */
 {
-  const g = 9.8, u = 6, Lw = 6, deck = 1.0, hp = 1.6; // m/s², m/s, lunghezza vagone (m), altezza pianale (m), statura della ragazza (m)
-  // la palla parte dalla mano della ragazza, in posa di lancio: posizione (m) rispetto ai suoi piedi, presa dal disegno
-  const mano = Persone.mano(hp, { posa: 'lancia' }), hand = -mano.y, hx = mano.x;   // mano sopra il pianale, davanti ai piedi
-  const Tf = 2 * u / g;                                             // tempo di volo (s)
+  const g = 9.8, u = 6, Lw = 6, deck = 1.0, hp = 1.6; // m/s², m/s, flatcar length (m), deck height (m), girl's height (m)
+  // the ball starts from the girl's hand, in the throwing pose: position (m) relative to her feet, taken from the drawing
+  const mano = Persone.mano(hp, { posa: 'lancia' }), hand = -mano.y, hx = mano.x;   // hand above the deck, ahead of the feet
+  const Tf = 2 * u / g;                                             // flight time (s)
   const st = { xw: 4, xu: 0, fly: false, t: 0, pause: 0.5, trail: [], scia: true, vw: 20 };
   let V = 3;
   Lab.range('r-lancio-V', v => num(v, 1) + ' m/s', v => { V = v; });
   $('c-lancio-scia').addEventListener('change', e => { st.scia = e.target.checked; });
-  // altezza della palla sopra il pianale e sua velocità verticale al tempo t del volo
+  // height of the ball above the deck and its vertical velocity at time t of the flight
   const yb = t => hand + u * t - g * t * t / 2, vyb = t => u - g * t;
   Lab.create($('fig-lancio'), {
     resize(S) {
       st.ppm = Math.max(14, Math.min(S.W / 16, (S.H / 2 - 34) / (deck + hand + u * u / (2 * g) + 0.9)));
-      st.vw = S.W / st.ppm; // metri visibili
+      st.vw = S.W / st.ppm; // visible metres
     },
     step(S, dt) {
       st.xw += V * dt; st.xu += V * dt;
-      if (V === 0 && (st.xw < Lw / 2 || st.xw > st.vw - Lw / 2)) st.xw = st.vw / 2; // fermo: deve stare in vista
-      if (!st.fly && st.xw - Lw / 2 > st.vw) st.xw = -Lw / 2;                       // ricompare da sinistra
+      if (V === 0 && (st.xw < Lw / 2 || st.xw > st.vw - Lw / 2)) st.xw = st.vw / 2; // at rest: it must stay in view
+      if (!st.fly && st.xw - Lw / 2 > st.vw) st.xw = -Lw / 2;                       // reappears from the left
       if (st.fly) {
         st.t += dt;
         if (st.t >= Tf) { st.fly = false; st.pause = 0; }
         else st.trail.push([st.xw + hx, st.t]);
       } else {
         st.pause += dt;
-        // si lancia solo se il volo intero (spostamento V·Tf) resta dentro la figura
+        // throw only if the whole flight (displacement V·Tf) stays inside the figure
         if (st.pause > 0.7 && st.xw > Lw / 2 && st.xw + hx + V * Tf < st.vw - 0.5) { st.fly = true; st.t = 0; st.trail = []; }
       }
     },
     draw(S, c) {
       const { W, H } = S, ppm = st.ppm, half = H / 2;
-      // pan = 0: riquadro di terra; pan = 1: riquadro del vagone
+      // pan = 0: ground panel; pan = 1: flatcar panel
       for (let pan = 0; pan < 2; pan++) {
-        const top = pan * half, gy = top + half - 22;           // linea del terreno
-        const cam = pan === 0 ? 0 : st.xw - st.vw / 2;           // ascissa del bordo sinistro (m)
-        const X = x => (x - cam) * ppm, Y = h => gy - h * ppm;   // h = altezza sopra il terreno (m)
+        const top = pan * half, gy = top + half - 22;           // ground line
+        const cam = pan === 0 ? 0 : st.xw - st.vw / 2;           // abscissa of the left edge (m)
+        const X = x => (x - cam) * ppm, Y = h => gy - h * ppm;   // h = height above the ground (m)
         c.save();
         c.beginPath(); c.rect(0, top, W, half); c.clip();
-        // pali lungo la ferrovia, ogni 3 m: fermi nel riquadro di terra, scorrono in quello del vagone
-        const off = pan === 0 ? 0 : st.xu - st.xw;               // nel riquadro del vagone si usa la posizione non "riavvolta"
+        // poles along the railway, every 3 m: still in the ground panel, sliding in the flatcar panel
+        const off = pan === 0 ? 0 : st.xu - st.xw;               // in the flatcar panel the "unwrapped" position is used
         const p0 = Math.floor((cam + off) / 3) * 3;
         for (let m = p0; m < cam + off + st.vw + 3; m += 3) {
           const x = X(m - off);
@@ -90,25 +90,25 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         }
         c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, top + half - gy);
         c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
-        // vagone: pianale ferroviario (le ruote girano con la strada percorsa), ragazza al centro in posa di lancio
+        // flatcar: railway flatcar (the wheels turn with the distance travelled), girl in the middle in the throwing pose
         const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2);
         Disegni.pianale(c, x0, x1, gy, Y(deck), st.xu / 0.3);
         Persone.disegna(c, X(st.xw), Y(deck), hp * ppm, { posa: 'lancia', testa: 'pony', busto: 'felpa', maglia: 'stoffa', pelle: '#d4a181', scarpa: 'tennis' });
-        // traiettoria: punti della palla, ciascuno disegnato dove l'ha vista l'osservatore di quel riquadro
+        // trajectory: points of the ball, each drawn where the observer of that panel saw it
         if (st.scia) {
           for (let i = 0; i < st.trail.length; i += 2) {
             const [xa, t] = st.trail[i];
-            const x = pan === 0 ? xa : st.xw + hx;               // dal vagone la palla ha sempre la stessa ascissa
+            const x = pan === 0 ? xa : st.xw + hx;               // from the flatcar the ball always has the same abscissa
             c.fillStyle = alpha(C.v, 0.45); c.beginPath(); c.arc(X(x), Y(deck + yb(t)), 2.5, 0, Math.PI * 2); c.fill();
           }
         }
-        // palla: in volo, oppure in mano
+        // ball: in flight, or in the hand
         const t = st.fly ? st.t : 0, bx = X(st.xw + hx), by = Y(deck + yb(t)), br = Math.max(5, 0.12 * ppm);
         Disegni.palla(c, bx, by, br, t * 4);
-        // velocità della palla misurata da questo osservatore: (V, vy) da terra, (0, vy) dal vagone
+        // velocity of the ball measured by this observer: (V, vy) from the ground, (0, vy) from the flatcar
         const k = ppm * 0.28;
         if (st.fly) arrow(c, bx, by, bx + (pan === 0 ? V : 0) * k, by - vyb(t) * k, C.v, { width: 3, label: ['v'], ldist: 14 });
-        // velocità del vagone (da terra) o del terreno (dal vagone)
+        // velocity of the flatcar (from the ground) or of the ground (from the flatcar)
         if (V > 0) {
           if (pan === 0) arrow(c, x1 + 8, Y(deck) + 4, x1 + 8 + V * k, Y(deck) + 4, C.v, { width: 3, label: ['V'] });
           else text(c, '← il terreno scorre all\'indietro a ' + num(V, 1) + ' m/s', 12, gy + 12, { color: C.muted, font: UIF });
@@ -121,17 +121,17 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   });
 }
 
-/* ---------- 2. Coordinate di due punti in un sistema di assi spostabile ----------
-   Una pianta vista dall'alto, con griglia di 1 m. L'origine O e i punti P, Q si trascinano (agganciati al mezzo metro);
-   il cursore ruota gli assi di un angolo θ. Le coordinate di un punto si ottengono proiettando il vettore OP
-   sugli assi: x = dx·cosθ + dy·senθ, y = −dx·senθ + dy·cosθ. La distanza PQ = √(Δx² + Δy²) non dipende dagli assi.
-   Figura statica: si ridisegna solo quando cambia qualcosa. */
+/* ---------- 2. Coordinates of two points in a movable set of axes ----------
+   A floor plan seen from above, with a 1 m grid. The origin O and the points P, Q are dragged (snapping to half a metre);
+   the slider rotates the axes by an angle θ. The coordinates of a point are found by projecting the vector OP
+   onto the axes: x = dx·cosθ + dy·sinθ, y = −dx·sinθ + dy·cosθ. The distance PQ = √(Δx² + Δy²) does not depend on the axes.
+   Static figure: it is redrawn only when something changes. */
 {
   const start = () => ({ O: { x: -4, y: -3 }, P: { x: 2, y: 1.5 }, Q: { x: -1.5, y: 3 } });
   let pts = start(), th = 0, sc = 36, sel = null, S;
   const ro = $('ro-origine');
-  const scr = p => ({ x: S.W / 2 + p.x * sc, y: S.H / 2 - p.y * sc });          // metri → pixel
-  const coord = p => {                                                          // coordinate di p negli assi ruotati
+  const scr = p => ({ x: S.W / 2 + p.x * sc, y: S.H / 2 - p.y * sc });          // metres → pixels
+  const coord = p => {                                                          // coordinates of p in the rotated axes
     const dx = p.x - pts.O.x, dy = p.y - pts.O.y, cs = Math.cos(th), sn = Math.sin(th);
     return { x: dx * cs + dy * sn, y: -dx * sn + dy * cs };
   };
@@ -157,10 +157,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     draw(S, c) {
       const { W, H } = S;
       grid(c, W, H, sc, C.grid, W / 2, H / 2);
-      // versori degli assi sullo schermo (y verso il basso): x fisico (cosθ, senθ) → (cosθ, −senθ); y fisico (−senθ, cosθ) → (−senθ, −cosθ)
+      // unit vectors of the axes on screen (y downwards): physical x (cosθ, sinθ) → (cosθ, −sinθ); physical y (−sinθ, cosθ) → (−sinθ, −cosθ)
       const o = scr(pts.O), ex = { x: Math.cos(th), y: -Math.sin(th) }, ey = { x: -Math.sin(th), y: -Math.cos(th) };
       const far = Math.hypot(W, H);
-      // assi lunghi, sottili, e tacche ogni metro con numeri ogni 2 m
+      // long, thin axes, with ticks every metre and numbers every 2 m
       c.strokeStyle = alpha(C.ink, 0.35); c.lineWidth = 1.2;
       c.beginPath();
       c.moveTo(o.x - ex.x * far, o.y - ex.y * far); c.lineTo(o.x + ex.x * far, o.y + ex.y * far);
@@ -176,25 +176,25 @@ function bracket(c, x1, x2, y, label, col, up = true) {
           if (k % 2 === 0) text(c, String(k), tx - f.x * 13, ty - f.y * 13, { align: 'center', color: C.muted, font: '600 11px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
         }
       }
-      // proiezioni di P sugli assi
+      // projections of P onto the axes
       const a = coord(pts.P), p = scr(pts.P);
       const fx = { x: o.x + ex.x * a.x * sc, y: o.y + ex.y * a.x * sc }, fy = { x: o.x + ey.x * a.y * sc, y: o.y + ey.y * a.y * sc };
       c.save(); c.setLineDash([5, 4]); c.strokeStyle = C.muted; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(fx.x, fx.y); c.moveTo(p.x, p.y); c.lineTo(fy.x, fy.y); c.stroke();
-      // segmento PQ
+      // segment PQ
       const q = scr(pts.Q);
       c.strokeStyle = alpha(C.ink, 0.6); c.setLineDash([2, 4]); c.lineWidth = 2;
       c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke();
       c.restore();
       text(c, 'x = ' + num(a.x, 1), fx.x + ey.x * -14, fx.y + ey.y * -14, { align: 'center', color: C.muted, font: UIF });
       text(c, 'y = ' + num(a.y, 1), fy.x + ex.x * -22, fy.y + ex.y * -22, { align: 'center', color: C.muted, font: UIF });
-      // frecce degli assi a partire dall'origine
+      // axis arrows starting from the origin
       const L = 2.2 * sc;
       arrow(c, o.x, o.y, o.x + ex.x * L, o.y + ex.y * L, C.ink, { width: 2.5 });
       arrow(c, o.x, o.y, o.x + ey.x * L, o.y + ey.y * L, C.ink, { width: 2.5 });
       text(c, 'x', o.x + ex.x * (L + 14), o.y + ex.y * (L + 14), { align: 'center', font: 'italic 600 16px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
       text(c, 'y', o.x + ey.x * (L + 14), o.y + ey.y * (L + 14), { align: 'center', font: 'italic 600 16px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
-      // origine e punti (cerchi trascinabili)
+      // origin and points (draggable circles)
       c.fillStyle = C.paper; c.strokeStyle = C.ink; c.lineWidth = 2.5;
       c.beginPath(); c.arc(o.x, o.y, sel === 'O' ? 9 : 7, 0, Math.PI * 2); c.fill(); c.stroke();
       text(c, 'O', o.x - 14, o.y + 14, { align: 'center', font: BIG });
@@ -210,19 +210,19 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   $('b-origine-reset').addEventListener('click', () => { pts = start(); report(); S.render(); });
 }
 
-/* ---------- 3. Tapis roulant: composizione delle velocità ----------
-   Il tappeto (lungo 16 m) scorre a V rispetto al pavimento; il viaggiatore cammina a v′ rispetto al tappeto.
-   Rispetto al pavimento la sua velocità è v = v′ + V (moto rettilineo uniforme).
-   Due osservatori: dal pavimento la telecamera è ferma; dal tappeto la telecamera trasla a velocità V,
-   quindi un punto del pavimento in x appare in x − V t. Le sagome sono posizioni a intervalli di 1 s. */
+/* ---------- 3. Moving walkway: adding velocities ----------
+   The walkway (16 m long) moves at V relative to the floor; the traveller walks at v′ relative to the walkway.
+   Relative to the floor their velocity is v = v′ + V (uniform straight-line motion).
+   Two observers: from the floor the camera is still; from the walkway the camera moves at velocity V,
+   so a point of the floor at x appears at x − V t. The silhouettes are positions at 1 s intervals. */
 {
-  const xa = 2, xb = 18;                                   // inizio e fine del tappeto (m, sistema del pavimento)
+  const xa = 2, xb = 18;                                   // start and end of the walkway (m, floor frame)
   let V = 0.8, vp = 1.2, view = 0;
   let st = null;
   const ro = $('ro-tappeto');
   function reset() {
     const v = vp + V;
-    const x0 = v >= 0 ? xa + 0.6 : xb - 0.6;               // parte dal capo da cui si allontana
+    const x0 = v >= 0 ? xa + 0.6 : xb - 0.6;               // start from the end it moves away from
     st = { t: 0, x: x0, x0, ghosts: [[x0, 0]], gT: 0 };
   }
   function report() {
@@ -245,14 +245,14 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     draw(S, c) {
       const { W, H } = S;
       const ppm = Math.max(16, W / 20), vw = W / ppm;
-      // telecamera: dal pavimento ferma sul tappeto; dal tappeto parte dallo stesso punto e trasla con V
+      // camera: from the floor, still on the walkway; from the walkway, it starts at the same point and moves with V
       const camG = (xa + xb) / 2 - vw / 2;
       const cam0 = view === 0 ? camG : st.x0 - (vp >= 0 ? 0.3 : 0.7) * vw;
-      const sh = view === 0 ? 0 : V * st.t;                  // spostamento della telecamera (m)
-      const X = x => (x - cam0 - sh) * ppm;                   // x nel sistema del pavimento → pixel
-      const fy = H - 46, by = fy - 10;                         // pavimento e superficie del tappeto (px)
-      // pavimento con tacche ogni metro; dal pavimento, sotto l'inizio del tappeto c'è la freccia di V:
-      // le etichette dei metri che le finirebbero addosso (tra xV0 e xV1, in pixel) non si scrivono
+      const sh = view === 0 ? 0 : V * st.t;                  // camera displacement (m)
+      const X = x => (x - cam0 - sh) * ppm;                   // x in the floor frame → pixels
+      const fy = H - 46, by = fy - 10;                         // floor and walkway surface (px)
+      // floor with ticks every metre; from the floor, below the start of the walkway there is the arrow of V:
+      // the metre labels that would land on it (between xV0 and xV1, in pixels) are not written
       const kV = clamp(ppm * 0.95, 26, 60);
       const xV0 = X(xa) - 10, xV1 = view === 0 && V > 0.01 ? X(xa) + 12 + V * kV + 34 : xV0;
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, fy, W, H - fy);
@@ -262,29 +262,29 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x, fy); c.lineTo(x, fy + 7); c.stroke();
         if (m % (ppm < 30 ? 4 : 2) === 0 && (x + 18 < xV0 || x - 18 > xV1)) text(c, m + ' m', x, fy + 20, { align: 'center', color: C.muted, font: UIF });
       }
-      // tappeto: corpo e strisce che scorrono con lui (posizione delle strisce = k·0,5 m + V t)
+      // walkway: body and stripes that move with it (stripe position = k·0.5 m + V t)
       const ta = X(xa), tb = X(xb);
       const KD = Disegni.colori();
-      c.fillStyle = KD.gomma; rrect(c, ta, by, tb - ta, fy - by, (fy - by) / 2); c.fill();          // nastro di gomma
-      c.fillStyle = KD.metallo;                                                                  // rulli alle estremità
+      c.fillStyle = KD.gomma; rrect(c, ta, by, tb - ta, fy - by, (fy - by) / 2); c.fill();          // rubber belt
+      c.fillStyle = KD.metallo;                                                                  // rollers at the ends
       for (const x of [ta + (fy - by) / 2, tb - (fy - by) / 2]) { c.beginPath(); c.arc(x, (by + fy) / 2, (fy - by) * 0.3, 0, Math.PI * 2); c.fill(); }
       const sp = 0.5, ph = ((V * st.t) % sp + sp) % sp;
       c.strokeStyle = alpha(KD.metallo, 0.7); c.lineWidth = 2;
       c.beginPath();
       for (let m = xa + ph; m < xb; m += sp) { const x = X(m); c.moveTo(x, by + 2); c.lineTo(x - 4, fy - 2); }
       c.stroke();
-      // sagome a intervalli di 1 s: in ciascun sistema vanno lasciate dove quell'osservatore ha visto il viaggiatore
+      // silhouettes at 1 s intervals: in each frame they are left where that observer saw the traveller
       const h = Math.min(1.7 * ppm, H * 0.5);
       const chi = { testa: 'curly', busto: 'giacca', maglia: 'stoffa2', pantaloni: 'legno', pelle: '#915b3c', scarpa: 'tennis', dir: vp >= 0 ? 1 : -1 };
       for (const [gx, gt] of st.ghosts) {
         const x = view === 0 ? X(gx) : X(gx - V * gt + V * st.t);
         Persone.sbiadita(c, x, by, h, chi, 0.22);
       }
-      // viaggiatore: la fase del passo dipende dalla strada fatta rispetto al tappeto
+      // traveller: the step phase depends on the distance covered relative to the walkway
       const xr = st.x - st.x0 - V * st.t, px = X(st.x);
-      // un passo completo (fase 2π) ogni 1,4 m circa
+      // one full step (phase 2π) every 1.4 m or so
       Persone.disegna(c, px, by, h, Object.assign({ posa: Math.abs(vp) > 0.01 ? 'cammina' : 'piedi', ph: xr * 4.5 }, chi));
-      // frecce delle velocità (k = pixel per m/s)
+      // velocity arrows (k = pixels per m/s)
       const k = clamp(ppm * 0.95, 26, 60), ay = by - h - 18;
       if (view === 0) {
         if (Math.abs(vp) > 0.01) arrow(c, px, ay, px + vp * k, ay, alpha(C.v, 0.55), { width: 3, label: ['v′'] });
@@ -301,11 +301,11 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   seg([$('b-tap-terra'), $('b-tap-tappeto')], b => { view = b.id === 'b-tap-tappeto' ? 1 : 0; report(); S.render(); });
 }
 
-/* ---------- 4. Trasformazioni di Galileo: due righelli ----------
-   S è fermo (righello in basso); S′ trasla con velocità V lungo x, e a t = 0 le origini coincidono.
-   L'oggetto P parte da x = 2 m con velocità v (misurata in S): x(t) = 2 + v t.
-   In S′ la sua posizione è x′ = x − V t e la sua velocità v′ = v − V. Il tempo è lo stesso per i due (t′ = t).
-   L'animazione si ferma dopo 8 s o quando P o O′ escono dalla figura. */
+/* ---------- 4. Galilean transformations: two rulers ----------
+   S is at rest (lower ruler); S′ moves with velocity V along x, and at t = 0 the origins coincide.
+   The object P starts from x = 2 m with velocity v (measured in S): x(t) = 2 + v t.
+   In S′ its position is x′ = x − V t and its velocity v′ = v − V. Time is the same for both (t′ = t).
+   The animation stops after 8 s or when P or O′ leave the figure. */
 {
   const x0 = 2, Tmax = 8;
   let V = 1, v = 2, st = { t: 0, run: true };
@@ -317,7 +317,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   const restart = () => { st = { t: 0, run: true }; bp.textContent = 'Pausa'; report(); };
   Lab.range('r-tr-V', x => num(x, 1) + ' m/s', x => { V = x; restart(); });
   Lab.range('r-tr-v', x => num(x, 1) + ' m/s', x => { v = x; restart(); });
-  let vwm = 20; // metri visibili, aggiornati nel disegno
+  let vwm = 20; // visible metres, updated while drawing
   const S = Lab.create($('fig-trasf'), {
     step(S, dt) {
       if (!st.run) return;
@@ -329,10 +329,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     draw(S, c) {
       const { W, H } = S;
       const ppm = Math.max(16, (W - 30) / 21); vwm = (W - 30) / ppm;
-      const X = x => 30 + x * ppm;                             // l'origine di S sta a 30 px dal bordo
-      const yS = H - 52, yP = H * 0.5, yS2 = H * 0.24;         // righello di S, binario di P, righello di S′
+      const X = x => 30 + x * ppm;                             // the origin of S is 30 px from the edge
+      const yS = H - 52, yP = H * 0.5, yS2 = H * 0.24;         // ruler of S, track of P, ruler of S′
       const x = x0 + v * st.t, xO2 = V * st.t, xp = x - xO2;
-      // righello: asse con tacche ogni metro, numeri ogni 2 m; origin = posizione dello zero (m in S)
+      // ruler: axis with ticks every metre, numbers every 2 m; origin = position of zero (m in S)
       function ruler(y, origin, name) {
         c.strokeStyle = C.ink; c.lineWidth = 2;
         c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
@@ -342,16 +342,16 @@ function bracket(c, x1, x2, y, label, col, up = true) {
           c.lineWidth = k % 2 ? 1 : 1.6; c.beginPath(); c.moveTo(px, y); c.lineTo(px, y + (k % 2 ? 5 : 9)); c.stroke();
           if (k % 2 === 0) text(c, String(k), px, y + 20, { align: 'center', color: k ? C.muted : C.ink, font: UIF });
         }
-        // origine e nome del sistema
+        // origin and name of the frame
         c.fillStyle = C.ink; c.beginPath(); c.arc(X(origin), y, 4.5, 0, Math.PI * 2); c.fill();
         text(c, name, X(origin) + 8, y - 12, { font: BIG });
       }
-      // carrello che porta il righello di S′
+      // cart carrying the ruler of S′
       const cw = Math.max(40, 1.6 * ppm);
       c.fillStyle = alpha(C.obj, 0.18); rrect(c, X(xO2) - cw / 2, yS2 - 26, cw, 22, 5); c.fill();
       ruler(yS2, xO2, 'O′ (S′)');
       ruler(yS, 0, 'O (S)');
-      // P e le sue proiezioni sui due righelli
+      // P and its projections on the two rulers
       const px = X(x);
       c.save(); c.setLineDash([4, 4]); c.strokeStyle = C.muted; c.lineWidth = 1.2;
       c.beginPath(); c.moveTo(px, yS2); c.lineTo(px, yS); c.stroke(); c.restore();
@@ -359,7 +359,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       text(c, 'P', px + 14, yP - 14, { font: BIG });
       if (Math.abs(v) > 0.01) arrow(c, px, yP + 22, px + v * ppm * 0.6, yP + 22, C.v, { width: 3, label: ['v'] });
       if (V > 0.01) arrow(c, X(xO2), yS2 - 36, X(xO2) + V * ppm * 0.6, yS2 - 36, C.v, { width: 3, label: ['V'] });
-      // parentesi: x su S, V t tra le origini (sotto S), x′ su S′
+      // brackets: x on S, V t between the origins (below S), x′ on S′
       bracket(c, X(0), px, yS - 30, 'x', C.ink, true);
       bracket(c, X(0), X(xO2), yS + 32, 'V t', C.muted, false);
       bracket(c, X(xO2), px, yS2 + 32, 'x′', C.ink, false);
@@ -374,17 +374,17 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   });
 }
 
-/* ---------- 5. La cabina della nave: indovina come si muove ----------
-   Gioco ispirato all'esperimento mentale di Galileo. Lo stato nascosto è: nave ferma, in moto uniforme,
-   oppure in accelerazione A = 1,5 m/s² verso prua (destra). Tutto è calcolato NEL SISTEMA DELLA NAVE:
-   se la nave accelera, ogni oggetto sente in più un'accelerazione apparente −A (verso poppa).
-   - lampada: pendolo smorzato, L θ'' = −g senθ − A cosθ (θ > 0 verso prua); a regime tanθ = −A/g;
-   - gocce: cadono da ferme, y = h − g t²/2, x = x_rubinetto − A t²/2;
-   - pallina sul pavimento liscio: accelerazione −A, rimbalzi sulle pareti con coefficiente 0,5.
-   Con A = 0 le formule non contengono la velocità della nave: ferma e moto uniforme danno la STESSA scena.
-   Solo l'oblò, aperto dopo la risposta, mostra il mare che scorre. */
+/* ---------- 5. The ship's cabin: guess how it is moving ----------
+   Game inspired by Galileo's thought experiment. The hidden state is: ship at rest, in uniform motion,
+   or accelerating with A = 1.5 m/s² towards the bow (right). Everything is computed IN THE SHIP'S FRAME:
+   if the ship accelerates, every object also feels a fictitious acceleration −A (towards the stern).
+   - lamp: damped pendulum, L θ'' = −g sinθ − A cosθ (θ > 0 towards the bow); at steady state tanθ = −A/g;
+   - drops: fall from rest, y = h − g t²/2, x = x_tap − A t²/2;
+   - ball on the smooth floor: acceleration −A, bounces off the walls with coefficient 0.5.
+   With A = 0 the formulas do not contain the ship's velocity: at rest and uniform motion give the SAME scene.
+   Only the porthole, opened after the answer, shows the sea sliding by. */
 {
-  const g = 9.8, Wc = 6, Hc = 2.6, Lp = 0.8, xf = 3.6, yf = 2.15, yT = 0.75, gw = 0.07; // cabina (m), lampada, rubinetto, tavolo, mezza larghezza bicchiere
+  const g = 9.8, Wc = 6, Hc = 2.6, Lp = 0.8, xf = 3.6, yf = 2.15, yT = 0.75, gw = 0.07; // cabin (m), lamp, tap, table, half width of the glass
   const names = ['ferma', 'in moto a velocità costante', 'in accelerazione'];
   let st;
   const ro = $('ro-nave');
@@ -401,20 +401,20 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   const S = Lab.create($('fig-nave'), {
     step(S, dt) {
       st.t += dt;
-      st.v += st.A * dt; st.s += st.v * dt;                     // moto della nave rispetto al mare (serve solo all'oblò)
-      // lampada (Eulero semi-implicito, con smorzamento 1,5/s)
+      st.v += st.A * dt; st.s += st.v * dt;                     // motion of the ship relative to the sea (needed only for the porthole)
+      // lamp (semi-implicit Euler, with damping 1.5/s)
       const al = -(g * Math.sin(st.th) + st.A * Math.cos(st.th)) / Lp - 1.5 * st.om;
       st.om += al * dt; st.th += st.om * dt;
-      // gocce: una ogni 0,5 s
+      // drops: one every 0.5 s
       st.dT += dt;
       if (st.dT > 0.5) { st.dT = 0; st.drops.push(0); }
       st.drops = st.drops.map(t => t + dt).filter(t => {
         const y = yf - g * t * t / 2, x = xf - st.A * t * t / 2;
         if (y > yT) return true;
-        if (Math.abs(x - xf) > gw) st.puddle = Math.min(0.45, st.puddle + 0.02); // goccia fuori dal bicchiere
+        if (Math.abs(x - xf) > gw) st.puddle = Math.min(0.45, st.puddle + 0.02); // drop outside the glass
         return false;
       });
-      // pallina sul pavimento
+      // ball on the floor
       st.bv += -st.A * dt; st.bx += st.bv * dt;
       const r = 0.15;
       if (st.bx < r) { st.bx = r; st.bv = Math.abs(st.bv) * 0.5; }
@@ -424,21 +424,21 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       const { W, H } = S;
       const ppm = Math.min((W - 24) / Wc, (H - 26) / Hc), ox = (W - Wc * ppm) / 2, fy = H - 12;
       const X = x => ox + x * ppm, Y = y => fy - y * ppm;
-      // pareti, soffitto e pavimento in legno
+      // wooden walls, ceiling and floor
       c.fillStyle = alpha(C.obj, 0.06); c.fillRect(X(0), Y(Hc), Wc * ppm, Hc * ppm);
       c.strokeStyle = alpha(C.obj, 0.12); c.lineWidth = 1;
       for (let y = 0.3; y < Hc; y += 0.3) { c.beginPath(); c.moveTo(X(0), Y(y)); c.lineTo(X(Wc), Y(y)); c.stroke(); }
       c.strokeStyle = C.obj; c.lineWidth = 3; c.strokeRect(X(0), Y(Hc), Wc * ppm, Hc * ppm);
       text(c, '← poppa', X(0) + 8, Y(Hc) + 16, { color: C.muted, font: UIF });
       text(c, 'prua →', X(Wc) - 8, Y(Hc) + 16, { align: 'right', color: C.muted, font: UIF });
-      // oblò sulla parete di fondo: chiuso da un coperchio finché non si risponde
+      // porthole on the back wall: closed by a cover until the answer is given
       const pr = 0.36 * ppm, pxo = X(1.0), pyo = Y(1.65);
       c.save();
       c.beginPath(); c.arc(pxo, pyo, pr, 0, Math.PI * 2); c.clip();
       if (st.open) {
         c.fillStyle = alpha(C.v, 0.12); c.fillRect(pxo - pr, pyo - pr, 2 * pr, 2 * pr);
         c.fillStyle = alpha(C.v, 0.35); c.fillRect(pxo - pr, pyo + pr * 0.1, 2 * pr, pr);
-        // creste delle onde ogni 1,5 m, che scorrono verso poppa alla velocità della nave (scala ridotta: è lontano)
+        // wave crests every 1.5 m, sliding towards the stern at the ship's speed (reduced scale: it is far away)
         const k = ppm * 0.5, sp = 1.5 * k, ph = ((-st.s * k) % sp + sp) % sp;
         c.strokeStyle = C.v; c.lineWidth = 2;
         for (let row = 0; row < 3; row++) {
@@ -452,16 +452,16 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       c.restore();
       c.strokeStyle = C.obj; c.lineWidth = 4; c.beginPath(); c.arc(pxo, pyo, pr, 0, Math.PI * 2); c.stroke();
-      // lampada appesa al soffitto
+      // lamp hanging from the ceiling
       const hx = X(2.2), hy = Y(Hc), lx = hx + Math.sin(st.th) * Lp * ppm, ly = hy + Math.cos(st.th) * Lp * ppm;
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy); c.lineTo(lx, ly); c.stroke();
       c.save(); c.translate(lx, ly); c.rotate(-st.th);
       c.fillStyle = C.obj; c.beginPath(); c.moveTo(-0.16 * ppm, 0.14 * ppm); c.lineTo(0.16 * ppm, 0.14 * ppm); c.lineTo(0.06 * ppm, 0); c.lineTo(-0.06 * ppm, 0); c.closePath(); c.fill();
       c.restore();
-      // verticale di riferimento, tratteggiata
+      // dashed reference vertical
       c.save(); c.setLineDash([3, 4]); c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 1;
       c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx, hy + (Lp + 0.2) * ppm); c.stroke(); c.restore();
-      // tavolo, pozza d'acqua, bicchiere e rubinetto
+      // table, puddle, glass and tap
       Disegni.tavolo(c, X(xf - 0.7), X(xf + 0.7), Y(yT), fy);
       if (st.puddle > 0) { c.fillStyle = alpha(C.v, 0.35); c.beginPath(); c.ellipse(X(xf - 0.22), Y(yT) - 2, st.puddle * ppm * 0.5, 3, 0, 0, Math.PI * 2); c.fill(); }
       c.strokeStyle = C.obj; c.lineWidth = 2; c.fillStyle = alpha(C.v, 0.25);
@@ -472,9 +472,9 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         const y = yf - g * t * t / 2, x = xf - st.A * t * t / 2;
         c.fillStyle = C.v; c.beginPath(); c.ellipse(X(x), Y(y), 2.5, 4, 0, 0, Math.PI * 2); c.fill();
       }
-      // pallina sul pavimento
+      // ball on the floor
       const br = 0.15 * ppm;
-      Disegni.palla(c, X(st.bx), fy - br, br, st.bx / 0.15);           // rotola: angolo = strada / raggio
+      Disegni.palla(c, X(st.bx), fy - br, br, st.bx / 0.15);           // it rolls: angle = distance / radius
     }
   });
   document.querySelectorAll('#fig-nave ~ .ctl button[data-g]').forEach(b => b.addEventListener('click', () => {
@@ -491,15 +491,15 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   $('b-nave').addEventListener('click', () => { nuova(); S.render(); });
 }
 
-/* ---------- 6. L'autobus che frena: forze apparenti ----------
-   L'autobus (lungo 10 m) viaggia a v0 = 6 m/s; da t = 0,8 s frena con decelerazione A costante fino a fermarsi.
-   La valigia, su rotelle senza attrito, non subisce forze orizzontali: rispetto a terra prosegue a v0 finché
-   non tocca la parete anteriore; da lì si muove insieme all'autobus.
-   La maniglia è un pendolo smorzato nel sistema dell'autobus: L θ'' = −g senθ − a_bus cosθ (θ > 0 in avanti),
-   dove a_bus è l'accelerazione dell'autobus (negativa in frenata); a regime tanθ = A/g, in avanti.
-   Dall'autobus, sulla valigia compare la forza apparente F_app = −m a_bus (tratteggiata), diretta in avanti. */
+/* ---------- 6. The braking bus: fictitious forces ----------
+   The bus (10 m long) travels at v0 = 6 m/s; from t = 0.8 s it brakes with constant deceleration A until it stops.
+   The suitcase, on frictionless wheels, feels no horizontal force: relative to the ground it keeps going at v0 until
+   it touches the front wall; from then on it moves together with the bus.
+   The strap handle is a damped pendulum in the bus frame: L θ'' = −g sinθ − a_bus cosθ (θ > 0 forwards),
+   where a_bus is the acceleration of the bus (negative while braking); at steady state tanθ = A/g, forwards.
+   From the bus, the fictitious force F_app = −m a_bus (dashed) appears on the suitcase, pointing forwards. */
 {
-  const v0 = 6, Lb = 10, Hb = 3, tb = 0.8, Ls = 0.7, rs0 = 2.5, sw = 0.55, wall = Lb - 0.3; // valigia: larghezza sw, parte a rs0 dal retro
+  const v0 = 6, Lb = 10, Hb = 3, tb = 0.8, Ls = 0.7, rs0 = 2.5, sw = 0.55, wall = Lb - 0.3; // suitcase: width sw, starts rs0 from the rear
   let A = 3, view = 0, st;
   const ro = $('ro-bus');
   const reset = run => { st = { t: 0, run, xb: 1, vb: v0, xs: 1 + rs0, vs: v0, stuck: false, th: 0, om: 0, ab: 0 }; };
@@ -529,29 +529,29 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     },
     draw(S, c) {
       const { W, H } = S;
-      // da terra: telecamera ferma che inquadra tutta la frenata (circa 31 m); dall'autobus: più vicina e solidale con lui
+      // from the ground: still camera framing the whole braking (about 31 m); from the bus: closer and moving with it
       const ppm = view === 0 ? Math.max(9, W / 31) : Math.min(W / 13, (H - 60) / (Hb + 1.2));
       const cam = view === 0 ? 0 : st.xb - (W / ppm - Lb) / 2;
       const X = x => (x - cam) * ppm, gy = H - 34, Y = y => gy - y * ppm;
-      // strada con la linea tratteggiata e i numeri ogni 5 m
+      // road with the dashed line and numbers every 5 m
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       for (let m = Math.floor(cam); m < cam + W / ppm + 1; m++) {
         if (m % 2 === 0) { c.fillStyle = alpha(C.muted, 0.6); c.fillRect(X(m), gy + 12, ppm * 0.9, 3); }
         if (m % 5 === 0) text(c, m + ' m', X(m), gy + 26, { align: 'center', color: C.muted, font: UIF });
       }
-      // autobus
+      // bus
       const x0 = X(st.xb), x1 = X(st.xb + Lb), top = Y(Hb), flo = Y(0.55) + 4;
-      Disegni.autobus(c, x0, x1, gy, top, flo, st.xb / 0.45);     // ruote di circa 0,45 m di raggio
-      // maniglia appesa al soffitto
+      Disegni.autobus(c, x0, x1, gy, top, flo, st.xb / 0.45);     // wheels of about 0.45 m radius
+      // strap handle hanging from the ceiling
       const hx = X(st.xb + 5.5), hy = top + 2, mx = hx + Math.sin(st.th) * Ls * ppm, my = hy + Math.cos(st.th) * Ls * ppm;
       const KD = Disegni.colori();
       c.strokeStyle = KD.metallo; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy); c.lineTo(mx, my); c.stroke();
       c.strokeStyle = KD.gomma; c.lineWidth = 3; c.beginPath(); c.arc(mx, my + 0.1 * ppm, 0.1 * ppm, 0, Math.PI * 2); c.stroke();
-      // valigia
+      // suitcase
       const sx = X(st.xs), sh = 0.65 * ppm;
       Disegni.valigia(c, sx, flo - 4, sw * ppm, sh);
-      // frecce: velocità e accelerazioni misurate dall'osservatore scelto (k px per m/s, ka px per m/s²)
+      // arrows: velocities and accelerations measured by the chosen observer (k px per m/s, ka px per m/s²)
       const k = clamp(ppm * 0.55, 6, 22), ka = clamp(ppm * 0.6, 7, 24);
       const vB = view === 0 ? st.vb : 0, vS = st.vs - (view === 0 ? 0 : st.vb);
       const scx = sx + sw * ppm / 2, scy = flo - 4 - sh - 0.25 * ppm - 14;
@@ -574,30 +574,30 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   $('b-bus').addEventListener('click', () => { reset(true); report(); $('b-bus').textContent = 'Frena di nuovo'; S.play(); });
 }
 
-/* ---------- 7. La bilancia in ascensore: il peso apparente ----------
-   Una persona di massa m = 60 kg sta su una bilancia nel pavimento di un ascensore. L'ascensore segue un
-   "programma" di tratti ad accelerazione costante A (positiva verso l'alto): [durata (s), A (m/s²)].
-   - Viaggio in salita: fermo, partenza (+2), velocità costante, frenata (−2), fermo.
-   - Cavo spezzato: caduta libera (A = −g) per 1 s, poi freni di emergenza (A = +1,5 g) fino all'arresto.
-   Forze sulla persona: peso P = m g (giù) e spinta della bilancia N (su). Da terra (sistema inerziale)
-   N − m g = m A, quindi N = m (g + A); la bilancia divide N per g e segna m* = m (g + A) / g.
-   Dall'ascensore la persona è ferma: N + F_app − m g = 0, con la forza apparente F_app = −m A.
-   A sinistra la scena (vano con i piani ogni 3 m), a destra (o sotto, su schermi stretti) il display
-   della bilancia e il diagramma delle forze; fs = pixel per newton. */
+/* ---------- 7. The scale in the lift: apparent weight ----------
+   A person of mass m = 60 kg stands on a scale on the floor of a lift. The lift follows a
+   "program" of stretches at constant acceleration A (positive upwards): [duration (s), A (m/s²)].
+   - Trip up: at rest, start (+2), constant velocity, braking (−2), at rest.
+   - Broken cable: free fall (A = −g) for 1 s, then emergency brakes (A = +1.5 g) until it stops.
+   Forces on the person: weight P = m g (down) and push of the scale N (up). From the ground (inertial frame)
+   N − m g = m A, so N = m (g + A); the scale divides N by g and reads m* = m (g + A) / g.
+   From the lift the person is at rest: N + F_app − m g = 0, with the fictitious force F_app = −m A.
+   On the left the scene (shaft with floors every 3 m), on the right (or below, on narrow screens) the display
+   of the scale and the force diagram; fs = pixels per newton. */
 {
-  const g = 9.8, m = 60, Hc = 2.6, Wcab = 2.2, top = 15;          // g, massa (kg), altezza e larghezza cabina (m), quota del piano più alto (m)
+  const g = 9.8, m = 60, Hc = 2.6, Wcab = 2.2, top = 15;          // g, mass (kg), cabin height and width (m), height of the top floor (m)
   const VIAGGIO = [[0.8, 0], [1.5, 2], [3, 0], [1.5, -2], [1.2, 0]];
-  const CAVO = [[0.8, 0], [1, -g], [0, 1.5 * g], [1.2, 0]];       // durata 0 = "fino all'arresto"
+  const CAVO = [[0.8, 0], [1, -g], [0, 1.5 * g], [1.2, 0]];       // duration 0 = "until it stops"
   const nomi = { viaggio: ['fermo', 'parte verso l\'alto', 'sale a velocità costante', 'frena salendo', 'fermo'],
                  cavo: ['fermo', 'cavo spezzato: caduta libera!', 'freni di emergenza', 'fermo'] };
   let view = 0, st;
   const ro = $('ro-ascensore');
   const reset = (kind, run) => {
     st = { kind, prog: kind === 'viaggio' ? VIAGGIO : CAVO, i: 0, ti: 0, run,
-           z: kind === 'viaggio' ? 0 : top - 3, v: 0, A: 0 };      // z = quota del pavimento della cabina (m)
+           z: kind === 'viaggio' ? 0 : top - 3, v: 0, A: 0 };      // z = height of the cabin floor (m)
   };
   reset('viaggio', false);
-  const lettura = () => m * (g + st.A) / g;                        // massa letta sulla bilancia (kg)
+  const lettura = () => m * (g + st.A) / g;                        // mass read on the scale (kg)
   function report() {
     const fase = st.run ? nomi[st.kind][st.i] : 'fermo';
     let s = 'Ascensore: ' + fase + ' · la bilancia segna <b>' + num(lettura(), 1) + ' kg</b>';
@@ -614,7 +614,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       st.A = A;
       st.v += A * dt; st.z += st.v * dt;
       st.ti += dt;
-      // tratto "fino all'arresto": finisce quando la velocità torna a zero
+      // "until it stops" stretch: it ends when the velocity returns to zero
       const fine = dur === 0 ? st.v >= 0 : st.ti >= dur;
       if (fine) {
         if (dur === 0) st.v = 0;
@@ -627,15 +627,15 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     draw(S, c) {
       const { W, H } = S;
       const wide = W > 560;
-      // riquadri: scena (sx, sy, sw, sh) e pannello della bilancia (px, py, pw, ph)
+      // panels: scene (sx, sy, sw, sh) and scale panel (px, py, pw, ph)
       const sw = wide ? W * 0.56 : W, sh = wide ? H : H * 0.56;
       const px = wide ? sw : 0, py = wide ? 0 : sh, pw = W - px, ph = H - py;
-      // ---- scena ----
+      // ---- scene ----
       c.save(); c.beginPath(); c.rect(0, 0, sw, sh); c.clip();
       const ppm = view === 0 ? (sh - 30) / (top + Hc + 1) : (sh - 40) / (Hc + 2.2);
-      const camZ = view === 0 ? -0.5 : st.z - 1.1;                  // quota (m) del bordo inferiore della scena
+      const camZ = view === 0 ? -0.5 : st.z - 1.1;                  // height (m) of the lower edge of the scene
       const Y = z => sh - 14 - (z - camZ) * ppm, cx = sw / 2;
-      // vano: pareti e solette dei piani ogni 3 m
+      // shaft: walls and floor slabs every 3 m
       const half = (Wcab / 2 + 0.25) * ppm;
       c.fillStyle = alpha(C.obj, 0.06); c.fillRect(cx - half, 0, 2 * half, sh);
       c.strokeStyle = alpha(C.obj, 0.5); c.lineWidth = 2;
@@ -647,16 +647,16 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         c.beginPath(); c.moveTo(0, y); c.lineTo(cx - half, y); c.moveTo(cx + half, y); c.lineTo(sw, y); c.stroke();
         text(c, f === 0 ? 'piano terra' : 'piano ' + f, 10, y - 10, { color: C.muted, font: UIF });
       }
-      // cabina, cavo (assente dopo la rottura), persona sulla bilancia
+      // cabin, cable (missing after it breaks), person on the scale
       const yf = Y(st.z), yt = Y(st.z + Hc), cw = Wcab * ppm;
       const rotto = st.kind === 'cavo' && (st.i > 0 || !st.run && st.z < top - 3.01);
       if (!rotto) { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, yt); c.stroke(); }
       else { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, yt); c.lineTo(cx + 3, yt - 0.5 * ppm); c.stroke(); }
-      // cabina, bilancia sul pavimento e persona sopra (l'altezza della cabina è ridotta dello spessore delle pareti)
+      // cabin, scale on the floor and person on top (the cabin height is reduced by the wall thickness)
       const spc = Disegni.ascensore(c, cx, yf, cw, yf - yt);
       const yb = Disegni.bilancia(c, cx, yf - spc, 0.7 * ppm);
       Persone.disegna(c, cx - 0.05 * ppm, yb, 1.7 * ppm, { testa: 'short-1', busto: 'maglia', maglia: 'vernice', pelle: '#e8c4a0' });
-      // velocità e accelerazione della cabina misurate da terra
+      // velocity and acceleration of the cabin measured from the ground
       const k = clamp(ppm * 0.9, 8, 26), ka = clamp(ppm * 0.9, 6, 18);
       const ax = cx + cw / 2 + 18, ay = (yt + yf) / 2;
       if (view === 0) {
@@ -667,7 +667,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       text(c, view === 0 ? 'Visto da terra' : 'Visto dall\'ascensore', 10, 16, { font: BIG });
       c.restore();
-      // ---- pannello: display della bilancia e diagramma delle forze sulla persona ----
+      // ---- panel: scale display and diagram of the forces on the person ----
       c.fillStyle = alpha(C.obj, 0.05); c.fillRect(px, py, pw, ph);
       c.strokeStyle = C.line; c.lineWidth = 1;
       c.beginPath(); if (wide) { c.moveTo(px + 0.5, 0); c.lineTo(px + 0.5, H); } else { c.moveTo(0, py + 0.5); c.lineTo(W, py + 0.5); } c.stroke();
@@ -677,13 +677,13 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       c.fillStyle = C.ink; rrect(c, dx, dy, dw, dh, 10); c.fill();
       c.fillStyle = C.bg; c.font = '700 28px "Atkinson Hyperlegible Next", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(num(lettura(), 1) + ' kg', dx + dw / 2, dy + dh / 2 + 1);
-      // diagramma di corpo libero: la persona è un punto, le forze sono frecce rosse
+      // free-body diagram: the person is a point, forces are red arrows
       const N = m * (g + st.A), P = m * g, Fapp = -m * st.A;
       const fcx = wide ? px + pw / 2 : px + dw + 28 + (pw - dw - 28) / 2;
       const fcy = wide ? py + dh + 34 + (ph - dh - 34) / 2 : py + ph / 2;
       const room = wide ? (ph - dh - 70) / 2 : ph / 2 - 16;
-      const fs = room / (2.5 * P);                                  // la forza più grande (frenata d'emergenza) è 2,5 m g
-      const off = view === 1 && Math.abs(Fapp) > 1 ? 16 : 0;       // sposta di lato N e P quando c'è anche la forza apparente
+      const fs = room / (2.5 * P);                                  // the largest force (emergency braking) is 2.5 m g
+      const off = view === 1 && Math.abs(Fapp) > 1 ? 16 : 0;       // move N and P sideways when the fictitious force is also present
       if (N > 1) arrow(c, fcx - off, fcy, fcx - off, fcy - N * fs, C.F, { width: 3.5, label: ['N'], lside: -14 });
       arrow(c, fcx - off, fcy, fcx - off, fcy + P * fs, C.F, { width: 3.5, label: ['P'], lside: -14 });
       if (view === 1 && Math.abs(Fapp) > 1) arrow(c, fcx + off, fcy, fcx + off, fcy - Fapp * fs, C.F, { width: 3.5, dash: [6, 4], label: ['F', 'app'], lside: 16 });
@@ -698,13 +698,13 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   $('b-asc-cavo').addEventListener('click', () => { reset('cavo', true); report(); S.play(); });
 }
 
-/* ---------- 8. La giostra: un sistema che ruota non è inerziale ----------
-   Piattaforma di raggio R = 4 m che ruota in senso antiorario con velocità angolare ω (dal cursore in giri/min:
-   ω = giri · 2π / 60 rad/s). La palla parte dal centro a u = 2 m/s verso l'amico seduto sul bordo e scivola
-   senza attrito: nel sistema di terra il suo moto è rettilineo uniforme.
-   Nel sistema della giostra ogni punto va ruotato dell'angolo −φ(t), con φ = ω t: così la giostra sta ferma,
-   la traiettoria della palla curva e il terreno sullo sfondo gira. La velocità della palla vista dalla giostra
-   è v′ = v − ω × r, cioè v′ = v − ω (−y, x). */
+/* ---------- 8. The merry-go-round: a rotating frame is not inertial ----------
+   Platform of radius R = 4 m rotating anticlockwise with angular velocity ω (from the slider in rpm:
+   ω = rpm · 2π / 60 rad/s). The ball starts from the centre at u = 2 m/s towards the friend sitting on the edge and slides
+   without friction: in the ground frame its motion is uniform and straight.
+   In the merry-go-round frame every point is rotated by the angle −φ(t), with φ = ω t: so the platform stands still,
+   the ball's trajectory curves and the ground in the background turns. The velocity of the ball seen from the platform
+   is v′ = v − ω × r, i.e. v′ = v − ω (−y, x). */
 {
   const R = 4, u = 2;
   let w = 6 * 2 * Math.PI / 60, view = 0, phi = 0, b = null, wait = 0.5, trail = [];
@@ -716,7 +716,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     else s = 'Dalla giostra: la palla curva e manca l\'amico, eppure nessuna forza orizzontale agisce su di essa. Il sistema della giostra non è inerziale.';
     ro.textContent = s;
   }
-  const lancia = () => { b = { t: 0, dir: phi }; trail = []; };   // la palla parte verso l'amico, che è all'angolo φ
+  const lancia = () => { b = { t: 0, dir: phi }; trail = []; };   // the ball starts towards the friend, who is at angle φ
   Lab.range('r-giostra', x => x + ' giri/min', x => { w = x * 2 * Math.PI / 60; report(); });
   const S = Lab.create($('fig-giostra'), {
     step(S, dt) {
@@ -724,40 +724,40 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       if (b) {
         b.t += dt;
         const r = u * b.t;
-        trail.push([r * Math.cos(b.dir), r * Math.sin(b.dir), phi]);   // posizione nel sistema di terra e angolo della giostra
+        trail.push([r * Math.cos(b.dir), r * Math.sin(b.dir), phi]);   // position in the ground frame and angle of the platform
         if (r > R * 1.35) { b = null; wait = 0; }
       } else if ((wait += dt) > 1) lancia();
     },
     draw(S, c) {
       const { W, H } = S;
       const ppm = Math.min(W, H) / (2 * R * 1.42), cx = W / 2, cy = H / 2;
-      const rot = view === 0 ? 0 : -phi;                    // rotazione con cui si disegna il mondo
-      // (x, y) in metri nel sistema di terra → pixel, ruotando di a radianti
+      const rot = view === 0 ? 0 : -phi;                    // rotation used to draw the world
+      // (x, y) in metres in the ground frame → pixels, rotating by a radians
       const P = (x, y, a) => { const cs = Math.cos(a), sn = Math.sin(a); return [cx + (x * cs - y * sn) * ppm, cy - (x * sn + y * cs) * ppm]; };
-      // terreno: griglia che gira se si guarda dalla giostra
+      // ground: a grid that turns when seen from the platform
       c.save(); c.translate(cx, cy); c.rotate(-rot); c.translate(-cx, -cy);
       const big = Math.hypot(W, H);
       c.strokeStyle = C.grid; c.lineWidth = 1; c.beginPath();
       for (let d = -big; d <= big; d += ppm) { c.moveTo(cx + d, cy - big); c.lineTo(cx + d, cy + big); c.moveTo(cx - big, cy + d); c.lineTo(cx + big, cy + d); }
       c.stroke(); c.restore();
-      // piattaforma con i raggi, ruotata dell'angolo della giostra visto dall'osservatore
+      // platform with its spokes, rotated by the platform angle as seen by the observer
       const ang = phi + rot;
       c.fillStyle = alpha(C.obj, 0.08); c.beginPath(); c.arc(cx, cy, R * ppm, 0, Math.PI * 2); c.fill();
       c.strokeStyle = C.obj; c.lineWidth = 3; c.stroke();
       c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; c.beginPath();
       for (let k = 0; k < 8; k++) { const [x, y] = P(R * Math.cos(k * Math.PI / 4), R * Math.sin(k * Math.PI / 4), ang); c.moveTo(cx, cy); c.lineTo(x, y); }
       c.stroke();
-      // amico sul bordo (all'angolo 0 della giostra)
+      // friend on the edge (at angle 0 of the platform)
       const [fx, fy] = P(R, 0, ang);
       c.fillStyle = C.objhi; c.strokeStyle = C.obj; c.lineWidth = 3; c.beginPath(); c.arc(fx, fy, 11, 0, Math.PI * 2); c.fill(); c.stroke();
       text(c, 'amico', fx + (fx > cx ? 16 : -16), fy - 14, { align: fx > cx ? 'left' : 'right', font: UIF });
-      // traiettoria: ogni punto ruotato con l'angolo della giostra del suo istante (dalla giostra) o lasciato com'è (da terra)
+      // trajectory: each point rotated by the platform angle at its instant (from the platform) or left as it is (from the ground)
       for (let i = 0; i < trail.length; i += 3) {
         const [x, y, p] = trail[i];
         const [sx, sy] = P(x, y, view === 0 ? 0 : -p);
         c.fillStyle = alpha(C.v, 0.5); c.beginPath(); c.arc(sx, sy, 2.5, 0, Math.PI * 2); c.fill();
       }
-      // palla e sua velocità misurata dall'osservatore
+      // ball and its velocity measured by the observer
       if (b) {
         const r = u * b.t, x = r * Math.cos(b.dir), y = r * Math.sin(b.dir);
         let vx = u * Math.cos(b.dir), vy = u * Math.sin(b.dir);
@@ -766,7 +766,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         ball(c, bx, by, 8, C.F, C.objhi);
         arrow(c, bx, by, ex, ey, C.v, { width: 3, label: ['v'] });
       }
-      // freccia curva che indica il verso di rotazione della giostra (solo da terra)
+      // curved arrow showing the direction of rotation of the platform (from the ground only)
       if (view === 0 && w > 0) {
         c.strokeStyle = C.muted; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, R * ppm + 14, -0.9, -0.35); c.stroke();
         const a = -0.9, px = cx + (R * ppm + 14) * Math.cos(a), py = cy + (R * ppm + 14) * Math.sin(a);
@@ -780,10 +780,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   $('b-giostra').addEventListener('click', lancia);
 }
 
-/* ---------- 9. I limiti: composizione delle velocità vicino a c ----------
-   Confronto tra la somma galileiana v′ + V e la legge di composizione della relatività ristretta,
-   v = (v′ + V) / (1 + v′V/c²). Tutte le velocità sono in unità di c (c = 1).
-   Grafico a barre: la scala orizzontale va da 0 a 2c; la linea verticale segna c. Figura statica. */
+/* ---------- 9. The limits: adding velocities close to c ----------
+   Comparison between the Galilean sum v′ + V and the velocity-addition law of special relativity,
+   v = (v′ + V) / (1 + v′V/c²). All velocities are in units of c (c = 1).
+   Bar chart: the horizontal scale goes from 0 to 2c; the vertical line marks c. Static figure. */
 {
   let V = 0.5, vp = 0.5, S;
   const ro = $('ro-luce');
@@ -796,10 +796,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   S = Lab.create($('fig-luce'), {
     draw(S, c) {
       const { W, H } = S;
-      const L = 16, Rm = 24, sc = (W - L - Rm) / 2;            // pixel per unità di c
+      const L = 16, Rm = 24, sc = (W - L - Rm) / 2;            // pixels per unit of c
       const rows = [['Astronave, V', V, 0.55], ['Sonda rispetto all\'astronave, v′', vp, 0.55], ['Somma di Galileo, v′ + V', vp + V, 0.55], ['Valore misurato', rel(), 1]];
       const top = 22, rh = (H - top - 14) / rows.length, bh = Math.min(18, rh * 0.32);
-      // zona oltre c, con la linea di c
+      // zone beyond c, with the line of c
       const xc = L + sc;
       c.fillStyle = alpha(C.F, 0.06); c.fillRect(xc, 0, W - xc, H);
       c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(xc, 14); c.lineTo(xc, H - 6); c.stroke();
@@ -821,8 +821,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
 }
 
 /* ---------- 10. Quiz ----------
-   Ogni domanda (.q con .opts) ha pulsanti; quello giusto ha l'attributo data-ok. Il clic colora la scelta
-   e mostra la spiegazione scritta nell'attributo data-fb del pulsante. Gli esercizi svolti usano invece <details>. */
+   Each question (.q with .opts) has buttons; the right one has the data-ok attribute. A click colours the choice
+   and shows the explanation written in the button's data-fb attribute. Worked exercises use <details> instead. */
 for (const q of document.querySelectorAll('.q')) {
   const fb = q.querySelector('.fb');
   const opts = [...q.querySelectorAll('.opts button')];

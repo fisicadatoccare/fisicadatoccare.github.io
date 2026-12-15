@@ -6,8 +6,8 @@
 <title>I fluidi in movimento</title>
 <meta name="description" content="Capitolo interattivo di fisica per il liceo sulla dinamica dei fluidi: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli, effetto Venturi, legge di Torricelli, portanza di un'ala, attrito viscoso, legge di Stokes e velocità limite, con esercizi svolti e quiz.">
 <link rel="stylesheet" href="css/stile.css?v=9">
-<!-- logo del sito: icona della scheda e dei segnalibri (favicon), della schermata home su iPhone (apple-touch-icon)
-     e su Android (manifest). I file stanno nella radice e nella cartella icone/. -->
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icone/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0b1f4b">
 <script src="js/tema.js?v=10"></script>
 <style>
-/* Stile proprio di questa pagina: formule centrate e la tabella delle viscosità */
+/* Styles specific to this page: centred formulas and the viscosity table */
 .formula{text-align:center;font-size:21px;margin:1em 0}
 table.coeff{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
 table.coeff th,table.coeff td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
@@ -29,13 +29,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
   <button class="tema" id="b-tema" type="button">
-    <!-- icone: la luna si vede nel tema light, il sole nel tema dark (vedi .tema in stile.css) -->
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
     <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
-<!-- S1: il tubo dell'acqua con il pollice sulla bocca -->
+<!-- S1: the water hose with a thumb over the nozzle -->
 <header class="hero band">
   <div class="in">
     <h1>I fluidi in movimento</h1>
@@ -89,7 +89,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Per vedere questa mappa delle velocità si può iniettare un po' d'inchiostro nell'acqua. Qui sotto l'acqua scorre in un canale attorno a un palo, e da sinistra entrano righe di inchiostro di due colori.</p>
 </div>
 
-<!-- S2: linee di corrente attorno a un palo -->
+<!-- S2: streamlines around a pole -->
 <figure class="exp">
   <div class="fig" id="fig-linee" style="--h:300px" data-label="Acqua che scorre attorno a un palo, con righe di inchiostro colorato: a bassa velocità le righe restano ordinate, ad alta velocità si formano vortici"></div>
   <div class="ctl">
@@ -124,7 +124,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p class="eq"><var>q</var> = <var>A</var> · <var>v</var></p>
 </div>
 
-<!-- S3: la portata con il secchio -->
+<!-- S3: the flow rate with the bucket -->
 <figure class="exp">
   <div class="fig" id="fig-portata" style="--h:330px" data-label="Un tubo orizzontale che riempie un secchio graduato; a strisce, le fette d'acqua che passano in un secondo"></div>
   <div class="ctl">
@@ -152,7 +152,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Velocità e area sono inversamente proporzionali: dove la sezione si dimezza, la velocità raddoppia. Stringi il tubo e guarda le fette colorate: contengono tutte lo stesso volume d'acqua, perciò nel tratto stretto diventano più lunghe.</p>
 </div>
 
-<!-- S4: la strozzatura -->
+<!-- S4: the constriction -->
 <figure class="exp">
   <div class="fig" id="fig-strozz" style="--h:300px" data-label="Un tubo orizzontale con una strozzatura al centro; le particelle d'acqua accelerano nel tratto stretto"></div>
   <div class="ctl">
@@ -173,7 +173,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Per vederlo si mettono sopra il tubo dei tubicini verticali aperti in alto. Per la legge di Stevino l'acqua in un tubicino sale tanto più in alto quanto più alta è la pressione nel tubo sotto di lui.</p>
 </div>
 
-<!-- S5: il tubo di Venturi con tre tubicini -->
+<!-- S5: the Venturi tube with three small tubes -->
 <figure class="exp">
   <div class="fig" id="fig-venturi" style="--h:380px" data-label="Un tubo con strozzatura e tre tubicini verticali: nel tubicino sopra la strozzatura l'acqua sale meno"></div>
   <div class="ctl">
@@ -210,7 +210,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Nella figura qui sotto l'acqua entra in basso da un tubo largo e sale verso un tubo più stretto. Le colonne a destra mostrano le tre parti della somma nella sezione in basso (1) e in quella in alto (2).</p>
 </div>
 
-<!-- S6: il bilancio di Bernoulli -->
+<!-- S6: the Bernoulli balance -->
 <figure class="exp">
   <div class="fig" id="fig-bern" style="--h:420px" data-label="Un tubo che sale e si stringe, con due colonne che mostrano pressione, energia di movimento ed energia di quota per unità di volume nelle due sezioni"></div>
   <div class="ctl">
@@ -232,7 +232,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>È la <b>legge di Torricelli</b>, trovata da Evangelista Torricelli intorno al 1640, un secolo prima di Bernoulli. Ha una conseguenza sorprendente: l'acqua esce dal foro con la stessa velocità che avrebbe un sasso lasciato cadere da fermo da un'altezza <var>d</var>. E non dipende né dalla forma del recipiente né dal liquido.</p>
 </div>
 
-<!-- S7: la bottiglia bucata -->
+<!-- S7: the bottle with holes -->
 <figure class="exp">
   <div class="fig" id="fig-bott" style="--h:360px" data-label="Una bottiglia con tre fori a diverse altezze da cui escono tre getti d'acqua che cadono sul tavolo"></div>
   <div class="ctl">
@@ -260,7 +260,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>L'ala di un aereo ha un profilo particolare, arrotondato davanti, sottile e appuntito dietro, ed è un po' inclinata rispetto all'aria che arriva: l'angolo tra l'ala e la direzione dell'aria si chiama <b>angolo d'attacco</b>. Nella figura l'aria arriva da sinistra; i colori di fondo mostrano dove la pressione è più bassa o più alta di quella dell'aria lontana, e la freccia rossa è la forza verso l'alto che l'aria esercita sull'ala, la <b>portanza</b>.</p>
 </div>
 
-<!-- S8: l'ala -->
+<!-- S8: the wing -->
 <figure class="exp">
   <div class="fig" id="fig-ala" style="--h:360px" data-label="Il profilo di un'ala in una corrente d'aria, con le linee di corrente, i colori della pressione e la freccia della portanza"></div>
   <div class="ctl">
@@ -305,7 +305,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Che cosa succede a una biglia lasciata cadere in un liquido? Su di lei agiscono tre forze: il peso verso il basso, la spinta di Archimede verso l'alto e l'attrito viscoso, anche lui verso l'alto perché la biglia scende. All'inizio la biglia è ferma, l'attrito è nullo e la biglia accelera. Più va veloce, più l'attrito cresce, finché spinta e attrito insieme pareggiano il peso. Da quel momento la forza risultante è zero e, per il primo principio, la biglia prosegue a velocità costante: la <b>velocità limite</b>.</p>
 </div>
 
-<!-- S9: biglie in tre liquidi -->
+<!-- S9: marbles in three liquids -->
 <figure class="exp">
   <div class="fig" id="fig-biglie" style="--h:470px" data-label="Tre cilindri con acqua, olio e glicerina in cui cadono tre biglie d'acciaio, con le forze sulle biglie e i grafici della velocità nel tempo"></div>
   <div class="ctl">
@@ -327,7 +327,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>dove ρ è la densità del fluido, <var>A</var> l'area della sezione frontale del corpo e <var>C</var> un numero che dipende dalla forma, il <b>coefficiente di resistenza aerodinamica</b>: circa 1 per un ciclista in posizione eretta, 0,3 per un'auto moderna. A velocità doppia la resistenza quadruplica, ed è per questo che in autostrada un'auto consuma molto di più che in città.</p>
 </div>
 
-<!-- S10: il paracadutista -->
+<!-- S10: the skydiver -->
 <figure class="exp">
   <div class="fig" id="fig-para" style="--h:400px" data-label="Una persona in caduta libera che apre il paracadute, con le forze, la velocità e il grafico della velocità nel tempo"></div>
   <div class="ctl">

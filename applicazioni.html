@@ -6,8 +6,8 @@
 <title>Applicazioni dei principi della dinamica</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulle applicazioni dei principi della dinamica: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, corpi legati da funi e tensione, carrucola e macchina di Atwood. Simulazioni: oggetti che scivolano da un'asse che si inclina, un diagramma da costruire, una cassa tirata e spinta, un piano inclinato con attrito, blocchi e carrelli legati, una massa appesa a una carrucola. Chiude con esercizi svolti, riepilogo e quiz.">
 <link rel="stylesheet" href="css/stile.css?v=9">
-<!-- logo del sito: icona della scheda e dei segnalibri (favicon), della schermata home su iPhone (apple-touch-icon)
-     e su Android (manifest). I file stanno nella radice e nella cartella icone/. -->
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icone/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,8 +15,8 @@
 <meta name="theme-color" content="#0b1f4b">
 <script src="js/tema.js?v=10"></script>
 <style>
-/* Stile proprio di questa pagina: i pulsanti a scelta multipla della simulazione «Costruisci il diagramma».
-   aria-pressed="true" = forza scelta; .ok = scelta giusta, .no = scelta sbagliata (stessi colori del quiz). */
+/* Styles specific to this page: the multiple-choice buttons of the "Costruisci il diagramma" simulation.
+   aria-pressed="true" = chosen force; .ok = right choice, .no = wrong choice (same colours as the quiz). */
 .scelte{display:flex;flex-wrap:wrap;gap:8px}
 .scelte button{font-weight:500;padding:10px 14px;line-height:1.3;height:auto;text-align:left}
 .scelte button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
@@ -25,7 +25,7 @@
 table.coeff{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
 table.coeff th,table.coeff td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
 table.coeff td+td,table.coeff th+th{text-align:right}
-/* pulsanti a scelta esclusiva dentro la fascia blu iniziale: testo chiaro, e la scelta attiva in bianco */
+/* single-choice buttons inside the blue opening band: light text, with the active choice in white */
 .hero .seg{border-color:rgba(255,255,255,.4)}
 .hero .seg button{color:var(--bandink)}
 .hero .seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
@@ -38,13 +38,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
   <button class="tema" id="b-tema" type="button">
-    <!-- icone: la luna si vede nel tema light, il sole nel tema dark (vedi .tema in stile.css) -->
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
     <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
-<!-- S1: oggetti su un'asse che si inclina -->
+<!-- S1: objects on a board that tilts -->
 <header class="hero band">
   <div class="in">
     <h1>Applicazioni dei principi della dinamica</h1>
@@ -110,7 +110,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Il disegno del corpo isolato, con tutte e sole le forze che agiscono su di lui, si chiama <b>diagramma di corpo libero</b>. È il passo in cui si sbaglia più spesso, quindi proviamo subito. Una persona trascina una cassa sul pavimento con una fune. Quali forze agiscono sulla cassa? Attivale dalla lista: alcune sono trappole.</p>
 </div>
 
-<!-- S2: costruire il diagramma di corpo libero -->
+<!-- S2: building the free-body diagram -->
 <figure class="exp">
   <div class="fig" id="fig-dcl" style="--h:360px" data-label="Una cassa trascinata con una fune su un pavimento ruvido e, accanto, il suo diagramma di corpo libero"></div>
   <div class="ctl">
@@ -146,7 +146,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Proviamo con la cassa, questa volta ferma su un pavimento così liscio che possiamo ignorare l'attrito. Trascina la punta della freccia rossa, oppure usa i cursori, e guarda che cosa succede alla forza normale.</p>
 </div>
 
-<!-- S3: fune obliqua, componenti e normale -->
+<!-- S3: slanted rope, components and normal force -->
 <figure class="exp">
   <div class="fig drag" id="fig-fune" style="--h:440px" data-label="Una cassa tirata da una fune obliqua: la forza della fune, le sue componenti e la forza normale; l'estremità della fune si può trascinare"></div>
   <div class="ctl">
@@ -166,7 +166,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Nel capitolo sui principi abbiamo incontrato l'attrito di un corpo che scivola: una forza opposta al moto che lo rallenta. Ma c'è un attrito anche quando il corpo è fermo. Prova a spingere un armadio pesante: spingi piano e non si muove. Eppure gli stai applicando una forza! Per il primo principio, se resta fermo, qualcos'altro deve bilanciare la tua spinta: è il pavimento, con una forza d'attrito uguale e opposta. Vediamo come si comporta.</p>
 </div>
 
-<!-- S4: spingere una cassa, attrito statico e dinamico -->
+<!-- S4: pushing a crate, static and kinetic friction -->
 <figure class="exp">
   <div class="fig" id="fig-spinta" style="--h:440px" data-label="Una cassa spinta con forza crescente e il grafico della forza d'attrito in funzione della spinta"></div>
   <div class="ctl">
@@ -211,7 +211,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Le sue due componenti hanno un significato chiaro: la <b>componente parallela</b> <var>P</var><sub>∥</sub> tira il corpo giù lungo il piano; la <b>componente perpendicolare</b> <var>P</var><sub>⊥</sub> lo preme contro il piano. Trascina il vertice del piano per cambiarne l'inclinazione.</p>
 </div>
 
-<!-- S5: componenti del peso sul piano inclinato -->
+<!-- S5: components of the weight on the inclined plane -->
 <figure class="exp">
   <div class="fig drag" id="fig-scomponi" style="--h:460px" data-label="Il peso di un blocco su un piano inclinato e le sue componenti parallela e perpendicolare al piano; il vertice del piano si può trascinare"></div>
   <div class="ctl">
@@ -232,7 +232,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Aggiungiamo l'attrito. Sul piano la forza normale bilancia la componente perpendicolare del peso, quindi <var>N</var> = <var>P</var> cos α, e da qui si ricavano gli attriti. Nel laboratorio qui sotto puoi cambiare l'inclinazione e i due coefficienti, lasciar andare il blocco dalla cima oppure lanciarlo verso l'alto dal fondo.</p>
 </div>
 
-<!-- S6: laboratorio del piano inclinato con attrito -->
+<!-- S6: inclined-plane lab with friction -->
 <figure class="exp">
   <div class="fig" id="fig-piano" style="--h:440px" data-label="Un blocco su un piano inclinato con attrito, con le forze, la velocità e l'accelerazione"></div>
   <div class="ctl">
@@ -281,7 +281,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Per trovare la forza di contatto, invece, bisogna isolare uno scatolone. Su quello davanti agisce soltanto la spinta di quello dietro, che deve dargli tutta la sua accelerazione: <var>F</var><sub>contatto</sub> = <var>m</var><sub>davanti</sub> · <var>a</var>. Prova a scambiare l'ordine dei due blocchi.</p>
 </div>
 
-<!-- S7: due blocchi spinti -->
+<!-- S7: two blocks pushed together -->
 <figure class="exp">
   <div class="fig" id="fig-contatto" style="--h:380px" data-label="Due blocchi a contatto spinti da una forza su un pavimento liscio, con i diagrammi di corpo libero dei due blocchi"></div>
   <div class="ctl">
@@ -302,7 +302,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Ecco un trenino di tre carrelli legati da due funi. La forza tira il primo carrello; gli altri vengono trascinati dalle funi.</p>
 </div>
 
-<!-- S8: trenino di carrelli -->
+<!-- S8: train of carts -->
 <figure class="exp">
   <div class="fig" id="fig-treno" style="--h:300px" data-label="Tre carrelli legati da funi, tirati per il primo: le tensioni delle funi"></div>
   <div class="ctl">
@@ -336,7 +336,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Ecco un caso classico: un blocco su un tavolo, legato con una fune che passa su una carrucola sul bordo e regge una massa appesa. La massa appesa tira giù, la fune trasmette la trazione al blocco. Ma chi vince? Con il tavolo ruvido, cerca la massa appesa più piccola che riesce a far partire il blocco.</p>
 </div>
 
-<!-- S9: blocco sul tavolo e massa appesa -->
+<!-- S9: block on the table and hanging mass -->
 <figure class="exp">
   <div class="fig" id="fig-tavolo" style="--h:440px" data-label="Un blocco su un tavolo legato con una fune che passa su una carrucola a una massa appesa"></div>
   <div class="ctl">
@@ -360,7 +360,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>L'idea di Atwood è proprio questa: con due masse quasi uguali l'accelerazione diventa piccola a piacere, e il moto, lento, si misura facilmente con un righello e un orologio. Dall'accelerazione misurata si risale a <var>g</var>. Prova tu: scegli le masse, lascia andare e leggi in quanto tempo la massa più pesante scende di 1 m.</p>
 </div>
 
-<!-- S10: macchina di Atwood -->
+<!-- S10: Atwood machine -->
 <figure class="exp">
   <div class="fig" id="fig-atwood" style="--h:460px" data-label="Macchina di Atwood: due masse appese ai lati di una carrucola, con cronometro e righello"></div>
   <div class="ctl">

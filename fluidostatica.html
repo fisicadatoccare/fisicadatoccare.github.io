@@ -6,8 +6,8 @@
 <title>La statica dei fluidi</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla statica dei fluidi: densità, pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino, paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento. Simulazioni: recipienti di forme diverse con un manometro sul fondo, una persona sulla neve con scarpe, ciaspole o sci, una sonda in una vasca, un sollevatore idraulico, una colonna d'acqua in equilibrio, una sonda che scende in un lago, vasi comunicanti e tubo a U, il tubo di Torricelli, un cubo immerso con le forze sulle facce, un dinamometro, oggetti che galleggiano o affondano. Chiude con esercizi svolti, riepilogo e quiz.">
 <link rel="stylesheet" href="css/stile.css?v=9">
-<!-- logo del sito: icona della scheda e dei segnalibri (favicon), della schermata home su iPhone (apple-touch-icon)
-     e su Android (manifest). I file stanno nella radice e nella cartella icone/. -->
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icone/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,12 +15,12 @@
 <meta name="theme-color" content="#0b1f4b">
 <script src="js/tema.js?v=10"></script>
 <style>
-/* Stile proprio di questa pagina: formule centrate e la tabella delle densità */
+/* Styles specific to this page: centred formulas and the density table */
 .formula{text-align:center;font-size:21px;margin:1em 0}
 table.dati{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
 table.dati th,table.dati td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
 table.dati td+td,table.dati th+th{text-align:right}
-/* pulsanti a scelta esclusiva dentro la fascia blu iniziale: testo chiaro, e la scelta attiva in bianco */
+/* single-choice buttons inside the blue opening band: light text, with the active choice in white */
 .hero .seg{border-color:rgba(255,255,255,.4)}
 .hero .seg button{color:var(--bandink)}
 .hero .seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
@@ -34,13 +34,13 @@ table.dati td+td,table.dati th+th{text-align:right}
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
   <button class="tema" id="b-tema" type="button">
-    <!-- icone: la luna si vede nel tema light, il sole nel tema dark (vedi .tema in stile.css) -->
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
     <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
-<!-- S1: il paradosso idrostatico -->
+<!-- S1: the hydrostatic paradox -->
 <header class="hero band">
   <div class="in">
     <h1>La statica dei fluidi</h1>
@@ -113,7 +113,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Attenzione: la pressione non è un vettore. Ha un valore in ogni punto della superficie, ma non ha una direzione sua: la direzione ce l'ha la forza, che è sempre perpendicolare alla superficie su cui agisce. Qui sotto la stessa persona sta sulla neve fresca in tre modi diversi. Le frecce rosse sotto i piedi rappresentano la forza che si distribuisce su ogni pezzetto della superficie d'appoggio.</p>
 </div>
 
-<!-- S2: una persona sulla neve -->
+<!-- S2: a person on the snow -->
 <figure class="exp">
   <div class="fig" id="fig-neve" style="--h:380px" data-label="Una persona in piedi sulla neve fresca con scarpe, ciaspole o sci: quanto affonda dipende dalla pressione"></div>
   <div class="ctl">
@@ -141,7 +141,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Per misurare la pressione dentro un liquido si usa una <b>sonda</b>: una piccola scatola chiusa da una membrana elastica, collegata con un tubo a un manometro. Trascina la sonda nella vasca e ruotala con il cursore.</p>
 </div>
 
-<!-- S3: la sonda nella vasca -->
+<!-- S3: the probe in the tank -->
 <figure class="exp">
   <div class="fig drag" id="fig-sonda" style="--h:420px" data-label="Una sonda con membrana che si può trascinare e ruotare in una vasca d'acqua, collegata a un manometro"></div>
   <div class="ctl">
@@ -170,7 +170,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>La forza viene moltiplicata per il rapporto fra le aree. È così che in officina si solleva un'automobile con la forza di un braccio. Trascina in basso la maniglia del pistone piccolo, poi lasciala: risale da sola, pescando altro olio dal serbatoio, e tu puoi spingere di nuovo.</p>
 </div>
 
-<!-- S4: il sollevatore idraulico -->
+<!-- S4: the hydraulic lift -->
 <figure class="exp">
   <div class="fig drag" id="fig-torchio" style="--h:420px" data-label="Un sollevatore idraulico: una mano spinge in basso il pistone piccolo e il pistone grande solleva un'automobile"></div>
   <div class="ctl">
@@ -214,7 +214,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Il «corpo» è una colonna di liquido immaginaria, un parallelepipedo con le basi orizzontali di area <var>A</var>, alto <var>h</var>. Il liquido intorno è fermo, quindi anche la colonna è in equilibrio. Le forze verticali su di lei sono tre: il suo peso, verso il basso; la forza del liquido sopra la base superiore, verso il basso; la forza del liquido sotto la base inferiore, verso l'alto. Le forze sulle pareti laterali sono orizzontali e si bilanciano a due a due. Trascina le due basi della colonna.</p>
 </div>
 
-<!-- S5: la colonna d'acqua in equilibrio -->
+<!-- S5: the water column in equilibrium -->
 <figure class="exp">
   <div class="fig drag" id="fig-colonna" style="--h:440px" data-label="Una colonna d'acqua immaginaria dentro una vasca, con il suo peso e le forze dell'acqua sulle due basi; le basi si possono trascinare"></div>
   <div class="ctl">
@@ -241,7 +241,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Con questa legge la pressione si può calcolare anche dove nessuna sonda è mai arrivata. Fai scendere la sonda in un lago, e prova a cambiare il liquido.</p>
 </div>
 
-<!-- S6: la sonda nel lago e il grafico p(h) -->
+<!-- S6: the probe in the lake and the p(h) graph -->
 <figure class="exp">
   <div class="fig" id="fig-lago" style="--h:460px" data-label="Una sonda appesa a un cavo scende in un lago fino a 50 metri; accanto, il grafico della pressione in funzione della profondità"></div>
   <div class="ctl">
@@ -280,7 +280,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Aggiungi acqua in uno dei vasi e guarda come si ridistribuisce. Poi passa al tubo a U e versaci dell'olio, che non si mescola con l'acqua.</p>
 </div>
 
-<!-- S7: vasi comunicanti e tubo a U -->
+<!-- S7: communicating vessels and U-tube -->
 <figure class="exp">
   <div class="fig" id="fig-vasi" style="--h:400px" data-label="Quattro vasi di forma diversa collegati alla base, in cui l'acqua si porta alla stessa altezza; oppure un tubo a U con acqua e olio"></div>
   <div class="ctl">
@@ -330,7 +330,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Non ce ne accorgiamo perché agisce da tutte le parti, anche dall'interno del nostro corpo, e le forze si bilanciano. Ma la si può mettere in evidenza. Nel 1644 Evangelista Torricelli, allievo di Galileo, riempì di mercurio un tubo di vetro lungo circa un metro, chiuso a un'estremità, lo capovolse tappandolo con un dito e lo immerse in una bacinella di mercurio. Tolto il dito, il mercurio scese un po', ma si fermò con la colonna alta circa 76 cm sopra la superficie della bacinella. Sopra il mercurio, in cima al tubo, rimase uno spazio vuoto.</p>
 </div>
 
-<!-- S8: l'esperimento di Torricelli -->
+<!-- S8: Torricelli's experiment -->
 <figure class="exp">
   <div class="fig" id="fig-torricelli" style="--h:460px" data-label="L'esperimento di Torricelli: un tubo pieno di liquido capovolto in una bacinella; la pressione dell'aria regge una colonna di altezza fissa"></div>
   <div class="ctl">
@@ -365,7 +365,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Immergiamo un cubo. L'acqua spinge perpendicolarmente su ognuna delle sue facce. Le forze sulle facce laterali sono orizzontali e, a due a due, uguali e opposte: si cancellano. La faccia superiore è spinta verso il basso, quella inferiore verso l'alto. Ma la faccia inferiore è più profonda, dove la pressione è maggiore: la spinta verso l'alto vince. Trascina il cubo nella vasca e guarda le frecce.</p>
 </div>
 
-<!-- S9: le forze sulle facce di un cubo immerso -->
+<!-- S9: the forces on the faces of a submerged cube -->
 <figure class="exp">
   <div class="fig drag" id="fig-cubo" style="--h:460px" data-label="Un cubo trascinabile in una vasca d'acqua, con le forze dell'acqua su ogni faccia e la loro risultante, la spinta di Archimede"></div>
   <div class="ctl">
@@ -392,7 +392,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Con un dinamometro la spinta si misura facilmente. Appendi un oggetto, leggi il peso, poi immergilo in un liquido: il dinamometro segna di meno, e la differenza è proprio la spinta. Il valore segnato si chiama a volte <b>peso apparente</b>.</p>
 </div>
 
-<!-- S10: il dinamometro -->
+<!-- S10: the spring scale -->
 <figure class="exp">
   <div class="fig" id="fig-dinamometro" style="--h:440px" data-label="Un cilindro appeso a un dinamometro viene immerso in un liquido: la lettura del dinamometro diminuisce"></div>
   <div class="ctl">
@@ -441,7 +441,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Lascia cadere quattro cubi di materiali diversi in una vasca, e cambia il liquido.</p>
 </div>
 
-<!-- S11: corpi che galleggiano o affondano -->
+<!-- S11: bodies that float or sink -->
 <figure class="exp">
   <div class="fig" id="fig-galleggia" style="--h:420px" data-label="Quattro cubi di sughero, legno, ghiaccio e ferro lasciati cadere in una vasca: alcuni galleggiano con una parte immersa diversa, il ferro affonda"></div>
   <div class="ctl">
