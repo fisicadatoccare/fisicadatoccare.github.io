@@ -29,6 +29,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `chi-sono.html`: chi scrive il sito e perché, come è fatto, licenze e crediti
 - `css/stile.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
+- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `manifest.webmanifest` e `icone/`: il logo del sito, mostrato nelle schede, nei segnalibri e nella schermata home dello smartphone
 - `js/tema.js`: versione giorno (sfondo chiaro) e notte (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/disegni.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri...) in stile piatto
@@ -56,7 +57,7 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 
 ## Aggiungere un capitolo
 
-1. Copiare `dinamica.html` come modello, mantenendo nel `<head>` `css/stile.css` e `js/tema.js`.
+1. Copiare `dinamica.html` come modello, mantenendo nel `<head>` `css/stile.css`, `js/tema.js` e i collegamenti al logo.
 2. Creare `js/<capitolo>.js` con le simulazioni: ognuna è un blocco `{ … }` che chiama `Lab.create`.
 3. Aggiungere una scheda per il nuovo capitolo in `index.html`.
 
