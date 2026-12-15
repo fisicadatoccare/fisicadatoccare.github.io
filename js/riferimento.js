@@ -251,13 +251,16 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       const sh = view === 0 ? 0 : V * st.t;                  // spostamento della telecamera (m)
       const X = x => (x - cam0 - sh) * ppm;                   // x nel sistema del pavimento → pixel
       const fy = H - 46, by = fy - 10;                         // pavimento e superficie del tappeto (px)
-      // pavimento con tacche ogni metro
+      // pavimento con tacche ogni metro; dal pavimento, sotto l'inizio del tappeto c'è la freccia di V:
+      // le etichette dei metri che le finirebbero addosso (tra xV0 e xV1, in pixel) non si scrivono
+      const kV = clamp(ppm * 0.95, 26, 60);
+      const xV0 = X(xa) - 10, xV1 = view === 0 && V > 0.01 ? X(xa) + 12 + V * kV + 34 : xV0;
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, fy, W, H - fy);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, fy); c.lineTo(W, fy); c.stroke();
       for (let m = Math.floor(cam0 + sh); m < cam0 + sh + vw + 1; m++) {
         const x = X(m);
         c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x, fy); c.lineTo(x, fy + 7); c.stroke();
-        if (m % (ppm < 30 ? 4 : 2) === 0) text(c, m + ' m', x, fy + 20, { align: 'center', color: C.muted, font: UIF });
+        if (m % (ppm < 30 ? 4 : 2) === 0 && (x + 18 < xV0 || x - 18 > xV1)) text(c, m + ' m', x, fy + 20, { align: 'center', color: C.muted, font: UIF });
       }
       // tappeto: corpo e strisce che scorrono con lui (posizione delle strisce = k·0,5 m + V t)
       const ta = X(xa), tb = X(xb);

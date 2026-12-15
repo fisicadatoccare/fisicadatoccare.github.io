@@ -281,7 +281,8 @@ function seg(btns, on) {
       // altezza di partenza
       const [, hy] = P(0, h0);
       c.save(); c.setLineDash([6, 6]); c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
-      text(c, 'altezza di partenza: 1 m', W - 10, hy - 12, { align: 'right', color: C.muted, font: UIF });
+      // scritta a sinistra, sopra il primo piano: lì la linea non incrocia mai i piani inclinati
+      text(c, 'altezza di partenza: 1 m', 10, hy - 12, { align: 'left', color: C.muted, font: UIF });
       // piani
       const wedge = pts => { c.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); c.fillStyle = alpha(C.obj, 0.22); c.fill(); };
       const x1 = -L1 * Math.cos(t1);
