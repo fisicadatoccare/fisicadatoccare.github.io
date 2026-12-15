@@ -30,7 +30,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `css/stile.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `manifest.webmanifest` e `icone/`: il logo del sito, mostrato nelle schede, nei segnalibri e nella schermata home dello smartphone
-- `js/tema.js`: versione giorno (sfondo chiaro) e notte (sfondo scuro), con il pulsante nella barra in alto
+- `js/tema.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/disegni.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri...) in stile piatto
 - `js/persone.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
@@ -49,8 +49,8 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 - Per il testo si usa Atkinson Hyperlegible Next, un carattere ad alta leggibilità; i caratteri sono ospitati nel sito, senza richieste a servizi esterni.
 - Il codice è commentato in italiano: ogni file si apre con un commento che ne descrive il contenuto, e ogni simulazione
   spiega che cosa mostra, il modello fisico usato e le unità di misura.
-- Il tema giorno/notte si applica con l'attributo `data-tema` su `<html>`; ogni colore in `css/stile.css` ha un valore
-  per il giorno e uno per la notte, e le simulazioni leggono i colori da lì (`Lab.C`), ridisegnandosi al cambio di tema.
+- Il tema light/dark si applica con l'attributo `data-tema` su `<html>`; ogni colore in `css/stile.css` ha un valore
+  per il tema light e uno per il tema dark, e le simulazioni leggono i colori da lì (`Lab.C`), ridisegnandosi al cambio di tema.
 - Oggetti e persone sono disegnati nel codice in stile piatto: forme piene senza contorni, in pochi colori tenui
   (variabili `--d-*` di `css/stile.css`). Le persone si compongono scegliendo una delle 11 teste, uno dei 5 busti
   (maglia, felpa, giacca, camice, dolcevita), i colori e uno dei due tipi di scarpe; braccia e gambe si piegano per camminare, spingere, lanciare.

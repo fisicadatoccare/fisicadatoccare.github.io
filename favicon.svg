@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Logo di Fisica da toccare: una cassa di legno in stile piatto spinta da una forza (freccia rossa).
-       Colori: blu scuro della fascia del sito, legno delle casse delle simulazioni, rosso delle forze (tema notte).
+       Colori: blu scuro della fascia del sito, legno delle casse delle simulazioni, rosso delle forze (tema dark).
        I PNG (favicon.ico, apple-touch-icon.png, icone/) sono esportati da questo disegno. -->
   <rect width="64" height="64" rx="14" fill="#0b1f4b"/>                                  <!-- sfondo arrotondato -->
   <rect x="6" y="18" width="28" height="28" rx="2" fill="#c98d4f"/>                     <!-- cassa -->

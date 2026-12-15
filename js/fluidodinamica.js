@@ -41,7 +41,7 @@ const cifre = (x, sig = 3) => {
 };
 
 /* Colori dei disegni: K = ruoli di js/disegni.js (seguono il tema). L'acqua usa il ruolo 'acqua' se la libreria
-   dei disegni lo offre, altrimenti il colore del vetro, che è già un azzurro chiaro (di giorno) o profondo (di notte). */
+   dei disegni lo offre, altrimenti il colore del vetro, che è già un azzurro chiaro (tema light) o profondo (tema dark). */
 const K = () => Disegni.colori();
 const acqua = () => K().acqua || K().vetro;
 

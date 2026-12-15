@@ -1,7 +1,7 @@
 /* Disegni: gli oggetti delle simulazioni, in stile piatto (forme piene in pochi colori tenui, senza contorni).
    Ogni oggetto è una funzione che disegna sulla tela 2D, in pixel: Disegni.cassa(c, x, y, w, h), ecc.
    Ogni parte di un disegno ha un «ruolo» (legno, stoffa, metallo, vetro...) che diventa un colore:
-   i colori sono le variabili CSS --d-* di css/stile.css, quindi seguono il tema giorno/notte come il resto del sito.
+   i colori sono le variabili CSS --d-* di css/stile.css, quindi seguono il tema light/dark come il resto del sito.
    Convenzioni: (x, y) è di solito il punto d'appoggio a terra, al centro dell'oggetto; y cresce verso il basso;
    le dimensioni (w, h, L, r) sono in pixel; rot è l'angolo di rotazione delle ruote (radianti).
    Per disegnare un oggetto inclinato (su un piano, su un'asse) basta ruotare la tela prima di chiamarlo. */

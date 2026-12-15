@@ -1,4 +1,4 @@
-/* Tema «giorno» (sfondo chiaro) e «notte» (sfondo scuro), comune a tutte le pagine.
+/* Tema «light» (sfondo chiaro) e «dark» (sfondo scuro), comune a tutte le pagine.
    Va caricato nel <head>, così la pagina compare subito con il tema giusto.
    Il tema si applica SOLO con l'attributo data-tema="light" | "dark" su <html>; il CSS (css/stile.css)
    legge quello e nient'altro. Così nessun fattore esterno (browser, app, visualizzatore) può interferire.
@@ -27,11 +27,11 @@
   function applica() {
     root.dataset.tema = scelto || esterno();
     if (!btn) return;
-    // il pulsante mostra solo l'icona del tema verso cui si passa: di giorno la luna, di notte il sole;
+    // il pulsante mostra solo l'icona del tema verso cui si passa: nel tema light la luna, nel tema dark il sole;
     // aria-label (lettori di schermo) e title (suggerimento al passaggio del mouse) lo dicono a parole
-    const notte = root.dataset.tema === 'dark';
-    btn.toggleAttribute('data-notte', notte);
-    const testo = notte ? 'Passa alla versione giorno, a sfondo chiaro' : 'Passa alla versione notte, a sfondo scuro';
+    const dark = root.dataset.tema === 'dark';
+    btn.toggleAttribute('data-dark', dark);
+    const testo = dark ? 'Passa alla versione giorno, a sfondo chiaro' : 'Passa alla versione notte, a sfondo scuro';
     btn.setAttribute('aria-label', testo);
     btn.title = testo;
   }
