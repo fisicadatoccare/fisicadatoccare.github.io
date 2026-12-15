@@ -8,7 +8,7 @@
    Every colour is a CSS variable with one value for the light theme and one for the dark theme (see below). */
 /* Fonts hosted on the site. Atkinson Hyperlegible Next is a variable font: a single file covers weights 200 to 800. */
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next.woff2") format("woff2")}
-@font-face{font-family:"Atkinson Hyperlegible Next";font-style:italic;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next-corsivo.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-style:italic;font-weight:200 800;font-display:swap;src:url("../fonts/atkinson-next-italic.woff2") format("woff2")}
 @font-face{font-family:"Red Hat Display";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/red-hat-display-700.woff2") format("woff2")}
 :root{color-scheme:light;
 --col:700px; /* width of the reading column: used by both the text and the simulations */
@@ -33,11 +33,11 @@
 --no:#b4232f;
 --on-v:#ffffff;}
 /* Dark theme. It is enabled in two ways:
-   - with the attribute data-tema="dark" on <html>, which js/tema.js ALWAYS sets at startup (saved choice,
+   - with the attribute data-site-theme="dark" on <html>, which js/theme.js ALWAYS sets at startup (saved choice,
      then viewer theme, then operating system) and on every click of the button;
    - without JavaScript, if the operating system is in dark mode.
    Colours are written out in full, without light-dark(), so they also work in older browsers. */
-:root[data-tema=dark]{color-scheme:dark;
+:root[data-site-theme=dark]{color-scheme:dark;
 --bg:#081128;
 --ink:#e7eaf4;
 --muted:#9aa3bf;
@@ -54,7 +54,7 @@
 --ok:#4fd49b;
 --no:#ff7b86;
 --on-v:#081128;}
-@media (prefers-color-scheme:dark){:root:not([data-tema]){color-scheme:dark;
+@media (prefers-color-scheme:dark){:root:not([data-site-theme]){color-scheme:dark;
 --bg:#081128;
 --ink:#e7eaf4;
 --muted:#9aa3bf;
@@ -71,19 +71,19 @@
 --ok:#4fd49b;
 --no:#ff7b86;
 --on-v:#081128;}}
-/* Colours of the drawings in the simulations (flat-style objects and people, see js/disegni.js and js/persone.js):
+/* Colours of the drawings in the simulations (flat-style objects and people, see js/drawings.js and js/people.js):
    a few soft colours, each tied to a "role" (wood, clothing fabric, metal, glass...). These too
    have one value for the light theme and one for the dark theme. Liquids (water, oil) are drawn slightly transparent
-   (see Disegni.liquido), so what is inside shows through. */
-:root{--d-legno:#c98d4f;--d-stoffa:#2f8f87;--d-stoffa2:#46557c;--d-capelli:#3b2a22;--d-metallo:#a3abc0;
---d-gomma:#2b3043;--d-vernice:#e8b02f;--d-vetro:#bcd6f2;--d-fondo:#eef2fa;--d-muro:#cdd3e2;--d-fune:#9a6c3c;--d-chiaro:#eef1f6;
---d-acqua:#8cc4ea;--d-olio:#d8c25e}
-:root[data-tema=dark]{--d-legno:#cf9858;--d-stoffa:#3faea4;--d-stoffa2:#7d8cc0;--d-capelli:#6a4c3c;--d-metallo:#7c86a6;
---d-gomma:#3f4970;--d-vernice:#e3b347;--d-vetro:#2f5389;--d-fondo:#15244c;--d-muro:#2b3966;--d-fune:#c29262;--d-chiaro:#c5ccdb;
---d-acqua:#2f6fa3;--d-olio:#a8943c}
-@media (prefers-color-scheme:dark){:root:not([data-tema]){--d-legno:#cf9858;--d-stoffa:#3faea4;--d-stoffa2:#7d8cc0;--d-capelli:#6a4c3c;
---d-metallo:#7c86a6;--d-gomma:#3f4970;--d-vernice:#e3b347;--d-vetro:#2f5389;--d-fondo:#15244c;--d-muro:#2b3966;--d-fune:#c29262;--d-chiaro:#c5ccdb;
---d-acqua:#2f6fa3;--d-olio:#a8943c}}
+   (see Drawings.liquid), so what is inside shows through. */
+:root{--d-wood:#c98d4f;--d-fabric:#2f8f87;--d-fabric2:#46557c;--d-hair:#3b2a22;--d-metal:#a3abc0;
+--d-rubber:#2b3043;--d-paint:#e8b02f;--d-glass:#bcd6f2;--d-backdrop:#eef2fa;--d-wall:#cdd3e2;--d-rope:#9a6c3c;--d-light:#eef1f6;
+--d-water:#8cc4ea;--d-oil:#d8c25e}
+:root[data-site-theme=dark]{--d-wood:#cf9858;--d-fabric:#3faea4;--d-fabric2:#7d8cc0;--d-hair:#6a4c3c;--d-metal:#7c86a6;
+--d-rubber:#3f4970;--d-paint:#e3b347;--d-glass:#2f5389;--d-backdrop:#15244c;--d-wall:#2b3966;--d-rope:#c29262;--d-light:#c5ccdb;
+--d-water:#2f6fa3;--d-oil:#a8943c}
+@media (prefers-color-scheme:dark){:root:not([data-site-theme]){--d-wood:#cf9858;--d-fabric:#3faea4;--d-fabric2:#7d8cc0;--d-hair:#6a4c3c;
+--d-metal:#7c86a6;--d-rubber:#3f4970;--d-paint:#e3b347;--d-glass:#2f5389;--d-backdrop:#15244c;--d-wall:#2b3966;--d-rope:#c29262;--d-light:#c5ccdb;
+--d-water:#2f6fa3;--d-oil:#a8943c}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--read);overflow-x:clip}
@@ -106,13 +106,13 @@ p{margin:0 0 1em}
    At first it overlaps the site bar, which leaves room for it on the right (wider padding-right).
    It has its own background (the blue of the band) because, when scrolling, it ends up over text and figures. */
 .bar{padding-right:calc(max(5vw,16px) + 60px)}
-.tema{position:fixed;z-index:20;top:14px;right:max(5vw,16px);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:var(--band);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.tema:hover{border-color:#fff;background:var(--band);filter:brightness(1.25)}
-.tema svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:0}
-.tema .i-sole path{fill:none;stroke-width:2;stroke-linecap:round}
-.tema .i-sole{display:none}
-.tema[data-dark] .i-sole{display:block}
-.tema[data-dark] .i-luna{display:none}
+.theme{position:fixed;z-index:20;top:14px;right:max(5vw,16px);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:var(--band);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.theme:hover{border-color:#fff;background:var(--band);filter:brightness(1.25)}
+.theme svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:0}
+.theme .i-sun path{fill:none;stroke-width:2;stroke-linecap:round}
+.theme .i-sun{display:none}
+.theme[data-dark] .i-sun{display:block}
+.theme[data-dark] .i-moon{display:none}
 
 /* opening band with title and first simulation */
 .hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
@@ -176,9 +176,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--v)}
 /* clickable words in the text that drive the nearby simulation: they look like text with a dashed underline, plus a small ▸ */
-.prova{font:inherit;font-weight:600;min-height:0;padding:0 .2em;border:0;border-radius:4px;background:var(--panel);color:inherit;text-decoration:underline dashed var(--objhi);text-underline-offset:.2em;cursor:pointer}
-.prova::after{content:" ▸";font-size:.8em;color:var(--muted)}
-.prova:hover{background:var(--line)}
+.try{font:inherit;font-weight:600;min-height:0;padding:0 .2em;border:0;border-radius:4px;background:var(--panel);color:inherit;text-decoration:underline dashed var(--objhi);text-underline-offset:.2em;cursor:pointer}
+.try::after{content:" ▸";font-size:.8em;color:var(--muted)}
+.try:hover{background:var(--line)}
 .ro{font:15px/1.5 var(--ui);font-variant-numeric:tabular-nums;margin:10px 0 0;min-height:1.5em}
 .ro b{white-space:nowrap}
 figcaption{font:15px/1.5 var(--ui);color:var(--muted);margin-top:8px;max-width:760px}

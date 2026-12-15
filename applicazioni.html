@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Applicazioni dei principi della dinamica</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulle applicazioni dei principi della dinamica: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, corpi legati da funi e tensione, carrucola e macchina di Atwood. Simulazioni: oggetti che scivolano da un'asse che si inclina, un diagramma da costruire, una cassa tirata e spinta, un piano inclinato con attrito, blocchi e carrelli legati, una massa appesa a una carrucola. Chiude con esercizi svolti, riepilogo e quiz.">
-<link rel="stylesheet" href="css/stile.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
-     and for Android (manifest). The files are in the root and in the icone/ folder. -->
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f4b">
-<script src="js/tema.js?v=10"></script>
+<script src="js/theme.js?v=11"></script>
 <style>
 /* Styles specific to this page: the multiple-choice buttons of the "Costruisci il diagramma" simulation.
    aria-pressed="true" = chosen force; .ok = right choice, .no = wrong choice (same colours as the quiz). */
-.scelte{display:flex;flex-wrap:wrap;gap:8px}
-.scelte button{font-weight:500;padding:10px 14px;line-height:1.3;height:auto;text-align:left}
-.scelte button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
-.scelte button.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--bg));text-decoration:line-through}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices button{font-weight:500;padding:10px 14px;line-height:1.3;height:auto;text-align:left}
+.choices button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.choices button.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--bg));text-decoration:line-through}
 .formula{text-align:center;font-size:21px;margin:1em 0}
 table.coeff{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
 table.coeff th,table.coeff td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
@@ -37,10 +37,10 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
-  <button class="tema" id="b-tema" type="button">
-    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
-    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
@@ -50,17 +50,17 @@ table.coeff td+td,table.coeff th+th{text-align:right}
     <h1>Applicazioni dei principi della dinamica</h1>
     <p class="lede">Conosciamo già le tre leggi di Newton. Adesso le mettiamo al lavoro su casi concreti: una cassa da trascinare, uno scivolo, due carrelli legati da una fune, un peso appeso a una carrucola. Cominciamo da un esperimento che puoi rifare sul tuo banco.</p>
     <figure class="exp">
-      <div class="fig" id="fig-asse" style="--h:clamp(240px,36vh,340px)" data-label="Un oggetto appoggiato su un'asse di legno che si può inclinare: a un certo angolo comincia a scivolare"></div>
+      <div class="fig" id="fig-plank" style="--h:clamp(240px,36vh,340px)" data-label="Un oggetto appoggiato su un'asse di legno che si può inclinare: a un certo angolo comincia a scivolare"></div>
       <div class="ctl">
-        <label class="rng"><span>Inclinazione dell'asse <output for="r-asse"></output></span><input type="range" id="r-asse" min="0" max="45" step="0.5" value="10"></label>
+        <label class="rng"><span>Inclinazione dell'asse <output for="r-plank"></output></span><input type="range" id="r-plank" min="0" max="45" step="0.5" value="10"></label>
         <div class="seg" role="group" aria-label="Oggetto sull'asse">
-          <button data-ogg="0" aria-pressed="true">Moneta</button>
-          <button data-ogg="1" aria-pressed="false">Gomma</button>
-          <button data-ogg="2" aria-pressed="false">Cubetto di ghiaccio</button>
+          <button data-item="0" aria-pressed="true">Moneta</button>
+          <button data-item="1" aria-pressed="false">Gomma</button>
+          <button data-item="2" aria-pressed="false">Cubetto di ghiaccio</button>
         </div>
-        <button id="b-asse">Rimetti in cima</button>
+        <button id="b-plank">Rimetti in cima</button>
       </div>
-      <p class="ro" id="ro-asse"></p>
+      <p class="ro" id="ro-plank"></p>
       <figcaption>Alza piano piano l'asse con il cursore e guarda quando l'oggetto parte. Poi prova a riabbassarla di qualche grado mentre scivola: si ferma? Ripeti con gli altri oggetti.</figcaption>
     </figure>
   </div>
@@ -112,20 +112,20 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S2: building the free-body diagram -->
 <figure class="exp">
-  <div class="fig" id="fig-dcl" style="--h:360px" data-label="Una cassa trascinata con una fune su un pavimento ruvido e, accanto, il suo diagramma di corpo libero"></div>
+  <div class="fig" id="fig-fbd" style="--h:360px" data-label="Una cassa trascinata con una fune su un pavimento ruvido e, accanto, il suo diagramma di corpo libero"></div>
   <div class="ctl">
-    <div class="scelte" id="scelte-dcl" role="group" aria-label="Forze da mettere nel diagramma">
+    <div class="choices" id="fbd-choices" role="group" aria-label="Forze da mettere nel diagramma">
       <button data-f="P" aria-pressed="false">Peso: la Terra attira la cassa</button>
       <button data-f="N" aria-pressed="false">Normale: il pavimento spinge la cassa verso l'alto</button>
       <button data-f="T" aria-pressed="false">Tensione: la fune tira la cassa</button>
       <button data-f="A" aria-pressed="false">Attrito: il pavimento frena la cassa</button>
-      <button data-f="moto" aria-pressed="false">La «forza del moto» che porta avanti la cassa</button>
-      <button data-f="fune" aria-pressed="false">La cassa tira la fune</button>
-      <button data-f="pav" aria-pressed="false">La cassa preme sul pavimento</button>
+      <button data-f="motion" aria-pressed="false">La «forza del moto» che porta avanti la cassa</button>
+      <button data-f="rope" aria-pressed="false">La cassa tira la fune</button>
+      <button data-f="floor" aria-pressed="false">La cassa preme sul pavimento</button>
     </div>
-    <button id="b-dcl">Ricomincia</button>
+    <button id="b-fbd">Ricomincia</button>
   </div>
-  <p class="ro" id="ro-dcl" aria-live="polite"></p>
+  <p class="ro" id="ro-fbd" aria-live="polite"></p>
   <figcaption>A sinistra la scena, a destra il diagramma di corpo libero, in cui la cassa è ridotta a un punto. La cassa ha massa 10 kg e scivola verso destra; la fune tira con 40 N, inclinata di 30° sull'orizzontale.</figcaption>
 </figure>
 
@@ -148,12 +148,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S3: slanted rope, components and normal force -->
 <figure class="exp">
-  <div class="fig drag" id="fig-fune" style="--h:440px" data-label="Una cassa tirata da una fune obliqua: la forza della fune, le sue componenti e la forza normale; l'estremità della fune si può trascinare"></div>
+  <div class="fig drag" id="fig-rope" style="--h:440px" data-label="Una cassa tirata da una fune obliqua: la forza della fune, le sue componenti e la forza normale; l'estremità della fune si può trascinare"></div>
   <div class="ctl">
     <label class="rng"><span>Forza della fune <output for="r-fF"></output></span><input type="range" id="r-fF" min="0" max="120" step="1" value="50"></label>
     <label class="rng"><span>Angolo della fune <output for="r-fA"></output></span><input type="range" id="r-fA" min="0" max="90" step="1" value="30"></label>
   </div>
-  <p class="ro" id="ro-fune"></p>
+  <p class="ro" id="ro-rope"></p>
   <figcaption>La cassa ha massa 10 kg, quindi pesa 98 N. Le frecce tratteggiate sono le componenti della forza della fune. Il pavimento è liscio: la componente orizzontale fa accelerare la cassa, ma qui guardiamo solo l'equilibrio in verticale.</figcaption>
 </figure>
 
@@ -168,13 +168,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S4: pushing a crate, static and kinetic friction -->
 <figure class="exp">
-  <div class="fig" id="fig-spinta" style="--h:440px" data-label="Una cassa spinta con forza crescente e il grafico della forza d'attrito in funzione della spinta"></div>
+  <div class="fig" id="fig-push" style="--h:440px" data-label="Una cassa spinta con forza crescente e il grafico della forza d'attrito in funzione della spinta"></div>
   <div class="ctl">
-    <label class="rng"><span>Spinta <output for="r-sp"></output></span><input type="range" id="r-sp" min="0" max="80" step="0.5" value="0"></label>
-    <button class="go" id="b-sp-auto">Aumenta piano piano</button>
-    <button id="b-sp-reset">Ricomincia</button>
+    <label class="rng"><span>Spinta <output for="r-push"></output></span><input type="range" id="r-push" min="0" max="80" step="0.5" value="0"></label>
+    <button class="go" id="b-push-auto">Aumenta piano piano</button>
+    <button id="b-push-reset">Ricomincia</button>
   </div>
-  <p class="ro" id="ro-spinta"></p>
+  <p class="ro" id="ro-push"></p>
   <figcaption>Cassa di 10 kg su un pavimento di legno, con coefficiente d'attrito statico 0,50 e dinamico 0,35. In basso, ogni punto del grafico registra la spinta e la forza d'attrito in quell'istante. Le linee tratteggiate indicano l'attrito statico massimo (49 N) e l'attrito dinamico (34 N).</figcaption>
 </figure>
 
@@ -213,12 +213,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S5: components of the weight on the inclined plane -->
 <figure class="exp">
-  <div class="fig drag" id="fig-scomponi" style="--h:460px" data-label="Il peso di un blocco su un piano inclinato e le sue componenti parallela e perpendicolare al piano; il vertice del piano si può trascinare"></div>
+  <div class="fig drag" id="fig-decompose" style="--h:460px" data-label="Il peso di un blocco su un piano inclinato e le sue componenti parallela e perpendicolare al piano; il vertice del piano si può trascinare"></div>
   <div class="ctl">
-    <label class="rng"><span>Inclinazione α <output for="r-sc"></output></span><input type="range" id="r-sc" min="5" max="70" step="1" value="30"></label>
-    <label class="chk"><input type="checkbox" id="c-sc-tri" checked> Mostra i triangoli simili</label>
+    <label class="rng"><span>Inclinazione α <output for="r-sim"></output></span><input type="range" id="r-sim" min="5" max="70" step="1" value="30"></label>
+    <label class="chk"><input type="checkbox" id="c-sim-tri" checked> Mostra i triangoli simili</label>
   </div>
-  <p class="ro" id="ro-scomponi"></p>
+  <p class="ro" id="ro-decompose"></p>
   <figcaption>Blocco di 2 kg, quindi peso 19,6 N. Il piano è lungo <var>l</var> e alto <var>h</var>. Il triangolo delle forze ha gli stessi angoli del triangolo del piano.</figcaption>
 </figure>
 
@@ -234,18 +234,18 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S6: inclined-plane lab with friction -->
 <figure class="exp">
-  <div class="fig" id="fig-piano" style="--h:440px" data-label="Un blocco su un piano inclinato con attrito, con le forze, la velocità e l'accelerazione"></div>
+  <div class="fig" id="fig-incline" style="--h:440px" data-label="Un blocco su un piano inclinato con attrito, con le forze, la velocità e l'accelerazione"></div>
   <div class="ctl">
     <label class="rng"><span>Inclinazione α <output for="r-pa"></output></span><input type="range" id="r-pa" min="0" max="45" step="0.5" value="20"></label>
     <label class="rng"><span><span>Attrito statico μ<sub>s</sub></span> <output for="r-pms"></output></span><input type="range" id="r-pms" min="0" max="1" step="0.01" value="0.50"></label>
     <label class="rng"><span><span>Attrito dinamico μ<sub>d</sub></span> <output for="r-pmd"></output></span><input type="range" id="r-pmd" min="0" max="1" step="0.01" value="0.30"></label>
   </div>
   <div class="ctl" style="margin-top:4px">
-    <button class="go" id="b-pi-giu">Lascia andare dalla cima</button>
-    <button id="b-pi-su">Lancia verso l'alto</button>
-    <label class="chk"><input type="checkbox" id="c-pi-comp" checked> Mostra le componenti del peso</label>
+    <button class="go" id="b-inc-down">Lascia andare dalla cima</button>
+    <button id="b-inc-up">Lancia verso l'alto</button>
+    <label class="chk"><input type="checkbox" id="c-inc-comp" checked> Mostra le componenti del peso</label>
   </div>
-  <p class="ro" id="ro-piano"></p>
+  <p class="ro" id="ro-incline"></p>
   <figcaption>Blocco di 1 kg su un piano lungo 3 m. Il lancio verso l'alto parte dal fondo a 4 m/s. μ<sub>d</sub> non può superare μ<sub>s</sub>: se provi, il cursore di μ<sub>s</sub> lo segue.</figcaption>
 </figure>
 
@@ -283,14 +283,14 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S7: two blocks pushed together -->
 <figure class="exp">
-  <div class="fig" id="fig-contatto" style="--h:380px" data-label="Due blocchi a contatto spinti da una forza su un pavimento liscio, con i diagrammi di corpo libero dei due blocchi"></div>
+  <div class="fig" id="fig-contact" style="--h:380px" data-label="Due blocchi a contatto spinti da una forza su un pavimento liscio, con i diagrammi di corpo libero dei due blocchi"></div>
   <div class="ctl">
-    <label class="rng"><span>Spinta <output for="r-ctF"></output></span><input type="range" id="r-ctF" min="0" max="30" step="0.5" value="12"></label>
-    <label class="rng"><span>Massa del blocco A <output for="r-ctA"></output></span><input type="range" id="r-ctA" min="1" max="10" step="0.5" value="1"></label>
-    <label class="rng"><span>Massa del blocco B <output for="r-ctB"></output></span><input type="range" id="r-ctB" min="1" max="10" step="0.5" value="5"></label>
-    <button id="b-ct-scambia">Scambia i blocchi</button>
+    <label class="rng"><span>Spinta <output for="r-contactF"></output></span><input type="range" id="r-contactF" min="0" max="30" step="0.5" value="12"></label>
+    <label class="rng"><span>Massa del blocco A <output for="r-contactA"></output></span><input type="range" id="r-contactA" min="1" max="10" step="0.5" value="1"></label>
+    <label class="rng"><span>Massa del blocco B <output for="r-contactB"></output></span><input type="range" id="r-contactB" min="1" max="10" step="0.5" value="5"></label>
+    <button id="b-contact-swap">Scambia i blocchi</button>
   </div>
-  <p class="ro" id="ro-contatto"></p>
+  <p class="ro" id="ro-contact"></p>
   <figcaption>Pavimento liscio, senza attrito; il pavimento scorre sotto i blocchi per mostrare che accelerano. Sotto la scena, i diagrammi di corpo libero dei due blocchi (solo le forze orizzontali: peso e normale si bilanciano).</figcaption>
 </figure>
 
@@ -304,13 +304,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S8: train of carts -->
 <figure class="exp">
-  <div class="fig" id="fig-treno" style="--h:300px" data-label="Tre carrelli legati da funi, tirati per il primo: le tensioni delle funi"></div>
+  <div class="fig" id="fig-train" style="--h:300px" data-label="Tre carrelli legati da funi, tirati per il primo: le tensioni delle funi"></div>
   <div class="ctl">
     <label class="rng"><span>Forza sul primo carrello <output for="r-trF"></output></span><input type="range" id="r-trF" min="0" max="30" step="0.5" value="18"></label>
     <label class="rng"><span>Massa di ogni carrello <output for="r-trm"></output></span><input type="range" id="r-trm" min="1" max="5" step="0.5" value="2"></label>
-    <label class="chk"><input type="checkbox" id="c-tr-div"> Ultimo carrello carico (massa tripla)</label>
+    <label class="chk"><input type="checkbox" id="c-train-triple"> Ultimo carrello carico (massa tripla)</label>
   </div>
-  <p class="ro" id="ro-treno"></p>
+  <p class="ro" id="ro-train"></p>
   <figcaption>Binario senza attrito, funi ideali. Per ogni fune sono disegnate le due forze con cui tira i carrelli alle sue estremità: in avanti quello dietro, all'indietro quello davanti.</figcaption>
 </figure>
 
@@ -338,17 +338,17 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S9: block on the table and hanging mass -->
 <figure class="exp">
-  <div class="fig" id="fig-tavolo" style="--h:440px" data-label="Un blocco su un tavolo legato con una fune che passa su una carrucola a una massa appesa"></div>
+  <div class="fig" id="fig-table" style="--h:440px" data-label="Un blocco su un tavolo legato con una fune che passa su una carrucola a una massa appesa"></div>
   <div class="ctl">
-    <label class="rng"><span>Massa del blocco sul tavolo <output for="r-tvA"></output></span><input type="range" id="r-tvA" min="0.5" max="5" step="0.1" value="2"></label>
-    <label class="rng"><span>Massa appesa <output for="r-tvB"></output></span><input type="range" id="r-tvB" min="0.1" max="3" step="0.05" value="0.5"></label>
+    <label class="rng"><span>Massa del blocco sul tavolo <output for="r-tableA"></output></span><input type="range" id="r-tableA" min="0.5" max="5" step="0.1" value="2"></label>
+    <label class="rng"><span>Massa appesa <output for="r-tableB"></output></span><input type="range" id="r-tableB" min="0.1" max="3" step="0.05" value="0.5"></label>
     <div class="seg" role="group" aria-label="Superficie del tavolo">
-      <button data-tv="0" aria-pressed="false">Tavolo liscio</button>
-      <button data-tv="1" aria-pressed="true">Tavolo ruvido</button>
+      <button data-surface="0" aria-pressed="false">Tavolo liscio</button>
+      <button data-surface="1" aria-pressed="true">Tavolo ruvido</button>
     </div>
-    <button class="go" id="b-tv">Lascia andare</button>
+    <button class="go" id="b-table">Lascia andare</button>
   </div>
-  <p class="ro" id="ro-tavolo"></p>
+  <p class="ro" id="ro-table"></p>
   <figcaption>Sul tavolo ruvido μ<sub>s</sub> = 0,40 e μ<sub>d</sub> = 0,30. Fune e carrucola sono ideali. Le frecce rosse sono le forze lungo la fune: tensione, attrito e peso della massa appesa.</figcaption>
 </figure>
 
@@ -366,8 +366,8 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <div class="ctl">
     <label class="rng"><span><span>Massa di sinistra <var>m</var><sub>1</sub></span> <output for="r-at1"></output></span><input type="range" id="r-at1" min="0.5" max="3" step="0.05" value="1"></label>
     <label class="rng"><span><span>Massa di destra <var>m</var><sub>2</sub></span> <output for="r-at2"></output></span><input type="range" id="r-at2" min="0.5" max="3" step="0.05" value="1.2"></label>
-    <button class="go" id="b-at">Lascia andare</button>
-    <button id="b-at-reset">Ricomincia</button>
+    <button class="go" id="b-atw">Lascia andare</button>
+    <button id="b-atw-reset">Ricomincia</button>
   </div>
   <p class="ro" id="ro-atwood"></p>
   <figcaption>Fune e carrucola ideali. Il cronometro parte quando lasci andare e si ferma quando la massa che scende ha percorso 1,00 m (la tacca rossa sul righello). La tensione è disegnata su tutte e due le masse.</figcaption>
@@ -510,9 +510,9 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 </footer>
 
-<script src="js/lab.js?v=8"></script>
-<script src="js/disegni.js?v=8"></script>
-<script src="js/persone.js?v=8"></script>
-<script src="js/applicazioni.js?v=8"></script>
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=9"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/applications.js?v=9"></script>
 </body>
 </html>

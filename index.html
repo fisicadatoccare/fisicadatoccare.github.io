@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fisica da toccare</title>
 <meta name="claude:search" content="Sito didattico di fisica per il liceo, in italiano, con spiegazioni che alternano testo e simulazioni interattive. Questa è la pagina iniziale con l'elenco dei capitoli; il primo è dedicato ai tre principi della dinamica, il secondo ai sistemi di riferimento e alla relatività galileiana, il terzo alle applicazioni dei principi della dinamica (piano inclinato, attrito, funi e carrucole). Fascia blu scura, pagina bianca, illustrazione di un disco su ghiaccio con i vettori forza e velocità.">
-<link rel="stylesheet" href="css/stile.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
-     and for Android (manifest). The files are in the root and in the icone/ folder. -->
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f4b">
-<script src="js/tema.js?v=10"></script>
+<script src="js/theme.js?v=11"></script>
 </head>
 <body>
 
 <nav class="bar" aria-label="Sito">
   <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
   <a href="chi-sono.html">Chi sono</a>
-  <button class="tema" id="b-tema" type="button">
-    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
-    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
@@ -37,7 +37,7 @@
 <main>
   <h2 class="prose" style="max-width:1000px">Capitoli</h2>
   <a class="chap" href="dinamica.html">
-    <div class="pic" data-copertina="1" aria-hidden="true"></div>
+    <div class="pic" data-cover="1" aria-hidden="true"></div>
     <div class="txt">
       <p class="meta">Capitolo 1</p>
       <h2>I principi della dinamica</h2>
@@ -47,7 +47,7 @@
   </a>
 
   <a class="chap" href="riferimento.html" style="margin-top:24px">
-    <div class="pic" data-copertina="2" aria-hidden="true"></div>
+    <div class="pic" data-cover="2" aria-hidden="true"></div>
     <div class="txt">
       <p class="meta">Capitolo 2</p>
       <h2>Sistemi di riferimento e relatività galileiana</h2>
@@ -57,7 +57,7 @@
   </a>
 
   <a class="chap" href="applicazioni.html" style="margin-top:24px">
-    <div class="pic" data-copertina="3" aria-hidden="true"></div>
+    <div class="pic" data-cover="3" aria-hidden="true"></div>
     <div class="txt">
       <p class="meta">Capitolo 3</p>
       <h2>Applicazioni dei principi della dinamica</h2>
@@ -67,7 +67,7 @@
   </a>
 
   <a class="chap" href="fluidostatica.html" style="margin-top:24px">
-    <div class="pic" data-copertina="4" aria-hidden="true"></div>
+    <div class="pic" data-cover="4" aria-hidden="true"></div>
     <div class="txt">
       <p class="meta">Capitolo 4</p>
       <h2>La statica dei fluidi</h2>
@@ -77,7 +77,7 @@
   </a>
 
   <a class="chap" href="fluidodinamica.html" style="margin-top:24px">
-    <div class="pic" data-copertina="5" aria-hidden="true"></div>
+    <div class="pic" data-cover="5" aria-hidden="true"></div>
     <div class="txt">
       <p class="meta">Capitolo 5</p>
       <h2>I fluidi in movimento</h2>
@@ -116,9 +116,9 @@
     <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a></small>
   </div>
 </footer>
-<script src="js/lab.js?v=8"></script>
-<script src="js/disegni.js?v=8"></script>
-<script src="js/persone.js?v=8"></script>
-<script src="js/copertine.js?v=8"></script>
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=9"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/covers.js?v=9"></script>
 </body>
 </html>

@@ -31,7 +31,7 @@ window.Lab = (() => {
   // once the fonts are ready everything is redrawn, so still figures use the right font too
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
   const themeObs = new MutationObserver(refresh);
-  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tema', 'class', 'style'] });
+  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-site-theme', 'class', 'style'] });
   const mq = matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', refresh);
 

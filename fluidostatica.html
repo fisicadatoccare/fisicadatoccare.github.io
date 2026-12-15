@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La statica dei fluidi</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla statica dei fluidi: densità, pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino, paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento. Simulazioni: recipienti di forme diverse con un manometro sul fondo, una persona sulla neve con scarpe, ciaspole o sci, una sonda in una vasca, un sollevatore idraulico, una colonna d'acqua in equilibrio, una sonda che scende in un lago, vasi comunicanti e tubo a U, il tubo di Torricelli, un cubo immerso con le forze sulle facce, un dinamometro, oggetti che galleggiano o affondano. Chiude con esercizi svolti, riepilogo e quiz.">
-<link rel="stylesheet" href="css/stile.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
-     and for Android (manifest). The files are in the root and in the icone/ folder. -->
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f4b">
-<script src="js/tema.js?v=10"></script>
+<script src="js/theme.js?v=11"></script>
 <style>
 /* Styles specific to this page: centred formulas and the density table */
 .formula{text-align:center;font-size:21px;margin:1em 0}
-table.dati{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
-table.dati th,table.dati td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
-table.dati td+td,table.dati th+th{text-align:right}
+table.data{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.data td+td,table.data th+th{text-align:right}
 /* single-choice buttons inside the blue opening band: light text, with the active choice in white */
 .hero .seg{border-color:rgba(255,255,255,.4)}
 .hero .seg button{color:var(--bandink)}
@@ -33,10 +33,10 @@ table.dati td+td,table.dati th+th{text-align:right}
   <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
-  <button class="tema" id="b-tema" type="button">
-    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
-    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
@@ -46,12 +46,12 @@ table.dati td+td,table.dati th+th{text-align:right}
     <h1>La statica dei fluidi</h1>
     <p class="lede">Tre recipienti di forma diversa hanno il fondo della stessa misura e si riempiono d'acqua fino alla stessa altezza. Il primo è un cilindro, il secondo si allarga verso l'alto come un imbuto, il terzo è una bottiglia dal collo sottile. Sul fondo di ognuno c'è un manometro, che misura quanto preme l'acqua. Quale segnerà di più? Prova a deciderlo prima di guardare.</p>
     <figure class="exp">
-      <div class="fig" id="fig-paradosso" style="--h:clamp(260px,40vh,360px)" data-label="Tre recipienti di forma diversa, con lo stesso fondo, riempiti d'acqua alla stessa altezza, con un manometro sul fondo"></div>
+      <div class="fig" id="fig-paradox" style="--h:clamp(260px,40vh,360px)" data-label="Tre recipienti di forma diversa, con lo stesso fondo, riempiti d'acqua alla stessa altezza, con un manometro sul fondo"></div>
       <div class="ctl">
         <label class="rng"><span>Altezza dell'acqua <output for="r-par"></output></span><input type="range" id="r-par" min="0" max="30" step="0.5" value="24"></label>
         <button id="b-par">Mostra i manometri</button>
       </div>
-      <p class="ro" id="ro-paradosso"></p>
+      <p class="ro" id="ro-paradox"></p>
       <figcaption>Il fondo è un cerchio di 10 cm di diametro in tutti e tre i recipienti. Sotto ogni recipiente è scritta la massa dell'acqua che contiene. I manometri misurano la pressione dell'acqua in più rispetto a quella dell'aria.</figcaption>
     </figure>
   </div>
@@ -87,7 +87,7 @@ table.dati td+td,table.dati th+th{text-align:right}
   <p>Un fluido non ha una forma da descrivere, e non ha senso chiedersi «quanto pesa l'acqua» senza dire quanta. Per questo si usa la <b>densità</b>: la massa contenuta in ogni unità di volume.</p>
   <p class="formula">ρ = <var>m</var> / <var>V</var></p>
   <p>La lettera greca ρ si legge «ro». Nel Sistema Internazionale la densità si misura in kg/m³. Un metro cubo d'acqua (un cubo con lo spigolo di un metro) ha una massa di circa 1000 kg; un litro, cioè un decimetro cubo, ha massa 1 kg. Ecco qualche valore, a temperatura ambiente.</p>
-  <table class="dati">
+  <table class="data">
     <thead><tr><th>Sostanza</th><th>Densità (kg/m³)</th></tr></thead>
     <tbody>
       <tr><td>Aria (al livello del mare)</td><td>1,2</td></tr>
@@ -115,16 +115,16 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S2: a person on the snow -->
 <figure class="exp">
-  <div class="fig" id="fig-neve" style="--h:380px" data-label="Una persona in piedi sulla neve fresca con scarpe, ciaspole o sci: quanto affonda dipende dalla pressione"></div>
+  <div class="fig" id="fig-snow" style="--h:380px" data-label="Una persona in piedi sulla neve fresca con scarpe, ciaspole o sci: quanto affonda dipende dalla pressione"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Che cosa ha ai piedi">
-      <button data-ap="0" aria-pressed="true">Scarpe</button>
-      <button data-ap="1" aria-pressed="false">Ciaspole</button>
-      <button data-ap="2" aria-pressed="false">Sci</button>
+      <button data-support="0" aria-pressed="true">Scarpe</button>
+      <button data-support="1" aria-pressed="false">Ciaspole</button>
+      <button data-support="2" aria-pressed="false">Sci</button>
     </div>
-    <label class="rng"><span>Massa (persona e zaino) <output for="r-neve"></output></span><input type="range" id="r-neve" min="40" max="110" step="1" value="70"></label>
+    <label class="rng"><span>Massa (persona e zaino) <output for="r-snow"></output></span><input type="range" id="r-snow" min="40" max="110" step="1" value="70"></label>
   </div>
-  <p class="ro" id="ro-neve"></p>
+  <p class="ro" id="ro-snow"></p>
   <figcaption>Aree d'appoggio indicative, per due piedi: scarpe 0,05 m², ciaspole 0,40 m², sci 0,32 m². Il modello della neve è semplificato: affonda in proporzione alla pressione, fino a un massimo di 40 cm.</figcaption>
 </figure>
 
@@ -143,12 +143,12 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S3: the probe in the tank -->
 <figure class="exp">
-  <div class="fig drag" id="fig-sonda" style="--h:420px" data-label="Una sonda con membrana che si può trascinare e ruotare in una vasca d'acqua, collegata a un manometro"></div>
+  <div class="fig drag" id="fig-probe" style="--h:420px" data-label="Una sonda con membrana che si può trascinare e ruotare in una vasca d'acqua, collegata a un manometro"></div>
   <div class="ctl">
-    <label class="rng"><span>Orientamento della membrana <output for="r-sonda"></output></span><input type="range" id="r-sonda" min="0" max="360" step="5" value="90"></label>
-    <label class="chk"><input type="checkbox" id="c-sonda"> Mostra le forze in tutte le direzioni</label>
+    <label class="rng"><span>Orientamento della membrana <output for="r-probe"></output></span><input type="range" id="r-probe" min="0" max="360" step="5" value="90"></label>
+    <label class="chk"><input type="checkbox" id="c-probe"> Mostra le forze in tutte le direzioni</label>
   </div>
-  <p class="ro" id="ro-sonda" aria-live="polite"></p>
+  <p class="ro" id="ro-probe" aria-live="polite"></p>
   <figcaption>Vasca d'acqua profonda 60 cm. La freccia rossa è la forza dell'acqua sulla membrana, che ha un'area di 10 cm². Il manometro misura la pressione dell'acqua in più rispetto a quella dell'aria.</figcaption>
 </figure>
 
@@ -172,13 +172,13 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S4: the hydraulic lift -->
 <figure class="exp">
-  <div class="fig drag" id="fig-torchio" style="--h:420px" data-label="Un sollevatore idraulico: una mano spinge in basso il pistone piccolo e il pistone grande solleva un'automobile"></div>
+  <div class="fig drag" id="fig-press" style="--h:420px" data-label="Un sollevatore idraulico: una mano spinge in basso il pistone piccolo e il pistone grande solleva un'automobile"></div>
   <div class="ctl">
-    <label class="rng"><span><span>Rapporto fra le aree <var>A</var><sub>2</sub>/<var>A</var><sub>1</sub></span> <output for="r-torchio"></output></span><input type="range" id="r-torchio" min="5" max="60" step="1" value="25"></label>
-    <button class="go" id="b-pompa">Fai 10 pompate</button>
-    <button id="b-torchio">Riabbassa l'auto</button>
+    <label class="rng"><span><span>Rapporto fra le aree <var>A</var><sub>2</sub>/<var>A</var><sub>1</sub></span> <output for="r-press"></output></span><input type="range" id="r-press" min="5" max="60" step="1" value="25"></label>
+    <button class="go" id="b-pump">Fai 10 pompate</button>
+    <button id="b-press">Riabbassa l'auto</button>
   </div>
-  <p class="ro" id="ro-torchio" aria-live="polite"></p>
+  <p class="ro" id="ro-press" aria-live="polite"></p>
   <figcaption>Automobile di 1000 kg, quindi peso 9800 N. Una valvola fa passare l'olio solo dal cilindro piccolo a quello grande: quando il pistone piccolo risale, l'auto resta dov'è. Cambiare il rapporto fra le aree riporta l'auto in basso. Trascuriamo il peso dei pistoni e gli attriti.</figcaption>
 </figure>
 
@@ -216,11 +216,11 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S5: the water column in equilibrium -->
 <figure class="exp">
-  <div class="fig drag" id="fig-colonna" style="--h:440px" data-label="Una colonna d'acqua immaginaria dentro una vasca, con il suo peso e le forze dell'acqua sulle due basi; le basi si possono trascinare"></div>
+  <div class="fig drag" id="fig-column" style="--h:440px" data-label="Una colonna d'acqua immaginaria dentro una vasca, con il suo peso e le forze dell'acqua sulle due basi; le basi si possono trascinare"></div>
   <div class="ctl">
-    <label class="chk"><input type="checkbox" id="c-col-lat" checked> Mostra le forze sulle pareti laterali</label>
+    <label class="chk"><input type="checkbox" id="c-col-side" checked> Mostra le forze sulle pareti laterali</label>
   </div>
-  <p class="ro" id="ro-colonna" aria-live="polite"></p>
+  <p class="ro" id="ro-column" aria-live="polite"></p>
   <figcaption>Vasca profonda 1 m, base della colonna di area 0,010 m² (un quadrato di 10 cm di lato). Le frecce non comprendono la parte dovuta alla pressione dell'aria, che aggiunge la stessa forza, 1013 N, sopra e sotto, e quindi nel bilancio si cancella.</figcaption>
 </figure>
 
@@ -243,17 +243,17 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S6: the probe in the lake and the p(h) graph -->
 <figure class="exp">
-  <div class="fig" id="fig-lago" style="--h:460px" data-label="Una sonda appesa a un cavo scende in un lago fino a 50 metri; accanto, il grafico della pressione in funzione della profondità"></div>
+  <div class="fig" id="fig-lake" style="--h:460px" data-label="Una sonda appesa a un cavo scende in un lago fino a 50 metri; accanto, il grafico della pressione in funzione della profondità"></div>
   <div class="ctl">
-    <label class="rng"><span>Profondità della sonda <output for="r-lago"></output></span><input type="range" id="r-lago" min="0" max="50" step="0.5" value="10"></label>
+    <label class="rng"><span>Profondità della sonda <output for="r-lake"></output></span><input type="range" id="r-lake" min="0" max="50" step="0.5" value="10"></label>
     <div class="seg" role="group" aria-label="Liquido">
-      <button data-liq="0" aria-pressed="true">Acqua dolce</button>
-      <button data-liq="1" aria-pressed="false">Acqua di mare</button>
-      <button data-liq="2" aria-pressed="false">Olio</button>
-      <button data-liq="3" aria-pressed="false">Mercurio</button>
+      <button data-liquid="0" aria-pressed="true">Acqua dolce</button>
+      <button data-liquid="1" aria-pressed="false">Acqua di mare</button>
+      <button data-liquid="2" aria-pressed="false">Olio</button>
+      <button data-liquid="3" aria-pressed="false">Mercurio</button>
     </div>
   </div>
-  <p class="ro" id="ro-lago" aria-live="polite"></p>
+  <p class="ro" id="ro-lake" aria-live="polite"></p>
   <figcaption>Il grafico mostra la pressione totale <var>p</var> = <var>p</var><sub>0</sub> + ρ<var>gh</var>, con <var>p</var><sub>0</sub> = 101,3 kPa, la pressione dell'aria al livello del mare. Le profondità del grafico sono le stesse della scena: ogni riga orizzontale è a 10 m. Un lago d'olio o di mercurio non esiste, naturalmente: serve a confrontare le densità.</figcaption>
 </figure>
 
@@ -282,17 +282,17 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S7: communicating vessels and U-tube -->
 <figure class="exp">
-  <div class="fig" id="fig-vasi" style="--h:400px" data-label="Quattro vasi di forma diversa collegati alla base, in cui l'acqua si porta alla stessa altezza; oppure un tubo a U con acqua e olio"></div>
+  <div class="fig" id="fig-vessels" style="--h:400px" data-label="Quattro vasi di forma diversa collegati alla base, in cui l'acqua si porta alla stessa altezza; oppure un tubo a U con acqua e olio"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Esperimento">
-      <button data-vasi="0" aria-pressed="true">Vasi comunicanti</button>
-      <button data-vasi="1" aria-pressed="false">Tubo a U con olio</button>
+      <button data-vessels="0" aria-pressed="true">Vasi comunicanti</button>
+      <button data-vessels="1" aria-pressed="false">Tubo a U con olio</button>
     </div>
-    <button class="go" id="b-vasi">Versa acqua nel primo vaso</button>
-    <button id="b-vasi-reset">Ricomincia</button>
-    <label class="rng" id="l-olio"><span>Olio nel ramo destro <output for="r-olio"></output></span><input type="range" id="r-olio" min="0" max="20" step="0.5" value="10"></label>
+    <button class="go" id="b-vessels">Versa acqua nel primo vaso</button>
+    <button id="b-vessels-reset">Ricomincia</button>
+    <label class="rng" id="l-oil"><span>Olio nel ramo destro <output for="r-oil"></output></span><input type="range" id="r-oil" min="0" max="20" step="0.5" value="10"></label>
   </div>
-  <p class="ro" id="ro-vasi" aria-live="polite"></p>
+  <p class="ro" id="ro-vessels" aria-live="polite"></p>
   <figcaption>Nei vasi comunicanti il liquido scorre lentamente nel tubo di collegamento finché non si ferma. Nel tubo a U, acqua (1000 kg/m³) e olio d'oliva (920 kg/m³); le altezze sono misurate dalla linea tratteggiata, dove acqua e olio si toccano.</figcaption>
 </figure>
 
@@ -335,11 +335,11 @@ table.dati td+td,table.dati th+th{text-align:right}
   <div class="fig" id="fig-torricelli" style="--h:460px" data-label="L'esperimento di Torricelli: un tubo pieno di liquido capovolto in una bacinella; la pressione dell'aria regge una colonna di altezza fissa"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Liquido nel tubo">
-      <button data-tor="0" aria-pressed="true">Mercurio</button>
-      <button data-tor="1" aria-pressed="false">Acqua</button>
+      <button data-tube-liquid="0" aria-pressed="true">Mercurio</button>
+      <button data-tube-liquid="1" aria-pressed="false">Acqua</button>
     </div>
-    <label class="rng"><span>Inclinazione del tubo <output for="r-tor-a"></output></span><input type="range" id="r-tor-a" min="0" max="60" step="1" value="0"></label>
-    <label class="rng"><span>Altitudine <output for="r-tor-q"></output></span><input type="range" id="r-tor-q" min="0" max="5000" step="50" value="0"></label>
+    <label class="rng"><span>Inclinazione del tubo <output for="r-torr-a"></output></span><input type="range" id="r-torr-a" min="0" max="60" step="1" value="0"></label>
+    <label class="rng"><span>Altitudine <output for="r-torr-q"></output></span><input type="range" id="r-torr-q" min="0" max="5000" step="50" value="0"></label>
   </div>
   <p class="ro" id="ro-torricelli" aria-live="polite"></p>
   <figcaption>Tubo lungo 1,0 m per il mercurio e 12 m per l'acqua (la scala del disegno cambia). La pressione dell'aria diminuisce con l'altitudine; qui si usa un modello semplice, con temperatura costante. Le frecce rosse sulla bacinella rappresentano la spinta dell'aria.</figcaption>
@@ -367,11 +367,11 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S9: the forces on the faces of a submerged cube -->
 <figure class="exp">
-  <div class="fig drag" id="fig-cubo" style="--h:460px" data-label="Un cubo trascinabile in una vasca d'acqua, con le forze dell'acqua su ogni faccia e la loro risultante, la spinta di Archimede"></div>
+  <div class="fig drag" id="fig-cube" style="--h:460px" data-label="Un cubo trascinabile in una vasca d'acqua, con le forze dell'acqua su ogni faccia e la loro risultante, la spinta di Archimede"></div>
   <div class="ctl">
-    <label class="chk"><input type="checkbox" id="c-cubo-ris" checked> Mostra la risultante</label>
+    <label class="chk"><input type="checkbox" id="c-cube-result" checked> Mostra la risultante</label>
   </div>
-  <p class="ro" id="ro-cubo" aria-live="polite"></p>
+  <p class="ro" id="ro-cube" aria-live="polite"></p>
   <figcaption>Cubo di 20 cm di lato in una vasca profonda 1 m. Su ogni faccia, le frecce rappresentano la forza dell'acqua su strisce della faccia: sulle facce laterali crescono con la profondità. Come prima, non è disegnata la parte dovuta alla pressione dell'aria, uguale su tutte le facce, che si cancella.</figcaption>
 </figure>
 
@@ -394,12 +394,12 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S10: the spring scale -->
 <figure class="exp">
-  <div class="fig" id="fig-dinamometro" style="--h:440px" data-label="Un cilindro appeso a un dinamometro viene immerso in un liquido: la lettura del dinamometro diminuisce"></div>
+  <div class="fig" id="fig-dynamometer" style="--h:440px" data-label="Un cilindro appeso a un dinamometro viene immerso in un liquido: la lettura del dinamometro diminuisce"></div>
   <div class="ctl">
-    <label class="rng"><span>Parte immersa <output for="r-din"></output></span><input type="range" id="r-din" min="0" max="100" step="1" value="0"></label>
+    <label class="rng"><span>Parte immersa <output for="r-dyn"></output></span><input type="range" id="r-dyn" min="0" max="100" step="1" value="0"></label>
     <div class="seg" role="group" aria-label="Cilindro appeso">
-      <button data-cil="0" aria-pressed="true">Alluminio</button>
-      <button data-cil="1" aria-pressed="false">Ottone</button>
+      <button data-cylinder="0" aria-pressed="true">Alluminio</button>
+      <button data-cylinder="1" aria-pressed="false">Ottone</button>
     </div>
     <div class="seg" role="group" aria-label="Liquido nel becher">
       <button data-ld="0" aria-pressed="true">Acqua</button>
@@ -407,7 +407,7 @@ table.dati td+td,table.dati th+th{text-align:right}
       <button data-ld="2" aria-pressed="false">Alcol</button>
     </div>
   </div>
-  <p class="ro" id="ro-dinamometro" aria-live="polite"></p>
+  <p class="ro" id="ro-dynamometer" aria-live="polite"></p>
   <figcaption>Due cilindri con lo stesso volume, 200 cm³: alluminio (2700 kg/m³) e ottone (8500 kg/m³). Acqua salata: 1200 kg/m³, una salamoia molto concentrata. Il cursore solleva il becher. Sul cilindro agiscono il peso, la forza della molla del dinamometro e la spinta.</figcaption>
 </figure>
 
@@ -443,17 +443,17 @@ table.dati td+td,table.dati th+th{text-align:right}
 
 <!-- S11: bodies that float or sink -->
 <figure class="exp">
-  <div class="fig" id="fig-galleggia" style="--h:420px" data-label="Quattro cubi di sughero, legno, ghiaccio e ferro lasciati cadere in una vasca: alcuni galleggiano con una parte immersa diversa, il ferro affonda"></div>
+  <div class="fig" id="fig-float" style="--h:420px" data-label="Quattro cubi di sughero, legno, ghiaccio e ferro lasciati cadere in una vasca: alcuni galleggiano con una parte immersa diversa, il ferro affonda"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Liquido nella vasca">
       <button data-lg="0" aria-pressed="true">Acqua dolce</button>
       <button data-lg="1" aria-pressed="false">Acqua di mare</button>
       <button data-lg="2" aria-pressed="false">Alcol</button>
     </div>
-    <button class="go" id="b-galleggia">Lascia cadere</button>
-    <label class="chk"><input type="checkbox" id="c-gal-forze" checked> Mostra peso e spinta</label>
+    <button class="go" id="b-float">Lascia cadere</button>
+    <label class="chk"><input type="checkbox" id="c-float-forces" checked> Mostra peso e spinta</label>
   </div>
-  <p class="ro" id="ro-galleggia" aria-live="polite"></p>
+  <p class="ro" id="ro-float" aria-live="polite"></p>
   <figcaption>Cubi di 10 cm di lato: sughero (240 kg/m³), legno di abete (500 kg/m³), ghiaccio (917 kg/m³), ferro (7870 kg/m³). Il moto in acqua è frenato dalla resistenza del liquido, di cui parla il capitolo successivo; qui interessa solo dove i cubi si fermano.</figcaption>
 </figure>
 
@@ -614,9 +614,9 @@ table.dati td+td,table.dati th+th{text-align:right}
   </div>
 </footer>
 
-<script src="js/lab.js?v=8"></script>
-<script src="js/disegni.js?v=8"></script>
-<script src="js/persone.js?v=8"></script>
-<script src="js/fluidostatica.js?v=8"></script>
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=9"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/fluid-statics.js?v=9"></script>
 </body>
 </html>

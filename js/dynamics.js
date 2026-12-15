@@ -4,7 +4,7 @@
    - physical quantities are in SI units (m, s, kg, N); conversion to pixels happens only when drawing;
    - on screen y grows downwards, in the physical world upwards: hence the minus signs;
    - st holds the state of the simulation, step() advances it by dt seconds, draw() draws it;
-   - objects (crates, carts, vehicles...) and people are drawn with Disegni (js/disegni.js) and Persone (js/persone.js);
+   - objects (crates, carts, vehicles...) and people are drawn with Drawings (js/drawings.js) and People (js/people.js);
    - ro/report() update the numeric readout line below the figure (at most ~10 times per second). */
 {
 const $ = id => document.getElementById(id);
@@ -25,10 +25,10 @@ function seg(btns, on) {
    a = K · (pointer − puck). Here we work in pixels; only the readout converts to m/s (PX px = 1 m).
    Collisions with the edges are elastic: the velocity component perpendicular to the edge is reversed. */
 {
-  const fig = $('fig-disco');
+  const fig = $('fig-puck');
   const R = 17, K = 3.2, PX = 100; // R puck radius (px), K "spring" constant (1/s²), PX = pixels per metre
-  const st = { x: 0, y: 0, vx: 0, vy: 0, trail: [], acc: 0, pull: null, init: false, touched: false, scia: true };
-  const roEl = $('ro-disco');
+  const st = { x: 0, y: 0, vx: 0, vy: 0, trail: [], acc: 0, pull: null, init: false, touched: false, showTrail: true };
+  const roEl = $('ro-puck');
   let roT = 1;
   Lab.create(fig, {
     resize(S) {
@@ -71,7 +71,7 @@ function seg(btns, on) {
       c.beginPath(); c.arc(W / 2, H / 2, Math.min(W, H) * 0.2, 0, Math.PI * 2); c.stroke();
       c.beginPath(); c.moveTo(W * 0.18, 0); c.lineTo(W * 0.18, H); c.moveTo(W * 0.82, 0); c.lineTo(W * 0.82, H); c.stroke();
       c.restore();
-      if (st.scia) {
+      if (st.showTrail) {
         const n = st.trail.length;
         st.trail.forEach((p, i) => { c.fillStyle = alpha(C.v, 0.1 + 0.45 * i / n); c.beginPath(); c.arc(p[0], p[1], 3, 0, Math.PI * 2); c.fill(); });
       }
@@ -84,8 +84,8 @@ function seg(btns, on) {
       if (!st.touched) text(c, 'Premi sulla pista e trascina per spingere il disco', W / 2, 26, { align: 'center', font: '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif', color: C.muted });
     }
   });
-  $('b-disco-stop').addEventListener('click', () => { st.vx = 0; st.vy = 0; st.trail = []; });
-  $('c-disco-scia').addEventListener('change', e => { st.scia = e.target.checked; });
+  $('b-puck-stop').addEventListener('click', () => { st.vx = 0; st.vy = 0; st.trail = []; });
+  $('c-puck-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
 }
 
 /* ---------- 2. Adding forces ----------
@@ -93,13 +93,13 @@ function seg(btns, on) {
    Forces are in newtons, with y upwards; sc = pixels per newton (one square = 1 N).
    The tips are dragged and snap to half a newton. Static figure: it is redrawn only when it changes. */
 {
-  const fig = $('fig-somma');
+  const fig = $('fig-sum');
   const start = () => [{ x: 4, y: 2 }, { x: -1, y: 4 }, { x: -1, y: -3 }];
   let F = start(), sc = 30, cx = 0, cy = 0, sel = -1, chain = false, S;
   // tip: screen position of the tip of force f; hit: index of the tip under the pointer (or -1)
   const tip = f => ({ x: cx + f.x * sc, y: cy - f.y * sc });
   const hit = p => { let best = -1, bd = 24; F.forEach((f, i) => { const t = tip(f), d = Math.hypot(t.x - p.x, t.y - p.y); if (d < bd) { bd = d; best = i; } }); return best; };
-  const ro = $('ro-somma');
+  const ro = $('ro-sum');
   function report() {
     const R = F.reduce((s, f) => ({ x: s.x + f.x, y: s.y + f.y }), { x: 0, y: 0 });
     const m = Math.hypot(R.x, R.y);
@@ -139,9 +139,9 @@ function seg(btns, on) {
     }
   });
   report();
-  $('c-puntacoda').addEventListener('change', e => { chain = e.target.checked; S.render(); });
-  $('b-bilancia').addEventListener('click', () => { F[2] = { x: -(F[0].x + F[1].x), y: -(F[0].y + F[1].y) }; report(); S.render(); });
-  $('b-somma-reset').addEventListener('click', () => { F = start(); report(); S.render(); });
+  $('c-tip-to-tail').addEventListener('change', e => { chain = e.target.checked; S.render(); });
+  $('b-scale').addEventListener('click', () => { F[2] = { x: -(F[0].x + F[1].x), y: -(F[0].y + F[1].y) }; report(); S.render(); });
+  $('b-sum-reset').addEventListener('click', () => { F = start(); report(); S.render(); });
 }
 
 /* ---------- 3. Block slowed down by friction ----------
@@ -153,10 +153,10 @@ function seg(btns, on) {
   let st = { x: 0, v: v0, t: 0, ghosts: [0], gT: 0, done: false };
   const surf = m => m === 0 ? 'nessun attrito' : m < 0.05 ? 'ghiaccio' : m < 0.15 ? 'molto liscia' : m < 0.3 ? 'liscia' : 'ruvida';
   const mu = Lab.range('r-mu', v => num(v, 2) + ' (' + surf(v) + ')');
-  const ro = $('ro-attrito');
+  const ro = $('ro-friction');
   let roT = 1;
   const launch = () => { st = { x: 0, v: v0, t: 0, ghosts: [0], gT: 0, done: false }; };
-  Lab.create($('fig-attrito'), {
+  Lab.create($('fig-friction'), {
     step(S, dt) {
       if (!st.done) {
         const dec = mu() * g;
@@ -195,7 +195,7 @@ function seg(btns, on) {
       const bh = Math.max(28, 0.5 * ppm), bw = L * ppm;
       for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), gy - bh, bw, bh, 4); c.stroke(); }
       const bx = X(st.x);
-      Disegni.cassa(c, bx + bw / 2, gy, bw, bh);                    // the block is a wooden crate
+      Drawings.crate(c, bx + bw / 2, gy, bw, bh);                    // the block is a wooden crate
       if (st.v > 0) {
         arrow(c, bx + bw / 2, gy - bh - 16, bx + bw / 2 + st.v * 28, gy - bh - 16, C.v, { width: 4, label: ['v'] });
         const f = mu() * g;
@@ -203,19 +203,19 @@ function seg(btns, on) {
       }
     }
   });
-  $('b-lancia').addEventListener('click', launch);
-  // Clickable words in the text below the figure (button.prova with data-mu): they set the slider to the given value,
+  $('b-throw').addEventListener('click', launch);
+  // Clickable words in the text below the figure (button.try with data-mu): they set the slider to the given value,
   // notify Lab.range with an 'input' event (so the label updates) and launch the crate.
   // If the figure is not fully visible, the page scrolls just enough to show it.
-  document.querySelectorAll('button.prova[data-mu]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('button.try[data-mu]').forEach(b => b.addEventListener('click', () => {
     const r = $('r-mu');
     r.value = b.dataset.mu;
     r.dispatchEvent(new Event('input'));
     launch();
-    const fig = $('fig-attrito'), box = fig.getBoundingClientRect();
+    const fig = $('fig-friction'), box = fig.getBoundingClientRect();
     if (box.top < 0 || box.bottom > innerHeight) {
-      const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      fig.scrollIntoView({ block: 'nearest', behavior: calma ? 'auto' : 'smooth' });
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      fig.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }));
 }
@@ -299,7 +299,7 @@ function seg(btns, on) {
       const [bx, by] = P(p.x, p.y);
       const cxp = bx + p.nx * r, cyp = by - p.ny * r;
       c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(cxp + 2, cyp + 3, r, r * 0.9, 0, 0, Math.PI * 2); c.fill();
-      Disegni.palla(c, cxp, cyp, r, st.s * 1.2);                    // the ball spins as it moves (only for the eye)
+      Drawings.ball(c, cxp, cyp, r, st.s * 1.2);                    // the ball spins as it moves (only for the eye)
       if (Math.abs(st.v) > 0.05) arrow(c, cxp, cyp, cxp + p.tx * st.v * 22, cyp - p.ty * st.v * 22, C.v, { width: 3.5, label: ['v'] });
     }
   });
@@ -316,7 +316,7 @@ function seg(btns, on) {
   const sp = 0.15;                                     // thickness of the coach walls (m): the ball stops against the inner face
   let st = { t: 0, run: false, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false };
   let view = 0; // 0 = observer on the platform, 1 = observer on the train
-  const ro = $('ro-treno');
+  const ro = $('ro-train');
   const reset = () => { st = { t: 0, run: true, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false }; };
   function report() {
     let s;
@@ -327,7 +327,7 @@ function seg(btns, on) {
     ro.textContent = s;
   }
   report();
-  const S = Lab.create($('fig-treno'), {
+  const S = Lab.create($('fig-train'), {
     step(S, dt) {
       if (st.run) {
         st.t += dt;
@@ -359,11 +359,11 @@ function seg(btns, on) {
       // coach
       // coach: a carriage with large windows, through which the ball on the floor is visible (fy = floor height)
       const ch = Math.min(2.6 * ppm, H * 0.42), x0 = X(st.xc), x1 = X(st.xc + Lc);
-      const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // wheel radius, as in Disegni.carrozza
-      const fy = Disegni.carrozza(c, x0, x1, gy, ch, st.xc * ppm / wr, sp * ppm);
+      const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // wheel radius, as in Drawings.carriage
+      const fy = Drawings.carriage(c, x0, x1, gy, ch, st.xc * ppm / wr, sp * ppm);
       // ball: it rolls on the floor, so it turns by (displacement relative to the coach) / radius
       const br = Math.max(7, rb * ppm), bxp = X(st.xb), byp = fy - br;
-      Disegni.palla(c, bxp, byp, br, (st.xb - st.xc) / rb);
+      Drawings.ball(c, bxp, byp, br, (st.xb - st.xc) / rb);
       // arrows (velocity and acceleration relative to the observer)
       const vC = st.vc - vcam, vB = st.vb - vcam, aC = accC - acam, aB = (st.stuck ? accC : 0) - acam;
       const ay = gy - Math.min(0.12 * (x1 - x0), 0.28 * ch) - ch - 16;
@@ -375,8 +375,8 @@ function seg(btns, on) {
       if (view === 0 && !st.stuck && st.t > 0) text(c, 'ferma', bxp, byp - br - 14, { align: 'center', color: C.muted, font: UIF });
     }
   });
-  seg([$('b-oss-terra'), $('b-oss-treno')], b => { view = b.id === 'b-oss-treno' ? 1 : 0; report(); S.render(); });
-  $('b-treno').addEventListener('click', () => { reset(); $('b-treno').textContent = 'Riparti'; });
+  seg([$('b-obs-ground'), $('b-obs-train')], b => { view = b.id === 'b-obs-train' ? 1 : 0; report(); S.render(); });
+  $('b-train').addEventListener('click', () => { reset(); $('b-train').textContent = 'Riparti'; });
 }
 
 /* ---------- 6. The cart: F = m a ----------
@@ -387,7 +387,7 @@ function seg(btns, on) {
   const T = 4, VMAX = 20;
   let st = { x: 0, v: 0, t: 0, run: false, ghosts: [] };
   let runs = [], cur = null, S = null; // runs: completed runs {F, m, pts: [[t, v], ...]}; cur: run in progress
-  const ro = $('ro-carrello');
+  const ro = $('ro-cart');
   function report() {
     if (!getF || !getM) return;
     const F = getF(), m = getM();
@@ -404,7 +404,7 @@ function seg(btns, on) {
     st = { x: 0, v: 0, t: 0, run: true, ghosts: [0], gT: 0 };
     cur = { F: getF(), m: getM(), pts: [[0, 0]] };
   };
-  S = Lab.create($('fig-carrello'), {
+  S = Lab.create($('fig-cart'), {
     step(S, dt) {
       if (!st.run) return;
       const a = getF() / getM(), h = Math.min(dt, T - st.t);
@@ -434,7 +434,7 @@ function seg(btns, on) {
       const cw = 1.2 * ppm, chh = 18 + m * 5, wr = Math.min(0.1 * cw, 12), by = gy - 1.3 * wr - chh;  // by = top of the body
       for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), by, cw, chh, 4); c.stroke(); }
       const bx = X(st.x);
-      Disegni.carrello(c, bx + cw / 2, gy, cw, chh, st.x * ppm / wr);
+      Drawings.cart(c, bx + cw / 2, gy, cw, chh, st.x * ppm / wr);
       text(c, num(m, 1) + ' kg', bx + cw / 2, by + chh / 2, { align: 'center', color: C.ink, halo: alpha(C.paper, 0.6), font: '700 13px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
       if (F > 0) {
         arrow(c, bx + cw, by + chh / 2, bx + cw + F * 18, by + chh / 2, C.F, { width: 4, label: ['F'] });
@@ -460,8 +460,8 @@ function seg(btns, on) {
     }
   });
   report();
-  $('b-carrello').addEventListener('click', go);
-  $('b-carrello-pulisci').addEventListener('click', () => { runs = []; S.render(); });
+  $('b-cart').addEventListener('click', go);
+  $('b-cart-clear').addEventListener('click', () => { runs = []; S.render(); });
 }
 
 /* ---------- 7. Free fall in vacuum and in air ----------
@@ -472,7 +472,7 @@ function seg(btns, on) {
 {
   const g = 9.8, h = 20, cd = 0.06; // g (m/s²), height (m), drag coefficient (kg/m)
   let air = false, st;
-  const ro = $('ro-caduta');
+  const ro = $('ro-fall');
   let S = null;
   // fresh: initial state with both spheres at rest at the top; tl = landing time (null while still in flight)
   const fresh = m2 => ({ run: false, t: 0, b: [{ n: 'A', m: 1, y: h, v: 0, tl: null }, { n: 'B', m: m2, y: h, v: 0, tl: null }] });
@@ -483,7 +483,7 @@ function seg(btns, on) {
     ro.textContent = parts.join(' · ') + (air ? ' · con aria' : ' · nel vuoto');
   }
   report();
-  S = Lab.create($('fig-caduta'), {
+  S = Lab.create($('fig-fall'), {
     step(S, dt) {
       if (!st.run) return;
       const n = 10, hh = dt / n;
@@ -514,7 +514,7 @@ function seg(btns, on) {
       const moving = st.run || st.t > 0;
       st.b.forEach((b, i) => {
         const x = 44 + (W - 44) * (i ? 0.66 : 0.3), y = bot - b.y * ppm - 14;
-        Disegni.palla(c, x, y, 14, 0, i ? 'metallo' : 'vernice');     // A: light ball, B: metal ball
+        Drawings.ball(c, x, y, 14, 0, i ? 'metal' : 'paint');     // A: light ball, B: metal ball
         text(c, b.n + ' · ' + num(b.m, 1) + ' kg', x + 22, y - 2, { color: C.ink, font: UIF });
         const P = b.m * g;
         arrow(c, x, y, x, y + Math.max(6, P * fs), C.F, { width: 3.5, label: ['P'], lside: -14 });
@@ -527,8 +527,8 @@ function seg(btns, on) {
       });
     }
   });
-  $('c-aria').addEventListener('change', e => { air = e.target.checked; st = fresh(getM2()); report(); S.render(); });
-  $('b-caduta').addEventListener('click', () => { st = fresh(getM2()); st.run = true; report(); });
+  $('c-air').addEventListener('change', e => { air = e.target.checked; st = fresh(getM2()); report(); S.render(); });
+  $('b-fall').addEventListener('click', () => { st = fresh(getM2()); st.run = true; report(); });
 }
 
 /* ---------- 8. Skaters: action and reaction ----------
@@ -540,7 +540,7 @@ function seg(btns, on) {
   const Fp = 120, Tp = 0.5;
   let st = { ph: 0, t: 0, xA: -0.5, xB: 0.5, vA: 0, vB: 0, mA: 50, mB: 80 };
   let S = null;
-  const ro = $('ro-pattini');
+  const ro = $('ro-skaters');
   function report() {
     if (st.ph < 2) ro.innerHTML = 'Durante la spinta: <b class="cF">' + Fp + ' N</b> su ciascun pattinatore, in versi opposti.';
     else ro.innerHTML = '<b class="cv">v<sub>A</sub> = ' + num(Math.abs(st.vA), 2) + ' m/s</b> · <b class="cv">v<sub>B</sub> = ' + num(st.vB, 2) + ' m/s</b> · m<sub>A</sub>·v<sub>A</sub> = ' + num(st.mA * Math.abs(st.vA), 0) + ' kg·m/s · m<sub>B</sub>·v<sub>B</sub> = ' + num(st.mB * st.vB, 0) + ' kg·m/s';
@@ -549,7 +549,7 @@ function seg(btns, on) {
   const getA = Lab.range('r-mA', v => v + ' kg', v => { if (st.ph === 0) { st.mA = v; if (S) S.render(); } });
   const getB = Lab.range('r-mB', v => v + ' kg', v => { if (st.ph === 0) { st.mB = v; if (S) S.render(); } });
   report();
-  S = Lab.create($('fig-pattini'), {
+  S = Lab.create($('fig-skaters'), {
     step(S, dt) {
       const half = 7.6;
       if (st.ph === 1) {
@@ -575,16 +575,16 @@ function seg(btns, on) {
          (up to the palm, about 8 units ahead of the wrist) minus 0.5 m, so the palms touch in the middle when the centres
          are at ±0.5 m, i.e. at the start of the push. */
       const fig = (x, m, name, dir, o) => {
-        const hh = 1.7 * ppm * Math.cbrt(m / 70), posa = touching ? 'tende' : 'piedi';
-        const reach = Persone.mano(hh, { posa: 'tende' }).x - 12 * hh / 430;
+        const hh = 1.7 * ppm * Math.cbrt(m / 70), pose = touching ? 'reaching' : 'standing';
+        const reach = People.hand(hh, { pose: 'reaching' }).x - 12 * hh / 430;
         const cx = X(x) - dir * Math.max(0, reach - 0.5 * ppm);
-        Persone.disegna(c, cx, gy, hh, Object.assign({ posa, dir, pattini: true }, o));
+        People.draw(c, cx, gy, hh, Object.assign({ pose, dir, skates: true }, o));
         // labels on the outside (A on the left, B on the right), so they do not overlap when the two are close
         text(c, name + ' · ' + m + ' kg', cx + dir * 10, gy + 18, { align: dir > 0 ? 'right' : 'left', color: C.muted, font: UIF });
         return { cx, sh: gy - hh * 0.8, hh };
       };
-      const a = fig(st.xA, st.mA, 'A', 1, { testa: 'pony', busto: 'felpa', maglia: 'vernice', pelle: '#d4a181', scarpa: 'tennis' });
-      const b = fig(st.xB, st.mB, 'B', -1, { testa: 'short-beard', busto: 'maglia', maglia: 'stoffa', pelle: '#915b3c', scarpa: 'tennis' });
+      const a = fig(st.xA, st.mA, 'A', 1, { head: 'pony', torso: 'hoodie', shirt: 'paint', skin: '#d4a181', shoe: 'tennis' });
+      const b = fig(st.xB, st.mB, 'B', -1, { head: 'short-beard', torso: 'tshirt', shirt: 'fabric', skin: '#915b3c', shoe: 'tennis' });
       if (st.ph === 1) {
         const L = Fp * Math.min(0.6, ppm / 60);
         arrow(c, a.cx, a.sh - a.hh * 0.42, a.cx - L, a.sh - a.hh * 0.42, C.F, { width: 4, label: ['F', 'BA'], ldist: 20 });
@@ -598,9 +598,9 @@ function seg(btns, on) {
       }
     }
   });
-  $('b-pattini').addEventListener('click', () => {
+  $('b-skaters').addEventListener('click', () => {
     st = { ph: 1, t: 0, xA: -0.5, xB: 0.5, vA: 0, vB: 0, mA: getA(), mB: getB() };
-    $('b-pattini').textContent = 'Spingi di nuovo';
+    $('b-skaters').textContent = 'Spingi di nuovo';
     report();
   });
 }
@@ -613,7 +613,7 @@ function seg(btns, on) {
 {
   const P = 9.8;
   let mode = 0, S = null; // mode: 0 forces on the book, 1 weight pair, 2 contact pair
-  const ro = $('ro-libro');
+  const ro = $('ro-book');
   function report() {
     const Hm = getH ? getH() : 0, N = P + Hm;
     const t = [
@@ -626,7 +626,7 @@ function seg(btns, on) {
   }
   let getH = null;
   getH = Lab.range('r-H', v => num(v, 1) + ' N', report);
-  S = Lab.create($('fig-libro'), {
+  S = Lab.create($('fig-book'), {
     draw(S, c) {
       const { W, H } = S;
       const Hm = getH(), N = P + Hm;
@@ -645,24 +645,24 @@ function seg(btns, on) {
       text(c, 'Terra', 16, H - 20, { color: C.ink, font: '700 14px "Atkinson Hyperlegible Next", system-ui, sans-serif', halo: 'rgba(0,0,0,0)' });
       // table
       dim(mode !== 1);
-      Disegni.tavolo(c, cx - tw / 2, cx + tw / 2, ty, earthTop + 6);
+      Drawings.table(c, cx - tw / 2, cx + tw / 2, ty, earthTop + 6);
       text(c, 'tavolo', cx - tw / 2 + 34, ty + tth + 16, { color: C.muted, font: UIF });
       // book
       dim(true);
-      Disegni.libro(c, cx, ty, bw, bh);
+      Drawings.book(c, cx, ty, bw, bh);
       // hand: the palm rests on the book, to the left of the arrows; the forearm (sleeve) comes from the top left,
       // tilted 30° from the horizontal. As for people, first the hand and then the sleeve, which covers the wrist.
       if (Hm > 0 && mode === 0) {
         const hp = 480, u = hp / 430, wx = Math.max(cx - bw / 2 + 4, cx - 72), wy = by - 9 * u;  // hp: height (px); (wx, wy) = wrist
         const fa = Math.PI + 0.52;                                    // direction from the wrist towards the elbow
-        Persone.disegnaMano(c, wx + Math.cos(fa) * 2 * u, wy + Math.sin(fa) * 2 * u, 0.12, hp);
+        People.drawHand(c, wx + Math.cos(fa) * 2 * u, wy + Math.sin(fa) * 2 * u, 0.12, hp);
         c.save(); c.translate(wx, wy); c.rotate(fa);
-        c.fillStyle = Disegni.colori().stoffa; c.fillRect(0, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
+        c.fillStyle = Drawings.colours().fabric; c.fillRect(0, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
         text(c, 'mano', wx - 10, wy + 14 * u, { align: 'right', color: C.muted, font: UIF });
       }
       c.globalAlpha = 1;
       const mid = by + bh / 2;
-      const lab = (s, x, y, al) => text(c, s, x, y, { align: al || 'left', color: C.ink, font: UIF });
+      const lab = (s, x, y, tilt) => text(c, s, x, y, { align: tilt || 'left', color: C.ink, font: UIF });
       if (mode === 0) {
         arrow(c, cx - 18, mid, cx - 18, mid + P * fs, C.F, { width: 4, label: ['P'], lside: 0, ldist: 14 });
         lab('Terra sul libro', cx - 34, mid + P * fs, 'right');
@@ -684,7 +684,7 @@ function seg(btns, on) {
     }
   });
   report();
-  const btns = [...document.querySelectorAll('#fig-libro ~ .ctl .seg button')];
+  const btns = [...document.querySelectorAll('#fig-book ~ .ctl .seg button')];
   seg(btns, b => { mode = +b.dataset.mode; report(); });
 }
 

@@ -4,7 +4,7 @@
    - physical quantities are in SI units (m, s, kg, N); conversion to pixels happens only when drawing;
    - on screen y grows downwards, in the physical world upwards: hence the minus signs;
    - st holds the state of the simulation, step() advances it by dt seconds, draw() draws it;
-   - objects (crates, carts, vehicles...) and people are drawn with Disegni (js/disegni.js) and Persone (js/persone.js);
+   - objects (crates, carts, vehicles...) and people are drawn with Drawings (js/drawings.js) and People (js/people.js);
    - force arrows have a scale k (pixels per newton) chosen in each figure;
    - the numeric readout line below the figure (.ro) updates at most ~10 times per second.
    g = 9.8 m/s² throughout the chapter. */
@@ -31,11 +31,11 @@ function setRange(id, v) {
 }
 
 // Wooden crate of width w and height h, centred at (cx, cy) and rotated by ang radians (anticlockwise on screen);
-// a = opacity (1 = solid). With metallo = true it is a metal block instead (the hanging masses).
-function box(c, cx, cy, w, h, ang = 0, a = 1, metallo = false) {
+// a = opacity (1 = solid). With metal = true it is a metal block instead (the hanging masses).
+function box(c, cx, cy, w, h, ang = 0, a = 1, metal = false) {
   c.save();
   c.translate(cx, cy); c.rotate(-ang); c.globalAlpha *= a;
-  if (metallo) Disegni.blocco(c, 0, h / 2, w, h); else Disegni.cassa(c, 0, h / 2, w, h);
+  if (metal) Drawings.block(c, 0, h / 2, w, h); else Drawings.crate(c, 0, h / 2, w, h);
   c.restore();
 }
 
@@ -56,15 +56,15 @@ function floor(c, W, H, y, ppm, x = 0) {
 // below, two wheels of radius r ≤ 9 px that touch the ground at y + 2r and turn by rot radians
 function cart(c, cx, y, w, h, rot = 0) {
   const r = Math.min(9, h * 0.3);
-  for (const dx of [-w * 0.3, w * 0.3]) Disegni.ruota(c, cx + dx, y + r, r, rot);
-  c.fillStyle = Disegni.colori().vernice; c.beginPath(); Disegni.rr(c, cx - w / 2, y - h, w, h, 6); c.fill();
+  for (const dx of [-w * 0.3, w * 0.3]) Drawings.wheel(c, cx + dx, y + r, r, rot);
+  c.fillStyle = Drawings.colours().paint; c.beginPath(); Drawings.rr(c, cx - w / 2, y - h, w, h, 6); c.fill();
   c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(cx - w / 2 + 6, y - h + 6, w - 12, 2);    // edge of the body
 }
 
 // Taut rope along a polyline of points [[x, y], ...], in the rope colour
-function corda(c, punti) {
-  c.strokeStyle = Disegni.colori().fune; c.lineWidth = 2.5; c.lineJoin = 'round'; c.lineCap = 'round';
-  c.beginPath(); punti.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+function chord(c, points) {
+  c.strokeStyle = Drawings.colours().rope; c.lineWidth = 2.5; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
 }
 
 // Descriptive label in grey, with a halo in the background colour
@@ -80,65 +80,65 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    The coefficients are indicative: coin on wood, eraser on wood, ice on wood. */
 {
   const L = 1, S0 = 0.08;
-  const OGG = [
-    { nome: 'la moneta', ms: 0.40, md: 0.30, w: 44, h: 9 },
-    { nome: 'la gomma', ms: 0.75, md: 0.60, w: 54, h: 22 },
-    { nome: 'il cubetto di ghiaccio', ms: 0.10, md: 0.05, w: 32, h: 32 }
+  const ITEMS = [
+    { name: 'la moneta', ms: 0.40, md: 0.30, w: 44, h: 9 },
+    { name: 'la gomma', ms: 0.75, md: 0.60, w: 54, h: 22 },
+    { name: 'il cubetto di ghiaccio', ms: 0.10, md: 0.05, w: 32, h: 32 }
   ];
-  let ogg = OGG[0];
-  /* oggetto(c, cx, cy, o, al): draws object o centred at (cx, cy), rotated like the board.
+  let item = ITEMS[0];
+  /* drawItem(c, cx, cy, o, al): draws object o centred at (cx, cy), rotated like the board.
      Coin on its edge (golden, with a milled rim), eraser (half light and half coloured),
      ice cube (light blue with a highlight). */
-  function oggetto(c, cx, cy, o, al) {
-    const KD = Disegni.colori(), w = o.w, h = o.h;
-    c.save(); c.translate(cx, cy); c.rotate(-al);
-    const f = (col, x, y, ww, hh, r) => { c.fillStyle = col; c.beginPath(); Disegni.rr(c, x, y, ww, hh, r); c.fill(); };
-    if (o === OGG[0]) {
-      f(KD.vernice, -w / 2, -h / 2, w, h, h / 2);
+  function drawItem(c, cx, cy, o, tilt) {
+    const KD = Drawings.colours(), w = o.w, h = o.h;
+    c.save(); c.translate(cx, cy); c.rotate(-tilt);
+    const f = (col, x, y, ww, hh, r) => { c.fillStyle = col; c.beginPath(); Drawings.rr(c, x, y, ww, hh, r); c.fill(); };
+    if (o === ITEMS[0]) {
+      f(KD.paint, -w / 2, -h / 2, w, h, h / 2);
       c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1; c.beginPath();
       for (let x = -w / 2 + 5; x < w / 2 - 3; x += 4) { c.moveTo(x, -h / 2 + 2); c.lineTo(x, h / 2 - 2); }
       c.stroke();
-    } else if (o === OGG[1]) {
-      f(KD.chiaro, -w / 2, -h / 2, w, h, 5);
-      c.save(); c.beginPath(); Disegni.rr(c, -w / 2, -h / 2, w, h, 5); c.clip();
-      c.fillStyle = KD.stoffa; c.fillRect(-w / 2, -h / 2, w * 0.45, h); c.restore();
+    } else if (o === ITEMS[1]) {
+      f(KD.light, -w / 2, -h / 2, w, h, 5);
+      c.save(); c.beginPath(); Drawings.rr(c, -w / 2, -h / 2, w, h, 5); c.clip();
+      c.fillStyle = KD.fabric; c.fillRect(-w / 2, -h / 2, w * 0.45, h); c.restore();
     } else {
-      f(KD.vetro, -w / 2, -h / 2, w, h, 5);
+      f(KD.glass, -w / 2, -h / 2, w, h, 5);
       f('rgba(255,255,255,.55)', -w / 2 + 5, -h / 2 + 5, w * 0.35, 4, 2);
-      c.strokeStyle = 'rgba(0,0,0,.15)'; c.lineWidth = 1.5; c.beginPath(); Disegni.rr(c, -w / 2, -h / 2, w, h, 5); c.stroke();
+      c.strokeStyle = 'rgba(0,0,0,.15)'; c.lineWidth = 1.5; c.beginPath(); Drawings.rr(c, -w / 2, -h / 2, w, h, 5); c.stroke();
     }
     c.restore();
   }
-  const st = { s: S0, v: 0, moving: false, fondo: false, partenza: null };
-  const ro = $('ro-asse');
-  const ang = Lab.range('r-asse', v => num(v, 1) + '°');
-  const reset = () => { st.s = S0; st.v = 0; st.moving = false; st.fondo = false; st.partenza = null; report(); };
+  const st = { s: S0, v: 0, moving: false, atBottom: false, startedAt: null };
+  const ro = $('ro-plank');
+  const ang = Lab.range('r-plank', v => num(v, 1) + '°');
+  const reset = () => { st.s = S0; st.v = 0; st.moving = false; st.atBottom = false; st.startedAt = null; report(); };
   function report() {
-    const a = ang(), nome = ogg.nome.charAt(0).toUpperCase() + ogg.nome.slice(1);
+    const a = ang(), name = item.name.charAt(0).toUpperCase() + item.name.slice(1);
     let s;
-    if (st.fondo) s = nome + ' è arrivata in fondo all\'asse.';
-    else if (st.moving) s = nome + ' scivola a ' + num(st.v, 2) + ' m/s.';
-    else s = nome + ' è ferma.';
-    if (st.partenza !== null) s += ' È partita quando l\'asse era inclinata di ' + num(st.partenza, 1) + '°.';
+    if (st.atBottom) s = name + ' è arrivata in fondo all\'asse.';
+    else if (st.moving) s = name + ' scivola a ' + num(st.v, 2) + ' m/s.';
+    else s = name + ' è ferma.';
+    if (st.startedAt !== null) s += ' È partita quando l\'asse era inclinata di ' + num(st.startedAt, 1) + '°.';
     // grammatical agreement: «la gomma è arrivata/ferma» is fine, «il cubetto» needs the masculine
-    if (ogg === OGG[2]) s = s.replace(/arrivata/g, 'arrivato').replace(/ferma/g, 'fermo').replace(/partita/g, 'partito');
+    if (item === ITEMS[2]) s = s.replace(/arrivata/g, 'arrivato').replace(/ferma/g, 'fermo').replace(/partita/g, 'partito');
     ro.textContent = 'Inclinazione ' + num(a, 1) + '° · ' + s;
   }
   let roT = 0;
-  Lab.create($('fig-asse'), {
+  Lab.create($('fig-plank'), {
     step(S, dt) {
-      const al = ang() * DEG;
-      if (!st.fondo) {
-        if (!st.moving && Math.tan(al) > ogg.ms) { st.moving = true; if (st.partenza === null) st.partenza = ang(); }
+      const tilt = ang() * DEG;
+      if (!st.atBottom) {
+        if (!st.moving && Math.tan(tilt) > item.ms) { st.moving = true; if (st.startedAt === null) st.startedAt = ang(); }
         if (st.moving) {
-          const a = g * (Math.sin(al) - ogg.md * Math.cos(al));
+          const a = g * (Math.sin(tilt) - item.md * Math.cos(tilt));
           st.v += a * dt;
           if (st.v <= 0) { st.v = 0; st.moving = false; }
           st.s += st.v * dt;
           // end of travel: the object rests against the stop at the bottom of the board
           // the stop is 6 px from the hinge: the object stops when its edge touches it (st.ppm from the drawing)
-          const sFine = L - (ogg.w / 2 + 6) / (st.ppm || 700);
-          if (st.s >= sFine) { st.s = sFine; st.v = 0; st.moving = false; st.fondo = true; }
+          const sEnd = L - (item.w / 2 + 6) / (st.ppm || 700);
+          if (st.s >= sEnd) { st.s = sEnd; st.v = 0; st.moving = false; st.atBottom = true; }
         }
       }
       roT += dt;
@@ -146,44 +146,44 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     },
     draw(S, c) {
       const { W, H } = S;
-      const al = ang() * DEG;
+      const tilt = ang() * DEG;
       // ppm: pixels per metre, chosen so that the board fits even at 45°
       const ppm = Math.min(W * 0.72, (H - 60) / 0.75) / L;
       st.ppm = ppm;
       const x0 = (W - L * ppm) / 2, y0 = H - 34; // hinge at the bottom left
-      const ux = Math.cos(al), uy = -Math.sin(al); // direction of the board, upwards, on screen
+      const ux = Math.cos(tilt), uy = -Math.sin(tilt); // direction of the board, upwards, on screen
       const x1 = x0 + ux * L * ppm, y1 = y0 + uy * L * ppm;
       floor(c, W, H, y0 + 8, 0);
       // vertical support (metal rod) lifting the right end
-      const KD = Disegni.colori();
-      c.strokeStyle = KD.metallo; c.lineWidth = 6; c.lineCap = 'round';
+      const KD = Drawings.colours();
+      c.strokeStyle = KD.metal; c.lineWidth = 6; c.lineCap = 'round';
       c.beginPath(); c.moveTo(x1, y0 + 8); c.lineTo(x1, y1 + 6); c.stroke();
       // wooden board 10 px thick, rotated around the hinge, with the stop at the bottom
-      Disegni.asse(c, x0, y0, x1, y1, 10);
-      c.save(); c.translate(x0, y0); c.rotate(-al);
-      c.fillStyle = KD.legno; c.fillRect(0, -16, 6, 16); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, -16, 6, 16);
+      Drawings.plank(c, x0, y0, x1, y1, 10);
+      c.save(); c.translate(x0, y0); c.rotate(-tilt);
+      c.fillStyle = KD.wood; c.fillRect(0, -16, 6, 16); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, -16, 6, 16);
       c.restore();
       // angle α at the hinge
-      if (al > 0.02) {
+      if (tilt > 0.02) {
         c.strokeStyle = C.muted; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(x0, y0, 46, -al, 0); c.stroke();
-        lab(c, 'α', x0 + 56 * Math.cos(al / 2), y0 - 56 * Math.sin(al / 2) + 2, 'left', C.ink);
+        c.beginPath(); c.arc(x0, y0, 46, -tilt, 0); c.stroke();
+        lab(c, 'α', x0 + 56 * Math.cos(tilt / 2), y0 - 56 * Math.sin(tilt / 2) + 2, 'left', C.ink);
       }
       // object: resting on top of the board, at distance d from the hinge
       const d = (L - st.s) * ppm;
       const nx = -uy, ny = ux; // perpendicular to the board (upwards is −n)
-      const cx = x0 + ux * d - nx * (ogg.h / 2), cy = y0 + uy * d - ny * (ogg.h / 2);
-      oggetto(c, cx, cy, ogg, al);
+      const cx = x0 + ux * d - nx * (item.h / 2), cy = y0 + uy * d - ny * (item.h / 2);
+      drawItem(c, cx, cy, item, tilt);
       // velocity, along the board downwards, drawn above the object
       if (st.v > 0.01) {
-        const bx = cx - nx * (ogg.h / 2 + 16), by = cy - ny * (ogg.h / 2 + 16), Lv = Math.min(st.v * 40, 160);
+        const bx = cx - nx * (item.h / 2 + 16), by = cy - ny * (item.h / 2 + 16), Lv = Math.min(st.v * 40, 160);
         arrow(c, bx, by, bx - ux * Lv, by - uy * Lv, C.v, { width: 4, label: ['v'] });
       }
     }
   });
   report();
-  seg([...document.querySelectorAll('[data-ogg]')], b => { ogg = OGG[+b.dataset.ogg]; reset(); });
-  $('b-asse').addEventListener('click', reset);
+  seg([...document.querySelectorAll('[data-item]')], b => { item = ITEMS[+b.dataset.item]; reset(); });
+  $('b-plank').addEventListener('click', reset);
 }
 
 /* ---------- S2. Build the free-body diagram ----------
@@ -194,20 +194,20 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    and the readout line explains why. The chosen forces appear in the scene (left) and in the diagram (right). */
 {
   const m = 10, T = 40, th = 30 * DEG, P = m * g, N = P - T * Math.sin(th), Fa = 0.3 * N;
-  const GIUSTE = { P: 1, N: 1, T: 1, A: 1 };
-  const SPIEGA = {
+  const CORRECT = { P: 1, N: 1, T: 1, A: 1 };
+  const EXPLAIN = {
     P: 'Giusto: il peso è la forza con cui la Terra attira la cassa.',
     N: 'Giusto: il pavimento sostiene la cassa spingendola verso l\'alto, perpendicolarmente alla superficie.',
     T: 'Giusto: la fune tesa tira la cassa lungo la propria direzione.',
     A: 'Giusto: il pavimento ruvido si oppone allo scivolamento con una forza d\'attrito, rivolta all\'indietro.',
-    moto: 'No: chi la eserciterebbe? Nessun corpo spinge la cassa «perché si muove». Per il primo principio il moto non ha bisogno di una forza che lo mantenga.',
-    fune: 'No: questa forza agisce sulla fune, non sulla cassa. È la reazione della tensione, e va nel diagramma della fune.',
-    pav: 'No: questa forza agisce sul pavimento. È la reazione della forza normale, e non va nel diagramma della cassa.'
+    motion: 'No: chi la eserciterebbe? Nessun corpo spinge la cassa «perché si muove». Per il primo principio il moto non ha bisogno di una forza che lo mantenga.',
+    rope: 'No: questa forza agisce sulla fune, non sulla cassa. È la reazione della tensione, e va nel diagramma della fune.',
+    floor: 'No: questa forza agisce sul pavimento. È la reazione della forza normale, e non va nel diagramma della cassa.'
   };
   const sel = new Set();
-  const ro = $('ro-dcl');
-  const btns = [...document.querySelectorAll('#scelte-dcl button')];
-  const sim = Lab.create($('fig-dcl'), {
+  const ro = $('ro-fbd');
+  const btns = [...document.querySelectorAll('#fbd-choices button')];
+  const sim = Lab.create($('fig-fbd'), {
     draw(S, c) {
       const { W, H } = S;
       // k: pixels per newton, so that the weight (98 N) takes about a third of the height
@@ -220,13 +220,13 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       // rope towards the hand, at the top right
       // the rope leaves from the right side of the crate, where the tension is applied, and has the same direction (30°)
       const hx = cx + bw / 2 + Math.cos(th) * W * 0.17, hy = cy - Math.sin(th) * W * 0.17;
-      corda(c, [[cx + bw / 2, cy], [hx, hy]]);
+      chord(c, [[cx + bw / 2, cy], [hx, hy]]);
       // the hand grips the rope: fingers towards the crate, wrist and sleeve beyond the end of the rope
       const ux = Math.cos(th), uy = -Math.sin(th), hp = 360, u = hp / 430;   // (ux, uy) = direction of the rope towards the hand
       c.save(); c.beginPath(); c.rect(0, 0, W / 2 - 10, H); c.clip();                 // the sleeve stays within the scene half
       c.translate(hx, hy); c.rotate(Math.atan2(uy, ux));
-      c.fillStyle = Disegni.colori().stoffa; c.fillRect(8 * u, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
-      Persone.disegnaMano(c, hx + ux * 10 * u, hy + uy * 10 * u, Math.atan2(-uy, -ux), hp);
+      c.fillStyle = Drawings.colours().fabric; c.fillRect(8 * u, -10 * u, Math.hypot(W, H), 20 * u); c.restore();
+      People.drawHand(c, hx + ux * 10 * u, hy + uy * 10 * u, Math.atan2(-uy, -ux), hp);
       lab(c, 'mano', hx, hy - 20, 'center');
       // velocity of the crate, above it
       arrow(c, cx - 30, cy - bh / 2 - 20, cx + 30, cy - bh / 2 - 20, C.v, { width: 4, label: ['v'] });
@@ -251,11 +251,11 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     }
   });
   function update(msg) {
-    const giuste = [...sel].filter(f => GIUSTE[f]).length;
-    const errate = btns.filter(b => b.classList.contains('no')).length;
+    const correct = [...sel].filter(f => CORRECT[f]).length;
+    const wrong = btns.filter(b => b.classList.contains('no')).length;
     let s = msg || 'Scegli dalla lista le forze che agiscono sulla cassa.';
-    if (giuste === 4 && !errate) s = 'Diagramma completo: quattro forze, ognuna con il suo autore (la Terra, il pavimento due volte, la fune).';
-    else if (!msg) s += ' Forze giuste trovate: ' + giuste + ' su 4.';
+    if (correct === 4 && !wrong) s = 'Diagramma completo: quattro forze, ognuna con il suo autore (la Terra, il pavimento due volte, la fune).';
+    else if (!msg) s += ' Forze giuste trovate: ' + correct + ' su 4.';
     ro.textContent = s;
     sim.render();
   }
@@ -264,12 +264,12 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.classList.remove('ok', 'no');
     if (on) {
-      b.classList.add(GIUSTE[f] ? 'ok' : 'no');
-      if (GIUSTE[f]) sel.add(f);
-      update(SPIEGA[f]);
+      b.classList.add(CORRECT[f] ? 'ok' : 'no');
+      if (CORRECT[f]) sel.add(f);
+      update(EXPLAIN[f]);
     } else { sel.delete(f); update(); }
   }));
-  $('b-dcl').addEventListener('click', () => {
+  $('b-fbd').addEventListener('click', () => {
     sel.clear();
     btns.forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('ok', 'no'); });
     update();
@@ -284,7 +284,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    The arrow tip can be dragged: distance and direction from the centre of the crate give F and α. */
 {
   const m = 10, P = m * g;
-  const ro = $('ro-fune');
+  const ro = $('ro-rope');
   let sim, geo = null; // geo: centre of the crate (cx, cy) and scale k, saved while drawing for the dragging
   // the update functions act only after the figure (sim) has been created, not during Lab.range
   const F = Lab.range('r-fF', v => v + ' N', () => { if (sim) { report(); sim.render(); } });
@@ -301,7 +301,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     setRange('r-fF', Math.round(Math.min(120, Math.hypot(dx, dy) / geo.k)));
     setRange('r-fA', Math.round(Math.max(0, Math.min(90, Math.atan2(dy, dx) / DEG))));
   };
-  sim = Lab.create($('fig-fune'), {
+  sim = Lab.create($('fig-rope'), {
     down(S, p) { if (!geo) return false; drag(S, p); },
     move: drag,
     draw(S, c) {
@@ -319,7 +319,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       box(c, cx, cy, bw, bh, 0, 0.45); // semi-transparent crate: the arrows from the centre stay visible
       // rope: from the centre of the crate past the arrow tip
       const ux = Math.cos(a), uy = -Math.sin(a), Lr = Math.max(f * k, 40) + 40;
-      corda(c, [[cx + ux * bw * 0.3, cy + uy * bw * 0.3], [cx + ux * Lr, cy + uy * Lr]]);
+      chord(c, [[cx + ux * bw * 0.3, cy + uy * bw * 0.3], [cx + ux * Lr, cy + uy * Lr]]);
       // weight and normal force, moved to the left of the centre so they do not overlap the components
       const px = cx - bw * 0.25;
       arrow(c, px, cy, px, cy + P * k, C.F, { width: 3.5, label: ['P'] });
@@ -358,10 +358,10 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
   // st.f is the push used in the calculations: the slider sets it, the automatic increase makes it grow continuously
   // (the slider has a 0.5 N step and could not follow small increments by itself)
   const st = { x: 0, v: 0, moving: false, att: 0, auto: false, pts: [], tPt: 0, f: 0 };
-  const ro = $('ro-spinta'), out = document.querySelector('output[for="r-sp"]');
+  const ro = $('ro-push'), out = document.querySelector('output[for="r-push"]');
   let sim;
-  Lab.range('r-sp', v => num(v, 1) + ' N', v => { st.f = v; });
-  $('r-sp').addEventListener('input', e => { if (e.isTrusted) st.auto = false; }); // moving the slider by hand stops the automatic increase
+  Lab.range('r-push', v => num(v, 1) + ' N', v => { st.f = v; });
+  $('r-push').addEventListener('input', e => { if (e.isTrusted) st.auto = false; }); // moving the slider by hand stops the automatic increase
   const F = () => st.f;
   function report() {
     const f = F();
@@ -370,11 +370,11 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       : 'attrito statico ' + num(st.att, 1) + ' N · la cassa è ferma');
   }
   let roT = 0;
-  sim = Lab.create($('fig-spinta'), {
+  sim = Lab.create($('fig-push'), {
     step(S, dt) {
       if (st.auto) {
         st.f = Math.min(70, st.f + 6 * dt);
-        $('r-sp').value = st.f; out.textContent = num(st.f, 1) + ' N';
+        $('r-push').value = st.f; out.textContent = num(st.f, 1) + ' N';
         if (st.f >= 70) st.auto = false;
       }
       const f = F();
@@ -405,8 +405,8 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const cx = W * 0.4 + (st.x - cam) * ppm, cy = fy - bh / 2;
       floor(c, W, sh, fy, ppm, cam);
       // a person pushes the crate with their hands on its left side; they walk only if the crate moves
-      const hp = Math.min(1.7 * ppm, fy - 22), o = { posa: 'spinge', ph: st.x * 4.5, testa: 'short-beard', busto: 'giacca', maglia: 'stoffa', pelle: '#915b3c' };
-      if (f > 0) { const mn = Persone.mano(hp, o); Persone.disegna(c, cx - bw / 2 - mn.x, fy, hp, o); }
+      const hp = Math.min(1.7 * ppm, fy - 22), o = { pose: 'pushing', ph: st.x * 4.5, head: 'short-beard', torso: 'jacket', shirt: 'fabric', skin: '#915b3c' };
+      if (f > 0) { const mn = People.hand(hp, o); People.draw(c, cx - bw / 2 - mn.x, fy, hp, o); }
       box(c, cx, cy, bw, bh);
       const k = Math.min(1.6, W * 0.3 / 80); // pixels per newton
       // the push F starts from the left side of the crate, where the hands are, and goes through it
@@ -441,10 +441,10 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     }
   });
   report();
-  $('b-sp-auto').addEventListener('click', () => { if (F() >= 70) setRange('r-sp', 0); st.auto = true; sim.play(); });
-  $('b-sp-reset').addEventListener('click', () => {
+  $('b-push-auto').addEventListener('click', () => { if (F() >= 70) setRange('r-push', 0); st.auto = true; sim.play(); });
+  $('b-push-reset').addEventListener('click', () => {
     st.x = 0; st.v = 0; st.moving = false; st.auto = false; st.pts = [];
-    setRange('r-sp', 0); st.att = 0; report(); sim.render();
+    setRange('r-push', 0); st.att = 0; report(); sim.render();
   });
 }
 
@@ -455,18 +455,18 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    The top vertex of the plane can be dragged: the angle of the pointer seen from the bottom vertex gives α. */
 {
   const P = 2 * g;
-  const ro = $('ro-scomponi');
+  const ro = $('ro-decompose');
   let sim, geo = null;
-  const A = Lab.range('r-sc', v => v + '°', () => { if (sim) { report(); sim.render(); } });
-  const tri = $('c-sc-tri');
+  const A = Lab.range('r-sim', v => v + '°', () => { if (sim) { report(); sim.render(); } });
+  const tri = $('c-sim-tri');
   tri.addEventListener('change', () => sim.render());
   function report() {
     const a = A() * DEG;
     ro.textContent = 'α = ' + A() + '° · P∥ = P sin α = ' + num(P * Math.sin(a), 1) + ' N · P⊥ = P cos α = ' + num(P * Math.cos(a), 1) +
       ' N · h / l = sin α = ' + num(Math.sin(a), 2);
   }
-  const drag = (S, p) => setRange('r-sc', Math.round(Math.max(5, Math.min(70, Math.atan2(geo.ay - p.y, p.x - geo.ax) / DEG))));
-  sim = Lab.create($('fig-scomponi'), {
+  const drag = (S, p) => setRange('r-sim', Math.round(Math.max(5, Math.min(70, Math.atan2(geo.ay - p.y, p.x - geo.ax) / DEG))));
+  sim = Lab.create($('fig-decompose'), {
     down(S, p) { if (!geo) return false; drag(S, p); },
     move: drag,
     draw(S, c) {
@@ -532,26 +532,26 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
 {
   const m = 1, LP = 3, BL = 0.3, V0 = 4;
   const st = { s: LP - BL, v: 0 };
-  const ro = $('ro-piano');
+  const ro = $('ro-incline');
   let sim;
   const A = Lab.range('r-pa', v => num(v, 1) + '°', () => { if (sim) sim.play(); });
   const MS = Lab.range('r-pms', v => num(v, 2), v => { if (sim && v < MD()) setRange('r-pmd', v); });
   const MD = Lab.range('r-pmd', v => num(v, 2), v => { if (sim && v > MS()) setRange('r-pms', v); });
-  const comp = $('c-pi-comp');
+  const comp = $('c-inc-comp');
   comp.addEventListener('change', () => sim.render());
   // forces along the plane (positive upwards) and acceleration, in the current state
-  function forze() {
-    const al = A() * DEG, N = m * g * Math.cos(al), par = m * g * Math.sin(al); // par: magnitude of P∥
+  function forces() {
+    const tilt = A() * DEG, N = m * g * Math.cos(tilt), par = m * g * Math.sin(tilt); // par: magnitude of P∥
     let att, a;
     if (st.v > 1e-6) { att = -MD() * N; a = (att - par) / m; }
     else if (st.v < -1e-6) { att = MD() * N; a = (att - par) / m; }
     else if (par <= MS() * N + 1e-9) { att = par; a = 0; }        // at rest: static friction balances P∥
     else if (st.s <= 0) { att = MS() * N; a = 0; }                // at the bottom: the stop holds the block
     else { att = MD() * N; a = (att - par) / m; }                 // starts going down
-    return { N, par, att, a, fermo: Math.abs(st.v) < 1e-6 && a === 0 };
+    return { N, par, att, a, still: Math.abs(st.v) < 1e-6 && a === 0 };
   }
   function report() {
-    const f = forze(), t = Math.tan(A() * DEG);
+    const f = forces(), t = Math.tan(A() * DEG);
     let s;
     if (st.v > 1e-6) s = 'Sale a ' + num(st.v, 2) + ' m/s · attrito dinamico ' + num(-f.att, 2) + ' N verso il basso · accelerazione ' + num(-f.a, 2) + ' m/s² verso il basso';
     else if (st.v < -1e-6) s = 'Scende a ' + num(-st.v, 2) + ' m/s · attrito dinamico ' + num(f.att, 2) + ' N verso l\'alto · accelerazione ' + num(Math.abs(f.a), 2) + ' m/s² ' + (f.a < 0 ? 'verso il basso' : 'verso l\'alto: sta frenando');
@@ -561,9 +561,9 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     ro.textContent = s + ' · tan α = ' + num(t, 2);
   }
   let roT = 0;
-  sim = Lab.create($('fig-piano'), {
+  sim = Lab.create($('fig-incline'), {
     step(S, dt) {
-      const f = forze();
+      const f = forces();
       let v = st.v + f.a * dt;
       if ((st.v > 0 && v < 0) || (st.v < 0 && v > 0)) v = 0; // reversal: the block stops
       st.v = v; st.s += v * dt;
@@ -574,7 +574,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     },
     draw(S, c) {
       const { W, H } = S;
-      const al = A() * DEG, sa = Math.sin(al), ca = Math.cos(al);
+      const tilt = A() * DEG, sa = Math.sin(tilt), ca = Math.cos(tilt);
       const lp = Math.min(W * 0.8, (H - 90) / Math.sin(45 * DEG)), ppm = lp / LP;
       const ax = W * 0.1, ay = H - 28;
       const ux = ca, uy = -sa, nx = -sa, ny = -ca; // u: along the plane upwards; n: outward normal
@@ -585,18 +585,18 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       c.lineWidth = 1.5; c.beginPath(); c.moveTo(ax - 20, ay); c.lineTo(W - 10, ay); c.stroke();
       c.lineWidth = 5; c.lineCap = 'round';
       for (const d of [0, lp]) { c.beginPath(); c.moveTo(ax + ux * d, ay + uy * d); c.lineTo(ax + ux * d + nx * 14, ay + uy * d + ny * 14); c.stroke(); }
-      if (al > 0.02) {
-        c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(ax, ay, 44, -al, 0); c.stroke();
-        lab(c, 'α', ax + 54 * Math.cos(al / 2), ay - 54 * Math.sin(al / 2), 'left', C.ink);
+      if (tilt > 0.02) {
+        c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(ax, ay, 44, -tilt, 0); c.stroke();
+        lab(c, 'α', ax + 54 * Math.cos(tilt / 2), ay - 54 * Math.sin(tilt / 2), 'left', C.ink);
       }
       // block
       const bw = BL * ppm, bh = bw * 0.7, d = (st.s + BL / 2) * ppm;
       const px = ax + ux * d, py = ay + uy * d;          // contact point, at the centre of the base
       const cx = px + nx * bh / 2, cy = py + ny * bh / 2;  // centre of the block
-      box(c, cx, cy, bw, bh, al);
+      box(c, cx, cy, bw, bh, tilt);
       // forces, with k pixels per newton
-      const f = forze(), k = Math.min(H * 0.21, 95) / (m * g);
-      if (comp.checked && al > 0.02) {
+      const f = forces(), k = Math.min(H * 0.21, 95) / (m * g);
+      if (comp.checked && tilt > 0.02) {
         arrow(c, cx, cy, cx - ux * f.par * k, cy - uy * f.par * k, alpha(C.F, 0.6), { width: 2.5, dash: [6, 5], label: ['P', '∥'], ldist: 16 });
         arrow(c, cx, cy, cx - nx * f.N * k, cy - ny * f.N * k, alpha(C.F, 0.6), { width: 2.5, dash: [6, 5], label: ['P', '⊥'], ldist: 16 });
       }
@@ -619,8 +619,8 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     }
   });
   report();
-  $('b-pi-giu').addEventListener('click', () => { st.s = LP - BL; st.v = 0; report(); sim.play(); });
-  $('b-pi-su').addEventListener('click', () => { st.s = 0; st.v = V0; report(); sim.play(); });
+  $('b-inc-down').addEventListener('click', () => { st.s = LP - BL; st.v = 0; report(); sim.play(); });
+  $('b-inc-up').addEventListener('click', () => { st.s = 0; st.v = V0; report(); sim.play(); });
 }
 
 /* ---------- S7. Two blocks in contact pushed by a force ----------
@@ -630,24 +630,24 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    The floor slides under the blocks to show the motion; every 4 s the run restarts from rest. */
 {
   const st = { x: 0, v: 0, t: 0, swap: false };
-  const ro = $('ro-contatto');
+  const ro = $('ro-contact');
   let sim;
-  const F = Lab.range('r-ctF', v => num(v, 1) + ' N', () => { if (sim) { report(); sim.render(); } });
-  const MA = Lab.range('r-ctA', v => num(v, 1) + ' kg', () => { if (sim) { report(); sim.render(); } });
-  const MB = Lab.range('r-ctB', v => num(v, 1) + ' kg', () => { if (sim) { report(); sim.render(); } });
-  // dietro = the block pushed by the hand (on the left), davanti = the one on the right
+  const F = Lab.range('r-contactF', v => num(v, 1) + ' N', () => { if (sim) { report(); sim.render(); } });
+  const MA = Lab.range('r-contactA', v => num(v, 1) + ' kg', () => { if (sim) { report(); sim.render(); } });
+  const MB = Lab.range('r-contactB', v => num(v, 1) + ' kg', () => { if (sim) { report(); sim.render(); } });
+  // back = the block pushed by the hand (on the left), front = the one on the right
   function vals() {
     const A = { n: 'A', m: MA() }, B = { n: 'B', m: MB() };
-    const dietro = st.swap ? B : A, davanti = st.swap ? A : B;
+    const back = st.swap ? B : A, front = st.swap ? A : B;
     const a = F() / (A.m + B.m);
-    return { dietro, davanti, a, fc: davanti.m * a };
+    return { back, front, a, fc: front.m * a };
   }
   function report() {
     const q = vals();
-    ro.textContent = 'a = F / (mA + mB) = ' + num(q.a, 2) + ' m/s² · forza di contatto = m' + q.davanti.n + ' · a = ' + num(q.fc, 2) +
-      ' N (davanti c\'è il blocco ' + q.davanti.n + ') · sul blocco ' + q.dietro.n + ': F − contatto = ' + num(F() - q.fc, 2) + ' N = m' + q.dietro.n + ' · a';
+    ro.textContent = 'a = F / (mA + mB) = ' + num(q.a, 2) + ' m/s² · forza di contatto = m' + q.front.n + ' · a = ' + num(q.fc, 2) +
+      ' N (davanti c\'è il blocco ' + q.front.n + ') · sul blocco ' + q.back.n + ': F − contatto = ' + num(F() - q.fc, 2) + ' N = m' + q.back.n + ' · a';
   }
-  sim = Lab.create($('fig-contatto'), {
+  sim = Lab.create($('fig-contact'), {
     step(S, dt) {
       const q = vals();
       st.t += dt; st.v += q.a * dt; st.x += st.v * dt;
@@ -660,12 +660,12 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const size = mm => (48 + 11 * mm) * sc;
       const fy = H * 0.5;
       floor(c, W, fy + 30, fy, 80, st.x);
-      const wR = size(q.dietro.m), wF = size(q.davanti.m), hR = wR * 0.7, hF = wF * 0.7;
+      const wR = size(q.back.m), wF = size(q.front.m), hR = wR * 0.7, hF = wF * 0.7;
       const x0 = W * 0.55 - (wR + wF) / 2; // left edge of the rear block
       const xi = x0 + wR;                   // contact surface
       box(c, x0 + wR / 2, fy - hR / 2, wR, hR); box(c, xi + wF / 2, fy - hF / 2, wF, hF);
-      lab(c, q.dietro.n + ' · ' + num(q.dietro.m, 1) + ' kg', x0 + wR / 2, fy - hR - 12, 'center', C.ink);
-      lab(c, q.davanti.n + ' · ' + num(q.davanti.m, 1) + ' kg', xi + wF / 2, fy - hF - 12, 'center', C.ink);
+      lab(c, q.back.n + ' · ' + num(q.back.m, 1) + ' kg', x0 + wR / 2, fy - hR - 12, 'center', C.ink);
+      lab(c, q.front.n + ' · ' + num(q.front.m, 1) + ' kg', xi + wF / 2, fy - hF - 12, 'center', C.ink);
       // push of the hand, on the left side of the rear block
       const yF = fy - hR / 2;
       if (F() > 0.1) {
@@ -684,18 +684,18 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       // free-body diagrams, in the lower part
       const dy = fy + 30 + (H - fy - 30) * 0.5;
       c.strokeStyle = C.line; c.lineWidth = 1; c.beginPath(); c.moveTo(16, fy + 30.5); c.lineTo(W - 16, fy + 30.5); c.stroke();
-      // dcl: point of the block, name and sum of the forces on two lines, horizontal arrows
-      const dcl = (x, nome, somma, forze) => {
+      // fbd: point of the block, name and sum of the forces on two lines, horizontal arrows
+      const fbd = (x, name, sum, forces) => {
         c.fillStyle = C.obj; c.beginPath(); c.arc(x, dy, 6, 0, Math.PI * 2); c.fill();
-        lab(c, nome, x, dy + 34, 'center'); lab(c, somma, x, dy + 52, 'center');
-        for (const [val, l] of forze) if (Math.abs(val) > 0.1) arrow(c, x, dy, x + val * k * 0.8, dy, C.F, { width: 3.5, label: l, lside: -14, ldist: 8 });
+        lab(c, name, x, dy + 34, 'center'); lab(c, sum, x, dy + 52, 'center');
+        for (const [val, l] of forces) if (Math.abs(val) > 0.1) arrow(c, x, dy, x + val * k * 0.8, dy, C.F, { width: 3.5, label: l, lside: -14, ldist: 8 });
       };
-      dcl(W * 0.27, 'blocco ' + q.dietro.n + ' (dietro)', num(F(), 1) + ' N − ' + num(q.fc, 1) + ' N', [[F(), ['F']], [-q.fc, ['F', 'contatto']]]);
-      dcl(W * 0.73, 'blocco ' + q.davanti.n + ' (davanti)', num(q.fc, 1) + ' N', [[q.fc, ['F', 'contatto']]]);
+      fbd(W * 0.27, 'blocco ' + q.back.n + ' (dietro)', num(F(), 1) + ' N − ' + num(q.fc, 1) + ' N', [[F(), ['F']], [-q.fc, ['F', 'contatto']]]);
+      fbd(W * 0.73, 'blocco ' + q.front.n + ' (davanti)', num(q.fc, 1) + ' N', [[q.fc, ['F', 'contatto']]]);
     }
   });
   report();
-  $('b-ct-scambia').addEventListener('click', () => { st.swap = !st.swap; report(); sim.render(); });
+  $('b-contact-swap').addEventListener('click', () => { st.swap = !st.swap; report(); sim.render(); });
 }
 
 /* ---------- S8. Train of three carts tied by ropes ----------
@@ -705,14 +705,14 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    T1 = (m2 + m3) a, T2 = m3 a. The floor slides; every 4 s the run restarts from rest. */
 {
   const st = { x: 0, v: 0, t: 0 };
-  const ro = $('ro-treno');
+  const ro = $('ro-train');
   let sim;
   const F = Lab.range('r-trF', v => num(v, 1) + ' N', () => { if (sim) { report(); sim.render(); } });
   const M = Lab.range('r-trm', v => num(v, 1) + ' kg', () => { if (sim) { report(); sim.render(); } });
-  const carico = $('c-tr-div');
-  carico.addEventListener('change', () => { report(); sim.render(); });
+  const loaded = $('c-train-triple');
+  loaded.addEventListener('change', () => { report(); sim.render(); });
   function vals() {
-    const m1 = M(), m2 = M(), m3 = carico.checked ? 3 * M() : M();
+    const m1 = M(), m2 = M(), m3 = loaded.checked ? 3 * M() : M();
     const a = F() / (m1 + m2 + m3);
     return { m1, m2, m3, a, T1: (m2 + m3) * a, T2: m3 * a };
   }
@@ -721,7 +721,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     ro.textContent = 'a = ' + num(q.a, 2) + ' m/s² · fune 1 (tra i carrelli 1 e 2): T1 = (m2 + m3) a = ' + num(q.T1, 2) +
       ' N · fune 2 (tra i carrelli 2 e 3): T2 = m3 a = ' + num(q.T2, 2) + ' N';
   }
-  sim = Lab.create($('fig-treno'), {
+  sim = Lab.create($('fig-train'), {
     step(S, dt) {
       const q = vals();
       st.t += dt; st.v += q.a * dt; st.x += st.v * dt;
@@ -737,20 +737,20 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const x0 = (W - (3 * cw + 3 * gap)) / 2;
       const left = i => x0 + (3 - i) * (cw + gap); // left edge of cart i (1, 2, 3)
       const ry = fy - ch * 0.5;                    // height of the ropes
-      corda(c, [[left(3) + cw, ry], [left(2), ry]]); corda(c, [[left(2) + cw, ry], [left(1), ry]]);
+      chord(c, [[left(3) + cw, ry], [left(2), ry]]); chord(c, [[left(2) + cw, ry], [left(1), ry]]);
       for (const i of [1, 2, 3]) {
         cart(c, left(i) + cw / 2, fy, cw, ch, st.x * 80 / 9);       // 9 px wheels; 80 px per metre like the floor
         lab(c, 'carrello ' + i, left(i) + cw / 2, fy + 44, 'center');
       }
-      if (carico.checked) { box(c, left(3) + cw * 0.3, fy - ch - 16, cw * 0.32, 32, 0, 1, true); box(c, left(3) + cw * 0.68, fy - ch - 16, cw * 0.32, 32, 0, 1, true); }
+      if (loaded.checked) { box(c, left(3) + cw * 0.3, fy - ch - 16, cw * 0.32, 32, 0, 1, true); box(c, left(3) + cw * 0.68, fy - ch - 16, cw * 0.32, 32, 0, 1, true); }
       // tensions: in each rope, one arrow forwards on the rear cart and one backwards on the front cart
-      const tens = (iDietro, T, nome) => {
-        const xa = left(iDietro) + cw, xb = xa + gap;
+      const tens = (iBack, T, name) => {
+        const xa = left(iBack) + cw, xb = xa + gap;
         if (T > 0.05) {
           arrow(c, xa, ry - 9, xa + T * k, ry - 9, C.F, { width: 3.5 });
           arrow(c, xb, ry - 9, xb - T * k, ry - 9, C.F, { width: 3.5 });
         }
-        lab(c, nome + ' = ' + num(T, 1) + ' N', xa + gap / 2, ry - 34, 'center', C.F);
+        lab(c, name + ' = ' + num(T, 1) + ' N', xa + gap / 2, ry - 34, 'center', C.F);
       };
       tens(3, q.T2, 'T2'); tens(2, q.T1, 'T1');
       // force on the head cart
@@ -774,13 +774,13 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    «Lascia andare» (let go) brings everything back to the starting position and releases. */
 {
   const D0 = 1;
-  const st = { d: 0, v: 0, rilasciato: false, moving: false, fine: false };
-  let ruvido = true, sim;
-  const ro = $('ro-tavolo');
-  const M1 = Lab.range('r-tvA', v => num(v, 1) + ' kg', () => { if (sim) { report(); sim.play(); sim.render(); } });
-  const M2 = Lab.range('r-tvB', v => num(v, 2) + ' kg', () => { if (sim) { report(); sim.play(); sim.render(); } });
-  const mu = () => ruvido ? { s: 0.4, d: 0.3 } : { s: 0, d: 0 };
-  function forze() {
+  const st = { d: 0, v: 0, released: false, moving: false, finished: false };
+  let rough = true, sim;
+  const ro = $('ro-table');
+  const M1 = Lab.range('r-tableA', v => num(v, 1) + ' kg', () => { if (sim) { report(); sim.play(); sim.render(); } });
+  const M2 = Lab.range('r-tableB', v => num(v, 2) + ' kg', () => { if (sim) { report(); sim.play(); sim.render(); } });
+  const mu = () => rough ? { s: 0.4, d: 0.3 } : { s: 0, d: 0 };
+  function forces() {
     const m1 = M1(), m2 = M2(), P2 = m2 * g, u = mu();
     if (st.moving) {
       const a = (P2 - u.d * m1 * g) / (m1 + m2);
@@ -789,24 +789,24 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     return { a: 0, T: P2, att: P2, P2 }; // at rest: tension and static friction balance the hanging weight
   }
   function report() {
-    const f = forze(), u = mu(), m1 = M1();
+    const f = forces(), u = mu(), m1 = M1();
     let s;
-    if (!st.rilasciato) s = 'Il sistema è tenuto fermo. Peso appeso ' + num(f.P2, 2) + ' N · attrito statico massimo ' + num(u.s * m1 * g, 2) + ' N. Premi «Lascia andare».';
-    else if (st.fine) s = 'Corsa finita: il blocco è arrivato alla carrucola.';
+    if (!st.released) s = 'Il sistema è tenuto fermo. Peso appeso ' + num(f.P2, 2) + ' N · attrito statico massimo ' + num(u.s * m1 * g, 2) + ' N. Premi «Lascia andare».';
+    else if (st.finished) s = 'Corsa finita: il blocco è arrivato alla carrucola.';
     else if (st.moving) s = 'In moto: a = ' + num(f.a, 2) + ' m/s² · tensione ' + num(f.T, 2) + ' N, minore del peso appeso (' + num(f.P2, 2) + ' N) · attrito ' + num(f.att, 2) + ' N';
     else s = 'Fermo: l\'attrito statico (' + num(f.att, 2) + ' N) trattiene il blocco; il massimo è μs m1 g = ' + num(u.s * m1 * g, 2) + ' N. Tensione = peso appeso = ' + num(f.P2, 2) + ' N';
     ro.textContent = s;
   }
   let roT = 0;
-  sim = Lab.create($('fig-tavolo'), {
+  sim = Lab.create($('fig-table'), {
     step(S, dt) {
-      if (st.rilasciato && !st.fine) {
+      if (st.released && !st.finished) {
         if (!st.moving && M2() * g > mu().s * M1() * g) st.moving = true;
         if (st.moving) {
-          st.v += forze().a * dt;
+          st.v += forces().a * dt;
           if (st.v <= 0) { st.v = 0; st.moving = false; }
           st.d += st.v * dt;
-          if (st.d >= D0) { st.d = D0; st.v = 0; st.moving = false; st.fine = true; }
+          if (st.d >= D0) { st.d = D0; st.v = 0; st.moving = false; st.finished = true; }
         }
       }
       roT += dt;
@@ -814,7 +814,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     },
     draw(S, c) {
       const { W, H } = S;
-      const m1 = M1(), m2 = M2(), f = forze();
+      const m1 = M1(), m2 = M2(), f = forces();
       const tY = H * 0.32, xe = W * 0.62, R = 13;
       const bw = (40 + 10 * m1) * Math.min(1, W / 600), bh = bw * 0.6;
       const s2 = 24 + 14 * Math.sqrt(m2);
@@ -822,15 +822,15 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const pcx = xe + 6, pcy = ry + R;       // centre of the pulley
       const ppm = Math.min(170, (xe - W * 0.04 - 20 - bw) / (D0 + 0.05), (H - 30 - pcy - 30 - s2) / (D0 + 0.05));
       // table with legs and floor
-      Disegni.tavolo(c, W * 0.03, xe, tY, H - 30);
+      Drawings.table(c, W * 0.03, xe, tY, H - 30);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H - 30); c.lineTo(W, H - 30); c.stroke();
       // pulley, fixed to the edge of the table with a metal bracket; it turns with the rope (angle = distance / radius)
-      c.strokeStyle = Disegni.colori().metallo; c.lineWidth = 4; c.beginPath(); c.moveTo(xe - 4, tY + 4); c.lineTo(pcx, pcy); c.stroke();
-      Disegni.carrucola(c, pcx, pcy, R, st.d * ppm / R);
+      c.strokeStyle = Drawings.colours().metal; c.lineWidth = 4; c.beginPath(); c.moveTo(xe - 4, tY + 4); c.lineTo(pcx, pcy); c.stroke();
+      Drawings.pulley(c, pcx, pcy, R, st.d * ppm / R);
       // positions: the right edge of the block and the top of the hanging mass
       const bxR = pcx - 24 - (D0 - st.d) * ppm, bcx = bxR - bw / 2;
       const hx = pcx + R, hTop = pcy + 26 + st.d * ppm;
-      c.strokeStyle = Disegni.colori().fune; c.lineWidth = 2.5;
+      c.strokeStyle = Drawings.colours().rope; c.lineWidth = 2.5;
       c.beginPath(); c.moveTo(bxR, ry); c.lineTo(pcx, ry); c.arc(pcx, pcy, R, -Math.PI / 2, 0); c.lineTo(hx, hTop); c.stroke();
       box(c, bcx, tY - bh / 2, bw, bh);
       box(c, hx, hTop + s2 / 2, s2, s2, 0, 1, true);                 // the hanging mass is a metal block
@@ -839,7 +839,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       // forces along the rope (k pixels per newton)
       const k = 4; // pixels per newton
       arrow(c, hx, hTop + s2, hx, hTop + s2 + f.P2 * k, C.F, { width: 3.5, label: ['P', '2'], lside: 14 });
-      if (st.rilasciato) {
+      if (st.released) {
         arrow(c, bxR, ry - 8, bxR + f.T * k, ry - 8, C.F, { width: 3.5, label: ['T'], ldist: 12, lside: -12 });
         arrow(c, hx - 8, hTop, hx - 8, hTop - f.T * k, C.F, { width: 3.5, label: ['T'], lside: -14 });
         if (f.att > 0.05) arrow(c, bcx, tY - 4, bcx - f.att * k, tY - 4, C.F, { width: 3.5, label: ['F', 'att'], ldist: 22 });
@@ -850,9 +850,9 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     }
   });
   report();
-  seg([...document.querySelectorAll('[data-tv]')], b => { ruvido = b.dataset.tv === '1'; report(); sim.play(); sim.render(); });
-  $('b-tv').addEventListener('click', () => {
-    Object.assign(st, { d: 0, v: 0, rilasciato: true, moving: false, fine: false });
+  seg([...document.querySelectorAll('[data-surface]')], b => { rough = b.dataset.surface === '1'; report(); sim.play(); sim.render(); });
+  $('b-table').addEventListener('click', () => {
+    Object.assign(st, { d: 0, v: 0, released: true, moving: false, finished: false });
     report(); sim.play();
   });
 }
@@ -866,10 +866,10 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
    To mimic a real measurement, g is recomputed from the time rounded to the hundredth of a second. */
 {
   const DIST = 1;
-  const st = { t: 0, run: false, fine: false };
+  const st = { t: 0, run: false, finished: false };
   const ro = $('ro-atwood');
   let sim;
-  const reset = () => { st.t = 0; st.run = false; st.fine = false; };
+  const reset = () => { st.t = 0; st.run = false; st.finished = false; };
   const M1 = Lab.range('r-at1', v => num(v, 2) + ' kg', () => { if (sim) { reset(); report(); sim.render(); } });
   const M2 = Lab.range('r-at2', v => num(v, 2) + ' kg', () => { if (sim) { reset(); report(); sim.render(); } });
   function vals() {
@@ -883,7 +883,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     let s;
     if (Math.abs(q.m1 - q.m2) < 1e-9) s = 'Masse uguali: i due pesi si bilanciano e il sistema resta fermo. Rendi una massa un po\' più grande.';
     else if (!st.run) s = 'Pesi: m1 g = ' + num(q.m1 * g, 2) + ' N, m2 g = ' + num(q.m2 * g, 2) + ' N. Premi «Lascia andare» e cronometra la discesa di 1,00 m.';
-    else if (!st.fine) s = 't = ' + num(st.t, 2) + ' s · percorso ' + num(q.d, 2) + ' m · tensione ' + num(q.T, 2) + ' N';
+    else if (!st.finished) s = 't = ' + num(st.t, 2) + ' s · percorso ' + num(q.d, 2) + ' m · tensione ' + num(q.T, 2) + ' N';
     else {
       const t = Math.round(st.t * 100) / 100, am = 2 * DIST / (t * t);
       const gm = am * (q.m1 + q.m2) / Math.abs(q.m2 - q.m1);
@@ -896,13 +896,13 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
   sim = Lab.create($('fig-atwood'), {
     step(S, dt) {
       const q = vals();
-      if (st.run && !st.fine && q.a !== 0) {
+      if (st.run && !st.finished && q.a !== 0) {
         st.t += dt;
         // reaching the metre: the exact time t = √(2 d / |a|) is used so as not to overshoot the mark
-        if (0.5 * Math.abs(q.a) * st.t * st.t >= DIST) { st.t = Math.sqrt(2 * DIST / Math.abs(q.a)); st.fine = true; report(); }
+        if (0.5 * Math.abs(q.a) * st.t * st.t >= DIST) { st.t = Math.sqrt(2 * DIST / Math.abs(q.a)); st.finished = true; report(); }
       }
       roT += dt;
-      if (roT > 0.1 && st.run && !st.fine) { roT = 0; report(); }
+      if (roT > 0.1 && st.run && !st.finished) { roT = 0; report(); }
     },
     draw(S, c) {
       const { W, H } = S;
@@ -926,9 +926,9 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       // pulley hanging from the ceiling (y = 6), a little larger than the rope radius R, so the rope runs in the groove;
       // it turns with the rope: angle = distance travelled / radius
       const rot = dir * q.d * ppm / R;
-      Disegni.carrucola(c, pcx, pcy, R * 1.1, rot, 6);
+      Drawings.pulley(c, pcx, pcy, R * 1.1, rot, 6);
       // rope
-      c.strokeStyle = Disegni.colori().fune; c.lineWidth = 2.5;
+      c.strokeStyle = Drawings.colours().rope; c.lineWidth = 2.5;
       c.beginPath(); c.moveTo(xl, top1); c.lineTo(xl, pcy); c.arc(pcx, pcy, R, Math.PI, 0); c.lineTo(xr, top2); c.stroke();
       // ruler next to the descending mass, from its starting base for 1 m (ticks every 10 cm)
       if (dir !== 0) {
@@ -959,8 +959,8 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
     }
   });
   report();
-  $('b-at').addEventListener('click', () => { reset(); st.run = true; report(); sim.play(); });
-  $('b-at-reset').addEventListener('click', () => { reset(); report(); sim.render(); });
+  $('b-atw').addEventListener('click', () => { reset(); st.run = true; report(); sim.play(); });
+  $('b-atw-reset').addEventListener('click', () => { reset(); report(); sim.render(); });
 }
 
 /* ---------- Quiz ----------

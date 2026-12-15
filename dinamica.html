@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I principi della dinamica</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui tre principi della dinamica: inerzia, F = ma, azione e reazione. Il testo si alterna a simulazioni che si muovono con le mani: un disco su ghiaccio da spingere, piani inclinati di Galileo, un carrello con grafico velocità-tempo, cadute nel vuoto e nell'aria, pattinatori che si spingono. Pagina bianca con fascia blu scura e vettori colorati, in stile spiegazione interattiva; chiude con un riepilogo e un quiz.">
-<link rel="stylesheet" href="css/stile.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
-     and for Android (manifest). The files are in the root and in the icone/ folder. -->
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f4b">
-<script src="js/tema.js?v=10"></script>
+<script src="js/theme.js?v=11"></script>
 </head>
 <body>
 
@@ -21,10 +21,10 @@
   <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
-  <button class="tema" id="b-tema" type="button">
-    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
-    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
@@ -33,11 +33,11 @@
     <h1>I principi della dinamica</h1>
     <p class="lede">Perché le cose si muovono come si muovono? Tre leggi, pubblicate da Isaac Newton nel 1687, bastano a spiegare la frenata di un'auto, il volo di un pallone e il rinculo di un cannone. In questa pagina le scopriamo una alla volta, provandole con le mani.</p>
     <figure class="exp">
-      <div class="fig drag" id="fig-disco" style="--h:clamp(300px,46vh,440px)" data-label="Disco da hockey su una pista di ghiaccio senza attrito, che si può spingere trascinando il puntatore"></div>
+      <div class="fig drag" id="fig-puck" style="--h:clamp(300px,46vh,440px)" data-label="Disco da hockey su una pista di ghiaccio senza attrito, che si può spingere trascinando il puntatore"></div>
       <div class="ctl">
-        <button id="b-disco-stop">Ferma il disco</button>
-        <label class="chk"><input type="checkbox" id="c-disco-scia" checked> Mostra la scia</label>
-        <p class="ro" id="ro-disco" aria-live="off"></p>
+        <button id="b-puck-stop">Ferma il disco</button>
+        <label class="chk"><input type="checkbox" id="c-puck-trail" checked> Mostra la scia</label>
+        <p class="ro" id="ro-puck" aria-live="off"></p>
       </div>
       <figcaption>Un disco da hockey su ghiaccio ideale, senza attrito. Premi sulla pista e trascina: finché tieni premuto, una forza (freccia rossa) tira il disco verso il puntatore. Quando lasci, la forza sparisce. Guarda che cosa fa la velocità (freccia blu) mentre spingi, e che cosa fa dopo.</figcaption>
     </figure>
@@ -73,13 +73,13 @@
 </div>
 
 <figure class="exp">
-  <div class="fig drag" id="fig-somma" style="--h:380px" data-label="Tre forze applicate a una scatola e la loro risultante; le punte delle frecce si possono trascinare"></div>
+  <div class="fig drag" id="fig-sum" style="--h:380px" data-label="Tre forze applicate a una scatola e la loro risultante; le punte delle frecce si possono trascinare"></div>
   <div class="ctl">
-    <label class="chk"><input type="checkbox" id="c-puntacoda"> Metodo punta-coda</label>
-    <button id="b-bilancia">Bilancia con <span style="font-style:italic">F</span><sub>3</sub></button>
-    <button id="b-somma-reset">Ricomincia</button>
+    <label class="chk"><input type="checkbox" id="c-tip-to-tail"> Metodo punta-coda</label>
+    <button id="b-scale">Bilancia con <span style="font-style:italic">F</span><sub>3</sub></button>
+    <button id="b-sum-reset">Ricomincia</button>
   </div>
-  <p class="ro" id="ro-somma"></p>
+  <p class="ro" id="ro-sum"></p>
   <figcaption>Ogni quadretto della griglia vale 1 N. Con «metodo punta-coda» le frecce vengono messe una dopo l'altra: la risultante va dalla coda della prima alla punta dell'ultima. «Bilancia» sceglie <i>F</i><sub>3</sub> in modo che la risultante sia zero.</figcaption>
 </figure>
 
@@ -92,18 +92,18 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-attrito" style="--h:260px" data-label="Una cassa lanciata su un pavimento che rallenta per l'attrito"></div>
+  <div class="fig" id="fig-friction" style="--h:260px" data-label="Una cassa lanciata su un pavimento che rallenta per l'attrito"></div>
   <div class="ctl">
     <label class="rng"><span>Coefficiente d'attrito <output for="r-mu"></output></span><input type="range" id="r-mu" min="0" max="0.5" step="0.01" value="0.3"></label>
-    <button class="go" id="b-lancia">Lancia</button>
+    <button class="go" id="b-throw">Lancia</button>
   </div>
-  <p class="ro" id="ro-attrito"></p>
+  <p class="ro" id="ro-friction"></p>
   <figcaption>Le sagome chiare mostrano dov'era la cassa ogni quarto di secondo: quando si avvicinano tra loro, la cassa sta rallentando. La freccia rossa è la forza d'attrito, che punta sempre all'indietro rispetto al moto.</figcaption>
 </figure>
 
 <div class="prose">
-  <!-- The words in <button class="prova"> are clickable: they set the friction coefficient (data-mu) and launch the crate -->
-  <p>Su un <button type="button" class="prova" data-mu="0.5" aria-controls="fig-attrito">pavimento ruvido</button> l'attrito è forte: la cassa perde velocità rapidamente e si ferma dopo poco più di un metro e mezzo. Se invece <button type="button" class="prova" data-mu="0.1" aria-controls="fig-attrito">riduciamo l'attrito</button>, per esempio levigando bene il pavimento, la cassa rallenta più dolcemente e arriva cinque volte più lontano, oltre gli otto metri: meno attrito c'è, più strada fa. Immagina infine una <button type="button" class="prova" data-mu="0" aria-controls="fig-attrito">superficie ideale, perfettamente liscia</button>: con attrito zero non c'è più niente che rallenti la cassa, le sagome restano equidistanti e la cassa continua a scivolare con la stessa velocità, per sempre.</p>
+  <!-- The words in <button class="try"> are clickable: they set the friction coefficient (data-mu) and launch the crate -->
+  <p>Su un <button type="button" class="try" data-mu="0.5" aria-controls="fig-friction">pavimento ruvido</button> l'attrito è forte: la cassa perde velocità rapidamente e si ferma dopo poco più di un metro e mezzo. Se invece <button type="button" class="try" data-mu="0.1" aria-controls="fig-friction">riduciamo l'attrito</button>, per esempio levigando bene il pavimento, la cassa rallenta più dolcemente e arriva cinque volte più lontano, oltre gli otto metri: meno attrito c'è, più strada fa. Immagina infine una <button type="button" class="try" data-mu="0" aria-controls="fig-friction">superficie ideale, perfettamente liscia</button>: con attrito zero non c'è più niente che rallenti la cassa, le sagome restano equidistanti e la cassa continua a scivolare con la stessa velocità, per sempre.</p>
 
   <h3 id="galileo">L'esperimento ideale di Galileo</h3>
   <p>All'inizio del Seicento Galileo Galilei arrivò alla stessa conclusione con un ragionamento elegante. Immagina una sfera che scende lungo un piano inclinato perfettamente liscio e risale su un secondo piano. Galileo osservò che, se gli attriti sono piccoli, la sfera risale quasi fino all'<b>altezza da cui era partita</b>, qualunque sia l'inclinazione del secondo piano.</p>
@@ -139,15 +139,15 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-treno" style="--h:250px" data-label="Un vagone che accelera con una pallina libera sul pavimento, visto da terra o dal treno"></div>
+  <div class="fig" id="fig-train" style="--h:250px" data-label="Un vagone che accelera con una pallina libera sul pavimento, visto da terra o dal treno"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Osservatore">
-      <button id="b-oss-terra" aria-pressed="true">Visto dalla banchina</button>
-      <button id="b-oss-treno" aria-pressed="false">Visto dal treno</button>
+      <button id="b-obs-ground" aria-pressed="true">Visto dalla banchina</button>
+      <button id="b-obs-train" aria-pressed="false">Visto dal treno</button>
     </div>
-    <button class="go" id="b-treno">Parti</button>
+    <button class="go" id="b-train">Parti</button>
   </div>
-  <p class="ro" id="ro-treno"></p>
+  <p class="ro" id="ro-train"></p>
   <figcaption>Il treno accelera di 1 m/s². Sulla pallina non agisce nessuna forza orizzontale, finché non tocca la parete posteriore del vagone.</figcaption>
 </figure>
 
@@ -161,14 +161,14 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-carrello" style="--h:420px" data-label="Carrello tirato da una forza costante e grafico velocità-tempo"></div>
+  <div class="fig" id="fig-cart" style="--h:420px" data-label="Carrello tirato da una forza costante e grafico velocità-tempo"></div>
   <div class="ctl">
     <label class="rng"><span>Forza <output for="r-F"></output></span><input type="range" id="r-F" min="0" max="5" step="0.1" value="2"></label>
     <label class="rng"><span>Massa <output for="r-m"></output></span><input type="range" id="r-m" min="1" max="5" step="0.1" value="1"></label>
-    <button class="go" id="b-carrello">Via!</button>
-    <button id="b-carrello-pulisci">Cancella grafico</button>
+    <button class="go" id="b-cart">Via!</button>
+    <button id="b-cart-clear">Cancella grafico</button>
   </div>
-  <p class="ro" id="ro-carrello"></p>
+  <p class="ro" id="ro-cart"></p>
   <figcaption>Ogni corsa dura 4 secondi e resta nel grafico, in grigio, così puoi confrontarla con le successive. Puoi cambiare forza e massa anche durante la corsa.</figcaption>
 </figure>
 
@@ -204,13 +204,13 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-caduta" style="--h:400px" data-label="Due sfere di massa diversa che cadono da 20 metri, nel vuoto o nell'aria"></div>
+  <div class="fig" id="fig-fall" style="--h:400px" data-label="Due sfere di massa diversa che cadono da 20 metri, nel vuoto o nell'aria"></div>
   <div class="ctl">
     <label class="rng"><span>Massa della sfera B <output for="r-m2"></output></span><input type="range" id="r-m2" min="1" max="10" step="0.5" value="5"></label>
-    <label class="chk"><input type="checkbox" id="c-aria"> Con la resistenza dell'aria</label>
-    <button class="go" id="b-caduta">Lascia cadere</button>
+    <label class="chk"><input type="checkbox" id="c-air"> Con la resistenza dell'aria</label>
+    <button class="go" id="b-fall">Lascia cadere</button>
   </div>
-  <p class="ro" id="ro-caduta"></p>
+  <p class="ro" id="ro-fall"></p>
   <figcaption>La sfera A ha massa 1 kg. Le frecce rosse sono le forze (il peso verso il basso, la resistenza dell'aria verso l'alto); quelle viola sono le accelerazioni.</figcaption>
 </figure>
 
@@ -223,13 +223,13 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-pattini" style="--h:280px" data-label="Due pattinatori sul ghiaccio che si spingono a vicenda e si allontanano"></div>
+  <div class="fig" id="fig-skaters" style="--h:280px" data-label="Due pattinatori sul ghiaccio che si spingono a vicenda e si allontanano"></div>
   <div class="ctl">
     <label class="rng"><span>Massa di A <output for="r-mA"></output></span><input type="range" id="r-mA" min="30" max="120" step="1" value="50"></label>
     <label class="rng"><span>Massa di B <output for="r-mB"></output></span><input type="range" id="r-mB" min="30" max="120" step="1" value="80"></label>
-    <button class="go" id="b-pattini">Spingi</button>
+    <button class="go" id="b-skaters">Spingi</button>
   </div>
-  <p class="ro" id="ro-pattini"></p>
+  <p class="ro" id="ro-skaters"></p>
   <figcaption>Durante la spinta, che dura mezzo secondo, compaiono le due forze: quella di A su B e quella di B su A. Dopo, restano le velocità.</figcaption>
 </figure>
 
@@ -249,7 +249,7 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-libro" style="--h:400px" data-label="Un libro sul tavolo con le forze che agiscono su di esso e le relative reazioni"></div>
+  <div class="fig" id="fig-book" style="--h:400px" data-label="Un libro sul tavolo con le forze che agiscono su di esso e le relative reazioni"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Forze da mostrare">
       <button data-mode="0" aria-pressed="true">Forze sul libro</button>
@@ -258,7 +258,7 @@
     </div>
     <label class="rng"><span>Spinta della mano sul libro <output for="r-H"></output></span><input type="range" id="r-H" min="0" max="15" step="0.5" value="0"></label>
   </div>
-  <p class="ro" id="ro-libro"></p>
+  <p class="ro" id="ro-book"></p>
   <figcaption>Il libro ha massa 1 kg, quindi pesa circa 9,8 N. La Terra è disegnata molto più piccola e vicina del vero.</figcaption>
 </figure>
 
@@ -363,9 +363,9 @@
   </div>
 </footer>
 
-<script src="js/lab.js?v=8"></script>
-<script src="js/disegni.js?v=8"></script>
-<script src="js/persone.js?v=8"></script>
-<script src="js/dinamica.js?v=8"></script>
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=9"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/dynamics.js?v=9"></script>
 </body>
 </html>
