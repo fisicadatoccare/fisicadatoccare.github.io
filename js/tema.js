@@ -31,7 +31,7 @@
     // aria-label (lettori di schermo) e title (suggerimento al passaggio del mouse) lo dicono a parole
     const dark = root.dataset.tema === 'dark';
     btn.toggleAttribute('data-dark', dark);
-    const testo = dark ? 'Passa alla versione giorno, a sfondo chiaro' : 'Passa alla versione notte, a sfondo scuro';
+    const testo = dark ? 'Passa al tema chiaro' : 'Passa al tema scuro';
     btn.setAttribute('aria-label', testo);
     btn.title = testo;
   }
