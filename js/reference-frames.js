@@ -5,7 +5,7 @@
    - on screen y grows downwards, in the physical world upwards: hence the minus signs;
    - ppm = pixels per metre; a "camera" (cam) is the abscissa in metres of the left edge of the figure:
      an observer at rest has a still camera, a moving observer carries it along;
-   - objects (crates, carts, vehicles...) and people are drawn with Disegni (js/disegni.js) and Persone (js/persone.js);
+   - objects (crates, carts, vehicles...) and people are drawn with Drawings (js/drawings.js) and People (js/people.js);
    - velocity vectors are blue (C.v), forces red (C.F), accelerations purple (C.a);
      fictitious forces are dashed red. */
 {
@@ -44,15 +44,15 @@ function bracket(c, x1, x2, y, label, col, up = true) {
 {
   const g = 9.8, u = 6, Lw = 6, deck = 1.0, hp = 1.6; // m/s², m/s, flatcar length (m), deck height (m), girl's height (m)
   // the ball starts from the girl's hand, in the throwing pose: position (m) relative to her feet, taken from the drawing
-  const mano = Persone.mano(hp, { posa: 'lancia' }), hand = -mano.y, hx = mano.x;   // hand above the deck, ahead of the feet
+  const handPos = People.hand(hp, { pose: 'throwing' }), hand = -handPos.y, hx = handPos.x;   // hand above the deck, ahead of the feet
   const Tf = 2 * u / g;                                             // flight time (s)
-  const st = { xw: 4, xu: 0, fly: false, t: 0, pause: 0.5, trail: [], scia: true, vw: 20 };
+  const st = { xw: 4, xu: 0, fly: false, t: 0, pause: 0.5, trail: [], showTrail: true, vw: 20 };
   let V = 3;
-  Lab.range('r-lancio-V', v => num(v, 1) + ' m/s', v => { V = v; });
-  $('c-lancio-scia').addEventListener('change', e => { st.scia = e.target.checked; });
+  Lab.range('r-throw-V', v => num(v, 1) + ' m/s', v => { V = v; });
+  $('c-throw-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
   // height of the ball above the deck and its vertical velocity at time t of the flight
   const yb = t => hand + u * t - g * t * t / 2, vyb = t => u - g * t;
-  Lab.create($('fig-lancio'), {
+  Lab.create($('fig-throw'), {
     resize(S) {
       st.ppm = Math.max(14, Math.min(S.W / 16, (S.H / 2 - 34) / (deck + hand + u * u / (2 * g) + 0.9)));
       st.vw = S.W / st.ppm; // visible metres
@@ -92,10 +92,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
         // flatcar: railway flatcar (the wheels turn with the distance travelled), girl in the middle in the throwing pose
         const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2);
-        Disegni.pianale(c, x0, x1, gy, Y(deck), st.xu / 0.3);
-        Persone.disegna(c, X(st.xw), Y(deck), hp * ppm, { posa: 'lancia', testa: 'pony', busto: 'felpa', maglia: 'stoffa', pelle: '#d4a181', scarpa: 'tennis' });
+        Drawings.platform(c, x0, x1, gy, Y(deck), st.xu / 0.3);
+        People.draw(c, X(st.xw), Y(deck), hp * ppm, { pose: 'throwing', head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' });
         // trajectory: points of the ball, each drawn where the observer of that panel saw it
-        if (st.scia) {
+        if (st.showTrail) {
           for (let i = 0; i < st.trail.length; i += 2) {
             const [xa, t] = st.trail[i];
             const x = pan === 0 ? xa : st.xw + hx;               // from the flatcar the ball always has the same abscissa
@@ -104,7 +104,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         }
         // ball: in flight, or in the hand
         const t = st.fly ? st.t : 0, bx = X(st.xw + hx), by = Y(deck + yb(t)), br = Math.max(5, 0.12 * ppm);
-        Disegni.palla(c, bx, by, br, t * 4);
+        Drawings.ball(c, bx, by, br, t * 4);
         // velocity of the ball measured by this observer: (V, vy) from the ground, (0, vy) from the flatcar
         const k = ppm * 0.28;
         if (st.fly) arrow(c, bx, by, bx + (pan === 0 ? V : 0) * k, by - vyb(t) * k, C.v, { width: 3, label: ['v'], ldist: 14 });
@@ -129,7 +129,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
 {
   const start = () => ({ O: { x: -4, y: -3 }, P: { x: 2, y: 1.5 }, Q: { x: -1.5, y: 3 } });
   let pts = start(), th = 0, sc = 36, sel = null, S;
-  const ro = $('ro-origine');
+  const ro = $('ro-origin');
   const scr = p => ({ x: S.W / 2 + p.x * sc, y: S.H / 2 - p.y * sc });          // metres → pixels
   const coord = p => {                                                          // coordinates of p in the rotated axes
     const dx = p.x - pts.O.x, dy = p.y - pts.O.y, cs = Math.cos(th), sn = Math.sin(th);
@@ -144,7 +144,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     const a = coord(pts.P), b = coord(pts.Q), d = Math.hypot(pts.P.x - pts.Q.x, pts.P.y - pts.Q.y);
     ro.innerHTML = '<b>P = (' + num(a.x, 1) + ' m; ' + num(a.y, 1) + ' m)</b> · <b>Q = (' + num(b.x, 1) + ' m; ' + num(b.y, 1) + ' m)</b> · distanza PQ = <b>' + num(d, 2) + ' m</b>';
   }
-  S = Lab.create($('fig-origine'), {
+  S = Lab.create($('fig-origin'), {
     resize(S) { sc = clamp(Math.min(S.W, S.H) / 10, 24, 44); },
     hover(S, p) { return !!hit(p); },
     down(S, p) { sel = hit(p); return sel ? true : false; },
@@ -207,7 +207,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   });
   report();
   Lab.range('r-rot', v => v + '°', v => { th = v * Math.PI / 180; report(); if (S) S.render(); });
-  $('b-origine-reset').addEventListener('click', () => { pts = start(); report(); S.render(); });
+  $('b-origin-reset').addEventListener('click', () => { pts = start(); report(); S.render(); });
 }
 
 /* ---------- 3. Moving walkway: adding velocities ----------
@@ -219,7 +219,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   const xa = 2, xb = 18;                                   // start and end of the walkway (m, floor frame)
   let V = 0.8, vp = 1.2, view = 0;
   let st = null;
-  const ro = $('ro-tappeto');
+  const ro = $('ro-walkway');
   function reset() {
     const v = vp + V;
     const x0 = v >= 0 ? xa + 0.6 : xb - 0.6;               // start from the end it moves away from
@@ -233,9 +233,9 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     if (view === 1) s += ' · Dal tappeto si vede solo il passo del viaggiatore, v′ = ' + num(vp, 1) + ' m/s: è il pavimento a scorrere a ' + num(-V, 1) + ' m/s.';
     ro.innerHTML = s;
   }
-  Lab.range('r-tap-V', x => num(x, 1) + ' m/s', x => { V = x; reset(); report(); });
-  Lab.range('r-tap-v', x => num(x, 1) + ' m/s', x => { vp = x; reset(); report(); });
-  const S = Lab.create($('fig-tappeto'), {
+  Lab.range('r-walkway-V', x => num(x, 1) + ' m/s', x => { V = x; reset(); report(); });
+  Lab.range('r-walkway-v', x => num(x, 1) + ' m/s', x => { vp = x; reset(); report(); });
+  const S = Lab.create($('fig-walkway'), {
     step(S, dt) {
       st.t += dt; st.x += (vp + V) * dt;
       st.gT += dt;
@@ -264,26 +264,26 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       // walkway: body and stripes that move with it (stripe position = k·0.5 m + V t)
       const ta = X(xa), tb = X(xb);
-      const KD = Disegni.colori();
-      c.fillStyle = KD.gomma; rrect(c, ta, by, tb - ta, fy - by, (fy - by) / 2); c.fill();          // rubber belt
-      c.fillStyle = KD.metallo;                                                                  // rollers at the ends
+      const KD = Drawings.colours();
+      c.fillStyle = KD.rubber; rrect(c, ta, by, tb - ta, fy - by, (fy - by) / 2); c.fill();          // rubber belt
+      c.fillStyle = KD.metal;                                                                  // rollers at the ends
       for (const x of [ta + (fy - by) / 2, tb - (fy - by) / 2]) { c.beginPath(); c.arc(x, (by + fy) / 2, (fy - by) * 0.3, 0, Math.PI * 2); c.fill(); }
       const sp = 0.5, ph = ((V * st.t) % sp + sp) % sp;
-      c.strokeStyle = alpha(KD.metallo, 0.7); c.lineWidth = 2;
+      c.strokeStyle = alpha(KD.metal, 0.7); c.lineWidth = 2;
       c.beginPath();
       for (let m = xa + ph; m < xb; m += sp) { const x = X(m); c.moveTo(x, by + 2); c.lineTo(x - 4, fy - 2); }
       c.stroke();
       // silhouettes at 1 s intervals: in each frame they are left where that observer saw the traveller
       const h = Math.min(1.7 * ppm, H * 0.5);
-      const chi = { testa: 'curly', busto: 'giacca', maglia: 'stoffa2', pantaloni: 'legno', pelle: '#915b3c', scarpa: 'tennis', dir: vp >= 0 ? 1 : -1 };
+      const walker = { head: 'curly', torso: 'jacket', shirt: 'fabric2', trousers: 'wood', skin: '#915b3c', shoe: 'tennis', dir: vp >= 0 ? 1 : -1 };
       for (const [gx, gt] of st.ghosts) {
         const x = view === 0 ? X(gx) : X(gx - V * gt + V * st.t);
-        Persone.sbiadita(c, x, by, h, chi, 0.22);
+        People.faded(c, x, by, h, walker, 0.22);
       }
       // traveller: the step phase depends on the distance covered relative to the walkway
       const xr = st.x - st.x0 - V * st.t, px = X(st.x);
       // one full step (phase 2π) every 1.4 m or so
-      Persone.disegna(c, px, by, h, Object.assign({ posa: Math.abs(vp) > 0.01 ? 'cammina' : 'piedi', ph: xr * 4.5 }, chi));
+      People.draw(c, px, by, h, Object.assign({ pose: Math.abs(vp) > 0.01 ? 'walking' : 'standing', ph: xr * 4.5 }, walker));
       // velocity arrows (k = pixels per m/s)
       const k = clamp(ppm * 0.95, 26, 60), ay = by - h - 18;
       if (view === 0) {
@@ -298,7 +298,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     }
   });
   report();
-  seg([$('b-tap-terra'), $('b-tap-tappeto')], b => { view = b.id === 'b-tap-tappeto' ? 1 : 0; report(); S.render(); });
+  seg([$('b-walkway-ground'), $('b-walkway-walkway')], b => { view = b.id === 'b-walkway-walkway' ? 1 : 0; report(); S.render(); });
 }
 
 /* ---------- 4. Galilean transformations: two rulers ----------
@@ -309,16 +309,16 @@ function bracket(c, x1, x2, y, label, col, up = true) {
 {
   const x0 = 2, Tmax = 8;
   let V = 1, v = 2, st = { t: 0, run: true };
-  const ro = $('ro-trasf'), bp = $('b-trasf-pausa');
+  const ro = $('ro-transf'), bp = $('b-transf-pause');
   function report() {
     const x = x0 + v * st.t, xp = x - V * st.t;
     ro.innerHTML = '<i>t</i> = <i>t</i>′ = ' + num(st.t, 1) + ' s · <b><i>x</i> = ' + num(x, 1) + ' m</b> · <i>V t</i> = ' + num(V * st.t, 1) + ' m · <b><i>x</i>′ = <i>x</i> − <i>V t</i> = ' + num(xp, 1) + ' m</b> · <i>v</i>′ = <i>v</i> − <i>V</i> = ' + num(v - V, 1) + ' m/s';
   }
   const restart = () => { st = { t: 0, run: true }; bp.textContent = 'Pausa'; report(); };
-  Lab.range('r-tr-V', x => num(x, 1) + ' m/s', x => { V = x; restart(); });
-  Lab.range('r-tr-v', x => num(x, 1) + ' m/s', x => { v = x; restart(); });
+  Lab.range('r-train-V', x => num(x, 1) + ' m/s', x => { V = x; restart(); });
+  Lab.range('r-train-v', x => num(x, 1) + ' m/s', x => { v = x; restart(); });
   let vwm = 20; // visible metres, updated while drawing
-  const S = Lab.create($('fig-trasf'), {
+  const S = Lab.create($('fig-transf'), {
     step(S, dt) {
       if (!st.run) return;
       st.t += dt;
@@ -367,7 +367,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     }
   });
   report();
-  $('b-trasf').addEventListener('click', restart);
+  $('b-transf').addEventListener('click', restart);
   bp.addEventListener('click', () => {
     if (st.run) { st.run = false; bp.textContent = 'Continua'; }
     else if (st.t < Tmax) { st.run = true; bp.textContent = 'Pausa'; S.play(); }
@@ -387,8 +387,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   const g = 9.8, Wc = 6, Hc = 2.6, Lp = 0.8, xf = 3.6, yf = 2.15, yT = 0.75, gw = 0.07; // cabin (m), lamp, tap, table, half width of the glass
   const names = ['ferma', 'in moto a velocità costante', 'in accelerazione'];
   let st;
-  const ro = $('ro-nave');
-  function nuova() {
+  const ro = $('ro-ship');
+  function newCrossing() {
     const r = Math.random();
     const mode = r < 0.3 ? 0 : r < 0.65 ? 1 : 2;
     st = {
@@ -397,14 +397,14 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     };
     ro.textContent = 'Osserva la cabina, poi scegli una risposta.';
   }
-  nuova();
-  const S = Lab.create($('fig-nave'), {
+  newCrossing();
+  const S = Lab.create($('fig-ship'), {
     step(S, dt) {
       st.t += dt;
       st.v += st.A * dt; st.s += st.v * dt;                     // motion of the ship relative to the sea (needed only for the porthole)
       // lamp (semi-implicit Euler, with damping 1.5/s)
-      const al = -(g * Math.sin(st.th) + st.A * Math.cos(st.th)) / Lp - 1.5 * st.om;
-      st.om += al * dt; st.th += st.om * dt;
+      const tilt = -(g * Math.sin(st.th) + st.A * Math.cos(st.th)) / Lp - 1.5 * st.om;
+      st.om += tilt * dt; st.th += st.om * dt;
       // drops: one every 0.5 s
       st.dT += dt;
       if (st.dT > 0.5) { st.dT = 0; st.drops.push(0); }
@@ -462,7 +462,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       c.save(); c.setLineDash([3, 4]); c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 1;
       c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx, hy + (Lp + 0.2) * ppm); c.stroke(); c.restore();
       // table, puddle, glass and tap
-      Disegni.tavolo(c, X(xf - 0.7), X(xf + 0.7), Y(yT), fy);
+      Drawings.table(c, X(xf - 0.7), X(xf + 0.7), Y(yT), fy);
       if (st.puddle > 0) { c.fillStyle = alpha(C.v, 0.35); c.beginPath(); c.ellipse(X(xf - 0.22), Y(yT) - 2, st.puddle * ppm * 0.5, 3, 0, 0, Math.PI * 2); c.fill(); }
       c.strokeStyle = C.obj; c.lineWidth = 2; c.fillStyle = alpha(C.v, 0.25);
       c.beginPath(); c.moveTo(X(xf - gw), Y(yT + 0.22)); c.lineTo(X(xf - gw * 0.8), Y(yT)); c.lineTo(X(xf + gw * 0.8), Y(yT)); c.lineTo(X(xf + gw), Y(yT + 0.22)); c.stroke();
@@ -474,10 +474,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       // ball on the floor
       const br = 0.15 * ppm;
-      Disegni.palla(c, X(st.bx), fy - br, br, st.bx / 0.15);           // it rolls: angle = distance / radius
+      Drawings.ball(c, X(st.bx), fy - br, br, st.bx / 0.15);           // it rolls: angle = distance / radius
     }
   });
-  document.querySelectorAll('#fig-nave ~ .ctl button[data-g]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#fig-ship ~ .ctl button[data-g]').forEach(b => b.addEventListener('click', () => {
     const gss = +b.dataset.g, m = st.mode;
     const kmh = Math.round(st.v * 3.6);
     let s;
@@ -488,7 +488,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     ro.textContent = s;
     st.open = true; S.render();
   }));
-  $('b-nave').addEventListener('click', () => { nuova(); S.render(); });
+  $('b-ship').addEventListener('click', () => { newCrossing(); S.render(); });
 }
 
 /* ---------- 6. The braking bus: fictitious forces ----------
@@ -522,8 +522,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       st.vb = Math.max(0, st.vb + st.ab * dt); st.xb += st.vb * dt;
       if (!st.stuck) { st.xs += st.vs * dt; if (st.xs + sw >= st.xb + wall) st.stuck = true; }
       if (st.stuck) { st.xs = st.xb + wall - sw; st.vs = st.vb; }
-      const al = -(9.8 * Math.sin(st.th) + st.ab * Math.cos(st.th)) / Ls - 1.2 * st.om;
-      st.om += al * dt; st.th += st.om * dt;
+      const tilt = -(9.8 * Math.sin(st.th) + st.ab * Math.cos(st.th)) / Ls - 1.2 * st.om;
+      st.om += tilt * dt; st.th += st.om * dt;
       if (st.vb === 0 && st.stuck && Math.abs(st.om) < 0.01 && Math.abs(st.th) < 0.01) st.run = false;
       report();
     },
@@ -542,15 +542,15 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       // bus
       const x0 = X(st.xb), x1 = X(st.xb + Lb), top = Y(Hb), flo = Y(0.55) + 4;
-      Disegni.autobus(c, x0, x1, gy, top, flo, st.xb / 0.45);     // wheels of about 0.45 m radius
+      Drawings.bus(c, x0, x1, gy, top, flo, st.xb / 0.45);     // wheels of about 0.45 m radius
       // strap handle hanging from the ceiling
       const hx = X(st.xb + 5.5), hy = top + 2, mx = hx + Math.sin(st.th) * Ls * ppm, my = hy + Math.cos(st.th) * Ls * ppm;
-      const KD = Disegni.colori();
-      c.strokeStyle = KD.metallo; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy); c.lineTo(mx, my); c.stroke();
-      c.strokeStyle = KD.gomma; c.lineWidth = 3; c.beginPath(); c.arc(mx, my + 0.1 * ppm, 0.1 * ppm, 0, Math.PI * 2); c.stroke();
+      const KD = Drawings.colours();
+      c.strokeStyle = KD.metal; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy); c.lineTo(mx, my); c.stroke();
+      c.strokeStyle = KD.rubber; c.lineWidth = 3; c.beginPath(); c.arc(mx, my + 0.1 * ppm, 0.1 * ppm, 0, Math.PI * 2); c.stroke();
       // suitcase
       const sx = X(st.xs), sh = 0.65 * ppm;
-      Disegni.valigia(c, sx, flo - 4, sw * ppm, sh);
+      Drawings.suitcase(c, sx, flo - 4, sw * ppm, sh);
       // arrows: velocities and accelerations measured by the chosen observer (k px per m/s, ka px per m/s²)
       const k = clamp(ppm * 0.55, 6, 22), ka = clamp(ppm * 0.6, 7, 24);
       const vB = view === 0 ? st.vb : 0, vS = st.vs - (view === 0 ? 0 : st.vb);
@@ -570,7 +570,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     }
   });
   report();
-  seg([$('b-bus-terra'), $('b-bus-bus')], b => { view = b.id === 'b-bus-bus' ? 1 : 0; report(); S.render(); });
+  seg([$('b-bus-ground'), $('b-bus-bus')], b => { view = b.id === 'b-bus-bus' ? 1 : 0; report(); S.render(); });
   $('b-bus').addEventListener('click', () => { reset(true); report(); $('b-bus').textContent = 'Frena di nuovo'; S.play(); });
 }
 
@@ -586,28 +586,28 @@ function bracket(c, x1, x2, y, label, col, up = true) {
    of the scale and the force diagram; fs = pixels per newton. */
 {
   const g = 9.8, m = 60, Hc = 2.6, Wcab = 2.2, top = 15;          // g, mass (kg), cabin height and width (m), height of the top floor (m)
-  const VIAGGIO = [[0.8, 0], [1.5, 2], [3, 0], [1.5, -2], [1.2, 0]];
-  const CAVO = [[0.8, 0], [1, -g], [0, 1.5 * g], [1.2, 0]];       // duration 0 = "until it stops"
-  const nomi = { viaggio: ['fermo', 'parte verso l\'alto', 'sale a velocità costante', 'frena salendo', 'fermo'],
-                 cavo: ['fermo', 'cavo spezzato: caduta libera!', 'freni di emergenza', 'fermo'] };
+  const TRIP = [[0.8, 0], [1.5, 2], [3, 0], [1.5, -2], [1.2, 0]];
+  const CABLE = [[0.8, 0], [1, -g], [0, 1.5 * g], [1.2, 0]];       // duration 0 = "until it stops"
+  const names = { trip: ['fermo', 'parte verso l\'alto', 'sale a velocità costante', 'frena salendo', 'fermo'],
+                 cable: ['fermo', 'cavo spezzato: caduta libera!', 'freni di emergenza', 'fermo'] };
   let view = 0, st;
-  const ro = $('ro-ascensore');
+  const ro = $('ro-elevator');
   const reset = (kind, run) => {
-    st = { kind, prog: kind === 'viaggio' ? VIAGGIO : CAVO, i: 0, ti: 0, run,
-           z: kind === 'viaggio' ? 0 : top - 3, v: 0, A: 0 };      // z = height of the cabin floor (m)
+    st = { kind, prog: kind === 'trip' ? TRIP : CABLE, i: 0, ti: 0, run,
+           z: kind === 'trip' ? 0 : top - 3, v: 0, A: 0 };      // z = height of the cabin floor (m)
   };
-  reset('viaggio', false);
-  const lettura = () => m * (g + st.A) / g;                        // mass read on the scale (kg)
+  reset('trip', false);
+  const reading = () => m * (g + st.A) / g;                        // mass read on the scale (kg)
   function report() {
-    const fase = st.run ? nomi[st.kind][st.i] : 'fermo';
-    let s = 'Ascensore: ' + fase + ' · la bilancia segna <b>' + num(lettura(), 1) + ' kg</b>';
+    const phase = st.run ? names[st.kind][st.i] : 'fermo';
+    let s = 'Ascensore: ' + phase + ' · la bilancia segna <b>' + num(reading(), 1) + ' kg</b>';
     if (Math.abs(st.A) < 0.01) s += ', cioè la massa vera';
     else if (st.A <= -g + 0.01) s += ': la persona non preme più sulla bilancia, è in assenza di peso';
     else s += st.A > 0 ? ': più della massa vera, perché l\'accelerazione è verso l\'alto' : ': meno della massa vera, perché l\'accelerazione è verso il basso';
     ro.innerHTML = s;
   }
   report();
-  const S = Lab.create($('fig-ascensore'), {
+  const S = Lab.create($('fig-elevator'), {
     step(S, dt) {
       if (!st.run) return;
       const [dur, A] = st.prog[st.i];
@@ -615,8 +615,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       st.v += A * dt; st.z += st.v * dt;
       st.ti += dt;
       // "until it stops" stretch: it ends when the velocity returns to zero
-      const fine = dur === 0 ? st.v >= 0 : st.ti >= dur;
-      if (fine) {
+      const finished = dur === 0 ? st.v >= 0 : st.ti >= dur;
+      if (finished) {
         if (dur === 0) st.v = 0;
         st.i++; st.ti = 0;
         if (st.i >= st.prog.length) { st.run = false; st.i = st.prog.length - 1; st.A = 0; st.v = 0; }
@@ -649,13 +649,13 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       }
       // cabin, cable (missing after it breaks), person on the scale
       const yf = Y(st.z), yt = Y(st.z + Hc), cw = Wcab * ppm;
-      const rotto = st.kind === 'cavo' && (st.i > 0 || !st.run && st.z < top - 3.01);
-      if (!rotto) { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, yt); c.stroke(); }
+      const broken = st.kind === 'cable' && (st.i > 0 || !st.run && st.z < top - 3.01);
+      if (!broken) { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, yt); c.stroke(); }
       else { c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, yt); c.lineTo(cx + 3, yt - 0.5 * ppm); c.stroke(); }
       // cabin, scale on the floor and person on top (the cabin height is reduced by the wall thickness)
-      const spc = Disegni.ascensore(c, cx, yf, cw, yf - yt);
-      const yb = Disegni.bilancia(c, cx, yf - spc, 0.7 * ppm);
-      Persone.disegna(c, cx - 0.05 * ppm, yb, 1.7 * ppm, { testa: 'short-1', busto: 'maglia', maglia: 'vernice', pelle: '#e8c4a0' });
+      const spc = Drawings.elevator(c, cx, yf, cw, yf - yt);
+      const yb = Drawings.scale(c, cx, yf - spc, 0.7 * ppm);
+      People.draw(c, cx - 0.05 * ppm, yb, 1.7 * ppm, { head: 'short-1', torso: 'tshirt', shirt: 'paint', skin: '#e8c4a0' });
       // velocity and acceleration of the cabin measured from the ground
       const k = clamp(ppm * 0.9, 8, 26), ka = clamp(ppm * 0.9, 6, 18);
       const ax = cx + cw / 2 + 18, ay = (yt + yf) / 2;
@@ -676,7 +676,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       text(c, 'La bilancia segna', dx + dw / 2, dy - 14, { align: 'center', color: C.muted, font: UIF });
       c.fillStyle = C.ink; rrect(c, dx, dy, dw, dh, 10); c.fill();
       c.fillStyle = C.bg; c.font = '700 28px "Atkinson Hyperlegible Next", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(num(lettura(), 1) + ' kg', dx + dw / 2, dy + dh / 2 + 1);
+      c.fillText(num(reading(), 1) + ' kg', dx + dw / 2, dy + dh / 2 + 1);
       // free-body diagram: the person is a point, forces are red arrows
       const N = m * (g + st.A), P = m * g, Fapp = -m * st.A;
       const fcx = wide ? px + pw / 2 : px + dw + 28 + (pw - dw - 28) / 2;
@@ -689,13 +689,13 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       if (view === 1 && Math.abs(Fapp) > 1) arrow(c, fcx + off, fcy, fcx + off, fcy - Fapp * fs, C.F, { width: 3.5, dash: [6, 4], label: ['F', 'app'], lside: 16 });
       if (view === 0 && Math.abs(st.A) > 0.01) arrow(c, fcx + 30, fcy, fcx + 30, fcy - st.A * fs * m, C.a, { width: 3, label: ['a'], lside: 14 });
       c.fillStyle = C.ink; c.beginPath(); c.arc(fcx, fcy, 5, 0, Math.PI * 2); c.fill();
-      const nota = view === 0 ? (Math.abs(st.A) > 0.01 ? 'N − P = m a' : 'N = P') : 'ferma: N + F app = P';
-      text(c, nota, fcx, wide ? H - 14 : py + ph - 12, { align: 'center', color: C.muted, font: UIF });
+      const note = view === 0 ? (Math.abs(st.A) > 0.01 ? 'N − P = m a' : 'N = P') : 'ferma: N + F app = P';
+      text(c, note, fcx, wide ? H - 14 : py + ph - 12, { align: 'center', color: C.muted, font: UIF });
     }
   });
-  seg([$('b-asc-terra'), $('b-asc-asc')], b => { view = b.id === 'b-asc-asc' ? 1 : 0; S.render(); });
-  $('b-asc-viaggio').addEventListener('click', () => { reset('viaggio', true); report(); S.play(); });
-  $('b-asc-cavo').addEventListener('click', () => { reset('cavo', true); report(); S.play(); });
+  seg([$('b-elev-ground'), $('b-elev-elev')], b => { view = b.id === 'b-elev-elev' ? 1 : 0; S.render(); });
+  $('b-elev-trip').addEventListener('click', () => { reset('trip', true); report(); S.play(); });
+  $('b-elev-cable').addEventListener('click', () => { reset('cable', true); report(); S.play(); });
 }
 
 /* ---------- 8. The merry-go-round: a rotating frame is not inertial ----------
@@ -708,7 +708,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
 {
   const R = 4, u = 2;
   let w = 6 * 2 * Math.PI / 60, view = 0, phi = 0, b = null, wait = 0.5, trail = [];
-  const ro = $('ro-giostra');
+  const ro = $('ro-carousel');
   function report() {
     let s;
     if (w === 0) s = 'La giostra è ferma: i due punti di vista coincidono e la palla arriva all\'amico.';
@@ -716,9 +716,9 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     else s = 'Dalla giostra: la palla curva e manca l\'amico, eppure nessuna forza orizzontale agisce su di essa. Il sistema della giostra non è inerziale.';
     ro.textContent = s;
   }
-  const lancia = () => { b = { t: 0, dir: phi }; trail = []; };   // the ball starts towards the friend, who is at angle φ
-  Lab.range('r-giostra', x => x + ' giri/min', x => { w = x * 2 * Math.PI / 60; report(); });
-  const S = Lab.create($('fig-giostra'), {
+  const throwBall = () => { b = { t: 0, dir: phi }; trail = []; };   // the ball starts towards the friend, who is at angle φ
+  Lab.range('r-carousel', x => x + ' giri/min', x => { w = x * 2 * Math.PI / 60; report(); });
+  const S = Lab.create($('fig-carousel'), {
     step(S, dt) {
       phi += w * dt;
       if (b) {
@@ -726,7 +726,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         const r = u * b.t;
         trail.push([r * Math.cos(b.dir), r * Math.sin(b.dir), phi]);   // position in the ground frame and angle of the platform
         if (r > R * 1.35) { b = null; wait = 0; }
-      } else if ((wait += dt) > 1) lancia();
+      } else if ((wait += dt) > 1) throwBall();
     },
     draw(S, c) {
       const { W, H } = S;
@@ -776,8 +776,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     }
   });
   report();
-  seg([$('b-gio-terra'), $('b-gio-giostra')], x => { view = x.id === 'b-gio-giostra' ? 1 : 0; report(); S.render(); });
-  $('b-giostra').addEventListener('click', lancia);
+  seg([$('b-carousel-ground'), $('b-carousel-carousel')], x => { view = x.id === 'b-carousel-carousel' ? 1 : 0; report(); S.render(); });
+  $('b-carousel').addEventListener('click', throwBall);
 }
 
 /* ---------- 9. The limits: adding velocities close to c ----------
@@ -786,14 +786,14 @@ function bracket(c, x1, x2, y, label, col, up = true) {
    Bar chart: the horizontal scale goes from 0 to 2c; the vertical line marks c. Static figure. */
 {
   let V = 0.5, vp = 0.5, S;
-  const ro = $('ro-luce');
+  const ro = $('ro-light');
   const rel = () => (vp + V) / (1 + vp * V);
   function report() {
-    const gal = vp + V, r = rel();
-    ro.innerHTML = 'Somma di Galileo: <b>' + num(gal, 2) + ' c</b> · valore misurato: <b>' + num(r, 3) + ' c</b>' +
-      (gal > 1 ? ' · la somma galileiana supera la velocità della luce' : gal > 0 ? ' · differenza: ' + num(100 * (gal - r) / gal, 1) + '%' : '');
+    const galSum = vp + V, r = rel();
+    ro.innerHTML = 'Somma di Galileo: <b>' + num(galSum, 2) + ' c</b> · valore misurato: <b>' + num(r, 3) + ' c</b>' +
+      (galSum > 1 ? ' · la somma galileiana supera la velocità della luce' : galSum > 0 ? ' · differenza: ' + num(100 * (galSum - r) / galSum, 1) + '%' : '');
   }
-  S = Lab.create($('fig-luce'), {
+  S = Lab.create($('fig-light'), {
     draw(S, c) {
       const { W, H } = S;
       const L = 16, Rm = 24, sc = (W - L - Rm) / 2;            // pixels per unit of c
@@ -816,8 +816,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     }
   });
   report();
-  Lab.range('r-luce-V', x => num(x, 2) + ' c', x => { V = x; report(); if (S) S.render(); });
-  Lab.range('r-luce-v', x => num(x, 2) + ' c' + (x === 1 ? ' (luce)' : ''), x => { vp = x; report(); if (S) S.render(); });
+  Lab.range('r-light-V', x => num(x, 2) + ' c', x => { V = x; report(); if (S) S.render(); });
+  Lab.range('r-light-v', x => num(x, 2) + ' c' + (x === 1 ? ' (luce)' : ''), x => { vp = x; report(); if (S) S.render(); });
 }
 
 /* ---------- 10. Quiz ----------

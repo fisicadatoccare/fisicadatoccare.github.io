@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistemi di riferimento e relatività galileiana</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui sistemi di riferimento: coordinate, moto relativo e somma delle velocità, trasformazioni di Galileo, principio di relatività galileiana, sistemi non inerziali, forze apparenti e peso apparente, la Terra come sistema quasi inerziale, i limiti della relatività galileiana. Simulazioni: un lancio visto da terra e da un vagone, un tapis roulant, due righelli in moto relativo, la cabina di una nave senza finestre, un autobus che frena, una bilancia in ascensore, una giostra, la luce. Chiude con riepilogo, esercizi svolti e quiz.">
-<link rel="stylesheet" href="css/stile.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
-     and for Android (manifest). The files are in the root and in the icone/ folder. -->
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f4b">
-<script src="js/tema.js?v=10"></script>
+<script src="js/theme.js?v=11"></script>
 </head>
 <body>
 
@@ -21,10 +21,10 @@
   <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
-  <button class="tema" id="b-tema" type="button">
-    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
-    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
@@ -33,10 +33,10 @@
     <h1>Sistemi di riferimento e relatività galileiana</h1>
     <p class="lede">Una ragazza su un vagone scoperto lancia una palla dritta verso l'alto e la riprende. Lei vede la palla salire e scendere lungo una linea verticale; chi guarda da terra vede una curva. Chi ha ragione? Tutti e due. In questa pagina scopriamo perché, e che cosa resta uguale per tutti gli osservatori.</p>
     <figure class="exp">
-      <div class="fig" id="fig-lancio" style="--h:clamp(380px,56vh,500px)" data-label="Un vagone scoperto in moto: una palla lanciata in verticale vista da terra (sopra) e dal vagone (sotto)"></div>
+      <div class="fig" id="fig-throw" style="--h:clamp(380px,56vh,500px)" data-label="Un vagone scoperto in moto: una palla lanciata in verticale vista da terra (sopra) e dal vagone (sotto)"></div>
       <div class="ctl">
-        <label class="rng"><span>Velocità del vagone <output for="r-lancio-V"></output></span><input type="range" id="r-lancio-V" min="0" max="6" step="0.5" value="3"></label>
-        <label class="chk"><input type="checkbox" id="c-lancio-scia" checked> Mostra la traiettoria</label>
+        <label class="rng"><span>Velocità del vagone <output for="r-throw-V"></output></span><input type="range" id="r-throw-V" min="0" max="6" step="0.5" value="3"></label>
+        <label class="chk"><input type="checkbox" id="c-throw-trail" checked> Mostra la traiettoria</label>
       </div>
       <figcaption>Sopra, la scena vista da una persona ferma a terra; sotto, la stessa scena vista dalla ragazza sul vagone, che si muove a velocità costante. Le frecce blu sono le velocità della palla misurate da ciascun osservatore. La resistenza dell'aria è trascurata.</figcaption>
     </figure>
@@ -71,12 +71,12 @@
 </div>
 
 <figure class="exp">
-  <div class="fig drag" id="fig-origine" style="--h:380px" data-label="Pianta con due punti P e Q e un sistema di assi cartesiani; origine e punti si possono trascinare"></div>
+  <div class="fig drag" id="fig-origin" style="--h:380px" data-label="Pianta con due punti P e Q e un sistema di assi cartesiani; origine e punti si possono trascinare"></div>
   <div class="ctl">
     <label class="rng"><span>Rotazione degli assi <output for="r-rot"></output></span><input type="range" id="r-rot" min="0" max="90" step="1" value="0"></label>
-    <button id="b-origine-reset">Ricomincia</button>
+    <button id="b-origin-reset">Ricomincia</button>
   </div>
-  <p class="ro" id="ro-origine"></p>
+  <p class="ro" id="ro-origin"></p>
   <figcaption>Ogni quadretto della griglia sullo sfondo è 1 m × 1 m. Le linee tratteggiate mostrano come si leggono le coordinate di P lungo gli assi.</figcaption>
 </figure>
 
@@ -89,16 +89,16 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-tappeto" style="--h:290px" data-label="Un viaggiatore che cammina su un tapis roulant, visto dal pavimento o dal tappeto"></div>
+  <div class="fig" id="fig-walkway" style="--h:290px" data-label="Un viaggiatore che cammina su un tapis roulant, visto dal pavimento o dal tappeto"></div>
   <div class="ctl">
-    <label class="rng"><span><span>Velocità del tappeto <var>V</var></span> <output for="r-tap-V"></output></span><input type="range" id="r-tap-V" min="0" max="2" step="0.1" value="0.8"></label>
-    <label class="rng"><span><span>Passo del viaggiatore <var>v</var>′</span> <output for="r-tap-v"></output></span><input type="range" id="r-tap-v" min="-2" max="2" step="0.1" value="1.2"></label>
+    <label class="rng"><span><span>Velocità del tappeto <var>V</var></span> <output for="r-walkway-V"></output></span><input type="range" id="r-walkway-V" min="0" max="2" step="0.1" value="0.8"></label>
+    <label class="rng"><span><span>Passo del viaggiatore <var>v</var>′</span> <output for="r-walkway-v"></output></span><input type="range" id="r-walkway-v" min="-2" max="2" step="0.1" value="1.2"></label>
     <div class="seg" role="group" aria-label="Osservatore">
-      <button id="b-tap-terra" aria-pressed="true">Visto dal pavimento</button>
-      <button id="b-tap-tappeto" aria-pressed="false">Visto dal tappeto</button>
+      <button id="b-walkway-ground" aria-pressed="true">Visto dal pavimento</button>
+      <button id="b-walkway-walkway" aria-pressed="false">Visto dal tappeto</button>
     </div>
   </div>
-  <p class="ro" id="ro-tappeto"></p>
+  <p class="ro" id="ro-walkway"></p>
   <figcaption>Le sagome chiare mostrano dov'era il viaggiatore ogni secondo. Con <var>v</var>′ negativa il viaggiatore cammina all'indietro, contro il verso del tappeto: prova a fermarlo rispetto al pavimento.</figcaption>
 </figure>
 
@@ -120,14 +120,14 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-trasf" style="--h:330px" data-label="Due righelli, uno fermo e uno in moto, e un oggetto P di cui si leggono le coordinate in entrambi"></div>
+  <div class="fig" id="fig-transf" style="--h:330px" data-label="Due righelli, uno fermo e uno in moto, e un oggetto P di cui si leggono le coordinate in entrambi"></div>
   <div class="ctl">
-    <label class="rng"><span><span>Velocità di S′ <var>V</var></span> <output for="r-tr-V"></output></span><input type="range" id="r-tr-V" min="0" max="3" step="0.1" value="1"></label>
-    <label class="rng"><span><span>Velocità di P in S <var>v</var></span> <output for="r-tr-v"></output></span><input type="range" id="r-tr-v" min="-1" max="3" step="0.1" value="2"></label>
-    <button class="go" id="b-trasf">Riparti</button>
-    <button id="b-trasf-pausa">Pausa</button>
+    <label class="rng"><span><span>Velocità di S′ <var>V</var></span> <output for="r-train-V"></output></span><input type="range" id="r-train-V" min="0" max="3" step="0.1" value="1"></label>
+    <label class="rng"><span><span>Velocità di P in S <var>v</var></span> <output for="r-train-v"></output></span><input type="range" id="r-train-v" min="-1" max="3" step="0.1" value="2"></label>
+    <button class="go" id="b-transf">Riparti</button>
+    <button id="b-transf-pause">Pausa</button>
   </div>
-  <p class="ro" id="ro-trasf"></p>
+  <p class="ro" id="ro-transf"></p>
   <figcaption>P parte da <var>x</var> = 2 m. Le parentesi mostrano tre lunghezze: la posizione di P letta su S (<var>x</var>), quella letta su S′ (<var>x</var>′) e la distanza tra le origini (<var>V t</var>). Usa «Pausa» per leggere i righelli con calma.</figcaption>
 </figure>
 
@@ -160,15 +160,15 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-nave" style="--h:360px" data-label="L'interno della cabina di una nave senza finestre, con una lampada appesa, un rubinetto che gocciola e una pallina sul pavimento"></div>
+  <div class="fig" id="fig-ship" style="--h:360px" data-label="L'interno della cabina di una nave senza finestre, con una lampada appesa, un rubinetto che gocciola e una pallina sul pavimento"></div>
   <div class="ctl">
     <span style="font-weight:600">La nave…</span>
     <button data-g="0">è ferma</button>
     <button data-g="1">si muove a velocità costante</button>
     <button data-g="2">sta accelerando</button>
-    <button class="go" id="b-nave">Nuova traversata</button>
+    <button class="go" id="b-ship">Nuova traversata</button>
   </div>
-  <p class="ro" id="ro-nave" aria-live="polite"></p>
+  <p class="ro" id="ro-ship" aria-live="polite"></p>
   <figcaption>La nave procede sempre verso destra, su un mare perfettamente calmo. Dopo la tua risposta si apre l'oblò e puoi vedere il mare: com'era davvero?</figcaption>
 </figure>
 
@@ -196,7 +196,7 @@
   <div class="ctl">
     <label class="rng"><span>Decelerazione dell'autobus <output for="r-bus-A"></output></span><input type="range" id="r-bus-A" min="1.5" max="6" step="0.5" value="3"></label>
     <div class="seg" role="group" aria-label="Osservatore">
-      <button id="b-bus-terra" aria-pressed="true">Visto da terra</button>
+      <button id="b-bus-ground" aria-pressed="true">Visto da terra</button>
       <button id="b-bus-bus" aria-pressed="false">Visto dall'autobus</button>
     </div>
     <button class="go" id="b-bus">Frena</button>
@@ -216,16 +216,16 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-ascensore" style="--h:440px" data-label="Una persona su una bilancia dentro un ascensore che sale, frena o cade, con il valore letto sulla bilancia e il diagramma delle forze"></div>
+  <div class="fig" id="fig-elevator" style="--h:440px" data-label="Una persona su una bilancia dentro un ascensore che sale, frena o cade, con il valore letto sulla bilancia e il diagramma delle forze"></div>
   <div class="ctl">
-    <button class="go" id="b-asc-viaggio">Viaggio in salita</button>
-    <button id="b-asc-cavo">Spezza il cavo</button>
+    <button class="go" id="b-elev-trip">Viaggio in salita</button>
+    <button id="b-elev-cable">Spezza il cavo</button>
     <div class="seg" role="group" aria-label="Osservatore">
-      <button id="b-asc-terra" aria-pressed="true">Visto da terra</button>
-      <button id="b-asc-asc" aria-pressed="false">Visto dall'ascensore</button>
+      <button id="b-elev-ground" aria-pressed="true">Visto da terra</button>
+      <button id="b-elev-elev" aria-pressed="false">Visto dall'ascensore</button>
     </div>
   </div>
-  <p class="ro" id="ro-ascensore"></p>
+  <p class="ro" id="ro-elevator"></p>
   <figcaption>La persona ha massa 60 kg. Il viaggio in salita comprende una partenza e una frenata, ciascuna con accelerazione di 2 m/s². Quando il cavo si spezza, l'ascensore cade liberamente per un secondo, poi i freni di emergenza lo fermano. A destra ci sono il valore letto sulla bilancia e le forze che agiscono sulla persona, secondo l'osservatore scelto.</figcaption>
 </figure>
 
@@ -246,16 +246,16 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-giostra" style="--h:400px" data-label="Una giostra vista dall'alto: una palla lanciata dal centro verso un amico sul bordo, vista da terra o dalla giostra"></div>
+  <div class="fig" id="fig-carousel" style="--h:400px" data-label="Una giostra vista dall'alto: una palla lanciata dal centro verso un amico sul bordo, vista da terra o dalla giostra"></div>
   <div class="ctl">
-    <label class="rng"><span>Velocità della giostra <output for="r-giostra"></output></span><input type="range" id="r-giostra" min="0" max="12" step="1" value="6"></label>
+    <label class="rng"><span>Velocità della giostra <output for="r-carousel"></output></span><input type="range" id="r-carousel" min="0" max="12" step="1" value="6"></label>
     <div class="seg" role="group" aria-label="Osservatore">
-      <button id="b-gio-terra" aria-pressed="true">Visto da terra</button>
-      <button id="b-gio-giostra" aria-pressed="false">Visto dalla giostra</button>
+      <button id="b-carousel-ground" aria-pressed="true">Visto da terra</button>
+      <button id="b-carousel-carousel" aria-pressed="false">Visto dalla giostra</button>
     </div>
-    <button class="go" id="b-giostra">Lancia</button>
+    <button class="go" id="b-carousel">Lancia</button>
   </div>
-  <p class="ro" id="ro-giostra"></p>
+  <p class="ro" id="ro-carousel"></p>
   <figcaption>La giostra ha un raggio di 4 m e gira in senso antiorario; la palla parte dal centro a 2 m/s, puntata verso l'amico seduto sul bordo. La velocità della giostra è in giri al minuto.</figcaption>
 </figure>
 
@@ -271,12 +271,12 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-luce" style="--h:300px" data-label="Confronto tra la somma galileiana delle velocità e la velocità misurata, per velocità vicine a quella della luce"></div>
+  <div class="fig" id="fig-light" style="--h:300px" data-label="Confronto tra la somma galileiana delle velocità e la velocità misurata, per velocità vicine a quella della luce"></div>
   <div class="ctl">
-    <label class="rng"><span><span>Astronave <var>V</var></span> <output for="r-luce-V"></output></span><input type="range" id="r-luce-V" min="0" max="0.99" step="0.01" value="0.5"></label>
-    <label class="rng"><span><span>Sonda rispetto all'astronave <var>v</var>′</span> <output for="r-luce-v"></output></span><input type="range" id="r-luce-v" min="0" max="1" step="0.01" value="0.5"></label>
+    <label class="rng"><span><span>Astronave <var>V</var></span> <output for="r-light-V"></output></span><input type="range" id="r-light-V" min="0" max="0.99" step="0.01" value="0.5"></label>
+    <label class="rng"><span><span>Sonda rispetto all'astronave <var>v</var>′</span> <output for="r-light-v"></output></span><input type="range" id="r-light-v" min="0" max="1" step="0.01" value="0.5"></label>
   </div>
-  <p class="ro" id="ro-luce"></p>
+  <p class="ro" id="ro-light"></p>
   <figcaption>Con <var>v</var>′ = <var>c</var> la «sonda» è un lampo di luce. La velocità misurata segue la legge di composizione della relatività ristretta, che qui non dimostriamo: <var>v</var> = (<var>v</var>′ + <var>V</var>) / (1 + <var>v</var>′<var>V</var>/<var>c</var>²).</figcaption>
 </figure>
 
@@ -464,9 +464,9 @@
   </div>
 </footer>
 
-<script src="js/lab.js?v=8"></script>
-<script src="js/disegni.js?v=8"></script>
-<script src="js/persone.js?v=8"></script>
-<script src="js/riferimento.js?v=8"></script>
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=9"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/reference-frames.js?v=9"></script>
 </body>
 </html>

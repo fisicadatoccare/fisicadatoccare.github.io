@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I fluidi in movimento</title>
 <meta name="description" content="Capitolo interattivo di fisica per il liceo sulla dinamica dei fluidi: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli, effetto Venturi, legge di Torricelli, portanza di un'ala, attrito viscoso, legge di Stokes e velocità limite, con esercizi svolti e quiz.">
-<link rel="stylesheet" href="css/stile.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
-     and for Android (manifest). The files are in the root and in the icone/ folder. -->
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f4b">
-<script src="js/tema.js?v=10"></script>
+<script src="js/theme.js?v=11"></script>
 <style>
 /* Styles specific to this page: centred formulas and the viscosity table */
 .formula{text-align:center;font-size:21px;margin:1em 0}
@@ -28,10 +28,10 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
   <a href="index.html">Tutti i capitoli</a>
   <a href="chi-sono.html">Chi sono</a>
-  <button class="tema" id="b-tema" type="button">
-    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .tema in stile.css) -->
-    <svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <svg class="i-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
   </button>
 </nav>
 
@@ -41,11 +41,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
     <h1>I fluidi in movimento</h1>
     <p class="lede">Chiunque abbia annaffiato un giardino conosce il trucco: se copri con il pollice una parte della bocca del tubo, l'acqua schizza molto più lontano. Eppure il rubinetto è lo stesso, e non hai aggiunto nessuna pompa. Da dove viene quella velocità in più? Provalo qui sotto: la risposta arriverà tra qualche paragrafo.</p>
     <figure class="exp">
-      <div class="fig" id="fig-tubo" style="--h:clamp(240px,38vh,340px)" data-label="Una persona annaffia con un tubo tenuto in orizzontale; coprendo la bocca con il pollice il getto arriva più lontano"></div>
+      <div class="fig" id="fig-tube" style="--h:clamp(240px,38vh,340px)" data-label="Una persona annaffia con un tubo tenuto in orizzontale; coprendo la bocca con il pollice il getto arriva più lontano"></div>
       <div class="ctl">
-        <label class="rng"><span>Bocca coperta dal pollice <output for="r-tubo"></output></span><input type="range" id="r-tubo" min="0" max="85" step="1" value="0"></label>
+        <label class="rng"><span>Bocca coperta dal pollice <output for="r-tube"></output></span><input type="range" id="r-tube" min="0" max="85" step="1" value="0"></label>
       </div>
-      <p class="ro" id="ro-tubo" aria-live="polite"></p>
+      <p class="ro" id="ro-tube" aria-live="polite"></p>
       <figcaption>La bocca del tubo è a circa 1,3 m da terra e il rubinetto manda sempre 0,3 litri al secondo. Copri la bocca un po' alla volta e guarda la freccia blu della velocità e il punto in cui l'acqua tocca terra. Trascuriamo l'aria.</figcaption>
     </figure>
   </div>
@@ -91,11 +91,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S2: streamlines around a pole -->
 <figure class="exp">
-  <div class="fig" id="fig-linee" style="--h:300px" data-label="Acqua che scorre attorno a un palo, con righe di inchiostro colorato: a bassa velocità le righe restano ordinate, ad alta velocità si formano vortici"></div>
+  <div class="fig" id="fig-lines" style="--h:300px" data-label="Acqua che scorre attorno a un palo, con righe di inchiostro colorato: a bassa velocità le righe restano ordinate, ad alta velocità si formano vortici"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Velocità della corrente">
-      <button data-linee="0" aria-pressed="true">Corrente lenta</button>
-      <button data-linee="1" aria-pressed="false">Corrente veloce</button>
+      <button data-lines="0" aria-pressed="true">Corrente lenta</button>
+      <button data-lines="1" aria-pressed="false">Corrente veloce</button>
     </div>
   </div>
   <figcaption>Il palo è visto dall'alto. Con la corrente lenta guarda come le righe si aprono davanti al palo e si richiudono dietro, sempre uguali. Poi passa alla corrente veloce: dietro il palo nascono vortici che si staccano un po' da una parte e un po' dall'altra. Il secondo caso è una rappresentazione semplificata.</figcaption>
@@ -126,13 +126,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S3: the flow rate with the bucket -->
 <figure class="exp">
-  <div class="fig" id="fig-portata" style="--h:330px" data-label="Un tubo orizzontale che riempie un secchio graduato; a strisce, le fette d'acqua che passano in un secondo"></div>
+  <div class="fig" id="fig-flow" style="--h:330px" data-label="Un tubo orizzontale che riempie un secchio graduato; a strisce, le fette d'acqua che passano in un secondo"></div>
   <div class="ctl">
     <label class="rng"><span>Area della sezione <output for="r-p-area"></output></span><input type="range" id="r-p-area" min="1" max="10" step="1" value="4"></label>
     <label class="rng"><span>Velocità dell'acqua <output for="r-p-vel"></output></span><input type="range" id="r-p-vel" min="0.1" max="1" step="0.05" value="0.5"></label>
-    <button id="b-portata">Svuota il secchio</button>
+    <button id="b-flow">Svuota il secchio</button>
   </div>
-  <p class="ro" id="ro-portata" aria-live="polite"></p>
+  <p class="ro" id="ro-flow" aria-live="polite"></p>
   <figcaption>Le strisce colorate e quelle chiare si alternano ogni secondo: ognuna è l'acqua che attraversa la sezione tratteggiata in un secondo, cioè un cilindro lungo <var>v</var> · 1 s. Prova a raddoppiare l'area, poi a raddoppiare la velocità: in entrambi i casi il secchio si riempie nella metà del tempo. Il tubo è disegnato più grosso del vero.</figcaption>
 </figure>
 
@@ -154,12 +154,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S4: the constriction -->
 <figure class="exp">
-  <div class="fig" id="fig-strozz" style="--h:300px" data-label="Un tubo orizzontale con una strozzatura al centro; le particelle d'acqua accelerano nel tratto stretto"></div>
+  <div class="fig" id="fig-throat" style="--h:300px" data-label="Un tubo orizzontale con una strozzatura al centro; le particelle d'acqua accelerano nel tratto stretto"></div>
   <div class="ctl">
     <label class="rng"><span>Area della strozzatura, in percentuale di quella del tubo <output for="r-s-k"></output></span><input type="range" id="r-s-k" min="0.2" max="1" step="0.01" value="0.4"></label>
     <label class="rng"><span>Velocità nel tubo largo <output for="r-s-v"></output></span><input type="range" id="r-s-v" min="0.1" max="0.5" step="0.01" value="0.25"></label>
   </div>
-  <p class="ro" id="ro-strozz" aria-live="polite"></p>
+  <p class="ro" id="ro-throat" aria-live="polite"></p>
   <figcaption>Puoi stringere il tubo anche trascinando il pallino sulla parete in alto. Le particelle sono mostrate al rallentatore. Le frecce blu misurano la velocità: confronta il prodotto area per velocità prima e dentro la strozzatura.</figcaption>
 </figure>
 
@@ -179,7 +179,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <div class="ctl">
     <label class="rng"><span>Area della strozzatura <output for="r-v-k"></output></span><input type="range" id="r-v-k" min="0.25" max="1" step="0.01" value="0.5"></label>
     <label class="rng"><span>Velocità nel tubo largo <output for="r-v-v"></output></span><input type="range" id="r-v-v" min="0.1" max="1.2" step="0.02" value="0.6"></label>
-    <label class="chk"><input type="checkbox" id="c-v-forze" checked> Mostra un cubetto d'acqua con la forza della pressione</label>
+    <label class="chk"><input type="checkbox" id="c-v-forces" checked> Mostra un cubetto d'acqua con la forza della pressione</label>
   </div>
   <p class="ro" id="ro-venturi" aria-live="polite"></p>
   <figcaption>Il cubetto giallo viaggia con l'acqua: la freccia rossa è la forza risultante che la pressione dell'acqua intorno esercita su di lui. Guarda dove punta all'ingresso e all'uscita della strozzatura. Poi aumenta la velocità o stringi il tubo finché il tubicino centrale si svuota: che cosa succede?</figcaption>
@@ -234,15 +234,15 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S7: the bottle with holes -->
 <figure class="exp">
-  <div class="fig" id="fig-bott" style="--h:360px" data-label="Una bottiglia con tre fori a diverse altezze da cui escono tre getti d'acqua che cadono sul tavolo"></div>
+  <div class="fig" id="fig-bottle" style="--h:360px" data-label="Una bottiglia con tre fori a diverse altezze da cui escono tre getti d'acqua che cadono sul tavolo"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Livello dell'acqua">
-      <button data-bott="0" aria-pressed="true">La bottiglia si svuota</button>
-      <button data-bott="1" aria-pressed="false">Livello costante</button>
+      <button data-bottle="0" aria-pressed="true">La bottiglia si svuota</button>
+      <button data-bottle="1" aria-pressed="false">Livello costante</button>
     </div>
-    <button id="b-bott">Riempi di nuovo</button>
+    <button id="b-bottle">Riempi di nuovo</button>
   </div>
-  <p class="ro" id="ro-bott" aria-live="polite"></p>
+  <p class="ro" id="ro-bottle" aria-live="polite"></p>
   <figcaption>Una bottiglia alta 30 cm con tre fori da 4 mm. Prima di guardare i getti, prova a indovinare: quale arriva più lontano sul tavolo? Poi lascia svuotare la bottiglia e osserva come cambiano. Con «livello costante» un rubinetto rimpiazza l'acqua che esce.</figcaption>
 </figure>
 
@@ -262,12 +262,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S8: the wing -->
 <figure class="exp">
-  <div class="fig" id="fig-ala" style="--h:360px" data-label="Il profilo di un'ala in una corrente d'aria, con le linee di corrente, i colori della pressione e la freccia della portanza"></div>
+  <div class="fig" id="fig-wing" style="--h:360px" data-label="Il profilo di un'ala in una corrente d'aria, con le linee di corrente, i colori della pressione e la freccia della portanza"></div>
   <div class="ctl">
-    <label class="rng"><span>Velocità dell'aria <output for="r-ala-v"></output></span><input type="range" id="r-ala-v" min="10" max="60" step="1" value="30"></label>
-    <label class="rng"><span>Angolo d'attacco <output for="r-ala-a"></output></span><input type="range" id="r-ala-a" min="-4" max="12" step="1" value="5"></label>
+    <label class="rng"><span>Velocità dell'aria <output for="r-wing-v"></output></span><input type="range" id="r-wing-v" min="10" max="60" step="1" value="30"></label>
+    <label class="rng"><span>Angolo d'attacco <output for="r-wing-a"></output></span><input type="range" id="r-wing-a" min="-4" max="12" step="1" value="5"></label>
   </div>
-  <p class="ro" id="ro-ala" aria-live="polite"></p>
+  <p class="ro" id="ro-wing" aria-live="polite"></p>
   <figcaption>Ogni tanto parte da sinistra una fila verticale di puntini scuri, come uno sbuffo di fumo: segui i puntini che passano sopra l'ala e quelli che passano sotto. Arrivano dietro l'ala insieme? Il modello trascura l'attrito dell'aria; per questo non mostra lo stallo.</figcaption>
 </figure>
 
@@ -307,12 +307,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S9: marbles in three liquids -->
 <figure class="exp">
-  <div class="fig" id="fig-biglie" style="--h:470px" data-label="Tre cilindri con acqua, olio e glicerina in cui cadono tre biglie d'acciaio, con le forze sulle biglie e i grafici della velocità nel tempo"></div>
+  <div class="fig" id="fig-marbles" style="--h:470px" data-label="Tre cilindri con acqua, olio e glicerina in cui cadono tre biglie d'acciaio, con le forze sulle biglie e i grafici della velocità nel tempo"></div>
   <div class="ctl">
-    <label class="rng"><span>Raggio delle biglie <output for="r-big-r"></output></span><input type="range" id="r-big-r" min="1.5" max="4" step="0.1" value="2"></label>
-    <button id="b-biglie">Lascia cadere di nuovo</button>
+    <label class="rng"><span>Raggio delle biglie <output for="r-marbles-r"></output></span><input type="range" id="r-marbles-r" min="1.5" max="4" step="0.1" value="2"></label>
+    <button id="b-marbles">Lascia cadere di nuovo</button>
   </div>
-  <p class="ro" id="ro-biglie" aria-live="polite"></p>
+  <p class="ro" id="ro-marbles" aria-live="polite"></p>
   <figcaption>Tre biglie d'acciaio uguali, lasciate cadere da ferme in cilindri alti 40 cm. Le frecce rosse sono il peso <var>P</var>, la spinta di Archimede <var>F</var><sub>A</sub> e l'attrito viscoso <var>F</var><sub>v</sub>. Sotto ogni cilindro, il grafico della velocità: ognuno ha la sua scala, perché le velocità limite sono molto diverse. Le biglie sono disegnate più grandi del vero.</figcaption>
 </figure>
 
@@ -329,16 +329,16 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <!-- S10: the skydiver -->
 <figure class="exp">
-  <div class="fig" id="fig-para" style="--h:400px" data-label="Una persona in caduta libera che apre il paracadute, con le forze, la velocità e il grafico della velocità nel tempo"></div>
+  <div class="fig" id="fig-chute" style="--h:400px" data-label="Una persona in caduta libera che apre il paracadute, con le forze, la velocità e il grafico della velocità nel tempo"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Posizione in caduta libera">
-      <button data-posa="0" aria-pressed="true">A pancia in giù</button>
-      <button data-posa="1" aria-pressed="false">A testa in giù</button>
+      <button data-pose="0" aria-pressed="true">A pancia in giù</button>
+      <button data-pose="1" aria-pressed="false">A testa in giù</button>
     </div>
-    <button id="b-salta">Salta di nuovo</button>
-    <button id="b-apri" class="go">Apri il paracadute</button>
+    <button id="b-jump">Salta di nuovo</button>
+    <button id="b-open" class="go">Apri il paracadute</button>
   </div>
-  <p class="ro" id="ro-para" aria-live="polite"></p>
+  <p class="ro" id="ro-chute" aria-live="polite"></p>
   <figcaption>Una persona di 80 kg, attrezzatura compresa, si lancia da un aereo. Aspetta che la velocità smetta di crescere, poi apri il paracadute. Prova anche a tuffarti a testa in giù: la sezione frontale è molto più piccola.</figcaption>
 </figure>
 
@@ -534,9 +534,9 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 </footer>
 
-<script src="js/lab.js?v=8"></script>
-<script src="js/disegni.js?v=8"></script>
-<script src="js/persone.js?v=8"></script>
-<script src="js/fluidodinamica.js?v=8"></script>
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=9"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/fluid-dynamics.js?v=9"></script>
 </body>
 </html>
