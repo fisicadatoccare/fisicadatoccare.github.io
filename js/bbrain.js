@@ -8,7 +8,9 @@
    The whole file is wrapped in { } so that nothing leaks into the global scope. */
 
 {
-  // Drawing of the brain, in coordinates 0-100 with y growing upwards (flipped and scaled below)
+  // Drawing of the brain, in coordinates 0-100 with y growing upwards (flipped and scaled below).
+  // The outline was traced from "Brain-outline-lateral.svg" on Wikimedia Commons,
+  // https://commons.wikimedia.org/wiki/File:Brain-outline-lateral.svg, released under CC0 1.0 (public domain).
   const dots = [
     {x: 54.66, y: 20.62},
     {x: 55.46, y: 20.49},
