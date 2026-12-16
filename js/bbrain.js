@@ -1564,8 +1564,8 @@ const { C, arrow, vlabel, text, grid, rrect, ball, alpha, num } = Lab;
 const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 
 {
-  const period = 13;           // recurrence time (s): every dot is back in place after one period
-  const maxnum = 6;            // maximum number of box widths a dot travels per period, per axis
+  const period = 10;           // recurrence time (s): every dot is back in place after one period
+  const sigma = 2;
   const start_t = period * 1/7; // the page opens a little after the brain, when the dots are already mixed
   let T = start_t;             // "slowed-down" time within the current period (0 and period = brain)
 
@@ -1575,23 +1575,42 @@ const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
     d.y = 90 - d.y;
     d.x = 20 + d.x*0.6;
     d.y = 20 + d.y*0.6;
-    // velocity = sign · num · 100 / period, with num an integer in 1..maxnum
-    // (r1² favours small values, so most dots are slow) and a random sign
+    // velocity = num · 100 / period, with num an integer
     let r1 = Math.random();
     let r2 = Math.random();
-    let num = Math.floor(r1*r1*maxnum)+1;
-    let sign = 2*Math.floor(2*r2)-1;
-    d.vx = 100 * sign * num / period;
-    r1 = Math.random();
-    r2 = Math.random();
-    num = Math.floor(r1*r1*maxnum)+1;
-    sign = 2*Math.floor(2*r2)-1;
-    d.vy = 100 * sign * num / period;
+    // Box-Muller transformation, to make a thermal state
+    let z1 = sigma * Math.sqrt(-Math.log(1-r1)) * Math.cos(2 * Math.PI * r2);
+    let z2 = sigma * Math.sqrt(-Math.log(1-r1)) * Math.sin(2 * Math.PI * r2);
+    // Make the numerator an integer, for recurrence
+    let num1 = z1 > 0 ? Math.ceil(z1) : -Math.ceil(-z1);
+    let num2 = z2 > 0 ? Math.ceil(z2) : -Math.ceil(-z2);
+    d.vx = 100 * num1 / period;
+    d.vy = 100 * num2 / period;
 
     // move each dot forward to the starting time, so the brain is already scattered at first
     d.x += d.vx * start_t;
     d.y += d.vy * start_t;
+    while (d.x < 0) {d.x += 100;}
+    while (d.y < 0) {d.y += 100;}
+    while (d.x > 100) {d.x -= 100;}
+    while (d.y > 100) {d.y -= 100;}
   });
+
+  // add extra dots for noise
+  const nBrainDots = dots.length;
+  const nExtraDots = dots.length;
+  for (let i = dots.length; i<nBrainDots+nExtraDots; i++) {
+    let r1 = Math.random();
+    let r2 = Math.random();
+    let z1 = sigma * Math.sqrt(-Math.log(1-r1)) * Math.cos(2 * Math.PI * r2);
+    let z2 = sigma * Math.sqrt(-Math.log(1-r1)) * Math.sin(2 * Math.PI * r2);
+    dots[i] = {
+      x: Math.random()*100,
+      y: Math.random()*100,
+      vx: 100*z1/period,
+      vy: 100*z2/period
+    };
+  }
 
   const fig = $('fig-bbrain');
   Lab.create(fig, {
@@ -1605,18 +1624,18 @@ const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
       if (T > period/2) { dist_t = period - T;}
       else { dist_t = T;}
       // slow-motion factor: 1 far from the brain, down to 0.03 near it (the brain lasts a few seconds)
-      let f = Math.min( Math.max(dist_t / period * 2 * 20, 0.03), 1);
+      let slowdown = Math.min( Math.max(dist_t / (period/2) * 40, 0.03), 1);
       dots.forEach(d => {
-        d.x += d.vx * dt * f;
-        d.y += d.vy * dt * f;
+        d.x += d.vx * dt * slowdown;
+        d.y += d.vy * dt * slowdown;
         // periodic edges (torus): wrap around to the opposite side
-        if (d.x < 0)   { d.x += 100; }
-        if (d.x > 100) { d.x -= 100; }
-        if (d.y < 0)   { d.y += 100; }
-        if (d.y > 100) { d.y -= 100; }
+        while (d.x < 0) {d.x += 100;}
+        while (d.y < 0) {d.y += 100;}
+        while (d.x > 100) {d.x -= 100;}
+        while (d.y > 100) {d.y -= 100;}
       });
       // T advances with the same slowed-down time as the dots, so the recurrence stays exact
-      T += dt * f;
+      T += dt * slowdown;
       if (T > period) {T -= period;}
     },
     draw(S, c) {
