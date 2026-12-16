@@ -1615,9 +1615,12 @@
     step(S, dt) {
       // time distance from the nearest brain (T = 0 or T = period)
       const distT = T > period / 2 ? period - T : T;
-      // slow-motion factor: 1 far from the brain, down to 0.03 near it.
-      // It grows linearly and reaches 1 at distT = period/80, so the brain stays visible for about one second.
-      const slowdown = Math.min(Math.max(distT / (period / 2) * 40, 0.03), 1);
+      // slow-motion factor: 1 far from the brain, down to 0.02 near it.
+      // It grows linearly and reaches 1 at distT = 0.25, so the brain stays visible for about one second.
+      if (distT < 0.01) {slowdown = 0.02;}
+      else if (distT < 0.25) {slowdown = 0.02 + (1-0.02)/(0.25-0.01) * (distT - 0.01);}
+      else {slowdown = 1;}
+      console.log(slowdown);
       dots.forEach(d => {
         d.x = wrap(d.x + d.vx * dt * slowdown);
         d.y = wrap(d.y + d.vy * dt * slowdown);
