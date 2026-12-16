@@ -1,3 +1,11 @@
+/* "Boltzmann brain": a joke page about Poincaré recurrence.
+   About 1500 dots move in straight lines on a torus (a dot leaving one edge re-enters from the opposite one).
+   Every velocity component is an integer multiple of 100/period, so after one period each dot has travelled
+   a whole number of box widths and is back where it started: the apparently random gas periodically
+   reassembles into the drawing of a brain. Time slows down near that moment, so the brain stays visible.
+   Coordinates run from 0 to 100 in both directions (the figure is square). */
+
+// Drawing of the brain, in coordinates 0-100 with y growing upwards (flipped and scaled below)
 let dots = [
   {x: 54.66, y: 20.62},
   {x: 55.46, y: 20.49},
@@ -1556,15 +1564,19 @@ const { C, arrow, vlabel, text, grid, rrect, ball, alpha, num } = Lab;
 const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
 
 {
-  const period = 13;
-  const maxnum = 6;
-  const start_t = period * 1/7;
-  let T = start_t;
+  const period = 13;           // recurrence time (s): every dot is back in place after one period
+  const maxnum = 6;            // maximum number of box widths a dot travels per period, per axis
+  const start_t = period * 1/7; // the page opens a little after the brain, when the dots are already mixed
+  let T = start_t;             // "slowed-down" time within the current period (0 and period = brain)
 
+  // Set up every dot: place the drawing in the box, then give it a random velocity
   dots.forEach(d => {
+    // flip y (screen y grows downwards), then shrink and shift the drawing inside the box
     d.y = 90 - d.y;
     d.x = 20 + d.x*0.6;
     d.y = 20 + d.y*0.6;
+    // velocity = sign · num · 100 / period, with num an integer in 1..maxnum
+    // (r1² favours small values, so most dots are slow) and a random sign
     let r1 = Math.random();
     let r2 = Math.random();
     let num = Math.floor(r1*r1*maxnum)+1;
@@ -1576,6 +1588,7 @@ const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
     sign = 2*Math.floor(2*r2)-1;
     d.vy = 100 * sign * num / period;
 
+    // move each dot forward to the starting time, so the brain is already scattered at first
     d.x += d.vx * start_t;
     d.y += d.vy * start_t;
   });
@@ -1587,22 +1600,27 @@ const UIF = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
     move(S, p) {},
     up() {},
     step(S, dt) {
+      // time distance from the nearest brain (T = 0 or T = period)
       let dist_t = 0;
       if (T > period/2) { dist_t = period - T;}
       else { dist_t = T;}
+      // slow-motion factor: 1 far from the brain, down to 0.03 near it (the brain lasts a few seconds)
       let f = Math.min( Math.max(dist_t / period * 2 * 20, 0.03), 1);
       dots.forEach(d => {
         d.x += d.vx * dt * f;
         d.y += d.vy * dt * f;
+        // periodic edges (torus): wrap around to the opposite side
         if (d.x < 0)   { d.x += 100; }
         if (d.x > 100) { d.x -= 100; }
         if (d.y < 0)   { d.y += 100; }
         if (d.y > 100) { d.y -= 100; }
       });
+      // T advances with the same slowed-down time as the dots, so the recurrence stays exact
       T += dt * f;
       if (T > period) {T -= period;}
     },
     draw(S, c) {
+      // each dot is a small disc; the box is square, so H scales both axes
       const { W, H } = S;
       dots.forEach(d => { c.fillStyle = alpha(C.v, 1); c.beginPath(); c.arc(d.x*H/100, d.y*H/100, 1, 0, Math.PI * 2); c.fill(); });
     }
