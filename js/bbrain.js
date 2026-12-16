@@ -8,7 +8,9 @@
    The whole file is wrapped in { } so that nothing leaks into the global scope. */
 
 {
-  // Drawing of the brain, in coordinates 0-100 with y growing upwards (flipped and scaled below)
+  // Drawing of the brain, in coordinates 0-100 with y growing upwards (flipped and scaled below).
+  // The outline was traced from "Brain-outline-lateral.svg" on Wikimedia Commons,
+  // https://commons.wikimedia.org/wiki/File:Brain-outline-lateral.svg, released under CC0 1.0 (public domain).
   const dots = [
     {x: 54.66, y: 20.62},
     {x: 55.46, y: 20.49},
@@ -1568,6 +1570,9 @@
   const sigma = 1.5;              // thermal spread: standard deviation of each velocity component, in units of 100/period
   const startT = period / 7;      // the page opens a little after the brain, when the dots are already mixed
   const nExtraDots = dots.length; // noise dots, as many as the brain dots
+  const minSlowdown = 0.02;       // slow-motion factor right at the brain
+  const plateauT = 0.01;          // within this distance from the brain the factor stays at minSlowdown
+  const rampT = 0.25;             // from plateauT to rampT the factor grows linearly up to 1
   let T = startT;                 // slowed-down time within the current period (0 and period = brain)
 
   // Two independent Gaussian numbers with standard deviation sigma (Box-Muller transform):
@@ -1615,12 +1620,16 @@
     step(S, dt) {
       // time distance from the nearest brain (T = 0 or T = period)
       const distT = T > period / 2 ? period - T : T;
-      // slow-motion factor: 1 far from the brain, down to 0.02 near it.
-      // It grows linearly and reaches 1 at distT = 0.25, so the brain stays visible for about one second.
-      if (distT < 0.01) {slowdown = 0.02;}
-      else if (distT < 0.25) {slowdown = 0.02 + (1-0.02)/(0.25-0.01) * (distT - 0.01);}
-      else {slowdown = 1;}
-      console.log(slowdown);
+      // slow-motion factor: minSlowdown up to plateauT from the brain, then a linear ramp up to 1 at rampT.
+      // In real time the plateau lasts about 1 s and each ramp about 1 s more, so the slow motion lasts about 3 s.
+      let slowdown;
+      if (distT < plateauT) {
+        slowdown = minSlowdown;
+      } else if (distT < rampT) {
+        slowdown = minSlowdown + (1 - minSlowdown) * (distT - plateauT) / (rampT - plateauT);
+      } else {
+        slowdown = 1;
+      }
       dots.forEach(d => {
         d.x = wrap(d.x + d.vx * dt * slowdown);
         d.y = wrap(d.y + d.vy * dt * slowdown);
