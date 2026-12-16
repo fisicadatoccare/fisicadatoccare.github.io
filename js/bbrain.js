@@ -1565,7 +1565,7 @@
   const { C } = Lab;
 
   const period = 10;              // recurrence time (s of slowed-down time): every brain dot is back in place after one period
-  const sigma = 2;                // thermal spread: standard deviation of each velocity component, in units of 100/period
+  const sigma = 1.5;              // thermal spread: standard deviation of each velocity component, in units of 100/period
   const startT = period / 7;      // the page opens a little after the brain, when the dots are already mixed
   const nExtraDots = dots.length; // noise dots, as many as the brain dots
   let T = startT;                 // slowed-down time within the current period (0 and period = brain)
