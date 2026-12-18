@@ -1,6 +1,6 @@
 /* People: the human figures of the simulations, seen from the side and animatable.
    Each person is made of parts: a HEAD taken from Pablo Stanley's Humaaans collection
-   (https://www.humaaans.com, CC BY 4.0 licence: see the credits at the bottom of the pages), an armless TORSO
+   (https://www.humaaans.com, CC0 1.0 public-domain dedication; credited anyway, see the credits at the bottom of the pages), an armless TORSO
    chosen among five garments, arms and legs drawn in code (each a single outline that bends
    smoothly at elbow and knee), mitten hands and two kinds of shoes. No outlines: filled shapes, flat style.
 
