@@ -76,5 +76,5 @@ Il testo si può adattare pagina per pagina; lo stile (classe `.draft` in `css/s
 
 - Codice (HTML, CSS, JavaScript): licenza MIT, file `LICENSE`.
 - Testi, figure ed esercizi: CC BY-SA 4.0, file `LICENZA-CONTENUTI.md`.
-- Illustrazioni dei personaggi (in `js/people.js`): basate sulla raccolta [Humaaans](https://www.humaaans.com) di Pablo Stanley, rilasciata con licenza CC0 1.0 (pubblico dominio); da lì viene anche la sagoma della scarpa a punta.
+- Illustrazioni dei personaggi (in `js/people.js`): basate sulla raccolta [Humaaans](https://www.humaaans.com) di Pablo Stanley, rilasciata con licenza CC0 1.0 (pubblico dominio).
 - Caratteri: Atkinson Hyperlegible Next e Red Hat Display, entrambi con licenza SIL Open Font License 1.1 (file `OFL-*.txt` nella cartella `fonts/`).
