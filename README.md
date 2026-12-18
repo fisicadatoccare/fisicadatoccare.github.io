@@ -61,6 +61,17 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 2. Creare `js/<capitolo>.js` con le simulazioni: ognuna è un blocco `{ … }` che chiama `Lab.create`.
 3. Aggiungere una scheda per il nuovo capitolo in `index.html`.
 
+## Segnare una pagina come bozza
+
+Una pagina ancora in lavorazione può mostrare, subito sotto la barra in alto, una striscia color ambra che lo segnala.
+Per farla comparire basta aggiungere questa riga subito dopo `<nav class="bar">…</nav>`; per toglierla, cancellarla:
+
+```html
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero cambiare o contenere errori.</p>
+```
+
+Il testo si può adattare pagina per pagina; lo stile (classe `.draft` in `css/style.css`) segue il tema light/dark.
+
 ## Licenze
 
 - Codice (HTML, CSS, JavaScript): licenza MIT, file `LICENSE`.
