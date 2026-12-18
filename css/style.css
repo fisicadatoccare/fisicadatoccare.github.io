@@ -114,6 +114,16 @@ p{margin:0 0 1em}
 .theme[data-dark] .i-sun{display:block}
 .theme[data-dark] .i-moon{display:none}
 
+/* "draft page" banner: a strip just below the site bar, warning that the page is still being written.
+   To show it, put <p class="draft" role="note">…</p> right after the <nav class="bar">; to hide it, delete that line.
+   Amber, so it does not clash with the vector colours (red, blue, purple); it leaves room on the right for the theme button. */
+:root{--draft-bg:#f6d77a;--draft-ink:#3d2c00}
+:root[data-site-theme=dark]{--draft-bg:#5a4512;--draft-ink:#fbe7b0}
+@media (prefers-color-scheme:dark){:root:not([data-site-theme]){--draft-bg:#5a4512;--draft-ink:#fbe7b0}}
+.draft{margin:0;background:var(--draft-bg);color:var(--draft-ink);font:15px/1.4 var(--ui);padding:10px calc(max(5vw,16px) + 60px) 10px max(5vw,16px)}
+.draft b{font-weight:700}
+.draft b::before{content:"✎ ";font-weight:400}
+
 /* opening band with title and first simulation */
 .hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
 .hero .in{max-width:1000px;margin:0 auto}
