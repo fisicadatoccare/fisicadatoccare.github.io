@@ -114,16 +114,20 @@ p{margin:0 0 1em}
 .theme[data-dark] .i-sun{display:block}
 .theme[data-dark] .i-moon{display:none}
 
-/* "draft page" banner: a strip just below the site bar, warning that the page is still being written.
-   To show it, put <p class="draft" role="note">…</p> right after the <nav class="bar">; to hide it, delete that line.
-   Amber, so it does not clash with the vector colours (red, blue, purple); it leaves room on the right for the theme button. */
+/* "draft page" banner: an amber strip warning that the page is still being written.
+   To show it, put <p class="draft" role="note">…</p> right before the <footer>; to hide it, delete that line.
+   It is sticky at the bottom of the window: it stays in view while scrolling and settles in its own place,
+   just above the footer, at the end of the page (so it never covers the text). The top of the window is left
+   to the site bar, the table of contents and the theme button.
+   Amber, so it does not clash with the vector colours (red, blue, purple). */
 :root{--draft-bg:#f6d77a;--draft-ink:#3d2c00}
 :root[data-site-theme=dark]{--draft-bg:#5a4512;--draft-ink:#fbe7b0}
 @media (prefers-color-scheme:dark){:root:not([data-site-theme]){--draft-bg:#5a4512;--draft-ink:#fbe7b0}}
-.draft{margin:0;background:var(--draft-bg);color:var(--draft-ink);font:15px/1.4 var(--ui);padding:10px calc(max(5vw,16px) + 60px) 10px max(5vw,16px)}
+.draft{position:sticky;bottom:0;z-index:10;margin:0;background:var(--draft-bg);color:var(--draft-ink);font:15px/1.4 var(--ui);padding:10px max(5vw,16px);text-align:center;box-shadow:0 -2px 8px rgba(0,0,0,.15)}
 .draft b{font-weight:700}
 .draft a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.15em} /* links take the banner ink, not the velocity blue */
 .draft b::before{content:"✎ ";font-weight:400}
+@media(max-width:600px){.draft{font-size:14px;padding-block:8px}}
 
 /* opening band with title and first simulation */
 .hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
