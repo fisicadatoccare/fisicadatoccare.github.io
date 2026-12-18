@@ -122,6 +122,7 @@ p{margin:0 0 1em}
 @media (prefers-color-scheme:dark){:root:not([data-site-theme]){--draft-bg:#5a4512;--draft-ink:#fbe7b0}}
 .draft{margin:0;background:var(--draft-bg);color:var(--draft-ink);font:15px/1.4 var(--ui);padding:10px calc(max(5vw,16px) + 60px) 10px max(5vw,16px)}
 .draft b{font-weight:700}
+.draft a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.15em} /* links take the banner ink, not the velocity blue */
 .draft b::before{content:"✎ ";font-weight:400}
 
 /* opening band with title and first simulation */

@@ -67,7 +67,7 @@ Una pagina ancora in lavorazione può mostrare, subito sotto la barra in alto, u
 Per farla comparire basta aggiungere questa riga subito dopo `<nav class="bar">…</nav>`; per toglierla, cancellarla:
 
 ```html
-<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero cambiare o contenere errori.</p>
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero contenere errori, e il testo potrebbe essere modificato o riscritto interamente.</p>
 ```
 
 Il testo si può adattare pagina per pagina; lo stile (classe `.draft` in `css/style.css`) segue il tema light/dark.
