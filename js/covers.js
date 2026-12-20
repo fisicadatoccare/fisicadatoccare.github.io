@@ -109,6 +109,21 @@
       c.fillStyle = alpha(KD.glass, 0.5); c.beginPath(); Drawings.rr(c, x0, yT - 176, w, 176, 8); c.fill();
       c.fillStyle = water; c.fillRect(x0 + 3, yT - level, w - 6, level - 3);
       c.strokeStyle = KD.metal; c.lineWidth = 3; c.beginPath(); Drawings.rr(c, x0, yT - 176, w, 176, 8); c.stroke();
+    },
+    // Chapter 6: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
+    6(c) {
+      const KD = Drawings.colours();
+      floor(c, 236);
+      const yg = Drawings.burner(c, 175, 236, 120, 0.9, 0.4);
+      Drawings.pot(c, 175, yg, 140, 86, yg - 60, KD.hot);
+      c.fillStyle = 'rgba(255,255,255,.7)';
+      for (const [x, y, r] of [[135, yg - 20, 3], [165, yg - 34, 4], [197, yg - 14, 3], [215, yg - 40, 2.5], [153, yg - 50, 2.5]]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+      c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 4; c.lineCap = 'round';
+      for (const x of [145, 175, 205]) { c.beginPath(); for (let k = 0; k <= 10; k++) { const yy = yg - 96 - k * 6, xx = x + 6 * Math.sin(k * 0.7 + x); k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); }
+      Drawings.thermometer(c, 221, yg - 150, yg - 16, yg - 110, 7);
+      c.fillStyle = KD.light; c.beginPath(); c.ellipse(290, 232, 40, 5, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = alpha(KD.water, 0.8); c.beginPath(); c.ellipse(290, 228, 30, 4, 0, 0, Math.PI * 2); c.fill();
+      Drawings.iceCube(c, 290, 214, 26, 0.15);
     }
   };
 

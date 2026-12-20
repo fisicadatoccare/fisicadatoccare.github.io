@@ -7,7 +7,7 @@
    To draw a tilted object (on a slope, on a board) just rotate the canvas before calling it. */
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
-  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil'];
+  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice'];
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -288,6 +288,103 @@ window.Drawings = (() => {
     P.dot(x, y, r * 0.1, 'rubber');
   }
 
+  /* ---- liquid THERMOMETER, vertical: capillary from yTop down to the bulb centred at (x, yBulb), bulb radius r.
+     The coloured liquid fills the bulb and rises in the capillary up to height level (px; null = only the bulb).
+     The scale (ticks, numbers) is drawn by whoever uses it, next to the capillary (at x + r) ---- */
+  function thermometer(c, x, yTop, yBulb, level = null, r = 7) {
+    const P = pen(c, baseWidth(4 * r)), tw = r * 1.1, cw = Math.max(2, r * 0.42);   // tw = glass tube, cw = capillary
+    P.shape('glass', () => { rr(c, x - tw / 2, yTop - tw / 2, tw, yBulb - yTop + tw / 2, tw / 2); circle(c, x, yBulb, r * 1.3); });
+    P.shape('hot', () => circle(c, x, yBulb, r));
+    if (level !== null) P.shape('hot', () => c.rect(x - cw / 2, Math.max(yTop, Math.min(level, yBulb)), cw, yBulb - Math.max(yTop, Math.min(level, yBulb))));
+    c.save(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x - tw / 2 + 1, yTop, 1.5, yBulb - yTop - r); c.restore();  // glint on the glass
+  }
+
+  /* ---- gas BURNER resting on the ground at y, centred at x, w wide: metal body and a crown of flames.
+     power (0–1) sets the height of the flames (0 = off); t (s) makes them flicker.
+     Returns the height of the grid on top, where a pot rests ---- */
+  function burner(c, x, y, w, power = 1, t = 0) {
+    const P = pen(c, baseWidth(w)), hb = 0.28 * w, yg = y - hb - 0.32 * w;
+    P.shape('metal', () => rr(c, x - w / 2, y - hb, w, hb, hb * 0.25));
+    P.shape('rubber', () => rr(c, x - 0.32 * w, y - hb - 0.06 * w, 0.64 * w, 0.06 * w, 2));      // burner crown
+    P.shape('metal', () => { c.rect(x - w / 2, yg, 0.05 * w, y - hb - yg); c.rect(x + 0.45 * w, yg, 0.05 * w, y - hb - yg); });  // grid legs
+    P.shape('rubber', () => c.rect(x - w / 2, yg - 0.035 * w, w, 0.035 * w));                       // grid
+    if (power > 0.01) {
+      const n = 6, fh = 0.24 * w * (0.35 + 0.65 * power);
+      for (let i = 0; i < n; i++) {
+        const fx = x - 0.27 * w + i * 0.54 * w / (n - 1), k = 1 + 0.12 * Math.sin(9 * t + i * 1.7), hh = fh * k, bw = 0.045 * w;
+        const yb = y - hb - 0.06 * w;
+        P.shape('flame', () => { c.moveTo(fx - bw, yb); c.quadraticCurveTo(fx - bw, yb - hh * 0.55, fx, yb - hh); c.quadraticCurveTo(fx + bw, yb - hh * 0.55, fx + bw, yb); });
+        c.save(); c.globalAlpha *= 0.5; P.shape('light', () => { c.moveTo(fx - bw * 0.45, yb); c.quadraticCurveTo(fx, yb - hh * 0.7, fx + bw * 0.45, yb); }); c.restore();
+      }
+    }
+    return yg - 0.035 * w;
+  }
+
+  /* ---- metal POT resting at y (bottom), centred at x, w wide and h tall, with two side handles.
+     If level is a number it holds liquid (role) up to that height. Returns the function that traces the inside ---- */
+  function pot(c, x, y, w, h, level = null, role = 'water') {
+    const P = pen(c, baseWidth(w)), sp = Math.max(3, 0.035 * w), x0 = x - w / 2, inner = () => c.rect(x0 + sp, y - h - 50, w - 2 * sp, h - sp + 50);
+    P.shape('metal', () => { rr(c, x0 - 0.13 * w, y - h + 0.12 * h, 0.15 * w, 0.06 * h + 3, 3); rr(c, x0 + w - 0.02 * w, y - h + 0.12 * h, 0.15 * w, 0.06 * h + 3, 3); }, true); // handles
+    P.shape('metal', () => c.rect(x0, y - h, w, h), true);           // inside wall at the back (darker)
+    if (level !== null) liquid(c, inner, level, role);
+    P.shape('metal', () => { c.rect(x0, y - h, sp, h); c.rect(x0 + w - sp, y - h, sp, h); rr(c, x0, y - sp, w, sp, 2); });
+    P.shape('light', () => { c.rect(x0, y - h - 1, sp, 2); c.rect(x0 + w - sp, y - h - 1, sp, 2); });
+    return inner;
+  }
+
+  /* ---- glass BEAKER resting at y, centred at x, w wide and h tall, with a pour spout and a few graduation ticks.
+     If level is a number it holds liquid (role) up to that height. Returns the function that traces the inside ---- */
+  function beaker(c, x, y, w, h, level = null, role = 'water') {
+    const P = pen(c, baseWidth(w)), sp = Math.max(2, 0.03 * w), x0 = x - w / 2, inner = () => c.rect(x0 + sp, y - h - 50, w - 2 * sp, h - sp + 50);
+    c.save(); c.globalAlpha *= 0.35; P.shape('glass', () => c.rect(x0, y - h, w, h)); c.restore();
+    if (level !== null) liquid(c, inner, level, role);
+    c.save(); c.globalAlpha *= 0.9;
+    P.shape('glass', () => { c.rect(x0, y - h, sp, h); c.rect(x0 + w - sp, y - h, sp, h); rr(c, x0, y - sp, w, sp, 2);
+      c.moveTo(x0, y - h); c.lineTo(x0 - 0.08 * w, y - h - 0.05 * w); c.lineTo(x0 + sp, y - h + 0.04 * w); });  // spout
+    c.restore();
+    P.detail(() => { for (let i = 1; i <= 4; i++) { const yy = y - h * i / 5; c.moveTo(x0 + w - sp - 0.18 * w, yy); c.lineTo(x0 + w - sp - 2, yy); } }, 0.45);
+    return inner;
+  }
+
+  /* ---- CALORIMETER resting at y, centred at x, w wide and h tall: a thick insulating jacket around a thin
+     inner vessel, open at the top. If level is a number the vessel holds liquid up to that height.
+     Returns { inner, x0, x1, y0, y1 }: tracing function and edges of the inner vessel (px) ---- */
+  function calorimeter(c, x, y, w, h, level = null, role = 'water') {
+    const P = pen(c, baseWidth(w)), j = 0.14 * w, x0 = x - w / 2 + j, x1 = x + w / 2 - j, y0 = y - h + 0.06 * h, y1 = y - j * 0.8;
+    const inner = () => c.rect(x0, y0 - 50, x1 - x0, y1 - y0 + 50);
+    P.shape('wall', () => rr(c, x - w / 2, y - h, w, h, j * 0.5));                  // insulating jacket
+    P.detail(() => { for (let yy = y - h + j; yy < y - 4; yy += j * 0.7) { c.moveTo(x - w / 2 + 3, yy); c.lineTo(x0 - 3, yy); c.moveTo(x1 + 3, yy); c.lineTo(x + w / 2 - 3, yy); } }, 0.4);
+    P.shape('backdrop', () => c.rect(x0, y0, x1 - x0, y1 - y0));
+    c.save(); c.globalAlpha *= 0.4; P.shape('glass', () => c.rect(x0, y0, x1 - x0, y1 - y0)); c.restore();
+    if (level !== null) liquid(c, inner, level, role);
+    P.shape('metal', () => { c.rect(x0 - 3, y0, 3, y1 - y0 + 3); c.rect(x1, y0, 3, y1 - y0 + 3); c.rect(x0 - 3, y1, x1 - x0 + 6, 3); });
+    return { inner, x0, x1, y0, y1 };
+  }
+
+  // ---- ICE CUBE with centre (x, y) and side s, rotated by rot (radians); a white glint gives the shine ----
+  function iceCube(c, x, y, s, rot = 0) {
+    const P = pen(c, baseWidth(s * 3));
+    c.save(); c.translate(x, y); c.rotate(rot);
+    P.shape('ice', () => rr(c, -s / 2, -s / 2, s, s, s * 0.18));
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(-s * 0.3, -s * 0.3, s * 0.32, s * 0.1);
+    c.restore();
+  }
+
+  /* ---- electric HEATER standing on the floor at y, centred at x, w wide and h tall: a case with
+     four horizontal heating bars that glow (role hot) when glow = 1 and stay dark when glow = 0 ---- */
+  function heater(c, x, y, w, h, glow = 0) {
+    const P = pen(c, baseWidth(w)), x0 = x - w / 2;
+    P.shape('metal', () => { c.rect(x0 + 0.1 * w, y - 0.1 * h, 0.08 * w, 0.1 * h); c.rect(x0 + 0.82 * w, y - 0.1 * h, 0.08 * w, 0.1 * h); }); // feet
+    P.shape('fabric2', () => rr(c, x0, y - h, w, 0.9 * h, 0.08 * w));
+    P.shape('rubber', () => rr(c, x0 + 0.1 * w, y - 0.9 * h, 0.8 * w, 0.66 * h, 0.04 * w));
+    for (let i = 0; i < 4; i++) {
+      const yy = y - 0.82 * h + i * 0.15 * h;
+      P.shape('metal', () => rr(c, x0 + 0.15 * w, yy, 0.7 * w, 0.06 * h, 0.03 * h));
+      if (glow > 0) { c.save(); c.globalAlpha *= glow; P.shape('hot', () => rr(c, x0 + 0.15 * w, yy, 0.7 * w, 0.06 * h, 0.03 * h)); c.restore(); }
+    }
+  }
+
   return { colours, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
-           platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge };
+           platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
+           thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();
