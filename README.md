@@ -73,6 +73,24 @@ Per farla comparire basta aggiungere questa riga subito prima di `<footer>`; per
 
 Il testo si può adattare pagina per pagina; lo stile (classe `.draft` in `css/style.css`) segue il tema light/dark.
 
+## Riquadro con i passaggi di una derivazione
+
+Quando una formula si ricava con diversi passaggi matematici, i passaggi possono stare in un riquadro a scomparsa:
+chiuso occupa circa due righe con la scritta «Come si ricava», e si apre con un clic (o con Tab e Invio).
+Prima del riquadro il testo presenta i principi da cui si parte; subito dopo compare la formula finale.
+
+```html
+<details class="deriv">
+  <summary>Come si ricava <small>3 passaggi</small></summary>
+  <ol class="steps">
+    <li><p class="eq">…formula del passaggio…</p><p class="why">…che cosa si è fatto…</p></li>
+  </ol>
+</details>
+```
+
+È un elemento `<details>` del browser, quindi funziona anche senza JavaScript. Lo stile (classe `.deriv` in `css/style.css`)
+segue il tema light/dark; un esempio è la legge di Torricelli in `fluidodinamica.html`.
+
 ## Licenze
 
 - Codice (HTML, CSS, JavaScript): licenza MIT, file `LICENSE`.
