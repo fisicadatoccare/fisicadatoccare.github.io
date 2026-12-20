@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I fluidi in movimento</title>
 <meta name="description" content="Capitolo interattivo di fisica per il liceo sulla dinamica dei fluidi: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli, effetto Venturi, legge di Torricelli, portanza di un'ala, attrito viscoso, legge di Stokes e velocità limite, con esercizi svolti e quiz.">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -227,8 +227,21 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
   <h2 id="torricelli">Lo zampillo di Torricelli</h2>
   <p>Fai tre buchi, a diverse altezze, nella parete di una bottiglia piena d'acqua. Con che velocità esce l'acqua da ciascun foro?</p>
-  <p>Usiamo l'equazione di Bernoulli tra due punti: il pelo libero dell'acqua in alto (1) e un foro, a profondità <var>d</var> sotto il pelo libero (2). In entrambi i punti l'acqua è a contatto con l'aria, quindi la pressione è quella atmosferica <var>p</var><sub>0</sub>. In alto la superficie scende così piano che la sua velocità si può considerare nulla. Prendendo la quota del foro come zero:</p>
-  <p class="formula"><var>p</var><sub>0</sub> + 0 + ρ<var>g d</var> = <var>p</var><sub>0</sub> + ½ρ<var>v</var>² + 0 &nbsp; ⟹ &nbsp; <var>v</var> = √(2<var>g d</var>)</p>
+  <p>Usiamo l'equazione di Bernoulli tra due punti: il pelo libero dell'acqua in alto (1) e un foro, a profondità <var>d</var> sotto il pelo libero (2). In entrambi i punti l'acqua è a contatto con l'aria, quindi la pressione è quella atmosferica <var>p</var><sub>0</sub>. In alto la superficie scende così piano che la sua velocità si può considerare nulla. Prendiamo la quota del foro come zero: il pelo libero è allora alla quota <var>d</var>.</p>
+  <details class="deriv">
+    <summary>Come si ricava <small>4 passaggi</small></summary>
+    <ol class="steps">
+      <li><p class="eq"><var>p</var><sub>1</sub> + ½ρ<var>v</var><sub>1</sub>² + ρ<var>gh</var><sub>1</sub> = <var>p</var><sub>2</sub> + ½ρ<var>v</var><sub>2</sub>² + ρ<var>gh</var><sub>2</sub></p>
+        <p class="why">L'equazione di Bernoulli scritta tra il pelo libero (1) e il foro (2).</p></li>
+      <li><p class="eq"><var>p</var><sub>0</sub> + 0 + ρ<var>g d</var> = <var>p</var><sub>0</sub> + ½ρ<var>v</var>² + 0</p>
+        <p class="why">Entrambe le pressioni valgono <var>p</var><sub>0</sub>; in alto la velocità è nulla e la quota è <var>d</var>; al foro la quota è zero e la velocità è quella che cerchiamo, <var>v</var>.</p></li>
+      <li><p class="eq">ρ<var>g d</var> = ½ρ<var>v</var>²</p>
+        <p class="why">La pressione atmosferica compare da tutte e due le parti: si toglie.</p></li>
+      <li><p class="eq"><var>v</var>² = 2<var>g d</var></p>
+        <p class="why">Si dividono i due membri per ρ e si moltiplicano per 2. La densità sparisce: il risultato vale per qualunque liquido. Resta da prendere la radice quadrata.</p></li>
+    </ol>
+  </details>
+  <p class="formula"><var>v</var> = √(2<var>g d</var>)</p>
   <p>È la <b>legge di Torricelli</b>, trovata da Evangelista Torricelli intorno al 1640, un secolo prima di Bernoulli. Ha una conseguenza sorprendente: l'acqua esce dal foro con la stessa velocità che avrebbe un sasso lasciato cadere da fermo da un'altezza <var>d</var>. E non dipende né dalla forma del recipiente né dal liquido.</p>
 </div>
 
