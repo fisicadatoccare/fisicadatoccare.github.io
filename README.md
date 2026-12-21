@@ -12,6 +12,7 @@ Il sito è online all'indirizzo https://fisicadatoccare.it (anche https://fisica
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
+- **La temperatura e il calore**: termometro e scale di temperatura, equilibrio termico, agitazione termica, dilatazione lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento, con esercizi svolti e quiz.
 
 ## Come aprirlo sul proprio computer
 
@@ -26,13 +27,14 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
 - `fluidostatica.html`: capitolo 4, la statica dei fluidi
 - `fluidodinamica.html`: capitolo 5, i fluidi in movimento
+- `termologia.html`: capitolo 6, la temperatura e il calore
 - `chi-sono.html`: chi scrive il sito e perché, come è fatto, licenze e crediti
 - `css/style.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `manifest.webmanifest` e `icons/`: il logo del sito, mostrato nelle schede, nei segnalibri e nella schermata home dello smartphone
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri...) in stile piatto
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri...) in stile piatto
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli della pagina principale
 - `js/dynamics.js`: le simulazioni del capitolo 1
@@ -40,6 +42,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/applications.js`: le simulazioni del capitolo 3
 - `js/fluid-statics.js`: le simulazioni del capitolo 4
 - `js/fluid-dynamics.js`: le simulazioni del capitolo 5
+- `js/thermology.js`: le simulazioni del capitolo 6
 
 In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni.
 

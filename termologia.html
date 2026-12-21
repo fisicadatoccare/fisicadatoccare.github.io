@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La temperatura e il calore</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla termologia: temperatura e termometro, scale Celsius, Kelvin e Fahrenheit, equilibrio termico, dilatazione termica lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, capacità termica e calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento. Simulazioni: tre bacinelle d'acqua che ingannano il tatto, un termometro da tarare, tre scale di temperatura affiancate, particelle di due corpi a contatto, una sbarra che si allunga, un termostato a lamina bimetallica, un lago che gela d'inverno, il mulinello di Joule, tre pentolini sullo stesso fornello, un calorimetro, il ghiaccio che diventa vapore, sbarre di materiali diversi scaldate a un estremo, celle di convezione e brezza di mare. Chiude con esercizi svolti, riepilogo e quiz.">
+<link rel="stylesheet" href="css/style.css?v=16">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+<style>
+/* Styles specific to this page: centred formulas and the data tables */
+.formula{text-align:center;font-size:21px;margin:1em 0}
+table.data{border-collapse:collapse;width:100%;font:15px/1.4 var(--ui);margin:0 0 1em;font-variant-numeric:tabular-nums}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.data td+td,table.data th+th{text-align:right}
+/* single-choice buttons inside the blue opening band: light text, with the active choice in white */
+.hero .seg{border-color:rgba(255,255,255,.4)}
+.hero .seg button{color:var(--bandink)}
+.hero .seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
+.hero button:not(.seg button){background:transparent;color:var(--bandink);border-color:rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="index.html">Tutti i capitoli</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: three basins that fool the sense of touch -->
+<header class="hero band">
+  <div class="in">
+    <h1>La temperatura e il calore</h1>
+    <p class="lede">Tre bacinelle: una d'acqua fredda, una d'acqua tiepida, una d'acqua calda. Tieni per un po' la mano sinistra nella fredda e la destra nella calda, poi immergile tutte e due nella tiepida. Che cosa sentiranno le due mani, nella stessa acqua?</p>
+    <figure class="exp">
+      <div class="fig drag" id="fig-basins" style="--h:clamp(280px,42vh,360px)" data-label="Tre bacinelle d'acqua fredda, tiepida e calda, con due mani che si possono spostare da una bacinella all'altra; un fumetto dice che cosa sente ogni mano"></div>
+      <div class="ctl">
+        <button id="b-basins-start">Sinistra nella fredda, destra nella calda</button>
+        <button id="b-basins-mid">Tutte e due nella tiepida</button>
+      </div>
+      <p class="ro" id="ro-basins" aria-live="polite"></p>
+      <figcaption>Acqua a 10 °C, 30 °C e 45 °C. Puoi anche trascinare le mani. La pelle si porta lentamente verso la temperatura dell'acqua in cui si trova; ogni mano sente caldo o freddo a seconda che la pelle riceva energia dall'acqua o la ceda.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#temperatura">Temperatura</a>
+    <a href="#particelle">Le particelle</a>
+    <a href="#dilatazione">Dilatazione</a>
+    <a href="#calore">Calore</a>
+    <a href="#calore-specifico">Calore specifico</a>
+    <a href="#calorimetro">Calorimetro</a>
+    <a href="#stati">Passaggi di stato</a>
+    <a href="#propagazione">Propagazione</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<main>
+<div class="prose">
+  <p>La mano che arriva dalla fredda sente la tiepida <em>calda</em>; quella che arriva dalla calda la sente <em>fredda</em>. Eppure l'acqua è la stessa, e il termometro segna un solo valore. Il nostro tatto non misura quanto è caldo un corpo: sente se la pelle sta ricevendo energia o la sta perdendo, e quanto in fretta. Per parlare di caldo e di freddo in modo preciso servono uno strumento che non dipenda da noi e due grandezze ben distinte, la <b>temperatura</b> e il <b>calore</b>. Sono l'argomento di questo capitolo, che si chiama anche <b>termologia</b>.</p>
+  <p>Alla fine torneremo sul tatto, e capiremo perché in una stanza a 20 °C la maniglia di metallo sembra più fredda della porta di legno, anche se hanno la stessa temperatura.</p>
+
+  <h2 id="temperatura">La temperatura e il termometro</h2>
+  <p>Molti materiali cambiano quando si scaldano: un liquido occupa più spazio, una sbarra si allunga, un gas preme di più sulle pareti. Uno strumento che sfrutta uno di questi cambiamenti per confrontare quanto sono caldi due corpi si chiama <b>termoscopio</b>. Il più comune è un tubicino di vetro molto sottile, il capillare, che termina in un bulbo pieno di liquido: scaldandosi, il liquido si espande e sale nel capillare.</p>
+  <p>C'è però un dettaglio importante. Il termometro non misura subito la temperatura del corpo in cui lo immergi: misura la <em>propria</em>. Per un po' i due si scambiano energia, finché non arrivano alla stessa temperatura, e solo allora la colonna di liquido si ferma. Quando due corpi a contatto smettono di cambiare temperatura si dice che sono in <b>equilibrio termico</b>. È per questo che il termometro per la febbre va tenuto sotto il braccio qualche minuto.</p>
+  <p>Per trasformare un termoscopio in un <b>termometro</b> bisogna dargli una scala, cioè <em>tararlo</em>. Si scelgono due fenomeni che avvengono sempre alla stessa temperatura e si segna dove arriva il liquido. Nella scala Celsius sono il ghiaccio che fonde, a cui si dà il valore 0, e l'acqua che bolle al livello del mare, a cui si dà il valore 100. Poi si divide lo spazio fra le due tacche in 100 parti uguali: ciascuna è un <b>grado Celsius</b> (°C). Prova a farlo tu.</p>
+</div>
+
+<!-- S2: calibrating a thermometer -->
+<figure class="exp">
+  <div class="fig" id="fig-calibrate" style="--h:420px" data-label="Un termometro senza scala che si può immergere nel ghiaccio fondente, nell'acqua che bolle o in un bicchiere misterioso, per segnare le tacche e poi misurare"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Dove mettere il termometro">
+      <button data-bath="0" aria-pressed="false">Ghiaccio</button>
+      <button data-bath="1" aria-pressed="false">Acqua che bolle</button>
+      <button data-bath="2" aria-pressed="false">Bicchiere misterioso</button>
+      <button data-bath="3" aria-pressed="true">Fuori</button>
+    </div>
+    <button class="go" id="b-mark">Segna lo 0</button>
+    <button id="b-calibrate-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-calibrate" aria-live="polite"></p>
+  <figcaption>Fuori dall'acqua il termometro si porta alla temperatura della stanza. Aspetta che la colonna si fermi prima di segnare una tacca: se la segni mentre sale ancora, la scala viene sbagliata.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Una volta tarato, il termometro dà a ogni corpo un numero, e possiamo finalmente dire che cos'è la temperatura senza girarci intorno: <b>la temperatura è la grandezza che si misura con il termometro</b>. Sembra una definizione circolare, ma è il modo in cui la fisica definisce molte grandezze: dicendo come si misurano.</p>
+  <p>La scala Celsius non è l'unica. Nel Sistema Internazionale la temperatura è una grandezza fondamentale, e la sua unità è il <b>kelvin</b> (K). La scala Kelvin ha gradi della stessa ampiezza di quelli Celsius, ma parte da un altro zero: lo <b>zero assoluto</b>, −273,15 °C, la temperatura più bassa che possa esistere. Capiremo perché esiste un limite inferiore nella prossima sezione. Per passare da una scala all'altra basta quindi aggiungere o togliere 273,15:</p>
+  <p class="formula"><var>T</var> (in K) = <var>t</var> (in °C) + 273,15</p>
+  <p>Di solito si indica con <var>T</var> la temperatura in kelvin, detta <b>temperatura assoluta</b>, e con <var>t</var> quella in gradi Celsius. Il ghiaccio fonde a 273,15 K, e nei calcoli spesso basta 273. Si scrive «273 K», senza il simbolo del grado. Siccome i gradi hanno la stessa ampiezza, una <em>differenza</em> di temperatura vale lo stesso numero nelle due scale: se l'acqua passa da 20 °C a 30 °C, la sua temperatura è aumentata di 10 °C, cioè di 10 K.</p>
+  <p>Negli Stati Uniti si usa ancora la scala Fahrenheit, in cui il ghiaccio fonde a 32 °F e l'acqua bolle a 212 °F: fra i due punti ci sono 180 gradi invece di 100. Muovi il cursore e confronta le tre scale.</p>
+</div>
+
+<!-- S3: three scales side by side -->
+<figure class="exp">
+  <div class="fig" id="fig-scales" style="--h:440px" data-label="Tre scale di temperatura affiancate, Celsius, Kelvin e Fahrenheit, con alcune temperature notevoli; un cursore sposta il livello su tutte e tre"></div>
+  <div class="ctl">
+    <label class="rng"><span>Temperatura <output for="r-scales"></output></span><input type="range" id="r-scales" min="-273.15" max="120" step="0.05" value="20"></label>
+  </div>
+  <p class="ro" id="ro-scales" aria-live="polite"></p>
+  <figcaption>Le tre scale sono disegnate una accanto all'altra, alla stessa altezza per la stessa temperatura. Fahrenheit: <var>t</var><sub>F</sub> = 1,8 · <var>t</var> + 32.</figcaption>
+</figure>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">In una giornata di primavera la temperatura passa da 12 °C la mattina a 21 °C il pomeriggio. Di quanto è aumentata in kelvin?</p>
+    <div class="opts">
+      <button data-fb="No: 282 K è la temperatura della mattina, non l'aumento.">282 K</button>
+      <button data-ok data-fb="Esatto: i gradi Celsius e i kelvin hanno la stessa ampiezza, quindi una differenza di 9 °C è una differenza di 9 K.">9 K</button>
+      <button data-fb="No: per le differenze non si aggiunge 273. Si aggiunge una volta a tutte e due le temperature, e nella sottrazione si cancella.">282 K, perché bisogna aggiungere 273</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">Un termometro da cucina segna 60 °C appena lo immergi in una pentola, poi 70 °C, poi 74 °C e lì si ferma. Qual è la temperatura dell'acqua?</p>
+    <div class="opts">
+      <button data-fb="No: all'inizio il termometro segnava la propria temperatura, non quella dell'acqua. Stava ancora scambiando energia con lei.">60 °C</button>
+      <button data-fb="No: la media non ha significato. Conta solo il valore a cui la colonna si ferma.">68 °C, la media</button>
+      <button data-ok data-fb="Giusto: quando la lettura smette di cambiare termometro e acqua sono in equilibrio termico, e hanno la stessa temperatura.">74 °C</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="particelle">Che cosa misura davvero la temperatura</h2>
+  <p>Tutta la materia è fatta di particelle piccolissime, atomi e molecole, che non stanno mai ferme. In un gas volano in tutte le direzioni e urtano fra loro e contro le pareti; in un liquido scivolano le une sulle altre; in un solido vibrano intorno a posizioni fisse. Questa agitazione si chiama <b>agitazione termica</b>, e la temperatura ne è la misura: più un corpo è caldo, più le sue particelle si muovono in fretta. Per essere precisi, la temperatura assoluta è proporzionale all'energia di movimento media delle particelle.</p>
+  <p>Ecco perché esiste lo zero assoluto: è la temperatura alla quale l'agitazione sarebbe la minima possibile. Non si può andare più in basso, perché non si può essere più fermi che fermi.</p>
+  <p>Che cosa succede quando due corpi a temperature diverse vengono messi a contatto? Qui sotto due corpi sono rappresentati come due scatole di particelle, separate da una parete sottile che non lascia passare le particelle ma lascia passare i loro urti. Il colore di ogni particella dice quanto è veloce.</p>
+</div>
+
+<!-- S4: two bodies in contact -->
+<figure class="exp">
+  <div class="fig" id="fig-contact" style="--h:460px" data-label="Due scatole di particelle a temperature diverse, separate da una parete: con gli urti le particelle veloci rallentano e quelle lente accelerano; sotto, il grafico delle due temperature nel tempo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Corpo di sinistra <output for="r-contact-l"></output></span><input type="range" id="r-contact-l" min="-100" max="400" step="10" value="300"></label>
+    <label class="rng"><span>Corpo di destra <output for="r-contact-r"></output></span><input type="range" id="r-contact-r" min="-100" max="400" step="10" value="0"></label>
+    <div class="seg" role="group" aria-label="Dimensioni dei due corpi">
+      <button data-contact-size="1" aria-pressed="true">Corpi uguali</button>
+      <button data-contact-size="2" aria-pressed="false">Sinistro doppio</button>
+    </div>
+    <button class="go" id="b-contact">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-contact" aria-live="polite"></p>
+  <figcaption>Modello semplificato, in due dimensioni e con poche particelle: per questo le temperature tremolano un po'. La temperatura di ogni corpo è calcolata dall'energia di movimento media delle sue particelle. Quando una particella urta la parete, divide a caso la sua energia di movimento con una particella dall'altra parte: l'energia totale resta la stessa.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Gli urti attraverso la parete rallentano le particelle veloci e accelerano quelle lente. La temperatura del corpo caldo scende, quella del freddo sale, finché diventano uguali: è l'equilibrio termico visto da vicino. Da quel momento le particelle continuano a scambiarsi energia, ma in media ne passa tanta in un verso quanta nell'altro. Nota che se il corpo di sinistra è più grande, la temperatura di equilibrio è più vicina alla sua: ha più particelle da rallentare. Ritroveremo questo fatto con il calorimetro.</p>
+  <p>C'è una conseguenza che sembra ovvia ma su cui si regge tutto il funzionamento del termometro. Se un corpo A è in equilibrio termico con un corpo C, e anche B è in equilibrio con C, allora A e B sono in equilibrio fra loro: hanno la stessa temperatura. Il termometro fa la parte di C. Questo fatto si chiama <b>principio zero della termodinamica</b>: fu chiamato così quando gli altri principi avevano già un numero, ma logicamente viene prima di tutti.</p>
+
+  <h2 id="dilatazione">La dilatazione termica</h2>
+  <p>Il termometro funziona perché il liquido si espande quando si scalda. Ma non solo i liquidi: quasi tutti i corpi, scaldandosi, aumentano di dimensioni. Le particelle agitate di più si spingono un po' più lontano le une dalle altre. È la <b>dilatazione termica</b>. Nei solidi è piccolissima, ma le forze in gioco sono enormi, e chi costruisce ponti, binari e tubazioni deve tenerne conto.</p>
+  <p>Per un oggetto lungo e sottile, come una sbarra o un filo, conta soprattutto l'allungamento. L'esperienza mostra che l'aumento di lunghezza Δ<var>l</var> è proporzionale alla lunghezza iniziale <var>l</var><sub>0</sub> e alla variazione di temperatura Δ<var>T</var>:</p>
+</div>
+
+<div class="law">
+  <b class="t">La dilatazione lineare</b>
+  <p>Una sbarra lunga <var>l</var><sub>0</sub>, quando la sua temperatura aumenta di Δ<var>T</var>, si allunga di</p>
+  <p class="eq">Δ<var>l</var> = λ · <var>l</var><sub>0</sub> · Δ<var>T</var></p>
+</div>
+
+<div class="prose">
+  <p>La costante λ (si legge «lambda») è il <b>coefficiente di dilatazione lineare</b>, e dipende dal materiale. Dice di quale frazione della sua lunghezza si allunga la sbarra per ogni grado in più; si misura quindi in 1/°C, cioè in °C<sup>−1</sup> (o K<sup>−1</sup>, che è lo stesso). Per i metalli vale qualche centomillesimo: per l'acciaio λ = 12 · 10<sup>−6</sup> °C<sup>−1</sup>, cioè un metro d'acciaio si allunga di 12 milionesimi di metro, 12 micrometri, per ogni grado. Scalda una sbarra e guarda la lancetta del comparatore, uno strumento che misura piccoli spostamenti.</p>
+</div>
+
+<!-- S5: the rod that gets longer -->
+<figure class="exp">
+  <div class="fig" id="fig-rod" style="--h:440px" data-label="Una sbarra fissata a una parete a un estremo, con un comparatore a lancetta all'altro estremo; sotto, il grafico dell'allungamento in funzione della variazione di temperatura per quattro materiali"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Materiale della sbarra">
+      <button data-rod="0" aria-pressed="true">Acciaio</button>
+      <button data-rod="1" aria-pressed="false">Alluminio</button>
+      <button data-rod="2" aria-pressed="false">Ottone</button>
+      <button data-rod="3" aria-pressed="false">Vetro</button>
+    </div>
+    <label class="rng"><span>Lunghezza a 20 °C <output for="r-rod-l"></output></span><input type="range" id="r-rod-l" min="0.5" max="2" step="0.1" value="1"></label>
+    <label class="rng"><span>Temperatura della sbarra <output for="r-rod-t"></output></span><input type="range" id="r-rod-t" min="20" max="220" step="1" value="20"></label>
+  </div>
+  <p class="ro" id="ro-rod" aria-live="polite"></p>
+  <figcaption>Nella scena l'allungamento è ingrandito 20 volte, altrimenti non si vedrebbe. Il comparatore arriva fino a 10 mm. Coefficienti: acciaio 12, alluminio 23, ottone 19, vetro comune 9, tutti in 10<sup>−6</sup> °C<sup>−1</sup>.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Il grafico di Δ<var>l</var> in funzione di Δ<var>T</var> è una retta che passa per l'origine, come in ogni proporzionalità diretta; la sua pendenza è λ <var>l</var><sub>0</sub>. L'alluminio si dilata quasi il doppio dell'acciaio, il vetro comune un po' meno. Qualche valore:</p>
+  <table class="data">
+    <thead><tr><th>Materiale</th><th>λ (10<sup>−6</sup> °C<sup>−1</sup>)</th></tr></thead>
+    <tbody>
+      <tr><td>Vetro borosilicato (pirofilo)</td><td>3</td></tr>
+      <tr><td>Vetro comune</td><td>9</td></tr>
+      <tr><td>Calcestruzzo</td><td>12</td></tr>
+      <tr><td>Acciaio</td><td>12</td></tr>
+      <tr><td>Rame</td><td>17</td></tr>
+      <tr><td>Ottone</td><td>19</td></tr>
+      <tr><td>Alluminio</td><td>23</td></tr>
+    </tbody>
+  </table>
+  <p>Un ponte d'acciaio lungo 100 m, fra una notte d'inverno a −10 °C e un pomeriggio d'estate a 40 °C, si allunga di 12 · 10<sup>−6</sup> · 100 m · 50 °C = 6 cm. Per questo i ponti hanno <b>giunti di dilatazione</b>: fessure a pettine, che senti passando in auto come un piccolo sobbalzo, in cui le due parti possono scorrere. Acciaio e calcestruzzo hanno quasi lo stesso λ, ed è una fortuna: nel cemento armato i due materiali si dilatano insieme senza staccarsi. Il vetro comune, invece, si rompe se lo scaldi o raffreddi di colpo, perché la parte esterna si dilata prima di quella interna; il vetro delle pirofile ha un λ tre volte più piccolo, e resiste.</p>
+  <p>Due metalli con λ diversi possono anche lavorare insieme. Una <b>lamina bimetallica</b> è fatta di due strisce sottili, per esempio di ottone e di acciaio, saldate per tutta la loro lunghezza. Scaldandola, l'ottone vorrebbe allungarsi più dell'acciaio, ma non può staccarsene: la lamina si incurva, con l'ottone sul lato esterno della curva. È il cuore di molti termostati, come quello del ferro da stiro o di una vecchia stufetta elettrica.</p>
+</div>
+
+<!-- S6: the bimetallic thermostat -->
+<figure class="exp">
+  <div class="fig" id="fig-bimetal" style="--h:440px" data-label="Una stanza con una stufetta elettrica comandata da un termostato a lamina bimetallica, ingrandito: la lamina si incurva con il caldo e apre il circuito; sotto, il grafico della temperatura della stanza nel tempo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Temperatura impostata <output for="r-bimetal"></output></span><input type="range" id="r-bimetal" min="14" max="24" step="0.5" value="20"></label>
+    <button id="b-bimetal">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-bimetal" aria-live="polite"></p>
+  <figcaption>Fuori fa 5 °C. Il tempo scorre 60 volte più veloce: un secondo della simulazione è un minuto. La manopola della temperatura avvicina o allontana il contatto dalla lamina. La curvatura della lamina è esagerata.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>La stanza si scalda finché la lamina, incurvandosi, si stacca dal contatto e spegne la stufetta; poi si raffredda finché la lamina si raddrizza e la riaccende. La temperatura oscilla di poco intorno al valore impostato.</p>
+  <p>Un corpo si dilata in tutte le direzioni, non solo in lunghezza. Quando conta il volume si usa una legge dello stesso tipo, la <b>dilatazione volumica</b>:</p>
+  <p class="formula">Δ<var>V</var> = α · <var>V</var><sub>0</sub> · Δ<var>T</var></p>
+  <p>Per un solido il coefficiente di dilatazione volumica α (alfa) è circa il triplo di quello lineare, α ≈ 3λ, perché il solido si allunga nelle tre dimensioni. La stessa legge vale per i liquidi, che non hanno una lunghezza ma solo un volume, e in genere si dilatano molto più dei solidi: per l'alcol etilico α è circa 1,1 · 10<sup>−3</sup> °C<sup>−1</sup>, quasi cento volte più dell'acciaio. È per questo che il termometro a liquido funziona: scaldando il bulbo si dilatano sia il vetro sia il liquido, ma il liquido molto di più, e l'eccesso è costretto a salire nel capillare. E per lo stesso motivo un serbatoio di benzina riempito fino all'orlo in una mattina fresca può traboccare a mezzogiorno.</p>
+
+  <h3>L'acqua fa eccezione</h3>
+  <p>C'è un liquido che fra 0 °C e 4 °C si comporta al contrario: scaldandosi si <em>contrae</em>. È l'acqua. La sua densità è massima a circa 4 °C; raffreddandola sotto quella temperatura si espande di nuovo, e quando gela si espande di colpo di quasi il 10%. Il ghiaccio, infatti, ha densità 917 kg/m³ e galleggia. Questo comportamento anomalo ha conseguenze enormi per la vita nei laghi. Abbassa la temperatura dell'aria e guarda che cosa succede.</p>
+</div>
+
+<!-- S7: a lake in winter -->
+<figure class="exp">
+  <div class="fig" id="fig-lake" style="--h:440px" data-label="A sinistra il grafico della densità dell'acqua fra 0 e 12 gradi, con il massimo a 4 gradi; a destra un lago in sezione, con gli strati d'acqua colorati secondo la temperatura, che d'inverno si copre di ghiaccio"></div>
+  <div class="ctl">
+    <label class="rng"><span>Temperatura dell'aria <output for="r-lake"></output></span><input type="range" id="r-lake" min="-10" max="15" step="1" value="-5"></label>
+    <button id="b-lake">Ricomincia dall'autunno</button>
+  </div>
+  <p class="ro" id="ro-lake" aria-live="polite"></p>
+  <figcaption>Lago profondo 10 m, diviso in 20 strati. Il tempo è molto accelerato: ogni secondo della simulazione sono quattro giorni. Le differenze di densità sono piccolissime: fra 0 °C e 4 °C circa una parte su diecimila. I punti sul grafico sono la superficie (pieno) e il fondo (vuoto).</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Finché l'acqua in superficie è sopra i 4 °C, raffreddandosi diventa più densa e affonda, e quella del fondo sale a prendere il suo posto: il lago si rimescola tutto. Ma quando tutto il lago è arrivato a 4 °C, l'acqua più fredda della superficie è <em>meno</em> densa e resta in alto. Lì gela, e il ghiaccio, ancora meno denso, galleggia e fa da coperta. Sotto, sul fondo, l'acqua resta a 4 °C per tutto l'inverno, e i pesci sopravvivono. Se l'acqua si comportasse come gli altri liquidi, i laghi gelerebbero dal fondo verso l'alto.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Un binario d'acciaio è lungo 18 m a 10 °C. Di quanto si allunga in una giornata d'estate in cui il sole lo porta a 50 °C?</p>
+    <div class="opts">
+      <button data-fb="No: hai usato la temperatura finale invece della variazione. ΔT = 50 °C − 10 °C = 40 °C.">1,1 cm</button>
+      <button data-ok data-fb="Esatto: Δl = 12 · 10⁻⁶ °C⁻¹ · 18 m · 40 °C ≈ 8,6 · 10⁻³ m, quasi un centimetro. Per questo fra un binario e l'altro si lasciava un piccolo spazio.">8,6 mm</button>
+      <button data-fb="No: controlla le potenze di dieci. λ vale 12 milionesimi per grado, non 12 millesimi.">8,6 m</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">Il tappo di metallo di un barattolo di vetro è troppo stretto. Perché tenerlo qualche secondo sotto l'acqua calda aiuta ad aprirlo?</p>
+    <div class="opts">
+      <button data-ok data-fb="Giusto: il metallo del tappo ha un coefficiente di dilatazione maggiore del vetro, quindi si allarga di più e stringe meno.">Il tappo si dilata più del vetro e si allenta</button>
+      <button data-fb="No: anche il vetro si dilata, ma meno del metallo. È proprio la differenza fra i due coefficienti che allenta il tappo.">Il vetro si restringe con il caldo</button>
+      <button data-fb="No: l'acqua calda non lubrifica la filettatura. Conta la dilatazione diversa dei due materiali.">L'acqua calda fa da lubrificante</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="calore">Il calore</h2>
+  <p>Una tazza di tè lasciata sul tavolo si raffredda, una bibita presa dal frigo si scalda: le temperature si portano verso quella dell'ambiente. Abbiamo visto che cosa succede alle particelle: quelle del corpo caldo cedono energia a quelle del corpo freddo. L'energia che passa da un corpo a un altro <em>a causa della loro differenza di temperatura</em> si chiama <b>calore</b>, e si indica con <var>Q</var>.</p>
+  <p>Attenzione alle parole. Nel linguaggio di tutti i giorni si dice che un corpo «ha tanto calore», ma in fisica il calore è energia <em>in transito</em>, come un bonifico: un conto in banca contiene soldi, non bonifici. Un corpo contiene energia, la sua <b>energia interna</b>, cioè l'energia di movimento e di legame di tutte le sue particelle; il calore è la parte di energia che entra o esce perché c'è una differenza di temperatura. E passa sempre spontaneamente dal corpo più caldo a quello più freddo, mai al contrario.</p>
+  <p>Essendo energia, il calore si misura in <b>joule</b> (J). Per ragioni storiche si usa anche la <b>caloria</b> (cal): la quantità di calore che fa salire di un grado la temperatura di un grammo d'acqua. Le «calorie» delle etichette degli alimenti sono in realtà kilocalorie (kcal), mille calorie.</p>
+  <p>All'inizio dell'Ottocento il calore era considerato un fluido invisibile, il «calorico», che passava dai corpi caldi a quelli freddi. Ma si sapeva anche che si può scaldare un corpo senza metterlo a contatto con niente di più caldo: basta strofinarlo, martellarlo, comprimerlo. Il fisico inglese James Prescott Joule, intorno al 1845, misurò con precisione quanto lavoro serve per ottenere lo stesso effetto di una caloria. Il suo apparecchio era un mulinello a palette immerso in un recipiente d'acqua ben isolato, fatto girare da due pesi che scendevano.</p>
+</div>
+
+<!-- S8: Joule's paddle wheel -->
+<figure class="exp">
+  <div class="fig" id="fig-joule" style="--h:460px" data-label="Il mulinello di Joule: un peso che scende fa girare delle palette nell'acqua di un recipiente isolato; una persona in camice lo riporta in alto con una manovella, e il termometro sale"></div>
+  <div class="ctl">
+    <button class="go" id="b-joule-1">Lascia scendere il peso</button>
+    <button id="b-joule-10">Fai 10 discese</button>
+    <button id="b-joule-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-joule" aria-live="polite"></p>
+  <figcaption>Un peso da 20 kg che scende di 2 m; nel recipiente 0,50 kg d'acqua a 20 °C. Il termometro ha una scala ingrandita, da 20 °C a 23 °C. Mentre il peso viene riportato in alto le palette sono sganciate e restano ferme. Trascuriamo gli attriti delle carrucole e il calore che va al recipiente e alle palette.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Il peso scende lentamente, frenato dall'acqua, quindi quasi tutta l'energia potenziale che perde diventa agitazione delle particelle dell'acqua, cioè energia interna: l'acqua si scalda, anche se nessuna fiamma la tocca. Dividendo il lavoro fatto per i grammi d'acqua e per i gradi di aumento, Joule trovò quanti joule «valgono» una caloria. Il valore oggi accettato è:</p>
+  <p class="formula">1 cal = 4,186 J &nbsp; &nbsp; 1 kcal = 4186 J</p>
+  <p>Il risultato chiuse la questione del calorico: lavoro e calore non sono due cose diverse, ma due modi diversi di trasferire energia a un corpo. Con il lavoro l'energia passa grazie a una forza che sposta qualcosa; con il calore passa grazie a una differenza di temperatura. In entrambi i casi l'energia interna del corpo aumenta allo stesso modo, e guardando solo l'acqua finale non si può sapere come ci è arrivata. Anche tu lo sfrutti quando ti strofini le mani per scaldarle.</p>
+  <p>Un piatto di pasta da 500 kcal ci fornisce 500 · 4186 J ≈ 2,1 · 10<sup>6</sup> J. Con la stessa energia si potrebbero sollevare 70 kg, il peso di una persona, a un'altezza di 3000 m: più o meno quanto serve a salire su una montagna, se il nostro corpo trasformasse in lavoro tutta l'energia del cibo. In realtà ne trasforma circa un quarto, e il resto diventa calore: è per questo che camminando in salita si suda.</p>
+
+  <h2 id="calore-specifico">Capacità termica e calore specifico</h2>
+  <p>Per scaldare un corpo di un certo numero di gradi serve una certa quantità di calore. Un pentolone d'acqua ne chiede molto più di un bicchiere, e un oggetto di ferro meno di uno di pari massa d'acqua. Il rapporto fra il calore fornito e l'aumento di temperatura si chiama <b>capacità termica</b> del corpo, <var>C</var> = <var>Q</var> / Δ<var>T</var>, e si misura in J/°C (o J/K). Più è grande, più il corpo «resiste» ai cambiamenti di temperatura.</p>
+  <p>La capacità termica è proporzionale alla massa: due litri d'acqua chiedono il doppio del calore di un litro. Dividendo per la massa si ottiene una grandezza che dipende solo dalla sostanza, il <b>calore specifico</b> <var>c</var>: il calore che serve per scaldare di un grado un kilogrammo di quella sostanza. Mettendo insieme le due cose:</p>
+</div>
+
+<div class="law">
+  <b class="t">Il calore che scalda un corpo</b>
+  <p>Per far variare di Δ<var>T</var> la temperatura di un corpo di massa <var>m</var> e calore specifico <var>c</var> serve il calore</p>
+  <p class="eq"><var>Q</var> = <var>c</var> · <var>m</var> · Δ<var>T</var></p>
+</div>
+
+<div class="prose">
+  <p>Il calore specifico si misura in J/(kg · °C). Se Δ<var>T</var> è negativo, cioè il corpo si raffredda, anche <var>Q</var> è negativo: il corpo cede calore invece di riceverlo. Per l'acqua, dalla definizione della caloria, <var>c</var> = 1 cal/(g · °C) = 4186 J/(kg · °C). Tre pentolini uguali, su tre fornelli uguali, contengono la stessa massa di tre sostanze diverse. Accendi e guarda il grafico.</p>
+</div>
+
+<!-- S9: same burner, different substances -->
+<figure class="exp">
+  <div class="fig" id="fig-heating" style="--h:460px" data-label="Tre pentolini uguali su tre fornelli uguali, con la stessa massa di acqua, olio e alluminio; sotto, il grafico della temperatura in funzione del tempo per le tre sostanze"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa in ogni pentolino <output for="r-heating"></output></span><input type="range" id="r-heating" min="0.2" max="1" step="0.05" value="0.5"></label>
+    <button class="go" id="b-heating">Accendi i fornelli</button>
+    <button id="b-heating-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-heating" aria-live="polite"></p>
+  <figcaption>Ogni fornello cede 500 J ogni secondo (500 W) al contenuto del suo pentolino. Il tempo scorre 20 volte più veloce. Trascuriamo il calore che serve a scaldare il pentolino e quello che si disperde nell'aria. L'acqua si ferma a 100 °C perché comincia a bollire; olio e alluminio si spengono a 150 °C.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Le tre temperature salgono in linea retta, ma con pendenze molto diverse. In ogni secondo ricevono lo stesso calore, quindi la pendenza Δ<var>T</var>/Δ<var>t</var> è inversamente proporzionale al calore specifico: l'alluminio, con <var>c</var> = 900 J/(kg · °C), si scalda quasi cinque volte più in fretta dell'acqua. Raddoppiando la massa tutte le pendenze si dimezzano.</p>
+  <table class="data">
+    <thead><tr><th>Sostanza</th><th><var>c</var> (J/(kg · °C))</th></tr></thead>
+    <tbody>
+      <tr><td>Acqua</td><td>4186</td></tr>
+      <tr><td>Ghiaccio</td><td>2100</td></tr>
+      <tr><td>Vapore acqueo</td><td>2010</td></tr>
+      <tr><td>Olio d'oliva</td><td>1970</td></tr>
+      <tr><td>Legno (indicativo)</td><td>1700</td></tr>
+      <tr><td>Aria</td><td>1000</td></tr>
+      <tr><td>Alluminio</td><td>900</td></tr>
+      <tr><td>Vetro</td><td>840</td></tr>
+      <tr><td>Ferro</td><td>450</td></tr>
+      <tr><td>Rame</td><td>385</td></tr>
+      <tr><td>Piombo</td><td>130</td></tr>
+    </tbody>
+  </table>
+  <p>L'acqua ha uno dei calori specifici più alti in assoluto. Per questo si scalda e si raffredda lentamente, e accumula tanta energia: si usa nei termosifoni e nella borsa dell'acqua calda. E per questo il mare d'estate resta più fresco della spiaggia e d'inverno più tiepido della campagna, e rende più miti i climi delle zone costiere. Lo ritroveremo alla fine del capitolo, con la brezza di mare.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Quanto calore serve per scaldare 2,0 kg d'acqua da 20 °C a 70 °C?</p>
+    <div class="opts">
+      <button data-fb="No: hai usato 70 °C invece della variazione di temperatura, che è 50 °C.">5,9 · 10⁵ J</button>
+      <button data-ok data-fb="Esatto: Q = 4186 J/(kg · °C) · 2,0 kg · 50 °C ≈ 4,2 · 10⁵ J, cioè 418 600 J, circa 100 kcal.">4,2 · 10⁵ J</button>
+      <button data-fb="No: hai dimenticato la massa. Per 2 kg serve il doppio che per 1 kg.">2,1 · 10⁵ J</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">Un cucchiaio di ferro e uno di alluminio, di uguale massa, ricevono la stessa quantità di calore. Quale si scalda di più?</p>
+    <div class="opts">
+      <button data-ok data-fb="Giusto: ΔT = Q / (c m). Il ferro ha un calore specifico circa la metà di quello dell'alluminio, quindi a parità di calore la sua temperatura sale circa il doppio.">Quello di ferro</button>
+      <button data-fb="No: un calore specifico più grande vuol dire che serve più calore per ogni grado. Con lo stesso calore, l'alluminio si scalda di meno.">Quello di alluminio</button>
+      <button data-fb="No: stessa massa e stesso calore danno la stessa variazione di temperatura solo se il calore specifico è lo stesso.">Si scaldano allo stesso modo</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="calorimetro">Il calorimetro e la temperatura di equilibrio</h2>
+  <p>Che temperatura raggiunge l'acqua di una vasca se ci versi un secchio d'acqua bollente? Quando due corpi a temperature diverse si scambiano calore, e nessun calore esce verso l'ambiente, l'energia che il corpo caldo cede è esattamente quella che il corpo freddo riceve. È la conservazione dell'energia.</p>
+  <p>Per fare questi esperimenti si usa un <b>calorimetro</b>: un recipiente ben isolato, simile a un thermos, con un termometro e un agitatore per mescolare. Dentro c'è acqua di massa <var>m</var><sub>1</sub> alla temperatura <var>t</var><sub>1</sub>; si aggiunge un corpo di massa <var>m</var><sub>2</sub> e temperatura <var>t</var><sub>2</sub> e si aspetta l'equilibrio, alla temperatura <var>t</var><sub>e</sub>. Il calore ceduto dall'uno è uguale al calore ricevuto dall'altro:</p>
+  <p class="formula"><var>c</var><sub>1</sub> <var>m</var><sub>1</sub> (<var>t</var><sub>e</sub> − <var>t</var><sub>1</sub>) + <var>c</var><sub>2</sub> <var>m</var><sub>2</sub> (<var>t</var><sub>e</sub> − <var>t</var><sub>2</sub>) = 0</p>
+  <p>La somma dei due calori è zero: uno è positivo (il corpo freddo riceve) e l'altro negativo (il corpo caldo cede). Da qui si ricava <var>t</var><sub>e</sub>.</p>
+  <details class="deriv">
+    <summary>Come si ricava <small>3 passaggi</small></summary>
+    <ol class="steps">
+      <li><p class="eq"><var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>e</sub> − <var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>e</sub> − <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub> = 0</p>
+        <p class="why">Si svolgono i due prodotti.</p></li>
+      <li><p class="eq">(<var>c</var><sub>1</sub><var>m</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub>) <var>t</var><sub>e</sub> = <var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub></p>
+        <p class="why">I termini senza <var>t</var><sub>e</sub> passano a destra, cambiando segno; a sinistra si raccoglie <var>t</var><sub>e</sub>.</p></li>
+      <li><p class="eq"><var>t</var><sub>e</sub> = (<var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub>) / (<var>c</var><sub>1</sub><var>m</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub>)</p>
+        <p class="why">Si dividono i due membri per la somma delle capacità termiche, che non è mai zero.</p></li>
+    </ol>
+  </details>
+</div>
+
+<div class="law">
+  <b class="t">La temperatura di equilibrio</b>
+  <p>Due corpi isolati dall'ambiente, messi a contatto, raggiungono la temperatura</p>
+  <p class="eq"><var>t</var><sub>e</sub> = (<var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub>) / (<var>c</var><sub>1</sub><var>m</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub>)</p>
+</div>
+
+<div class="prose">
+  <p>È una <b>media pesata</b> delle due temperature, in cui ogni temperatura «pesa» quanto la capacità termica <var>c m</var> del suo corpo. Cade sempre fra le due temperature iniziali, più vicina a quella del corpo con capacità termica maggiore. Solo con due masse uguali della stessa sostanza è la media semplice. Prova a mescolare.</p>
+</div>
+
+<!-- S10: mixing in the calorimeter -->
+<figure class="exp">
+  <div class="fig" id="fig-calorimeter" style="--h:460px" data-label="Un calorimetro con acqua in cui si versa altra acqua o si cala un blocchetto di metallo caldo; due barre mostrano il calore ceduto e quello ricevuto, e una scala mostra la temperatura di equilibrio fra le due iniziali"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Che cosa aggiungere">
+      <button data-cal="0" aria-pressed="true">Acqua calda</button>
+      <button data-cal="1" aria-pressed="false">Blocco di rame</button>
+      <button data-cal="2" aria-pressed="false">Blocco di alluminio</button>
+      <button data-cal="3" aria-pressed="false">Metallo misterioso</button>
+    </div>
+    <label class="rng"><span>Acqua nel calorimetro <output for="r-cal-m1"></output></span><input type="range" id="r-cal-m1" min="100" max="500" step="10" value="200"></label>
+    <label class="rng"><span>Sua temperatura <output for="r-cal-t1"></output></span><input type="range" id="r-cal-t1" min="0" max="40" step="1" value="20"></label>
+    <label class="rng"><span>Massa aggiunta <output for="r-cal-m2"></output></span><input type="range" id="r-cal-m2" min="50" max="500" step="10" value="100"></label>
+    <label class="rng"><span>Sua temperatura <output for="r-cal-t2"></output></span><input type="range" id="r-cal-t2" min="40" max="100" step="1" value="80"></label>
+    <button class="go" id="b-cal">Versa e mescola</button>
+  </div>
+  <p class="ro" id="ro-calorimeter" aria-live="polite"></p>
+  <figcaption>Il calorimetro è ideale: non scambia calore con l'esterno, e trascuriamo il calore assorbito dal recipiente, dal termometro e dall'agitatore. Il metallo misterioso cambia a ogni scelta: dalla temperatura di equilibrio puoi ricavare il suo calore specifico.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Le due barre hanno sempre la stessa lunghezza: il calore che esce dal corpo caldo entra tutto nel corpo freddo. Con il metallo la temperatura dell'acqua sale poco, perché il metallo ha un calore specifico piccolo: anche un blocco caldissimo porta poca energia. Rovesciando il ragionamento, il calorimetro serve a <em>misurare</em> il calore specifico di una sostanza: si misurano le masse e le tre temperature, e dall'equazione si ricava l'unica incognita <var>c</var><sub>2</sub>.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 1. Vuoi riempire una vasca con 60 litri d'acqua a 38 °C, mescolando l'acqua calda del rubinetto, a 55 °C, con quella fredda, a 15 °C. Quanti litri di ciascuna servono?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>Un litro d'acqua ha massa 1 kg, quindi possiamo ragionare direttamente in litri. Chiamiamo <var>m</var><sub>c</sub> l'acqua calda e <var>m</var><sub>f</sub> quella fredda. Le incognite sono due, e servono due equazioni.</p>
+      <p>La prima viene dal totale: <var>m</var><sub>c</sub> + <var>m</var><sub>f</sub> = 60 kg. La seconda dal bilancio del calore. L'acqua calda scende di 55 − 38 = 17 °C e cede <var>c</var> · <var>m</var><sub>c</sub> · 17 °C; quella fredda sale di 38 − 15 = 23 °C e riceve <var>c</var> · <var>m</var><sub>f</sub> · 23 °C. Le due quantità sono uguali, e il calore specifico, lo stesso per tutte e due, si semplifica: 17 <var>m</var><sub>c</sub> = 23 <var>m</var><sub>f</sub>.</p>
+      <p>L'acqua calda è quindi 23 parti su 17 + 23 = 40, e quella fredda 17 parti su 40: <var>m</var><sub>c</sub> = 60 kg · 23/40 = 34,5 kg e <var>m</var><sub>f</sub> = 60 kg · 17/40 = 25,5 kg. Servono 34,5 litri d'acqua calda e 25,5 di fredda. Serve più acqua calda perché 38 °C è più vicino alla sua temperatura.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">Esercizio svolto 2. Un cilindretto di metallo di 200 g viene tenuto a lungo nell'acqua che bolle, a 100 °C, poi viene messo in un calorimetro con 300 g d'acqua a 20,0 °C. La temperatura di equilibrio è 24,6 °C. Qual è il calore specifico del metallo? Di che metallo potrebbe trattarsi?</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>L'acqua riceve <var>Q</var> = 4186 J/(kg · °C) · 0,300 kg · (24,6 − 20,0) °C ≈ 5780 J.</p>
+      <p>Il metallo cede la stessa quantità di calore, raffreddandosi di 100 − 24,6 = 75,4 °C. Quindi <var>c</var> · 0,200 kg · 75,4 °C = 5780 J, e <var>c</var> = 5780 J / (0,200 kg · 75,4 °C) ≈ 383 J/(kg · °C).</p>
+      <p>Il valore è molto vicino a quello del rame, 385 J/(kg · °C). In un esperimento reale una parte del calore va anche al recipiente del calorimetro, e il risultato andrebbe corretto; per questo i calorimetri si tarano prima con una sostanza nota.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">Mescoli 1 kg d'acqua a 10 °C con 1 kg d'olio d'oliva a 90 °C, senza scambi con l'esterno. La temperatura di equilibrio è…</p>
+    <div class="opts">
+      <button data-fb="No: sarebbe la media semplice, che vale solo per due masse uguali della stessa sostanza. L'acqua ha un calore specifico circa doppio, e pesa di più nella media.">50 °C</button>
+      <button data-ok data-fb="Esatto: t_e = (4186 · 10 + 1970 · 90) / (4186 + 1970) ≈ 36 °C. L'acqua ha capacità termica più grande, e la temperatura finale è più vicina alla sua.">circa 36 °C</button>
+      <button data-fb="No: l'olio ha calore specifico minore dell'acqua, quindi ha meno peso nella media. La temperatura finale è più vicina a quella dell'acqua.">circa 64 °C</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="stati">I passaggi di stato</h2>
+  <p>La materia si presenta in tre <b>stati di aggregazione</b>: solido, liquido e aeriforme (gas o vapore). Nel solido le particelle sono legate in posizioni fisse e possono solo vibrare; nel liquido i legami si rompono e si riformano di continuo, e le particelle scivolano le une sulle altre; nell'aeriforme i legami sono quasi del tutto spezzati e le particelle volano libere. Passare da uno stato all'altro vuol dire rompere o riformare questi legami. I sei passaggi hanno un nome ciascuno:</p>
+  <ul>
+    <li><b>fusione</b>, da solido a liquido, e il contrario, <b>solidificazione</b>;</li>
+    <li><b>vaporizzazione</b>, da liquido ad aeriforme, e il contrario, <b>condensazione</b>;</li>
+    <li><b>sublimazione</b>, da solido direttamente ad aeriforme, e il contrario, <b>brinamento</b>.</li>
+  </ul>
+  <p>Fusione, vaporizzazione e sublimazione chiedono energia, perché rompono legami; i passaggi opposti la restituiscono. Prendi un blocco di ghiaccio appena uscito dal congelatore, a −20 °C, mettilo in una pentola su un fornello e misura la temperatura mentre fornisci calore.</p>
+</div>
+
+<!-- S11: from ice to steam -->
+<figure class="exp">
+  <div class="fig" id="fig-phase" style="--h:480px" data-label="Un blocco di ghiaccio a meno venti gradi in una pentola su un fornello: si scalda, fonde, l'acqua si scalda, bolle e diventa vapore; accanto, la curva della temperatura in funzione del calore fornito e un riquadro con le particelle"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa del ghiaccio <output for="r-phase-m"></output></span><input type="range" id="r-phase-m" min="0.2" max="1" step="0.05" value="0.5"></label>
+    <label class="rng"><span>Potenza del fornello <output for="r-phase-p"></output></span><input type="range" id="r-phase-p" min="500" max="2000" step="100" value="1000"></label>
+    <button class="go" id="b-phase">Accendi</button>
+    <button id="b-phase-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-phase" aria-live="polite"></p>
+  <figcaption>Il tempo scorre 60 volte più veloce: ogni secondo della simulazione è un minuto. Pressione dell'aria normale. Trascuriamo il calore assorbito dalla pentola e le dispersioni, e supponiamo che il contenuto sia sempre ben mescolato. Il riquadro tondo mostra le particelle ingrandite, nello stato in cui si trova la maggior parte del contenuto.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>La curva ha due lunghi tratti orizzontali. Mentre il ghiaccio fonde la temperatura resta ferma a 0 °C, anche se il fornello continua a dare calore: tutta l'energia serve a rompere i legami del ghiaccio, non ad agitare di più le particelle. Solo quando l'ultimo pezzetto di ghiaccio è fuso la temperatura riprende a salire. Lo stesso succede a 100 °C, durante l'ebollizione, e il tratto orizzontale è molto più lungo.</p>
+  <p>Per ogni sostanza, a una data pressione, la fusione avviene a una temperatura precisa, la <b>temperatura di fusione</b>, e serve una quantità di calore proporzionale alla massa da fondere:</p>
+</div>
+
+<div class="law">
+  <b class="t">Il calore latente</b>
+  <p>Per far cambiare stato a una massa <var>m</var> di sostanza, che si trova già alla temperatura del passaggio, serve il calore</p>
+  <p class="eq"><var>Q</var> = <var>L</var> · <var>m</var></p>
+</div>
+
+<div class="prose">
+  <p>La costante <var>L</var> si chiama <b>calore latente</b> («nascosto», perché non fa cambiare la temperatura) e si misura in J/kg. Per il ghiaccio il calore latente di fusione è 3,34 · 10<sup>5</sup> J/kg: per fondere un kilogrammo di ghiaccio a 0 °C serve lo stesso calore che per scaldare un kilogrammo d'acqua da 0 °C a 80 °C. Per l'acqua il calore latente di vaporizzazione, a 100 °C, è 2,26 · 10<sup>6</sup> J/kg, quasi sette volte di più: staccare del tutto le molecole le une dalle altre costa molto. Nei passaggi inversi, solidificazione e condensazione, la stessa quantità di calore viene restituita.</p>
+  <table class="data">
+    <thead><tr><th>Sostanza</th><th>Fonde a</th><th>Calore latente di fusione</th><th>Bolle a</th><th>Calore latente di vaporizzazione</th></tr></thead>
+    <tbody>
+      <tr><td>Acqua</td><td>0 °C</td><td>3,34 · 10<sup>5</sup> J/kg</td><td>100 °C</td><td>2,26 · 10<sup>6</sup> J/kg</td></tr>
+      <tr><td>Alcol etilico</td><td>−114 °C</td><td>1,1 · 10<sup>5</sup> J/kg</td><td>78 °C</td><td>8,5 · 10<sup>5</sup> J/kg</td></tr>
+      <tr><td>Piombo</td><td>327 °C</td><td>2,3 · 10<sup>4</sup> J/kg</td><td>1750 °C</td><td>8,6 · 10<sup>5</sup> J/kg</td></tr>
+      <tr><td>Ferro</td><td>1538 °C</td><td>2,5 · 10<sup>5</sup> J/kg</td><td>2860 °C</td><td>6,3 · 10<sup>6</sup> J/kg</td></tr>
+    </tbody>
+  </table>
+  <p>Due parole sulla vaporizzazione. L'<b>evaporazione</b> avviene a qualunque temperatura, ma solo dalla superficie del liquido: le molecole più veloci riescono a sfuggire, e quelle che restano sono in media più lente, cioè più fredde. Per questo il sudore ci rinfresca, e l'acqua in una brocca di terracotta porosa resta fresca d'estate. L'<b>ebollizione</b>, invece, avviene in tutto il liquido, con bolle di vapore che si formano anche sul fondo, e solo a una temperatura precisa, che dipende dalla pressione. Se la pressione è più bassa le bolle si formano più facilmente: in alta montagna, a 3000 m, l'acqua bolle a circa 90 °C e la pasta cuoce peggio. In una pentola a pressione succede il contrario: l'acqua bolle a circa 120 °C e i cibi cuociono più in fretta. Della pressione dell'aria parla il capitolo <a href="fluidostatica.html">La statica dei fluidi</a>.</p>
+  <p>La condensazione restituisce il calore latente, ed è per questo che una scottatura col vapore a 100 °C è molto peggiore di una con l'acqua a 100 °C: il vapore, condensando sulla pelle, le cede in più 2260 J per ogni grammo.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Esercizio svolto 3. Hai un bicchiere con 300 g di aranciata a 25 °C e vuoi portarla a 5 °C con cubetti di ghiaccio presi a 0 °C. Quanti grammi di ghiaccio servono? Considera l'aranciata come acqua e trascura il bicchiere.</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
+      <p>L'aranciata, raffreddandosi di 20 °C, cede <var>Q</var> = 4186 J/(kg · °C) · 0,300 kg · 20 °C ≈ 25 100 J.</p>
+      <p>Ogni kilogrammo di ghiaccio assorbe prima il calore per fondere, 3,34 · 10<sup>5</sup> J, e poi, diventato acqua a 0 °C, quello per scaldarsi fino a 5 °C: 4186 J/(kg · °C) · 5 °C ≈ 20 900 J. In tutto 3,55 · 10<sup>5</sup> J per kilogrammo.</p>
+      <p>La massa di ghiaccio è quindi <var>m</var> = 25 100 J / (3,55 · 10<sup>5</sup> J/kg) ≈ 0,071 kg, cioè circa 71 g: tre o quattro cubetti. Per confronto, se usassi acqua a 0 °C invece del ghiaccio, ne servirebbero 25 100 J / 20 900 J/kg ≈ 1,2 kg, quattro volte il volume dell'aranciata. Il ghiaccio raffredda così bene grazie al calore latente di fusione.</p>
+    </details>
+  </div>
+  <div class="q">
+    <p class="d">Su un fornello acceso l'acqua bolle in una pentola senza coperchio da cinque minuti. Se alzi la fiamma, la temperatura dell'acqua…</p>
+    <div class="opts">
+      <button data-fb="No: durante l'ebollizione tutto il calore in più serve a trasformare acqua in vapore. La temperatura resta quella di ebollizione.">sale sopra i 100 °C</button>
+      <button data-ok data-fb="Giusto: durante l'ebollizione la temperatura resta ferma. Con più fiamma l'acqua si trasforma in vapore più in fretta, e la pasta non cuoce prima.">resta la stessa, ma l'acqua evapora più in fretta</button>
+      <button data-fb="No: con più calore l'acqua non può raffreddarsi. Resta alla temperatura di ebollizione, e bolle più forte.">scende un poco</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="propagazione">Come si propaga il calore</h2>
+  <p>Il calore passa dai corpi caldi a quelli freddi in tre modi diversi.</p>
+  <ul>
+    <li>Nella <b>conduzione</b> l'energia passa da particella a particella attraverso gli urti, senza che la materia si sposti. È ciò che succede in una sbarra scaldata a un estremo, o nella parete che abbiamo visto fra i due corpi di particelle.</li>
+    <li>Nella <b>convezione</b> è il fluido stesso a muoversi, portando con sé la sua energia: l'acqua calda sale, quella fredda scende. Avviene solo nei liquidi e nei gas.</li>
+    <li>Nell'<b>irraggiamento</b> l'energia viaggia sotto forma di onde elettromagnetiche, come la luce, e può attraversare anche il vuoto. È così che il calore del Sole arriva fino a noi.</li>
+  </ul>
+  <p>Cominciamo dalla conduzione. Quattro sbarre di materiali diversi, lunghe 30 cm, hanno un estremo immerso nell'acqua bollente. Lungo ogni sbarra sono attaccate delle goccioline di cera, che si staccano quando lì la sbarra supera i 55 °C.</p>
+</div>
+
+<!-- S12: conduction -->
+<figure class="exp">
+  <div class="fig" id="fig-conduction" style="--h:440px" data-label="Quattro sbarre di rame, alluminio, acciaio e vetro con un estremo nell'acqua bollente, colorate secondo la temperatura, con goccioline di cera che cadono; oppure due mani appoggiate su un blocco di metallo e su uno di legno"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Esperimento">
+      <button data-cond="0" aria-pressed="true">Quattro sbarre</button>
+      <button data-cond="1" aria-pressed="false">Metallo e legno al tatto</button>
+    </div>
+    <button class="go" id="b-cond">Ricomincia</button>
+    <label class="rng" id="l-cond-t"><span>Temperatura dei due blocchi <output for="r-cond-t"></output></span><input type="range" id="r-cond-t" min="-10" max="60" step="1" value="20"></label>
+  </div>
+  <p class="ro" id="ro-conduction" aria-live="polite"></p>
+  <figcaption>Sbarre: il tempo scorre 30 volte più veloce; le sbarre cedono anche un po' di calore all'aria, a 20 °C, lungo i fianchi. Tatto: la temperatura della pelle è 33 °C; la temperatura nel punto di contatto è calcolata con un modello semplice che tiene conto di quanto in fretta ciascun materiale porta via o fornisce energia.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Nel rame il calore corre: dopo pochi minuti la sbarra è calda per tutta la lunghezza. Nell'acciaio procede molto più lentamente, e nel vetro quasi non si muove. I metalli sono <b>buoni conduttori</b> di calore, il vetro, il legno, la plastica e soprattutto l'aria ferma sono <b>isolanti</b>. Il calore che attraversa ogni secondo una parete aumenta con la sua area e con la differenza di temperatura fra le due facce, e diminuisce con lo spessore. Per questo le finestre hanno doppi vetri con uno strato d'aria in mezzo, e i maglioni di lana tengono caldo: intrappolano aria, che conduce pochissimo.</p>
+  <p>Ora possiamo rispondere alla domanda dell'inizio. In una stanza a 20 °C la maniglia di metallo e la porta di legno hanno la stessa temperatura. Ma la mano, a 33 °C, appoggiata sul metallo perde calore molto in fretta, perché il metallo lo porta via e lo distribuisce subito; sul legno il calore resta lì, la superficie si scalda e la mano ne perde poco. Il tatto sente proprio questo flusso di energia, come con le tre bacinelle, e per questo il metallo «sembra» più freddo. Se i due blocchi fossero a 60 °C, per lo stesso motivo il metallo scotterebbe e il legno no: prova nella seconda scheda della simulazione.</p>
+  <p>Nella convezione, invece, è il fluido a muoversi. In una pentola sul fuoco l'acqua sul fondo si scalda, si dilata, diventa meno densa e sale per la spinta di Archimede; in superficie si raffredda e ridiscende lungo le pareti. Si formano così delle correnti circolari, le <b>celle di convezione</b>. Lo stesso succede nell'aria vicino al mare.</p>
+</div>
+
+<!-- S13: convection -->
+<figure class="exp">
+  <div class="fig" id="fig-convection" style="--h:420px" data-label="Una pentola scaldata dal basso con le particelle d'acqua che disegnano due celle di convezione; oppure la costa di giorno e di notte, con l'aria che circola fra il mare e la terra"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Scena">
+      <button data-conv="0" aria-pressed="true">Pentola</button>
+      <button data-conv="1" aria-pressed="false">Costa di giorno</button>
+      <button data-conv="2" aria-pressed="false">Costa di notte</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-convection" aria-live="polite"></p>
+  <figcaption>Le correnti sono disegnate in modo schematico, per mostrarne la forma: le particelle di fluido sono colorate secondo la temperatura. Sulla costa, la freccia blu indica la velocità del vento al suolo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Di giorno il sole scalda terra e mare, ma la terra, che ha un calore specifico più basso, si scalda di più. L'aria sopra la terra sale, e al suo posto arriva l'aria fresca dal mare: è la <b>brezza di mare</b>. Di notte la terra si raffredda più in fretta del mare, e il giro si inverte: la <b>brezza di terra</b> soffia verso il largo. Sono convezione anche i venti a grande scala, le correnti degli oceani e il moto lentissimo delle rocce nel mantello terrestre.</p>
+  <p>Resta l'<b>irraggiamento</b>. Tutti i corpi emettono onde elettromagnetiche, tanto più quanto sono caldi: i corpi molto caldi, come le braci o il filamento di una lampadina, emettono anche luce visibile, mentre a temperatura ambiente l'emissione è tutta nell'infrarosso, invisibile ai nostri occhi ma visibile alle termocamere. Accanto a un falò senti caldo sul viso anche se l'aria intorno è fredda: l'energia ti arriva per irraggiamento. Le superfici scure assorbono la radiazione più di quelle chiare, ed è per questo che d'estate un'auto nera al sole scotta più di una bianca.</p>
+  <p>Un buon thermos blocca tutti e tre i modi insieme: ha una doppia parete con il vuoto in mezzo, che ferma conduzione e convezione, e le pareti sono argentate come specchi, per rimandare indietro l'irraggiamento.</p>
+  <p>In questo capitolo abbiamo scaldato soprattutto solidi e liquidi. Nei gas temperatura, pressione e volume sono legati da leggi molto semplici, e lì la temperatura assoluta mostrerà tutto il suo significato: sarà l'argomento di un prossimo capitolo.</p>
+</div>
+
+<div class="quiz">
+  <div class="q">
+    <p class="d">Perché i termosifoni si mettono di solito in basso, sotto le finestre, e non vicino al soffitto?</p>
+    <div class="opts">
+      <button data-fb="No: il termosifone non scalda la stanza soprattutto per conduzione, perché l'aria conduce pochissimo. Conta il movimento dell'aria.">Perché il pavimento conduce bene il calore</button>
+      <button data-ok data-fb="Esatto: l'aria scaldata dal termosifone si dilata, sale e mette in moto una corrente di convezione che rimescola tutta la stanza. Vicino al soffitto l'aria calda resterebbe lassù.">Perché l'aria calda sale e mette in moto la convezione in tutta la stanza</button>
+      <button data-fb="No: anche l'irraggiamento conta, ma la ragione principale è la convezione: l'aria calda sale, e partendo dal basso circola in tutta la stanza.">Perché così l'irraggiamento arriva ai piedi</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">Esci dalla doccia: il pavimento di piastrelle sembra molto più freddo del tappetino di cotone. Che cosa puoi dire delle loro temperature?</p>
+    <div class="opts">
+      <button data-fb="No: il tatto non misura la temperatura. Le piastrelle conducono meglio il calore e lo portano via più in fretta dal piede.">Le piastrelle sono più fredde del tappetino</button>
+      <button data-ok data-fb="Giusto: dopo un po' di tempo nella stessa stanza sono in equilibrio termico. Le piastrelle sembrano più fredde perché conducono meglio, e portano via calore dai piedi più in fretta.">Probabilmente hanno la stessa temperatura</button>
+      <button data-fb="No: niente lo fa pensare. Le piastrelle sembrano più fredde perché conducono meglio il calore, non perché lo siano.">Il tappetino è più freddo, ma il cotone non lo fa sentire</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="riepilogo">Riepilogo</h2>
+</div>
+
+<div class="sum">
+  <div>
+    <h3>Temperatura</h3>
+    <p class="eq"><var>T</var> = <var>t</var> + 273,15</p>
+    <p>Si misura con il termometro, all'equilibrio termico. In kelvin parte dallo zero assoluto; le differenze valgono lo stesso in °C e in K.</p>
+  </div>
+  <div>
+    <h3>Dilatazione lineare</h3>
+    <p class="eq">Δ<var>l</var> = λ <var>l</var><sub>0</sub> Δ<var>T</var></p>
+    <p>λ dipende dal materiale; per i metalli vale qualche 10<sup>−5</sup> °C<sup>−1</sup>.</p>
+  </div>
+  <div>
+    <h3>Dilatazione volumica</h3>
+    <p class="eq">Δ<var>V</var> = α <var>V</var><sub>0</sub> Δ<var>T</var></p>
+    <p>Per i solidi α ≈ 3λ. L'acqua è più densa a 4 °C e il ghiaccio galleggia.</p>
+  </div>
+  <div>
+    <h3>Calore</h3>
+    <p class="eq">1 cal = 4,186 J</p>
+    <p>Energia che passa da un corpo all'altro per una differenza di temperatura, dal più caldo al più freddo. Lavoro e calore trasferiscono energia allo stesso modo.</p>
+  </div>
+  <div>
+    <h3>Calore specifico</h3>
+    <p class="eq"><var>Q</var> = <var>c m</var> Δ<var>T</var></p>
+    <p>Per l'acqua <var>c</var> = 4186 J/(kg · °C), tra i più alti. La capacità termica è <var>C</var> = <var>c m</var>.</p>
+  </div>
+  <div>
+    <h3>Temperatura di equilibrio</h3>
+    <p class="eq"><var>t</var><sub>e</sub> = Σ<var>c m t</var> / Σ<var>c m</var></p>
+    <p>Media delle temperature pesata con le capacità termiche: il calore ceduto è uguale a quello ricevuto.</p>
+  </div>
+  <div>
+    <h3>Passaggi di stato</h3>
+    <p class="eq"><var>Q</var> = <var>L m</var></p>
+    <p>Durante fusione ed ebollizione la temperatura resta costante. Ghiaccio: 3,34 · 10<sup>5</sup> J/kg; vaporizzazione dell'acqua: 2,26 · 10<sup>6</sup> J/kg.</p>
+  </div>
+  <div>
+    <h3>Propagazione</h3>
+    <p class="eq">conduzione, convezione, irraggiamento</p>
+    <p>Per urti senza spostare materia, con il fluido che si muove, con onde elettromagnetiche anche nel vuoto.</p>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p>Otto domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
+</div>
+
+<div class="quiz" id="quiz">
+  <div class="q">
+    <p class="d">1. L'azoto liquido bolle a 77 K. Quanto vale questa temperatura in gradi Celsius?</p>
+    <div class="opts">
+      <button data-fb="No: per passare da kelvin a gradi Celsius si sottrae 273, non si aggiunge.">350 °C</button>
+      <button data-ok data-fb="Esatto: t = 77 − 273 = −196 °C. L'azoto liquido è freddissimo.">−196 °C</button>
+      <button data-fb="No: kelvin e gradi Celsius hanno la stessa ampiezza, ma zeri diversi. Bisogna sottrarre 273.">77 °C</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">2. Una lastra di metallo ha un foro circolare. Se la lastra viene scaldata, il foro…</p>
+    <div class="opts">
+      <button data-fb="No: è l'intuizione più comune. Ma il metallo non «invade» il foro: tutta la lastra, compreso il bordo del foro, si allarga come in una fotografia ingrandita.">si restringe</button>
+      <button data-ok data-fb="Giusto: la lastra si dilata come una fotografia ingrandita, e anche il foro si allarga, con lo stesso coefficiente del metallo. È per questo che un anello di metallo troppo stretto si sfila scaldandolo.">si allarga</button>
+      <button data-fb="No: tutte le dimensioni della lastra aumentano nella stessa proporzione, compreso il diametro del foro.">resta uguale</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">3. Qual è la frase corretta?</p>
+    <div class="opts">
+      <button data-fb="No: un corpo non contiene calore, contiene energia interna. Il calore è energia che passa da un corpo all'altro.">Un corpo caldo contiene molto calore</button>
+      <button data-fb="No: il calore passa spontaneamente solo dal corpo più caldo al più freddo.">Il calore può passare spontaneamente da un corpo freddo a uno caldo</button>
+      <button data-ok data-fb="Esatto: il calore è energia in transito, dovuta a una differenza di temperatura. Si misura in joule come ogni energia.">Il calore è energia che passa da un corpo all'altro per una differenza di temperatura</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">4. Un bollitore elettrico da 2000 W porta 1,0 kg d'acqua da 20 °C a 100 °C. Quanto tempo ci mette, se tutta l'energia va all'acqua?</p>
+    <div class="opts">
+      <button data-fb="No: controlla la variazione di temperatura. È 80 °C, non 100 °C.">3,5 minuti</button>
+      <button data-ok data-fb="Giusto: Q = 4186 · 1,0 · 80 ≈ 3,35 · 10⁵ J; a 2000 J al secondo servono circa 167 s, poco meno di tre minuti.">Circa 2 minuti e 50 secondi</button>
+      <button data-fb="No: 2000 W vuol dire 2000 J ogni secondo. Il calore necessario è circa 3,35 · 10⁵ J, quindi servono circa 167 s.">Circa 17 secondi</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">5. Su una spiaggia, a mezzogiorno d'estate, la sabbia scotta e l'acqua del mare è fresca. Il motivo principale è che…</p>
+    <div class="opts">
+      <button data-ok data-fb="Esatto: ricevono dal sole circa la stessa energia, ma l'acqua ha un calore specifico molto più alto, e si scalda di meno. In più si rimescola, e il calore si distribuisce in profondità.">l'acqua ha un calore specifico molto più alto della sabbia</button>
+      <button data-fb="No: il sole manda la stessa energia su sabbia e mare. La differenza sta in quanto ciascuno si scalda per la stessa energia ricevuta.">il sole scalda la sabbia e non il mare</button>
+      <button data-fb="No: la sabbia e l'acqua ricevono energia nello stesso modo. Conta il calore specifico, molto più alto per l'acqua.">la sabbia conduce il calore meglio dell'acqua</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">6. In un calorimetro mescoli 100 g d'acqua a 80 °C con 300 g d'acqua a 20 °C. La temperatura di equilibrio è…</p>
+    <div class="opts">
+      <button data-fb="No: sarebbe la media semplice, giusta solo con masse uguali. Qui c'è tre volte tanta acqua fredda.">50 °C</button>
+      <button data-fb="No: la temperatura finale è più vicina a quella dell'acqua presente in quantità maggiore, cioè quella fredda.">65 °C</button>
+      <button data-ok data-fb="Giusto: t_e = (100 · 80 + 300 · 20) / 400 = 14 000 / 400 = 35 °C. Il calore specifico è lo stesso e si semplifica.">35 °C</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">7. Fornisci calore a un miscuglio di acqua e ghiaccio, mescolando di continuo. Finché c'è ancora ghiaccio, la temperatura…</p>
+    <div class="opts">
+      <button data-fb="No: il calore fornito serve a fondere il ghiaccio, non ad agitare di più le particelle.">sale lentamente</button>
+      <button data-ok data-fb="Esatto: durante la fusione la temperatura resta 0 °C. Il calore viene usato tutto per rompere i legami del ghiaccio.">resta a 0 °C</button>
+      <button data-fb="No: senza scambi con un corpo più freddo la temperatura non può scendere. Resta a 0 °C finché tutto il ghiaccio non è fuso.">scende sotto 0 °C</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="q">
+    <p class="d">8. Come arriva sulla Terra l'energia del Sole?</p>
+    <div class="opts">
+      <button data-fb="No: la convezione ha bisogno di un fluido che si muova, e fra il Sole e la Terra c'è quasi il vuoto.">Per convezione</button>
+      <button data-fb="No: la conduzione ha bisogno di materia a contatto, e fra il Sole e la Terra c'è quasi il vuoto.">Per conduzione</button>
+      <button data-ok data-fb="Giusto: l'irraggiamento è l'unico dei tre modi che non ha bisogno di materia, e attraversa il vuoto dello spazio.">Per irraggiamento</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero cambiare o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 6: la temperatura e il calore</span>
+    <a href="index.html">Torna all'indice dei capitoli</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=10"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/thermology.js?v=1"></script>
+</body>
+</html>
