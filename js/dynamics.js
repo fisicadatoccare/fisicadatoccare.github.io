@@ -22,11 +22,11 @@ function seg(btns, on) {
 /* ---------- 1. Puck on ice (at the top of the page) ----------
    Shows the first and second laws together. Frictionless rink: with no force the velocity stays constant.
    While pressed, the pointer pulls the puck with a force proportional to the distance (like a spring):
-   a = K · (pointer − puck). Here we work in pixels; only the readout converts to m/s (PX px = 1 m).
+   a = K · (pointer − puck). Here we work directly in pixels, with no conversion to metres.
    Collisions with the edges are elastic: the velocity component perpendicular to the edge is reversed. */
 {
   const fig = $('fig-puck');
-  const R = 17, K = 3.2, PX = 100; // R puck radius (px), K "spring" constant (1/s²), PX = pixels per metre
+  const R = 17, K = 3.2; // R puck radius (px), K "spring" constant (1/s²)
   const st = { x: 0, y: 0, vx: 0, vy: 0, trail: [], acc: 0, pull: null, init: false, showTrail: true };
   Lab.create(fig, {
     resize(S) {
