@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La statica dei fluidi</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla statica dei fluidi: densità, pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino, paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento. Simulazioni: recipienti di forme diverse con un manometro sul fondo, una persona sulla neve con scarpe, ciaspole o sci, una sonda in una vasca, un sollevatore idraulico, una colonna d'acqua in equilibrio, una sonda che scende in un lago, vasi comunicanti e tubo a U, il tubo di Torricelli, un cubo immerso con le forze sulle facce, un dinamometro, oggetti che galleggiano o affondano. Chiude con esercizi svolti, riepilogo e quiz.">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -85,7 +85,7 @@ table.data td+td,table.data th+th{text-align:right}
   <p>Un sasso ha una forma sua; l'acqua invece prende la forma del bicchiere, e l'aria riempie qualunque stanza. Liquidi e gas si chiamano insieme <b>fluidi</b>: sono sostanze che <em>scorrono</em>, perché le loro molecole non sono legate a posti fissi e possono scivolare le une sulle altre. La differenza tra i due è che un liquido ha un volume suo (un litro d'acqua resta un litro in qualunque recipiente), mentre un gas si espande fino a occupare tutto lo spazio disponibile e si lascia comprimere facilmente.</p>
   <p>In questo capitolo studiamo i fluidi <b>in equilibrio</b>, cioè fermi: è la <b>statica dei fluidi</b>, o idrostatica. Dei fluidi in movimento si occupa il capitolo successivo.</p>
   <p>Un fluido non ha una forma da descrivere, e non ha senso chiedersi «quanto pesa l'acqua» senza dire quanta. Per questo si usa la <b>densità</b>: la massa contenuta in ogni unità di volume.</p>
-  <p class="formula">ρ = <var>m</var> / <var>V</var></p>
+  <p class="formula"><span class="m">ρ = m/V</span></p>
   <p>La lettera greca ρ si legge «ro». Nel Sistema Internazionale la densità si misura in kg/m³. Un metro cubo d'acqua (un cubo con lo spigolo di un metro) ha una massa di circa 1000 kg; un litro, cioè un decimetro cubo, ha massa 1 kg. Ecco qualche valore, a temperatura ambiente.</p>
   <table class="data">
     <thead><tr><th>Sostanza</th><th>Densità (kg/m³)</th></tr></thead>
@@ -108,7 +108,7 @@ table.data td+td,table.data th+th{text-align:right}
 
   <h2 id="pressione">La pressione</h2>
   <p>Prova a premere sul palmo della mano con la punta di una matita, e poi con la parte piatta di una gomma, spingendo con la stessa forza. L'effetto è molto diverso. Conta non solo la forza, ma anche la superficie su cui si distribuisce. La grandezza che tiene conto di entrambe è la <b>pressione</b>: la forza perpendicolare a una superficie divisa per l'area della superficie.</p>
-  <p class="formula"><var>p</var> = <var>F</var><sub>⊥</sub> / <var>A</var></p>
+  <p class="formula"><span class="m">p = F_⊥/A</span></p>
   <p>La pressione si misura in N/m², un'unità che si chiama <b>pascal</b> (Pa). Un pascal è una pressione piccolissima: è quella di un foglio di carta appoggiato sul tavolo. Per questo si usano spesso il kilopascal (1 kPa = 1000 Pa) e il megapascal (1 MPa = 10<sup>6</sup> Pa).</p>
   <p>Attenzione: la pressione non è un vettore. Ha un valore in ogni punto della superficie, ma non ha una direzione sua: la direzione ce l'ha la forza, che è sempre perpendicolare alla superficie su cui agisce. Qui sotto la stessa persona sta sulla neve fresca in tre modi diversi. Le frecce rosse sotto i piedi rappresentano la forza che si distribuisce su ogni pezzetto della superficie d'appoggio.</p>
 </div>
@@ -166,7 +166,7 @@ table.data td+td,table.data th+th{text-align:right}
 
 <div class="prose">
   <p>L'applicazione più importante è il <b>torchio idraulico</b>. Due cilindri di area diversa, <var>A</var><sub>1</sub> piccola e <var>A</var><sub>2</sub> grande, sono collegati e pieni d'olio, e ognuno è chiuso da un pistone. Se spingi il pistone piccolo con una forza <var>F</var><sub>1</sub>, crei nell'olio una pressione <var>p</var> = <var>F</var><sub>1</sub> / <var>A</var><sub>1</sub>. Per il principio di Pascal la stessa pressione arriva sotto il pistone grande, che riceve una forza <var>F</var><sub>2</sub> = <var>p A</var><sub>2</sub>. Uguagliando le due pressioni:</p>
-  <p class="formula"><var>F</var><sub>1</sub> / <var>A</var><sub>1</sub> = <var>F</var><sub>2</sub> / <var>A</var><sub>2</sub> &nbsp; cioè &nbsp; <var>F</var><sub>2</sub> = <var>F</var><sub>1</sub> · <var>A</var><sub>2</sub> / <var>A</var><sub>1</sub></p>
+  <p class="formula"><span class="m">F_1/A_1 = F_2/A_2</span> &nbsp; cioè &nbsp; <span class="m">F_2 = F_1 * A_2/A_1</span></p>
   <p>La forza viene moltiplicata per il rapporto fra le aree. È così che in officina si solleva un'automobile con la forza di un braccio. Trascina in basso la maniglia del pistone piccolo, poi lasciala: risale da sola, pescando altro olio dal serbatoio, e tu puoi spingere di nuovo.</p>
 </div>
 
@@ -226,14 +226,14 @@ table.data td+td,table.data th+th{text-align:right}
 
 <div class="prose">
   <p>Chiamiamo <var>p</var><sub>1</sub> la pressione sulla base superiore e <var>p</var><sub>2</sub> quella sulla base inferiore, <var>h</var> più in basso. Il peso della colonna è <var>m g</var> = ρ <var>V g</var> = ρ <var>A h g</var>. L'equilibrio delle forze verticali dice che la forza verso l'alto bilancia le due verso il basso:</p>
-  <p class="formula"><var>p</var><sub>2</sub> <var>A</var> = <var>p</var><sub>1</sub> <var>A</var> + ρ <var>g A h</var></p>
+  <p class="formula"><span class="m">p_2 A = p_1 A + ρ g A h</span></p>
   <p>L'area <var>A</var> compare in tutti i termini e si semplifica. Se poi la base superiore è proprio sulla superficie del liquido, lì la pressione è quella dell'aria, <var>p</var><sub>0</sub>. Otteniamo così la legge trovata alla fine del Cinquecento dall'ingegnere fiammingo Simon Stevin, in italiano Stevino.</p>
 </div>
 
 <div class="law">
   <b class="t">La legge di Stevino</b>
   <p>In un liquido fermo di densità ρ, alla profondità <var>h</var> sotto la superficie libera la pressione è</p>
-  <p class="eq"><var>p</var> = <var>p</var><sub>0</sub> + ρ <var>g h</var></p>
+  <p class="eq"><span class="m">p = p_0 + ρgh</span></p>
 </div>
 
 <div class="prose">
@@ -298,7 +298,7 @@ table.data td+td,table.data th+th{text-align:right}
 
 <div class="prose">
   <p>Con due liquidi diversi le superfici non sono più alla stessa altezza. Il ragionamento però è lo stesso: alla quota tratteggiata, dove finisce l'olio, c'è acqua da tutte e due le parti del tubo, quindi la pressione deve essere uguale. A sinistra sopra quella quota c'è una colonna d'acqua alta <var>h</var><sub>acqua</sub>, a destra una colonna d'olio alta <var>h</var><sub>olio</sub>, e sopra tutte e due l'aria. Uguagliando le pressioni e semplificando <var>p</var><sub>0</sub> e <var>g</var>:</p>
-  <p class="formula">ρ<sub>acqua</sub> <var>h</var><sub>acqua</sub> = ρ<sub>olio</sub> <var>h</var><sub>olio</sub></p>
+  <p class="formula"><span class="m">ρ_acqua h_acqua = ρ_olio h_olio</span></p>
   <p>Le altezze sono inversamente proporzionali alle densità: il liquido meno denso sta più in alto. Misurando le due altezze si può trovare la densità di un liquido sconosciuto confrontandolo con l'acqua.</p>
   <p>I vasi comunicanti sono dappertutto. L'acquedotto porta l'acqua in un serbatoio posto in alto, su una collina o su una torre, e da lì l'acqua sale da sola nelle case fino a quasi la stessa quota. Il sifone del lavandino trattiene sempre un po' d'acqua che blocca i cattivi odori. E i muratori usano un tubo trasparente pieno d'acqua, la livella ad acqua, per segnare punti alla stessa altezza su pareti lontane.</p>
 </div>
@@ -347,7 +347,7 @@ table.data td+td,table.data th+th{text-align:right}
 
 <div class="prose">
   <p>Che cosa regge la colonna? La pressione dell'aria, che preme sulla superficie del mercurio nella bacinella. Nel tubo, alla quota di quella superficie, la pressione deve essere la stessa che fuori; sopra la colonna c'è il vuoto, con pressione nulla. Per Stevino, allora, la pressione atmosferica è uguale alla pressione idrostatica della colonna:</p>
-  <p class="formula"><var>p</var><sub>0</sub> = ρ<sub>Hg</sub> <var>g h</var> = 13 600 kg/m³ · 9,8 m/s² · 0,760 m ≈ 101 300 Pa</p>
+  <p class="formula"><span class="m">p_0 = ρ_Hg g h = 13 600 " kg/m³" * 9,8 " m/s²" * 0,760 " m" ~ 101 300 " Pa"</span></p>
   <p>Inclinando il tubo, il mercurio lo riempie per un tratto più lungo, ma la sua <em>altezza</em> verticale resta 76 cm: Stevino parla di profondità, non di lunghezza. Con l'acqua, 13,6 volte meno densa, la colonna è alta più di 10 m. Per questo Torricelli scelse il mercurio, e per lo stesso motivo nessuna pompa aspirante riesce a sollevare l'acqua più di 10 m: «aspirare» vuol dire solo togliere l'aria sopra l'acqua, ed è la pressione atmosferica a spingerla su, fino a un massimo di circa 10 m. Anche quando bevi con la cannuccia, non sei tu a tirare su la bibita: abbassi la pressione nella bocca, e l'aria spinge il liquido verso l'alto.</p>
   <p>Salendo in montagna resta meno aria sopra di noi, e la colonna di mercurio si accorcia: a 3000 m è alta circa 53 cm. Uno strumento che misura la pressione atmosferica si chiama <b>barometro</b>; il tubo di Torricelli è stato il primo.</p>
   <p>Per la pressione si usano ancora diverse unità, oltre al pascal:</p>
@@ -377,14 +377,14 @@ table.data td+td,table.data th+th{text-align:right}
 
 <div class="prose">
   <p>Facciamo il conto per un cubo di lato <var>l</var>, con la faccia superiore alla profondità <var>h</var><sub>1</sub> e quella inferiore alla profondità <var>h</var><sub>2</sub> = <var>h</var><sub>1</sub> + <var>l</var>. Le due facce hanno area <var>A</var> = <var>l</var>². La spinta risultante verso l'alto è la differenza fra le due forze:</p>
-  <p class="formula"><var>F</var> = <var>p</var><sub>2</sub> <var>A</var> − <var>p</var><sub>1</sub> <var>A</var> = ρ<sub>fluido</sub> <var>g</var> (<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub>) <var>A</var> = ρ<sub>fluido</sub> <var>g l A</var> = ρ<sub>fluido</sub> <var>V g</var></p>
+  <p class="formula"><span class="m">F = p_2 A - p_1 A = ρ_fluido g (h_2 - h_1) A = ρ_fluido g l A = ρ_fluido V g</span></p>
   <p>La profondità <var>h</var><sub>1</sub> è sparita: la spinta non dipende da quanto il cubo è in basso, purché sia tutto sommerso. E ρ<sub>fluido</sub> <var>V</var> è la massa del liquido che starebbe al posto del cubo, cioè del <b>liquido spostato</b>. Il risultato vale per corpi di qualunque forma e per qualunque fluido, anche per i gas.</p>
 </div>
 
 <div class="law">
   <b class="t">Il principio di Archimede</b>
   <p>Un corpo immerso in un fluido riceve una spinta verticale verso l'alto uguale al peso del fluido spostato:</p>
-  <p class="eq"><var>F</var><sub>A</sub> = ρ<sub>fluido</sub> <var>V</var><sub>imm</sub> <var>g</var></p>
+  <p class="eq"><span class="m">F_A = ρ_fluido V_imm g</span></p>
 </div>
 
 <div class="prose">
@@ -437,7 +437,7 @@ table.data td+td,table.data th+th{text-align:right}
     <li>se ρ<sub>corpo</sub> &lt; ρ<sub>fluido</sub> la spinta vince e il corpo <b>risale</b> fino alla superficie, dove esce in parte dal liquido e <b>galleggia</b>.</li>
   </ul>
   <p>Un corpo che galleggia è in equilibrio, quindi la spinta della sua parte immersa è uguale al peso: ρ<sub>fluido</sub> <var>V</var><sub>imm</sub> <var>g</var> = ρ<sub>corpo</sub> <var>V g</var>. Ne segue che la frazione immersa è il rapporto fra le densità:</p>
-  <p class="formula"><var>V</var><sub>imm</sub> / <var>V</var> = ρ<sub>corpo</sub> / ρ<sub>fluido</sub></p>
+  <p class="formula"><span class="m">V_imm/V = ρ_corpo/ρ_fluido</span></p>
   <p>Lascia cadere quattro cubi di materiali diversi in una vasca, e cambia il liquido.</p>
 </div>
 
@@ -493,42 +493,42 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="sum">
   <div>
     <h3>Densità</h3>
-    <p class="eq">ρ = <var>m</var> / <var>V</var></p>
+    <p class="eq"><span class="m">ρ = m/V</span></p>
     <p>Massa per unità di volume, in kg/m³. L'acqua ha densità 1000 kg/m³.</p>
   </div>
   <div>
     <h3>Pressione</h3>
-    <p class="eq"><var>p</var> = <var>F</var><sub>⊥</sub> / <var>A</var></p>
+    <p class="eq"><span class="m">p = F_⊥/A</span></p>
     <p>Si misura in pascal (Pa). In un fluido fermo agisce perpendicolarmente a ogni superficie ed è uguale in tutte le direzioni.</p>
   </div>
   <div>
     <h3>Principio di Pascal</h3>
-    <p class="eq"><var>F</var><sub>1</sub> / <var>A</var><sub>1</sub> = <var>F</var><sub>2</sub> / <var>A</var><sub>2</sub></p>
+    <p class="eq"><span class="m">F_1/A_1 = F_2/A_2</span></p>
     <p>Una pressione applicata a un fluido si trasmette ovunque nel fluido. Il torchio idraulico moltiplica le forze.</p>
   </div>
   <div>
     <h3>Legge di Stevino</h3>
-    <p class="eq"><var>p</var> = <var>p</var><sub>0</sub> + ρ<var>gh</var></p>
+    <p class="eq"><span class="m">p = p_0 + ρgh</span></p>
     <p>La pressione cresce in modo lineare con la profondità e non dipende dalla forma del recipiente.</p>
   </div>
   <div>
     <h3>Vasi comunicanti</h3>
-    <p class="eq">ρ<sub>1</sub><var>h</var><sub>1</sub> = ρ<sub>2</sub><var>h</var><sub>2</sub></p>
+    <p class="eq"><span class="m">ρ_1 h_1 = ρ_2 h_2</span></p>
     <p>Con un solo liquido le superfici libere sono alla stessa altezza; con due liquidi le altezze sono inversamente proporzionali alle densità.</p>
   </div>
   <div>
     <h3>Pressione atmosferica</h3>
-    <p class="eq"><var>p</var><sub>0</sub> ≈ 1,013 · 10<sup>5</sup> Pa</p>
+    <p class="eq"><span class="m">p_0 ~ 1,013 * 10^5 " Pa"</span></p>
     <p>Regge 76 cm di mercurio o più di 10 m d'acqua. 1 atm = 760 mmHg ≈ 1,013 bar.</p>
   </div>
   <div>
     <h3>Spinta di Archimede</h3>
-    <p class="eq"><var>F</var><sub>A</sub> = ρ<sub>fluido</sub> <var>V</var><sub>imm</sub> <var>g</var></p>
+    <p class="eq"><span class="m">F_A = ρ_fluido V_imm g</span></p>
     <p>Verso l'alto, uguale al peso del fluido spostato. Non dipende dal materiale del corpo né dalla profondità.</p>
   </div>
   <div>
     <h3>Galleggiamento</h3>
-    <p class="eq"><var>V</var><sub>imm</sub> / <var>V</var> = ρ<sub>corpo</sub> / ρ<sub>fluido</sub></p>
+    <p class="eq"><span class="m">V_imm/V = ρ_corpo/ρ_fluido</span></p>
     <p>Un corpo meno denso del fluido galleggia, uno più denso affonda. Conta la densità media.</p>
   </div>
 </div>
@@ -617,6 +617,7 @@ table.data td+td,table.data th+th{text-align:right}
   </div>
 </footer>
 
+<script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
 <script src="js/people.js?v=9"></script>

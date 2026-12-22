@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Applicazioni dei principi della dinamica</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulle applicazioni dei principi della dinamica: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, corpi legati da funi e tensione, carrucola e macchina di Atwood. Simulazioni: oggetti che scivolano da un'asse che si inclina, un diagramma da costruire, una cassa tirata e spinta, un piano inclinato con attrito, blocchi e carrelli legati, una massa appesa a una carrucola. Chiude con esercizi svolti, riepilogo e quiz.">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -140,9 +140,9 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <h2 id="componenti">Scomporre una forza, e la forza normale</h2>
   <p>Nel diagramma della cassa tre forze sono verticali o orizzontali, ma la tensione è obliqua. Per applicare il secondo principio lungo gli assi conviene sostituirla con due forze, una orizzontale e una verticale, che insieme hanno lo stesso effetto: sono le sue <b>componenti</b>. La freccia obliqua è la diagonale del rettangolo che ha per lati le due componenti.</p>
   <p>Per calcolarle serve un po' di trigonometria. In un triangolo rettangolo, preso uno degli angoli acuti α, si definiscono tre rapporti tra i lati:</p>
-  <p class="formula">sin α = <span style="white-space:nowrap">cateto opposto / ipotenusa</span>, &nbsp; cos α = <span style="white-space:nowrap">cateto adiacente / ipotenusa</span>, &nbsp; tan α = <span style="white-space:nowrap">opposto / adiacente</span></p>
+  <p class="formula"><span class="m">sin α = "cateto opposto"/"ipotenusa"</span>, &nbsp; <span class="m">cos α = "cateto adiacente"/"ipotenusa"</span>, &nbsp; <span class="m">tan α = "opposto"/"adiacente"</span></p>
   <p>Questi rapporti dipendono solo dall'angolo, non dalla grandezza del triangolo, e la calcolatrice li conosce: per esempio sin 30° = 0,5 e cos 30° ≈ 0,87. Per una forza <var>F</var> inclinata di un angolo α sull'orizzontale, la forza è l'ipotenusa e le componenti sono i cateti:</p>
-  <p class="formula"><var>F<sub>x</sub></var> = <var>F</var> cos α, &nbsp; <var>F<sub>y</sub></var> = <var>F</var> sin α</p>
+  <p class="formula"><span class="m">F_x = F cos α</span>, &nbsp; <span class="m">F_y = F sin α</span></p>
   <p>Proviamo con la cassa, questa volta ferma su un pavimento così liscio che possiamo ignorare l'attrito. Trascina la punta della freccia rossa, oppure usa i cursori, e guarda che cosa succede alla forza normale.</p>
 </div>
 
@@ -159,7 +159,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <p>In verticale la cassa non si muove, quindi lungo <var>y</var> la forza risultante è zero: la normale, la componente verticale della fune e il peso si bilanciano.</p>
-  <p class="formula"><var>N</var> + <var>F</var> sin α − <var>P</var> = 0 &nbsp;⟹&nbsp; <var>N</var> = <var>P</var> − <var>F</var> sin α</p>
+  <p class="formula"><span class="m">N + F sin α - P = 0 ⟹ N = P - F sin α</span></p>
   <p>Ecco la lezione importante: <b>la forza normale non è sempre uguale al peso</b>. Il pavimento non «sa» quanto pesa la cassa; spinge esattamente quanto serve perché la cassa non sprofondi. Se la fune alleggerisce la cassa tirandola un po' verso l'alto, il pavimento spinge di meno. Se invece qualcuno preme la cassa dall'alto, spinge di più. E quando la componente verticale della fune supera il peso, la normale arriva a zero e la cassa si stacca dal pavimento.</p>
 
   <h2 id="attrito">Attrito statico e attrito dinamico</h2>
@@ -186,9 +186,9 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <div class="law">
   <b class="t">Le leggi dell'attrito radente</b>
   <p><b>Statico</b>, quando le superfici non scivolano: l'attrito si oppone al moto che ci sarebbe senza di lui, e vale quanto serve per impedirlo, fino a un massimo.</p>
-  <p class="eq"><var>F</var><sub>s</sub> ≤ μ<sub>s</sub> <var>N</var></p>
+  <p class="eq"><span class="m">F_s <= μ_s N</span></p>
   <p style="margin-top:14px"><b>Dinamico</b>, quando le superfici scivolano: l'attrito è opposto alla velocità e ha un valore fisso.</p>
-  <p class="eq"><var>F</var><sub>d</sub> = μ<sub>d</sub> <var>N</var></p>
+  <p class="eq"><span class="m">F_d = μ_d N</span></p>
 </div>
 
 <div class="prose">
@@ -224,10 +224,10 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <p>Il triangolo formato dal peso e dalle sue componenti ha gli stessi angoli del piano inclinato: i due triangoli sono simili. In particolare l'angolo tra il peso e la componente perpendicolare è proprio α. Per questo il peso, che è l'ipotenusa, si scompone così:</p>
-  <p class="formula"><var>P</var><sub>∥</sub> = <var>P</var> sin α = <var>P</var> · <var>h</var> / <var>l</var>, &nbsp; <var>P</var><sub>⊥</sub> = <var>P</var> cos α</p>
+  <p class="formula"><span class="m">P_∥ = P sin α = P * h/l</span>, &nbsp; <span class="m">P_⊥ = P cos α</span></p>
   <p>La seconda forma, con altezza e lunghezza del piano, non richiede la trigonometria: un piano alto 1 m e lungo 4 m riduce la spinta lungo il piano a un quarto del peso. Con α = 0 la componente parallela sparisce; con α = 90° il piano è una parete verticale e tutto il peso diventa parallelo, cioè il corpo cade.</p>
   <p>Se non c'è attrito, l'unica forza lungo il piano è <var>P</var><sub>∥</sub>, quindi <var>m a</var> = <var>m g</var> sin α:</p>
-  <p class="formula"><var>a</var> = <var>g</var> sin α = <var>g</var> · <var>h</var> / <var>l</var></p>
+  <p class="formula"><span class="m">a = g sin α = g * h/l</span></p>
   <p>Il piano inclinato «diluisce» la gravità. È per questo che Galileo lo usò per studiare la caduta dei corpi: con un piano poco inclinato il moto diventa abbastanza lento da poterlo misurare con gli strumenti dell'epoca.</p>
   <p>Aggiungiamo l'attrito. Sul piano la forza normale bilancia la componente perpendicolare del peso, quindi <var>N</var> = <var>P</var> cos α, e da qui si ricavano gli attriti. Nel laboratorio qui sotto puoi cambiare l'inclinazione e i due coefficienti, lasciar andare il blocco dalla cima oppure lanciarlo verso l'alto dal fondo.</p>
 </div>
@@ -251,7 +251,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <p>Il blocco fermo resta fermo finché l'attrito statico riesce a bilanciare la componente parallela del peso, cioè finché <var>m g</var> sin α ≤ μ<sub>s</sub> <var>m g</var> cos α. Dividendo per <var>m g</var> cos α:</p>
-  <p class="formula">il blocco resta fermo finché tan α ≤ μ<sub>s</sub></p>
+  <p class="formula">il blocco resta fermo finché <span class="m">tan α <= μ_s</span></p>
   <p>La massa si semplifica: l'angolo a cui un corpo comincia a scivolare non dipende da quanto pesa, ma solo dalle superfici. L'angolo per cui tan α = μ<sub>s</sub> si chiama <b>angolo limite</b>, e misurarlo è il modo più semplice per ricavare μ<sub>s</sub>: basta inclinare piano piano un'asse, come all'inizio della pagina.</p>
   <p>Quando scivola, cambia anche il verso dell'attrito, che è sempre opposto alla velocità:</p>
   <ul>
@@ -277,7 +277,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <div class="prose">
   <h2 id="contatto">Corpi a contatto</h2>
   <p>Finora abbiamo studiato un corpo alla volta. Spesso però i corpi sono due o più, e si toccano o sono legati. Pensa a due scatoloni affiancati sul pavimento, spinti da una mano che preme solo sul primo. Il metodo resta lo stesso, con una libertà in più: possiamo scegliere quale corpo isolare. Se isoliamo il <em>sistema</em> formato dai due scatoloni, le forze che si scambiano tra loro sono interne: per il terzo principio sono uguali e opposte e, nella somma, si cancellano. Resta solo la spinta esterna, quindi</p>
-  <p class="formula"><var>a</var> = <var>F</var> / (<var>m</var><sub>A</sub> + <var>m</var><sub>B</sub>)</p>
+  <p class="formula"><span class="m">a = F/(m_A + m_B)</span></p>
   <p>Per trovare la forza di contatto, invece, bisogna isolare uno scatolone. Su quello davanti agisce soltanto la spinta di quello dietro, che deve dargli tutta la sua accelerazione: <var>F</var><sub>contatto</sub> = <var>m</var><sub>davanti</sub> · <var>a</var>. Prova a scambiare l'ordine dei due blocchi.</p>
 </div>
 
@@ -356,7 +356,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <p>Sul tavolo ruvido il blocco parte solo se il peso della massa appesa supera l'attrito statico massimo: <var>m</var><sub>2</sub> <var>g</var> &gt; μ<sub>s</sub> <var>m</var><sub>1</sub> <var>g</var>, cioè <var>m</var><sub>2</sub> &gt; μ<sub>s</sub> <var>m</var><sub>1</sub>. Con un blocco di 2 kg servono più di 0,8 kg.</p>
   <p>E quando il sistema si muove, quanto vale la tensione? Viene spontaneo pensare che sia uguale al peso della massa appesa, ma non può essere: se lo fosse, sulla massa appesa le forze si bilancerebbero e non accelererebbe. Mentre scende, la tensione è <em>minore</em> del suo peso. Solo quando tutto è fermo le due forze sono uguali.</p>
   <p>Mettiamo ora due masse appese ai due lati della stessa carrucola. Questo dispositivo fu inventato nel 1784 dall'inglese George Atwood proprio per misurare l'accelerazione di gravità. Applicando il secondo principio al sistema, la forza che lo mette in moto è la differenza dei due pesi, mentre la massa da accelerare è la somma delle due masse:</p>
-  <p class="formula"><var>a</var> = <var>g</var> · (<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
+  <p class="formula"><span class="m">a = g * (m_2 - m_1)/(m_1 + m_2)</span></p>
   <p>L'idea di Atwood è proprio questa: con due masse quasi uguali l'accelerazione diventa piccola a piacere, e il moto, lento, si misura facilmente con un righello e un orologio. Dall'accelerazione misurata si risale a <var>g</var>. Prova tu: scegli le masse, lascia andare e leggi in quanto tempo la massa più pesante scende di 1 m.</p>
 </div>
 
@@ -376,7 +376,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <div class="prose">
   <p>Se cronometri un tempo <var>t</var> per un percorso <var>d</var> = 1,00 m partendo da fermo, il moto è uniformemente accelerato e <var>d</var> = ½ <var>a t</var>², quindi <var>a</var> = 2<var>d</var> / <var>t</var>². Poi, rovesciando la formula di Atwood, <var>g</var> = <var>a</var> · (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>) / (<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>). Con masse molto diverse il moto è rapido e un errore di un decimo di secondo pesa molto; con masse quasi uguali il tempo è lungo e la misura più precisa. Il simulatore usa <var>g</var> = 9,8 m/s², quindi è questo il valore che dovresti ritrovare.</p>
   <p>Anche qui la tensione sta in mezzo ai due pesi: è minore del peso della massa che scende, e maggiore del peso di quella che sale. Proprio così entrambe le masse possono accelerare, una verso il basso e una verso l'alto. Isolando una delle due masse si trova</p>
-  <p class="formula"><var>T</var> = 2 <var>g</var> <var>m</var><sub>1</sub> <var>m</var><sub>2</sub> / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
+  <p class="formula"><span class="m">T = (2 g m_1 m_2)/(m_1 + m_2)</span></p>
 </div>
 
 <div class="quiz">
@@ -387,7 +387,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
       <p>Isoliamo le due masse e scegliamo come verso positivo, per ciascuna, quello del suo moto: verso il basso per <var>m</var><sub>2</sub>, verso l'alto per <var>m</var><sub>1</sub>. Le due equazioni sono <var>m</var><sub>2</sub> <var>g</var> − <var>T</var> = <var>m</var><sub>2</sub> <var>a</var> e <var>T</var> − <var>m</var><sub>1</sub> <var>g</var> = <var>m</var><sub>1</sub> <var>a</var>.</p>
       <p>Sommandole la tensione si elimina: (<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>) <var>g</var> = (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>) <var>a</var>, quindi <var>a</var> = 0,2 kg · 9,8 m/s² / 2,2 kg ≈ 0,89 m/s².</p>
       <p>Dalla seconda equazione <var>T</var> = <var>m</var><sub>1</sub> (<var>g</var> + <var>a</var>) = 1,0 kg · (9,8 + 0,89) m/s² ≈ 10,7 N: più del peso di <var>m</var><sub>1</sub> (9,8 N), meno di quello di <var>m</var><sub>2</sub> (11,8 N).</p>
-      <p>Il tempo si ricava da <var>d</var> = ½ <var>a t</var>²: <var>t</var> = √(2 · 1,0 m / 0,89 m/s²) ≈ 1,5 s. Una caduta libera di 1 m dura invece meno di mezzo secondo.</p>
+      <p>Il tempo si ricava da <var>d</var> = ½ <var>a t</var>²: <span class="m">t = sqrt(2 * 1,0 " m" // 0,89 " m/s²") ~ 1,5 " s"</span>. Una caduta libera di 1 m dura invece meno di mezzo secondo.</p>
     </details>
   </div>
 </div>
@@ -399,27 +399,27 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <div class="sum">
   <div>
     <h3>Il metodo</h3>
-    <p class="eq">Σ<var>F<sub>x</sub></var> = <var>m a<sub>x</sub></var></p>
+    <p class="eq"><span class="m">ΣF_x = m a_x</span></p>
     <p>Isola il corpo, disegna solo le forze che agiscono su di lui, scegli gli assi e applica il secondo principio lungo ciascuno.</p>
   </div>
   <div>
     <h3>La forza normale</h3>
-    <p class="eq"><var>N</var> = quanto serve</p>
+    <p class="eq"><span class="m">N = "quanto serve"</span></p>
     <p>È la spinta di una superficie, perpendicolare a essa. Non è sempre uguale al peso: dipende dalle altre forze.</p>
   </div>
   <div>
     <h3>L'attrito</h3>
-    <p class="eq"><var>F</var><sub>s</sub> ≤ μ<sub>s</sub><var>N</var>, &nbsp;<var>F</var><sub>d</sub> = μ<sub>d</sub><var>N</var></p>
+    <p class="eq"><span class="m">F_s <= μ_s N</span>, &nbsp; <span class="m">F_d = μ_d N</span></p>
     <p>Lo statico si adatta fino a un massimo; il dinamico ha un valore fisso, di solito più basso, ed è opposto alla velocità.</p>
   </div>
   <div>
     <h3>Il piano inclinato</h3>
-    <p class="eq"><var>P</var><sub>∥</sub> = <var>P</var> sin α, &nbsp;<var>P</var><sub>⊥</sub> = <var>P</var> cos α</p>
+    <p class="eq"><span class="m">P_∥ = P sin α</span>, &nbsp; <span class="m">P_⊥ = P cos α</span></p>
     <p>Senza attrito <var>a</var> = <var>g</var> sin α. Un corpo fermo resta fermo finché tan α ≤ μ<sub>s</sub>.</p>
   </div>
   <div>
     <h3>Corpi legati</h3>
-    <p class="eq"><var>a</var> = <var>F</var><sub>est</sub> / <var>m</var><sub>tot</sub></p>
+    <p class="eq"><span class="m">a = F_est/m_tot</span></p>
     <p>Per l'accelerazione si guarda il sistema intero; per le forze di contatto e le tensioni si isola un corpo alla volta.</p>
   </div>
   <div>
@@ -513,6 +513,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 </footer>
 
+<script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
 <script src="js/people.js?v=9"></script>

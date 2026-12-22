@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La temperatura e il calore</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla termologia: temperatura e termometro, scale Celsius, Kelvin e Fahrenheit, equilibrio termico, dilatazione termica lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, capacità termica e calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento. Simulazioni: tre bacinelle d'acqua che ingannano il tatto, un termometro da tarare, tre scale di temperatura affiancate, particelle di due corpi a contatto, una sbarra che si allunga, un termostato a lamina bimetallica, un lago che gela d'inverno, il mulinello di Joule, tre pentolini sullo stesso fornello, un calorimetro, il ghiaccio che diventa vapore, sbarre di materiali diversi scaldate a un estremo, celle di convezione e brezza di mare. Chiude con esercizi svolti, riepilogo e quiz.">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -105,7 +105,7 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="prose">
   <p>Una volta tarato, il termometro dà a ogni corpo un numero, e possiamo finalmente dire che cos'è la temperatura senza girarci intorno: <b>la temperatura è la grandezza che si misura con il termometro</b>. Sembra una definizione circolare, ma è il modo in cui la fisica definisce molte grandezze: dicendo come si misurano.</p>
   <p>La scala Celsius non è l'unica. Nel Sistema Internazionale la temperatura è una grandezza fondamentale, e la sua unità è il <b>kelvin</b> (K). La scala Kelvin ha gradi della stessa ampiezza di quelli Celsius, ma parte da un altro zero: lo <b>zero assoluto</b>, −273,15 °C, la temperatura più bassa che possa esistere. Capiremo perché esiste un limite inferiore nella prossima sezione. Per passare da una scala all'altra basta quindi aggiungere o togliere 273,15:</p>
-  <p class="formula"><var>T</var> (in K) = <var>t</var> (in °C) + 273,15</p>
+  <p class="formula"><span class="m">T " (in K)" = t " (in °C)" + 273,15</span></p>
   <p>Di solito si indica con <var>T</var> la temperatura in kelvin, detta <b>temperatura assoluta</b>, e con <var>t</var> quella in gradi Celsius. Il ghiaccio fonde a 273,15 K, e nei calcoli spesso basta 273. Si scrive «273 K», senza il simbolo del grado. Siccome i gradi hanno la stessa ampiezza, una <em>differenza</em> di temperatura vale lo stesso numero nelle due scale: se l'acqua passa da 20 °C a 30 °C, la sua temperatura è aumentata di 10 °C, cioè di 10 K.</p>
   <p>Negli Stati Uniti si usa ancora la scala Fahrenheit, in cui il ghiaccio fonde a 32 °F e l'acqua bolle a 212 °F: fra i due punti ci sono 180 gradi invece di 100. Muovi il cursore e confronta le tre scale.</p>
 </div>
@@ -176,7 +176,7 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="law">
   <b class="t">La dilatazione lineare</b>
   <p>Una sbarra lunga <var>l</var><sub>0</sub>, quando la sua temperatura aumenta di Δ<var>T</var>, si allunga di</p>
-  <p class="eq">Δ<var>l</var> = λ · <var>l</var><sub>0</sub> · Δ<var>T</var></p>
+  <p class="eq"><span class="m">Δl = λ * l_0 * ΔT</span></p>
 </div>
 
 <div class="prose">
@@ -232,7 +232,7 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="prose">
   <p>La stanza si scalda finché la lamina, incurvandosi, si stacca dal contatto e spegne la stufetta; poi si raffredda finché la lamina si raddrizza e la riaccende. La temperatura oscilla di poco intorno al valore impostato.</p>
   <p>Un corpo si dilata in tutte le direzioni, non solo in lunghezza. Quando conta il volume si usa una legge dello stesso tipo, la <b>dilatazione volumica</b>:</p>
-  <p class="formula">Δ<var>V</var> = α · <var>V</var><sub>0</sub> · Δ<var>T</var></p>
+  <p class="formula"><span class="m">ΔV = α * V_0 * ΔT</span></p>
   <p>Per un solido il coefficiente di dilatazione volumica α (alfa) è circa il triplo di quello lineare, α ≈ 3λ, perché il solido si allunga nelle tre dimensioni. La stessa legge vale per i liquidi, che non hanno una lunghezza ma solo un volume, e in genere si dilatano molto più dei solidi: per l'alcol etilico α è circa 1,1 · 10<sup>−3</sup> °C<sup>−1</sup>, quasi cento volte più dell'acciaio. È per questo che il termometro a liquido funziona: scaldando il bulbo si dilatano sia il vetro sia il liquido, ma il liquido molto di più, e l'eccesso è costretto a salire nel capillare. E per lo stesso motivo un serbatoio di benzina riempito fino all'orlo in una mattina fresca può traboccare a mezzogiorno.</p>
 
   <h3>L'acqua fa eccezione</h3>
@@ -297,7 +297,7 @@ table.data td+td,table.data th+th{text-align:right}
 
 <div class="prose">
   <p>Il peso scende lentamente, frenato dall'acqua, quindi quasi tutta l'energia potenziale che perde diventa agitazione delle particelle dell'acqua, cioè energia interna: l'acqua si scalda, anche se nessuna fiamma la tocca. Dividendo il lavoro fatto per i grammi d'acqua e per i gradi di aumento, Joule trovò quanti joule «valgono» una caloria. Il valore oggi accettato è:</p>
-  <p class="formula">1 cal = 4,186 J &nbsp; &nbsp; 1 kcal = 4186 J</p>
+  <p class="formula"><span class="m">1 " cal" = 4,186 " J"</span> &nbsp; &nbsp; <span class="m">1 " kcal" = 4186 " J"</span></p>
   <p>Il risultato chiuse la questione del calorico: lavoro e calore non sono due cose diverse, ma due modi diversi di trasferire energia a un corpo. Con il lavoro l'energia passa grazie a una forza che sposta qualcosa; con il calore passa grazie a una differenza di temperatura. In entrambi i casi l'energia interna del corpo aumenta allo stesso modo, e guardando solo l'acqua finale non si può sapere come ci è arrivata. Anche tu lo sfrutti quando ti strofini le mani per scaldarle.</p>
   <p>Un piatto di pasta da 500 kcal ci fornisce 500 · 4186 J ≈ 2,1 · 10<sup>6</sup> J. Con la stessa energia si potrebbero sollevare 70 kg, il peso di una persona, a un'altezza di 3000 m: più o meno quanto serve a salire su una montagna, se il nostro corpo trasformasse in lavoro tutta l'energia del cibo. In realtà ne trasforma circa un quarto, e il resto diventa calore: è per questo che camminando in salita si suda.</p>
 
@@ -309,7 +309,7 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="law">
   <b class="t">Il calore che scalda un corpo</b>
   <p>Per far variare di Δ<var>T</var> la temperatura di un corpo di massa <var>m</var> e calore specifico <var>c</var> serve il calore</p>
-  <p class="eq"><var>Q</var> = <var>c</var> · <var>m</var> · Δ<var>T</var></p>
+  <p class="eq"><span class="m">Q = c * m * ΔT</span></p>
 </div>
 
 <div class="prose">
@@ -374,16 +374,16 @@ table.data td+td,table.data th+th{text-align:right}
   <h2 id="calorimetro">Il calorimetro e la temperatura di equilibrio</h2>
   <p>Che temperatura raggiunge l'acqua di una vasca se ci versi un secchio d'acqua bollente? Quando due corpi a temperature diverse si scambiano calore, e nessun calore esce verso l'ambiente, l'energia che il corpo caldo cede è esattamente quella che il corpo freddo riceve. È la conservazione dell'energia.</p>
   <p>Per fare questi esperimenti si usa un <b>calorimetro</b>: un recipiente ben isolato, simile a un thermos, con un termometro e un agitatore per mescolare. Dentro c'è acqua di massa <var>m</var><sub>1</sub> alla temperatura <var>t</var><sub>1</sub>; si aggiunge un corpo di massa <var>m</var><sub>2</sub> e temperatura <var>t</var><sub>2</sub> e si aspetta l'equilibrio, alla temperatura <var>t</var><sub>e</sub>. Il calore ceduto dall'uno è uguale al calore ricevuto dall'altro:</p>
-  <p class="formula"><var>c</var><sub>1</sub> <var>m</var><sub>1</sub> (<var>t</var><sub>e</sub> − <var>t</var><sub>1</sub>) + <var>c</var><sub>2</sub> <var>m</var><sub>2</sub> (<var>t</var><sub>e</sub> − <var>t</var><sub>2</sub>) = 0</p>
+  <p class="formula"><span class="m">c_1 m_1 (t_e - t_1) + c_2 m_2 (t_e - t_2) = 0</span></p>
   <p>La somma dei due calori è zero: uno è positivo (il corpo freddo riceve) e l'altro negativo (il corpo caldo cede). Da qui si ricava <var>t</var><sub>e</sub>.</p>
   <details class="deriv">
     <summary>Come si ricava <small>3 passaggi</small></summary>
     <ol class="steps">
-      <li><p class="eq"><var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>e</sub> − <var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>e</sub> − <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub> = 0</p>
+      <li><p class="eq"><span class="m">c_1 m_1 t_e - c_1 m_1 t_1 + c_2 m_2 t_e - c_2 m_2 t_2 = 0</span></p>
         <p class="why">Si svolgono i due prodotti.</p></li>
-      <li><p class="eq">(<var>c</var><sub>1</sub><var>m</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub>) <var>t</var><sub>e</sub> = <var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub></p>
+      <li><p class="eq"><span class="m">(c_1 m_1 + c_2 m_2) t_e = c_1 m_1 t_1 + c_2 m_2 t_2</span></p>
         <p class="why">I termini senza <var>t</var><sub>e</sub> passano a destra, cambiando segno; a sinistra si raccoglie <var>t</var><sub>e</sub>.</p></li>
-      <li><p class="eq"><var>t</var><sub>e</sub> = (<var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub>) / (<var>c</var><sub>1</sub><var>m</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub>)</p>
+      <li><p class="eq"><span class="m">t_e = (c_1 m_1 t_1 + c_2 m_2 t_2)/(c_1 m_1 + c_2 m_2)</span></p>
         <p class="why">Si dividono i due membri per la somma delle capacità termiche, che non è mai zero.</p></li>
     </ol>
   </details>
@@ -392,7 +392,7 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="law">
   <b class="t">La temperatura di equilibrio</b>
   <p>Due corpi isolati dall'ambiente, messi a contatto, raggiungono la temperatura</p>
-  <p class="eq"><var>t</var><sub>e</sub> = (<var>c</var><sub>1</sub><var>m</var><sub>1</sub><var>t</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub><var>t</var><sub>2</sub>) / (<var>c</var><sub>1</sub><var>m</var><sub>1</sub> + <var>c</var><sub>2</sub><var>m</var><sub>2</sub>)</p>
+  <p class="eq"><span class="m">t_e = (c_1 m_1 t_1 + c_2 m_2 t_2)/(c_1 m_1 + c_2 m_2)</span></p>
 </div>
 
 <div class="prose">
@@ -485,7 +485,7 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="law">
   <b class="t">Il calore latente</b>
   <p>Per far cambiare stato a una massa <var>m</var> di sostanza, che si trova già alla temperatura del passaggio, serve il calore</p>
-  <p class="eq"><var>Q</var> = <var>L</var> · <var>m</var></p>
+  <p class="eq"><span class="m">Q = L * m</span></p>
 </div>
 
 <div class="prose">
@@ -605,37 +605,37 @@ table.data td+td,table.data th+th{text-align:right}
 <div class="sum">
   <div>
     <h3>Temperatura</h3>
-    <p class="eq"><var>T</var> = <var>t</var> + 273,15</p>
+    <p class="eq"><span class="m">T = t + 273,15</span></p>
     <p>Si misura con il termometro, all'equilibrio termico. In kelvin parte dallo zero assoluto; le differenze valgono lo stesso in °C e in K.</p>
   </div>
   <div>
     <h3>Dilatazione lineare</h3>
-    <p class="eq">Δ<var>l</var> = λ <var>l</var><sub>0</sub> Δ<var>T</var></p>
+    <p class="eq"><span class="m">Δl = λ l_0 ΔT</span></p>
     <p>λ dipende dal materiale; per i metalli vale qualche 10<sup>−5</sup> °C<sup>−1</sup>.</p>
   </div>
   <div>
     <h3>Dilatazione volumica</h3>
-    <p class="eq">Δ<var>V</var> = α <var>V</var><sub>0</sub> Δ<var>T</var></p>
+    <p class="eq"><span class="m">ΔV = α V_0 ΔT</span></p>
     <p>Per i solidi α ≈ 3λ. L'acqua è più densa a 4 °C e il ghiaccio galleggia.</p>
   </div>
   <div>
     <h3>Calore</h3>
-    <p class="eq">1 cal = 4,186 J</p>
+    <p class="eq"><span class="m">1 " cal" = 4,186 " J"</span></p>
     <p>Energia che passa da un corpo all'altro per una differenza di temperatura, dal più caldo al più freddo. Lavoro e calore trasferiscono energia allo stesso modo.</p>
   </div>
   <div>
     <h3>Calore specifico</h3>
-    <p class="eq"><var>Q</var> = <var>c m</var> Δ<var>T</var></p>
+    <p class="eq"><span class="m">Q = c m ΔT</span></p>
     <p>Per l'acqua <var>c</var> = 4186 J/(kg · °C), tra i più alti. La capacità termica è <var>C</var> = <var>c m</var>.</p>
   </div>
   <div>
     <h3>Temperatura di equilibrio</h3>
-    <p class="eq"><var>t</var><sub>e</sub> = Σ<var>c m t</var> / Σ<var>c m</var></p>
+    <p class="eq"><span class="m">t_e = (Σ c m t)/(Σ c m)</span></p>
     <p>Media delle temperature pesata con le capacità termiche: il calore ceduto è uguale a quello ricevuto.</p>
   </div>
   <div>
     <h3>Passaggi di stato</h3>
-    <p class="eq"><var>Q</var> = <var>L m</var></p>
+    <p class="eq"><span class="m">Q = L m</span></p>
     <p>Durante fusione ed ebollizione la temperatura resta costante. Ghiaccio: 3,34 · 10<sup>5</sup> J/kg; vaporizzazione dell'acqua: 2,26 · 10<sup>6</sup> J/kg.</p>
   </div>
   <div>
@@ -738,6 +738,7 @@ table.data td+td,table.data th+th{text-align:right}
   </div>
 </footer>
 
+<script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
 <script src="js/people.js?v=9"></script>
