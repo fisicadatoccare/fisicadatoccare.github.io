@@ -19,10 +19,12 @@ function seg(btns, on) {
   }));
 }
 
-// If the figure is not fully visible, scroll the page just enough to show it (used by the clickable words in the text)
+// If the figure is not fully visible, scroll the page just enough to show it (used by the clickable words in the text).
+// The strip at the top covered by the sticky menu (scroll-padding-top in style.css) does not count as visible
 function reveal(fig) {
   const box = fig.getBoundingClientRect();
-  if (box.top < 0 || box.bottom > innerHeight) {
+  const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  if (box.top < top || box.bottom > innerHeight) {
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     fig.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
   }
@@ -139,23 +141,31 @@ function reveal(fig) {
   // tip: screen position of the tip of force f; hit: index of the tip under the pointer (or -1)
   const tip = f => ({ x: cx + f.x * sc, y: cy - f.y * sc });
   const hit = p => { let best = -1, bd = 24; F.forEach((f, i) => { const t = tip(f), d = Math.hypot(t.x - p.x, t.y - p.y); if (d < bd) { bd = d; best = i; } }); return best; };
-  // choose the scale: the usual one for the figure size, or a smaller one if a force would not fit
-  // (34 px are left at the edges for the label of the tip)
+  // usual scale for the figure size
+  const baseScale = S => Math.max(20, Math.min(36, Math.min(S.W, S.H) / 11));
+  // choose the scale: the usual one, or a smaller one if something would not fit: the forces, the resultant and,
+  // with the tip-to-tail method, the points where the arrows of the chain meet (34 px are left at the edges for the labels).
+  // Not called while dragging: the figure would change scale under the pointer
   function fit() {
     const { W, H } = S;
-    sc = Math.max(20, Math.min(36, Math.min(W, H) / 11));
-    for (const f of F) sc = Math.min(sc, (W / 2 - 34) / Math.abs(f.x), (H / 2 - 34) / Math.abs(f.y));
+    const F12 = { x: F[0].x + F[1].x, y: F[0].y + F[1].y }, R = { x: F12.x + F[2].x, y: F12.y + F[2].y };
+    sc = baseScale(S);
+    for (const f of chain ? [...F, R, F12] : [...F, R]) sc = Math.min(sc, (W / 2 - 34) / Math.abs(f.x), (H / 2 - 34) / Math.abs(f.y));
   }
   S = Lab.create(fig, {
     resize(S) { cx = S.W / 2; cy = S.H / 2; fit(); },
     hover(S, p) { return hit(p) >= 0; },
     down(S, p) { sel = hit(p); return sel >= 0 ? true : false; },
     move(S, p) {
-      const lim = { x: (S.W / 2 - 14) / sc, y: (S.H / 2 - 14) / sc };
+      if (sel < 0) return; // a second finger touched the figure away from the tips
+      // largest components: what fits at the usual scale (otherwise the forces could grow at every change of scale),
+      // or the present value if it is larger, as F3 may be after balancing
+      const b = baseScale(S), f = F[sel];
+      const lim = { x: Math.max((S.W / 2 - 14) / b, Math.abs(f.x)), y: Math.max((S.H / 2 - 14) / b, Math.abs(f.y)) };
       const x = Math.max(-lim.x, Math.min(lim.x, (p.x - cx) / sc)), y = Math.max(-lim.y, Math.min(lim.y, (cy - p.y) / sc));
       F[sel] = { x: Math.round(x * 2) / 2, y: Math.round(y * 2) / 2 };
     },
-    up() { sel = -1; },
+    up() { sel = -1; fit(); },
     draw(S, c) {
       grid(c, S.W, S.H, sc, C.grid, cx, cy);
       const R = F.reduce((s, f) => ({ x: s.x + f.x, y: s.y + f.y }), { x: 0, y: 0 });
@@ -177,7 +187,7 @@ function reveal(fig) {
       else text(c, 'risultante nulla', cx, cy + 40, { align: 'center', color: C.F, font: UIF });
     }
   });
-  $('c-tip-to-tail').addEventListener('change', e => { chain = e.target.checked; S.render(); });
+  $('c-tip-to-tail').addEventListener('change', e => { chain = e.target.checked; fit(); S.render(); });
   $('b-sum-reset').addEventListener('click', () => { F = start(); fit(); S.render(); });
   // Clickable words in the text below the figure: F3 = −(F1 + F2), so that the resultant is zero
   $('b-balance').addEventListener('click', () => {
@@ -203,10 +213,10 @@ function reveal(fig) {
     step(S, dt) {
       if (!st.done) {
         const dec = mu() * g;
-        st.t += dt;
-        // if the block would stop during this step, use the exact braking distance v²/(2a) so as not to overshoot zero
-        if (dec > 0 && st.v - dec * dt <= 0) { st.x += st.v * st.v / (2 * dec); st.v = 0; st.done = true; }
-        else { st.v -= dec * dt; st.x += st.v * dt; }
+        // if the block would stop during this step, use the exact braking time v/a and distance v²/(2a) so as not to overshoot zero
+        if (dec > 0 && st.v - dec * dt <= 0) { st.t += st.v / dec; st.x += st.v * st.v / (2 * dec); st.v = 0; st.done = true; }
+        // x += v·dt + a·dt²/2 with the already updated v = exact uniformly decelerated motion, at any frame rate
+        else { st.t += dt; st.v -= dec * dt; st.x += st.v * dt + dec * dt * dt / 2; }
         st.gT += dt;
         if (st.gT >= 0.25) { st.gT -= 0.25; st.ghosts.push(st.x); if (st.ghosts.length > 400) st.ghosts.shift(); }
         if (st.x > 5000) st.done = true;
@@ -359,6 +369,7 @@ function reveal(fig) {
   function report() {
     let s;
     if (!st.run && st.t === 0) s = view === 0 ? 'Premi «Parti». Guardi dalla banchina: un sistema di riferimento inerziale.' : 'Premi «Parti». Guardi dal treno: un sistema che accelera.';
+    else if (st.stuck && st.t >= Tacc) s = 'Il treno ora viaggia a velocità costante: la pallina si muove insieme al treno, e la parete non la spinge più.';
     else if (st.stuck) s = 'La pallina ha toccato la parete posteriore: adesso la parete la spinge in avanti, e si muove insieme al treno.';
     else if (view === 0) s = 'Dalla banchina: sulla pallina non agisce nessuna forza orizzontale, e infatti resta ferma. Il primo principio funziona.';
     else s = 'Dal treno: la pallina accelera all\'indietro, ma nessuna forza la spinge. Il primo principio qui non funziona.';
@@ -573,7 +584,7 @@ function reveal(fig) {
    Two skaters at rest on frictionless ice. During the push (Tp = 0.5 s) each one receives a force
    of Fp = 120 N in opposite directions (third law): aA = −Fp/mA, aB = +Fp/mB.
    At the end vA = Fp·Tp/mA and vB = Fp·Tp/mB, so mA·vA = mB·vB (= 60 kg·m/s): a preview of momentum.
-   Phases (st.ph): 0 = at rest, 1 = pushing, 2 = gliding at constant velocity up to the edge. */
+   Phases (st.ph): 0 = at rest, 1 = pushing, 2 = gliding at constant velocity, until they leave the figure. */
 {
   const Fp = 120, Tp = 0.5;
   let st = { ph: 0, t: 0, xA: -0.5, xB: 0.5, vA: 0, vB: 0, mA: 50, mB: 80 };
@@ -589,7 +600,6 @@ function reveal(fig) {
   report();
   S = Lab.create($('fig-skaters'), {
     step(S, dt) {
-      const half = 7.6;
       if (st.ph === 1) {
         const h = Math.min(dt, Tp - st.t);
         st.vA -= Fp / st.mA * h; st.vB += Fp / st.mB * h; st.t += h;
@@ -597,7 +607,7 @@ function reveal(fig) {
         report();
       }
       if (st.ph >= 1) {
-        st.xA = Math.max(-half, st.xA + st.vA * dt); st.xB = Math.min(half, st.xB + st.vB * dt);
+        st.xA += st.vA * dt; st.xB += st.vB * dt;
       }
     },
     draw(S, c) {
