@@ -146,13 +146,6 @@ function reveal(fig) {
     sc = Math.max(20, Math.min(36, Math.min(W, H) / 11));
     for (const f of F) sc = Math.min(sc, (W / 2 - 34) / Math.abs(f.x), (H / 2 - 34) / Math.abs(f.y));
   }
-  const ro = $('ro-sum');
-  function report() {
-    const R = F.reduce((s, f) => ({ x: s.x + f.x, y: s.y + f.y }), { x: 0, y: 0 });
-    const m = Math.hypot(R.x, R.y);
-    ro.innerHTML = F.map((f, i) => '<b>|<i>F</i><sub>' + (i + 1) + '</sub>| = ' + num(Math.hypot(f.x, f.y), 1) + ' N</b>').join(' · ') +
-      ' · <b class="cF">risultante = ' + num(m, 1) + ' N</b>' + (m < 0.05 ? ' · le forze si bilanciano' : '');
-  }
   S = Lab.create(fig, {
     resize(S) { cx = S.W / 2; cy = S.H / 2; fit(); },
     hover(S, p) { return hit(p) >= 0; },
@@ -161,7 +154,6 @@ function reveal(fig) {
       const lim = { x: (S.W / 2 - 14) / sc, y: (S.H / 2 - 14) / sc };
       const x = Math.max(-lim.x, Math.min(lim.x, (p.x - cx) / sc)), y = Math.max(-lim.y, Math.min(lim.y, (cy - p.y) / sc));
       F[sel] = { x: Math.round(x * 2) / 2, y: Math.round(y * 2) / 2 };
-      report();
     },
     up() { sel = -1; },
     draw(S, c) {
@@ -185,13 +177,12 @@ function reveal(fig) {
       else text(c, 'risultante nulla', cx, cy + 40, { align: 'center', color: C.F, font: UIF });
     }
   });
-  report();
   $('c-tip-to-tail').addEventListener('change', e => { chain = e.target.checked; S.render(); });
-  $('b-sum-reset').addEventListener('click', () => { F = start(); fit(); report(); S.render(); });
+  $('b-sum-reset').addEventListener('click', () => { F = start(); fit(); S.render(); });
   // Clickable words in the text below the figure: F3 = −(F1 + F2), so that the resultant is zero
   $('b-balance').addEventListener('click', () => {
     F[2] = { x: -(F[0].x + F[1].x), y: -(F[0].y + F[1].y) };
-    fit(); report(); S.render();
+    fit(); S.render();
     reveal(fig);
   });
 }

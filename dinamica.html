@@ -83,13 +83,12 @@
     <label class="chk"><input type="checkbox" id="c-tip-to-tail"> Metodo punta-coda</label>
     <button id="b-sum-reset">Ricomincia</button>
   </div>
-  <p class="ro" id="ro-sum"></p>
   <figcaption>Scala: ogni quadretto della griglia vale 1 N. Spuntando «metodo punta-coda», viene mostrato come <span class="m">vec(R)</span> si ottiene dalla somma vettoriale di <span class="m">vec(F)_1</span>, <span class="m">vec(F)_2</span> e <span class="m">vec(F)_3</span>.</figcaption>
 </figure>
 
 <div class="prose">
   <!-- The words in <button class="try"> are clickable: they choose F3 so that it balances F1 and F2 -->
-  <p>Se <button type="button" class="try" id="b-balance" aria-controls="fig-sum">la risultante è nulla</button> diciamo che le forze si <b>bilanciano</b>: per quanto riguarda il moto, è come se sulla scatola non agisse nessuna forza. Tienilo a mente, perché è proprio la situazione di cui parla il primo principio.</p>
+  <p>È possibile scegliere le forze agenti in modo tale che <button type="button" class="try" id="b-balance" aria-controls="fig-sum">la risultante sia nulla</button>. In questo caso diciamo che le forze <b>si bilanciano</b>: per quanto riguarda il moto, è come se sulla scatola non agisse nessuna forza, perché <span class="m">vec(R) = 0</span>. Questo caso è importante perché, come vedremo tra poco, il <em>primo principio della dinamica</em> parla proprio di cosa succede quando la risultante è nulla.</p>
 
   <h2 id="primo">Primo principio: senza forze, la velocità non cambia</h2>
   <p>Per quasi duemila anni si è pensato, seguendo Aristotele, che per tenere in movimento un corpo servisse una causa che agisse continuamente. Smetti di spingere un carrello e il carrello si ferma; smetti di pedalare e la bicicletta rallenta. L'esperienza sembra dare ragione ad Aristotele.</p>
@@ -375,6 +374,6 @@
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
 <script src="js/people.js?v=9"></script>
-<script src="js/dynamics.js?v=13"></script>
+<script src="js/dynamics.js?v=14"></script>
 </body>
 </html>
