@@ -19,6 +19,15 @@ function seg(btns, on) {
   }));
 }
 
+// If the figure is not fully visible, scroll the page just enough to show it (used by the clickable words in the text)
+function reveal(fig) {
+  const box = fig.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    fig.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+}
+
 /* ---------- 1. Puck on ice (at the top of the page) ----------
    Shows the first and second laws together. Frictionless rink: with no force the velocity stays constant.
    While pressed, the pointer pulls the puck with a force proportional to the distance (like a spring):
@@ -130,6 +139,13 @@ function seg(btns, on) {
   // tip: screen position of the tip of force f; hit: index of the tip under the pointer (or -1)
   const tip = f => ({ x: cx + f.x * sc, y: cy - f.y * sc });
   const hit = p => { let best = -1, bd = 24; F.forEach((f, i) => { const t = tip(f), d = Math.hypot(t.x - p.x, t.y - p.y); if (d < bd) { bd = d; best = i; } }); return best; };
+  // choose the scale: the usual one for the figure size, or a smaller one if a force would not fit
+  // (34 px are left at the edges for the label of the tip)
+  function fit() {
+    const { W, H } = S;
+    sc = Math.max(20, Math.min(36, Math.min(W, H) / 11));
+    for (const f of F) sc = Math.min(sc, (W / 2 - 34) / Math.abs(f.x), (H / 2 - 34) / Math.abs(f.y));
+  }
   const ro = $('ro-sum');
   function report() {
     const R = F.reduce((s, f) => ({ x: s.x + f.x, y: s.y + f.y }), { x: 0, y: 0 });
@@ -138,7 +154,7 @@ function seg(btns, on) {
       ' · <b class="cF">risultante = ' + num(m, 1) + ' N</b>' + (m < 0.05 ? ' · le forze si bilanciano' : '');
   }
   S = Lab.create(fig, {
-    resize(S) { sc = Math.max(20, Math.min(36, Math.min(S.W, S.H) / 11)); cx = S.W / 2; cy = S.H / 2; },
+    resize(S) { cx = S.W / 2; cy = S.H / 2; fit(); },
     hover(S, p) { return hit(p) >= 0; },
     down(S, p) { sel = hit(p); return sel >= 0 ? true : false; },
     move(S, p) {
@@ -171,8 +187,13 @@ function seg(btns, on) {
   });
   report();
   $('c-tip-to-tail').addEventListener('change', e => { chain = e.target.checked; S.render(); });
-  $('b-scale').addEventListener('click', () => { F[2] = { x: -(F[0].x + F[1].x), y: -(F[0].y + F[1].y) }; report(); S.render(); });
-  $('b-sum-reset').addEventListener('click', () => { F = start(); report(); S.render(); });
+  $('b-sum-reset').addEventListener('click', () => { F = start(); fit(); report(); S.render(); });
+  // Clickable words in the text below the figure: F3 = −(F1 + F2), so that the resultant is zero
+  $('b-balance').addEventListener('click', () => {
+    F[2] = { x: -(F[0].x + F[1].x), y: -(F[0].y + F[1].y) };
+    fit(); report(); S.render();
+    reveal(fig);
+  });
 }
 
 /* ---------- 3. Block slowed down by friction ----------
@@ -237,17 +258,12 @@ function seg(btns, on) {
   $('b-throw').addEventListener('click', launch);
   // Clickable words in the text below the figure (button.try with data-mu): they set the slider to the given value,
   // notify Lab.range with an 'input' event (so the label updates) and launch the crate.
-  // If the figure is not fully visible, the page scrolls just enough to show it.
   document.querySelectorAll('button.try[data-mu]').forEach(b => b.addEventListener('click', () => {
     const r = $('r-mu');
     r.value = b.dataset.mu;
     r.dispatchEvent(new Event('input'));
     launch();
-    const fig = $('fig-friction'), box = fig.getBoundingClientRect();
-    if (box.top < 0 || box.bottom > innerHeight) {
-      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      fig.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
+    reveal($('fig-friction'));
   }));
 }
 

@@ -81,15 +81,15 @@
   <div class="fig drag" id="fig-sum" style="--h:380px" data-label="Tre forze applicate a una scatola e la loro risultante; le punte delle frecce si possono trascinare"></div>
   <div class="ctl">
     <label class="chk"><input type="checkbox" id="c-tip-to-tail"> Metodo punta-coda</label>
-    <button id="b-scale">Bilancia con <span style="font-style:italic">F</span><sub>3</sub></button>
     <button id="b-sum-reset">Ricomincia</button>
   </div>
   <p class="ro" id="ro-sum"></p>
-  <figcaption>Scala: ogni quadretto della griglia vale 1 N. Spuntando «metodo punta-coda», viene mostrato come <span class="m">vec(R)</span> si ottiene dalla somma vettoriale di <span class="m">vec(F)_1</span>, <span class="m">vec(F)_2</span> e <span class="m">vec(F)_3</span>. «Bilancia» sceglie <i>F</i><sub>3</sub> in modo che la risultante sia zero.</figcaption>
+  <figcaption>Scala: ogni quadretto della griglia vale 1 N. Spuntando «metodo punta-coda», viene mostrato come <span class="m">vec(R)</span> si ottiene dalla somma vettoriale di <span class="m">vec(F)_1</span>, <span class="m">vec(F)_2</span> e <span class="m">vec(F)_3</span>.</figcaption>
 </figure>
 
 <div class="prose">
-  <p>Se la risultante è nulla diciamo che le forze si <b>bilanciano</b>: per quanto riguarda il moto, è come se sulla scatola non agisse nessuna forza. Tienilo a mente, perché è proprio la situazione di cui parla il primo principio.</p>
+  <!-- The words in <button class="try"> are clickable: they choose F3 so that it balances F1 and F2 -->
+  <p>Se <button type="button" class="try" id="b-balance" aria-controls="fig-sum">la risultante è nulla</button> diciamo che le forze si <b>bilanciano</b>: per quanto riguarda il moto, è come se sulla scatola non agisse nessuna forza. Tienilo a mente, perché è proprio la situazione di cui parla il primo principio.</p>
 
   <h2 id="primo">Primo principio: senza forze, la velocità non cambia</h2>
   <p>Per quasi duemila anni si è pensato, seguendo Aristotele, che per tenere in movimento un corpo servisse una causa che agisse continuamente. Smetti di spingere un carrello e il carrello si ferma; smetti di pedalare e la bicicletta rallenta. L'esperienza sembra dare ragione ad Aristotele.</p>
@@ -375,6 +375,6 @@
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
 <script src="js/people.js?v=9"></script>
-<script src="js/dynamics.js?v=12"></script>
+<script src="js/dynamics.js?v=13"></script>
 </body>
 </html>
