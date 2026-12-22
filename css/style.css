@@ -166,16 +166,16 @@ main{padding:0 max(5vw,16px) 40px}
 .vec::after{content:"";position:absolute;right:-.06em;top:-.14em;border:solid transparent;border-width:.2em 0 .2em .32em;border-left-color:currentColor}
 
 /* formulas: native MathML written by js/math.js (from <span class="m">…</span>).
-   Letters, numbers and signs use the site font, like the text around them; radicals, fraction bars, the vector arrow
-   and the signs Atkinson lacks (⟹ ∥ ⊥ …) come from Noto Sans Math, a font with the OpenType MATH table
-   that tells the browser how to build them */
+   Everything is drawn with Noto Sans Math, a sans-serif font close to the text font that has the OpenType MATH table:
+   it tells the browser how to build radicals, fraction bars and vector arrows and where to place the scripts.
+   (Letters in the site font would be nicer, but Firefox places scripts using the font of the letter, and without
+   a MATH table it leaves subscripts on the baseline.) Only words and units (mtext) use the site font */
 @font-face{font-family:"Noto Sans Math";font-display:swap;src:url("../fonts/noto-sans-math.woff2") format("woff2")}
 math{font-family:"Noto Sans Math",math;font-size:1.04em}
-math mi,math mn,math mo,math mtext{font-family:var(--read),"Noto Sans Math",math}
-math mi.v{font-style:italic}
-math mover>mo{font-family:"Noto Sans Math",math} /* vector arrow */
-/* scripts a little larger than the browser default (71%), as in the text of the site */
-math :is(msub,msup,msubsup)>:not(:first-child){font-size:.7em}
+math mtext{font-family:var(--read),"Noto Sans Math",math}
+/* size of subscripts and superscripts, relative to the letter they belong to. Written as calc(… + 0px)
+   because Firefox ignores a plain em or % font-size on a script (it keeps its own scaling), but follows a calc() */
+math :is(msub,msup,msubsup)>:not(:first-child){font-size:calc(.7em + 0px)}
 /* formulas on their own line (.formula, .eq): fractions at full size; inside a line of text they stay small */
 .formula math,.eq math{math-style:normal}
 .m{white-space:normal}

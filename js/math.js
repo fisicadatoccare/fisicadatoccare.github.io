@@ -52,9 +52,9 @@
     return e;
   }
 
-  // one identifier. mathvariant="normal" stops the browser from swapping the letter for a math-italic code point,
-  // so the letters stay in the site font; italic variables get the class "v" (see the CSS)
-  const ident = (text, cls) => el('mi', [text], cls ? { mathvariant: 'normal', class: cls } : { mathvariant: 'normal' });
+  // one identifier. A single-letter variable (class "v") is left to the browser, which draws it in math italic;
+  // Greek letters, function names and labels get mathvariant="normal", which keeps them upright
+  const ident = (text, cls) => el('mi', [text], cls === 'v' ? {} : { mathvariant: 'normal' });
 
   // a letter run: a Greek name, a function name, a word (in a script) or one identifier per letter
   function letters(word, inScript) {
