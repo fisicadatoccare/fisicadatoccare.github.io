@@ -106,11 +106,15 @@ function seg(btns, on) {
       text(c, 'intensità', (TAIL + TIP) / 2, DIM + 16, { align: 'center' });
       // the force
       arrow(c, TAIL, 0, TIP, 0, C.F, { width: 5 });
-      // upright labels, back in the unrotated frame: the sense just above the tip, the name above the middle of the arrow
+      // upright labels, back in the unrotated frame: the name above the middle of the arrow,
+      // the sense to the left of the tip, joined to it by a thin leader line
       const mid = (TAIL + TIP) / 2 - 8, up = 24;
       c.rotate(TILT);
-      text(c, 'verso', TIP * Math.cos(TILT) - 14, -TIP * Math.sin(TILT) - 18, { align: 'center' });
       vlabel(c, 'F', mid * Math.cos(TILT) - up * Math.sin(TILT), -mid * Math.sin(TILT) - up * Math.cos(TILT), C.F);
+      const tx = TIP * Math.cos(TILT), ty = -TIP * Math.sin(TILT); // screen position of the tip
+      c.strokeStyle = C.muted; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(tx - 30, ty - 25); c.lineTo(tx - 3, ty - 4); c.stroke();
+      text(c, 'verso', tx - 34, ty - 28, { align: 'right' });
     }
   });
 }
