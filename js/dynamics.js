@@ -104,13 +104,17 @@ function seg(btns, on) {
       for (const x of [TAIL, TIP]) { c.moveTo(x, DIM - 6); c.lineTo(x, DIM + 6); }
       c.stroke();
       text(c, 'intensità', (TAIL + TIP) / 2, DIM + 16, { align: 'center' });
-      // the force, and its sense at the tip
+      // the force
       arrow(c, TAIL, 0, TIP, 0, C.F, { width: 5 });
-      text(c, 'verso', TIP, -20, { align: 'center' });
-      // the name of the vector stays upright: back to the unrotated frame, above the middle of the arrow
+      // upright labels, back in the unrotated frame: the name above the middle of the arrow,
+      // the sense to the left of the tip, joined to it by a thin leader line
       const mid = (TAIL + TIP) / 2 - 8, up = 24;
       c.rotate(TILT);
       vlabel(c, 'F', mid * Math.cos(TILT) - up * Math.sin(TILT), -mid * Math.sin(TILT) - up * Math.cos(TILT), C.F);
+      const tx = TIP * Math.cos(TILT), ty = -TIP * Math.sin(TILT); // screen position of the tip
+      c.strokeStyle = C.muted; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(tx - 30, ty - 25); c.lineTo(tx - 3, ty - 4); c.stroke();
+      text(c, 'verso', tx - 34, ty - 28, { align: 'right' });
     }
   });
 }
