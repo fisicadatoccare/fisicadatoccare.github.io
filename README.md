@@ -32,6 +32,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `css/style.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `manifest.webmanifest` e `icons/`: il logo del sito, mostrato nelle schede, nei segnalibri e nella schermata home dello smartphone
+- `js/math.js`: le formule. Si scrivono in una notazione breve (per esempio `v = sqrt(2 g d)`) dentro `<span class="m">`, e lo script le trasforma in MathML, che il browser disegna da sé (radici, frazioni, pedici)
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri...) in stile piatto
@@ -99,4 +100,4 @@ segue il tema light/dark; un esempio è la legge di Torricelli in `fluidodinamic
 - Codice (HTML, CSS, JavaScript): licenza MIT, file `LICENSE`.
 - Testi, figure ed esercizi: CC BY-SA 4.0, file `LICENZA-CONTENUTI.md`.
 - Illustrazioni dei personaggi (in `js/people.js`): basate sulla raccolta [Humaaans](https://www.humaaans.com) di Pablo Stanley, rilasciata con licenza CC0 1.0 (pubblico dominio).
-- Caratteri: Atkinson Hyperlegible Next e Red Hat Display, entrambi con licenza SIL Open Font License 1.1 (file `OFL-*.txt` nella cartella `fonts/`).
+- Caratteri: Atkinson Hyperlegible Next, Red Hat Display e Noto Sans Math (ridotto ai simboli usati nelle formule), tutti con licenza SIL Open Font License 1.1 (file `OFL-*.txt` nella cartella `fonts/`).

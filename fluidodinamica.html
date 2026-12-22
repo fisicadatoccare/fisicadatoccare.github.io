@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I fluidi in movimento</title>
 <meta name="description" content="Capitolo interattivo di fisica per il liceo sulla dinamica dei fluidi: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli, effetto Venturi, legge di Torricelli, portanza di un'ala, attrito viscoso, legge di Stokes e velocità limite, con esercizi svolti e quiz.">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -113,7 +113,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
   <h2 id="portata">La portata: quanto fluido passa</h2>
   <p>Per dire quanto è «grossa» una corrente non basta la velocità. Un filo d'acqua velocissimo riempie un secchio più lentamente di un fiume tranquillo. Conta quanto volume di fluido attraversa una sezione in un certo tempo, cioè la <b>portata</b>:</p>
-  <p class="formula"><var>q</var> = Δ<var>V</var> / Δ<var>t</var></p>
+  <p class="formula"><span class="m">q = ΔV/Δt</span></p>
   <p>Nel Sistema Internazionale la portata si misura in metri cubi al secondo (m³/s); per i tubi di casa si usano più spesso i litri al secondo o al minuto (1 L = 1 dm³ = 10⁻³ m³). Un rubinetto aperto del tutto dà circa 0,2 L/s; il Po, vicino alla foce, in media porta circa 1500 m³ al secondo.</p>
   <p>Se l'acqua in un tubo ha la stessa velocità <var>v</var> in tutta la sezione, di area <var>A</var>, c'è un modo semplice per calcolare la portata. In un tempo Δ<var>t</var> ogni goccia avanza di <var>v</var>Δ<var>t</var>: attraverso la sezione passa quindi un cilindro d'acqua di base <var>A</var> e lunghezza <var>v</var>Δ<var>t</var>, di volume <var>A v</var>Δ<var>t</var>. Dividendo per Δ<var>t</var>:</p>
 </div>
@@ -121,7 +121,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <div class="law">
   <b class="t">Portata di una corrente</b>
   <p>Se il fluido attraversa una sezione di area <var>A</var> con velocità <var>v</var> perpendicolare alla sezione, la portata è</p>
-  <p class="eq"><var>q</var> = <var>A</var> · <var>v</var></p>
+  <p class="eq"><span class="m">q = A * v</span></p>
 </div>
 
 <!-- S3: the flow rate with the bucket -->
@@ -145,7 +145,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <div class="law">
   <b class="t">Equazione di continuità</b>
   <p>In una corrente stazionaria di un fluido incomprimibile la portata è la stessa attraverso ogni sezione del condotto. Per due sezioni qualsiasi:</p>
-  <p class="eq"><var>A</var><sub>1</sub> <var>v</var><sub>1</sub> = <var>A</var><sub>2</sub> <var>v</var><sub>2</sub></p>
+  <p class="eq"><span class="m">A_1 v_1 = A_2 v_2</span></p>
 </div>
 
 <div class="prose">
@@ -202,7 +202,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <div class="law">
   <b class="t">Equazione di Bernoulli</b>
   <p>In una corrente stazionaria di un fluido ideale, lungo una linea di corrente (per esempio lungo un tubo):</p>
-  <p class="eq"><var>p</var> + ½ρ<var>v</var>² + ρ<var>gh</var> = costante</p>
+  <p class="eq"><span class="m">p + ½ρv^2 + ρgh = "costante"</span></p>
 </div>
 
 <div class="prose">
@@ -231,17 +231,17 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   <details class="deriv">
     <summary>Come si ricava <small>4 passaggi</small></summary>
     <ol class="steps">
-      <li><p class="eq"><var>p</var><sub>1</sub> + ½ρ<var>v</var><sub>1</sub>² + ρ<var>gh</var><sub>1</sub> = <var>p</var><sub>2</sub> + ½ρ<var>v</var><sub>2</sub>² + ρ<var>gh</var><sub>2</sub></p>
+      <li><p class="eq"><span class="m">p_1 + ½ρv_1^2 + ρgh_1 = p_2 + ½ρv_2^2 + ρgh_2</span></p>
         <p class="why">L'equazione di Bernoulli scritta tra il pelo libero (1) e il foro (2).</p></li>
-      <li><p class="eq"><var>p</var><sub>0</sub> + 0 + ρ<var>g d</var> = <var>p</var><sub>0</sub> + ½ρ<var>v</var>² + 0</p>
+      <li><p class="eq"><span class="m">p_0 + 0 + ρgd = p_0 + ½ρv^2 + 0</span></p>
         <p class="why">Entrambe le pressioni valgono <var>p</var><sub>0</sub>; in alto la velocità è nulla e la quota è <var>d</var>; al foro la quota è zero e la velocità è quella che cerchiamo, <var>v</var>.</p></li>
-      <li><p class="eq">ρ<var>g d</var> = ½ρ<var>v</var>²</p>
+      <li><p class="eq"><span class="m">ρgd = ½ρv^2</span></p>
         <p class="why">La pressione atmosferica compare da tutte e due le parti: si toglie.</p></li>
-      <li><p class="eq"><var>v</var>² = 2<var>g d</var></p>
+      <li><p class="eq"><span class="m">v^2 = 2gd</span></p>
         <p class="why">Si dividono i due membri per ρ e si moltiplicano per 2. La densità sparisce: il risultato vale per qualunque liquido. Resta da prendere la radice quadrata.</p></li>
     </ol>
   </details>
-  <p class="formula"><var>v</var> = √(2<var>g d</var>)</p>
+  <p class="formula"><span class="m">v = sqrt(2gd)</span></p>
   <p>È la <b>legge di Torricelli</b>, trovata da Evangelista Torricelli intorno al 1640, un secolo prima di Bernoulli. Ha una conseguenza sorprendente: l'acqua esce dal foro con la stessa velocità che avrebbe un sasso lasciato cadere da fermo da un'altezza <var>d</var>. E non dipende né dalla forma del recipiente né dal liquido.</p>
 </div>
 
@@ -311,7 +311,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="law">
   <b class="t">Legge di Stokes (sfera, velocità basse)</b>
-  <p class="eq"><var>F</var><sub>v</sub> = 6π η <var>r v</var></p>
+  <p class="eq"><span class="m">F_v = 6πηrv</span></p>
 </div>
 
 <div class="prose">
@@ -331,12 +331,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <p>Uguagliando il peso alla somma della spinta e dell'attrito di Stokes si ottiene la velocità limite di una sfera di densità ρ<sub>s</sub> in un fluido di densità ρ<sub>f</sub>:</p>
-  <p class="formula"><var>v</var><sub>lim</sub> = 2 (ρ<sub>s</sub> − ρ<sub>f</sub>) <var>g r</var>² / (9 η)</p>
+  <p class="formula"><span class="m">v_lim = (2 (ρ_s - ρ_f) g r^2)/(9η)</span></p>
   <p>Nella glicerina la formula funziona benissimo: la biglia scende piano e i conti tornano. Misurando quanto tempo impiega una biglia a percorrere un tratto noto si può anzi ricavare la viscosità del liquido; così funzionano i viscosimetri «a caduta di sfera». Nell'acqua, invece, la formula di Stokes prevede velocità di decine di metri al secondo, del tutto sbagliate. Il motivo è che la legge di Stokes vale solo per moti lenti e ordinati. Una biglia che corre nell'acqua si lascia dietro una scia di vortici, e la resistenza diventa molto più grande.</p>
 
   <h3>Ad alta velocità: la resistenza cresce con v²</h3>
   <p>Per gli oggetti che si muovono veloci nell'aria o nell'acqua, come un'auto, un ciclista, un paracadutista, conta poco la viscosità e conta molto la scia turbolenta. In questi casi la resistenza è proporzionale al quadrato della velocità:</p>
-  <p class="formula"><var>F</var> = ½ <var>C</var> ρ <var>A v</var>²</p>
+  <p class="formula"><span class="m">F = ½ C ρ A v^2</span></p>
   <p>dove ρ è la densità del fluido, <var>A</var> l'area della sezione frontale del corpo e <var>C</var> un numero che dipende dalla forma, il <b>coefficiente di resistenza aerodinamica</b>: circa 1 per un ciclista in posizione eretta, 0,3 per un'auto moderna. A velocità doppia la resistenza quadruplica, ed è per questo che in autostrada un'auto consuma molto di più che in città.</p>
 </div>
 
@@ -370,37 +370,37 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
   <div>
     <h3>Portata</h3>
-    <p class="eq"><var>q</var> = Δ<var>V</var>/Δ<var>t</var> = <var>A v</var></p>
+    <p class="eq"><span class="m">q = ΔV/Δt = A v</span></p>
     <p>Il volume che attraversa una sezione ogni secondo, in m³/s.</p>
   </div>
   <div>
     <h3>Continuità</h3>
-    <p class="eq"><var>A</var><sub>1</sub><var>v</var><sub>1</sub> = <var>A</var><sub>2</sub><var>v</var><sub>2</sub></p>
+    <p class="eq"><span class="m">A_1 v_1 = A_2 v_2</span></p>
     <p>La portata è uguale in ogni sezione: dove il tubo si stringe, il fluido accelera.</p>
   </div>
   <div>
     <h3>Bernoulli</h3>
-    <p class="eq"><var>p</var> + ½ρ<var>v</var>² + ρ<var>gh</var> = cost.</p>
+    <p class="eq"><span class="m">p + ½ρv^2 + ρgh = "cost."</span></p>
     <p>Bilancio di energia per unità di volume. A quota costante, dove il fluido è più veloce la pressione è più bassa (effetto Venturi).</p>
   </div>
   <div>
     <h3>Torricelli</h3>
-    <p class="eq"><var>v</var> = √(2<var>g d</var>)</p>
+    <p class="eq"><span class="m">v = sqrt(2gd)</span></p>
     <p>Velocità d'uscita da un foro a profondità <var>d</var> sotto il pelo libero: la stessa di una caduta libera da <var>d</var>.</p>
   </div>
   <div>
     <h3>Portanza</h3>
-    <p class="eq"><var>p</var><sub>sotto</sub> &gt; <var>p</var><sub>sopra</sub></p>
+    <p class="eq"><span class="m">p_sotto > p_sopra</span></p>
     <p>L'ala devia l'aria verso il basso; sopra l'aria è più veloce e la pressione più bassa. Cresce con l'angolo d'attacco e con <var>v</var>².</p>
   </div>
   <div>
     <h3>Attrito viscoso</h3>
-    <p class="eq"><var>F</var><sub>v</sub> = 6π η <var>r v</var></p>
+    <p class="eq"><span class="m">F_v = 6πηrv</span></p>
     <p>Legge di Stokes, per una sfera lenta. Ad alta velocità la resistenza vale invece ½<var>C</var>ρ<var>Av</var>².</p>
   </div>
   <div>
     <h3>Velocità limite</h3>
-    <p class="eq">Σ<var>F</var> = 0</p>
+    <p class="eq"><span class="m">ΣF = 0</span></p>
     <p>Un corpo che cade in un fluido accelera finché l'attrito, con la spinta di Archimede, pareggia il peso; poi scende a velocità costante.</p>
   </div>
 </div>
@@ -428,7 +428,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
       <summary style="cursor:pointer;font-weight:600;color:var(--v)">Soluzione</summary>
       <p>Per la legge di Stevino un dislivello di 15 cm nei tubicini corrisponde a una differenza di pressione <var>p</var><sub>1</sub> − <var>p</var><sub>2</sub> = ρ<var>g</var>Δ<var>h</var> = 1000 kg/m³ · 9,8 m/s² · 0,15 m ≈ 1470 Pa.</p>
       <p>L'area si riduce a un terzo, quindi per l'equazione di continuità <var>v</var><sub>2</sub> = 3<var>v</var><sub>1</sub>. Il tubo è orizzontale, e l'equazione di Bernoulli dà <var>p</var><sub>1</sub> − <var>p</var><sub>2</sub> = ½ρ(<var>v</var><sub>2</sub>² − <var>v</var><sub>1</sub>²) = ½ρ(9 − 1)<var>v</var><sub>1</sub>² = 4ρ<var>v</var><sub>1</sub>².</p>
-      <p>Quindi <var>v</var><sub>1</sub> = √(1470 Pa / (4 · 1000 kg/m³)) ≈ 0,61 m/s, e la portata è <var>q</var> = <var>A</var><sub>1</sub><var>v</var><sub>1</sub> = 12 · 10⁻⁴ m² · 0,61 m/s ≈ 7,3 · 10⁻⁴ m³/s, cioè circa 0,73 L/s.</p>
+      <p>Quindi <span class="m">v_1 = sqrt(1470 " Pa" // (4 * 1000 " kg/m³")) ~ 0,61 " m/s"</span>, e la portata è <var>q</var> = <var>A</var><sub>1</sub><var>v</var><sub>1</sub> = 12 · 10⁻⁴ m² · 0,61 m/s ≈ 7,3 · 10⁻⁴ m³/s, cioè circa 0,73 L/s.</p>
     </details>
   </div>
 </div>
@@ -550,6 +550,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 </footer>
 
+<script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
 <script src="js/people.js?v=9"></script>

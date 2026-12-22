@@ -164,6 +164,21 @@ main{padding:0 max(5vw,16px) 40px}
 .vec{position:relative;display:inline-block;font-style:italic}
 .vec::before{content:"";position:absolute;left:.08em;right:.02em;top:.02em;height:2px;background:currentColor}
 .vec::after{content:"";position:absolute;right:-.06em;top:-.14em;border:solid transparent;border-width:.2em 0 .2em .32em;border-left-color:currentColor}
+
+/* formulas: native MathML written by js/math.js (from <span class="m">…</span>).
+   Letters, numbers and signs use the site font, like the text around them; radicals, fraction bars, the vector arrow
+   and the signs Atkinson lacks (⟹ ∥ ⊥ …) come from Noto Sans Math, a font with the OpenType MATH table
+   that tells the browser how to build them */
+@font-face{font-family:"Noto Sans Math";font-display:swap;src:url("../fonts/noto-sans-math.woff2") format("woff2")}
+math{font-family:"Noto Sans Math",math;font-size:1.04em}
+math mi,math mn,math mo,math mtext{font-family:var(--read),"Noto Sans Math",math}
+math mi.v{font-style:italic}
+math mover>mo{font-family:"Noto Sans Math",math} /* vector arrow */
+/* scripts a little larger than the browser default (71%), as in the text of the site */
+math :is(msub,msup,msubsup)>:not(:first-child){font-size:.78em}
+/* formulas on their own line (.formula, .eq): fractions at full size; inside a line of text they stay small */
+.formula math,.eq math{math-style:normal}
+.m{white-space:normal}
 var{font-style:italic}
 .cF{color:var(--F);font-weight:600}
 .cv{color:var(--v);font-weight:600}

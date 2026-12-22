@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I principi della dinamica</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui tre principi della dinamica: inerzia, F = ma, azione e reazione. Il testo si alterna a simulazioni che si muovono con le mani: un disco su ghiaccio da spingere, piani inclinati di Galileo, un carrello con grafico velocità-tempo, cadute nel vuoto e nell'aria, pattinatori che si spingono. Pagina bianca con fascia blu scura e vettori colorati, in stile spiegazione interattiva; chiude con un riepilogo e un quiz.">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -190,7 +190,7 @@
 <div class="law">
   <b class="t">Secondo principio della dinamica</b>
   <p>La forza risultante che agisce su un corpo è uguale al prodotto della massa del corpo per la sua accelerazione.</p>
-  <p class="eq"><span class="vec">F</span> = <var>m</var> <span class="vec">a</span></p>
+  <p class="eq"><span class="m">vec(F) = m vec(a)</span></p>
 </div>
 
 <div class="prose">
@@ -245,7 +245,7 @@
 <div class="law">
   <b class="t">Terzo principio della dinamica, o principio di azione e reazione</b>
   <p>Se un corpo A esercita una forza su un corpo B, allora B esercita su A una forza di uguale intensità e direzione, ma di verso opposto.</p>
-  <p class="eq"><span class="vec">F</span><sub>AB</sub> = − <span class="vec">F</span><sub>BA</sub></p>
+  <p class="eq"><span class="m">vec(F)_AB = - vec(F)_BA</span></p>
 </div>
 
 <div class="prose">
@@ -281,17 +281,17 @@
 <div class="sum">
   <div>
     <h3>Primo principio</h3>
-    <p class="eq"><span class="vec">F</span> = 0 ⟺ <span class="vec">v</span> costante</p>
+    <p class="eq"><span class="m">vec(F) = 0 ⟺ vec(v) " costante"</span></p>
     <p>Senza forza risultante un corpo resta fermo o si muove in linea retta a velocità costante. Vale nei sistemi di riferimento inerziali.</p>
   </div>
   <div>
     <h3>Secondo principio</h3>
-    <p class="eq"><span class="vec">F</span> = <var>m</var> <span class="vec">a</span></p>
+    <p class="eq"><span class="m">vec(F) = m vec(a)</span></p>
     <p>La forza risultante produce un'accelerazione con la sua stessa direzione e lo stesso verso, tanto minore quanto più grande è la massa.</p>
   </div>
   <div>
     <h3>Terzo principio</h3>
-    <p class="eq"><span class="vec">F</span><sub>AB</sub> = − <span class="vec">F</span><sub>BA</sub></p>
+    <p class="eq"><span class="m">vec(F)_AB = - vec(F)_BA</span></p>
     <p>Le forze nascono in coppia tra due corpi: stessa intensità, verso opposto, applicate a corpi diversi.</p>
   </div>
 </div>
@@ -371,6 +371,7 @@
   </div>
 </footer>
 
+<script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
 <script src="js/people.js?v=9"></script>
