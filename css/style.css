@@ -175,7 +175,7 @@ math mi,math mn,math mo,math mtext{font-family:var(--read),"Noto Sans Math",math
 math mi.v{font-style:italic}
 math mover>mo{font-family:"Noto Sans Math",math} /* vector arrow */
 /* scripts a little larger than the browser default (71%), as in the text of the site */
-math :is(msub,msup,msubsup)>:not(:first-child){font-size:.78em}
+math :is(msub,msup,msubsup)>:not(:first-child){font-size:.7em}
 /* formulas on their own line (.formula, .eq): fractions at full size; inside a line of text they stay small */
 .formula math,.eq math{math-style:normal}
 .m{white-space:normal}
