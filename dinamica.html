@@ -31,15 +31,15 @@
 <header class="hero band">
   <div class="in">
     <h1>I principi della dinamica</h1>
-    <p class="lede">Cos'è la dinamica? Perché le cose si muovono come si muovono? Tre leggi, pubblicate da Isaac Newton nel 1687, bastano a spiegare la frenata di un'auto, il volo di un pallone e il rinculo di un cannone. In questa pagina le scopriamo una alla volta, provandole con le mani.</p>
+    <p class="lede">Sappiamo che esistono diversi tipi di moto, come quello rettilineo uniforme (velocità costante) e quello uniformemente accelerato (accelerazione costante). Ma <em>perché</em> a volte un oggetto si muove a velocità costante e altre volte invece accelera o rallenta? Quali sono le <em>cause</em> di questi moti diversi?</p>
+    <p>La <strong>dinamica</strong> è quella parte della fisica che, per rispondere a queste domande, studia le <strong>cause</strong> del moto. Come vedremo, esse sono governate da <strong>tre princìpi fondamentali</strong>.</p>
+    <p>Per cominciare, qui sotto puoi giocare con un disco da hockey che scivola su una pista di ghiaccio ideale. Se tieni premuto in un punto qualsiasi della pista, una forza (freccia rossa) tira il disco verso quel punto. Guarda cosa succede alla velocità (freccia blu) quando premi.</p>
     <figure class="exp">
       <div class="fig drag" id="fig-puck" style="--h:clamp(300px,46vh,440px)" data-label="Disco da hockey su una pista di ghiaccio senza attrito, che si può spingere trascinando il puntatore"></div>
       <div class="ctl">
         <button id="b-puck-stop">Ferma il disco</button>
         <label class="chk"><input type="checkbox" id="c-puck-trail" checked> Mostra la scia</label>
-        <p class="ro" id="ro-puck" aria-live="off"></p>
       </div>
-      <figcaption>Un disco da hockey su ghiaccio ideale, senza attrito. Premi sulla pista e trascina: finché tieni premuto, una forza (freccia rossa) tira il disco verso il puntatore. Quando lasci, la forza sparisce. Guarda che cosa fa la velocità (freccia blu) mentre spingi, e che cosa fa dopo.</figcaption>
     </figure>
   </div>
 </header>
@@ -60,9 +60,11 @@
 
 <main>
 <div class="prose">
-  <h2 id="forze">Una forza è una freccia: ha intensità, direzione e verso</h2>
-  <p>Nel linguaggio di tutti i giorni la parola «forza» ha mille significati. In fisica ne ha uno solo: una forza è l'azione che un corpo esercita su un altro, una spinta o una trazione. Il martello spinge il chiodo, la Terra attira una mela, la corda tira il secchio.</p>
-  <p>Per descrivere una forza non basta dire quanto è intensa: bisogna anche dire in quale direzione agisce e con quale verso. Spingere un armadio verso destra o verso sinistra produce effetti molto diversi! Per questo le forze si rappresentano con <b>vettori</b>, cioè frecce: la lunghezza indica l'intensità, l'orientazione indica direzione e verso. L'intensità si misura in <b>newton</b> (simbolo N); più avanti vedremo esattamente che cosa vuol dire.</p>
+  <h2 id="forze">Le forze</h2>
+  <p>Quali sono quindi le cause del moto? Per cominciare a cercare la risposta, un buon modo è osservare nella nostra esperienza quelle situazioni in cui un corpo, inizialmente fermo, comincia a muoversi. Quali esempi vi vengono in mente? Eccone qualcuno: una palla da biliardo rotola via dopo che un giocatore la colpisce con la stecca, una graffetta si muove quando le si avvicina una calamita, le foglie secche si sollevano quando si alza il vento. Cosa mette in moto questi oggetti?</p>
+  <p>In tutti questi casi, sembra che la causa sia l'<strong>azione di un corpo su un altro</strong>: la stecca urta la palla da biliardo, la calamita attrae la graffetta, il vento spinge le foglie. Finché non interviene questa azione, l'oggetto rimane nello stato in cui era all'inizio, cioè fermo.</p>
+  <p>La <strong>forza</strong> è quella grandezza fisica che descrive in modo quantitativo l'azione di un corpo su un altro. Per descrivere una forza devo prima di tutto dire la sua intensità, che si misura in <b>newton</b> (simbolo N). Quanto è grande una forza di 1&nbsp;N? Immagina di tenere un pesetto di 102&nbsp;g in una mano: la forza necessaria a sollevarlo è pari a circa 1&nbsp;N.
+  <p>Comunque, per descrivere una forza non basta dire quanto è intensa: bisogna anche dire in quale direzione agisce e con quale verso. Spingere un armadio verso destra o verso sinistra produce effetti diversi! Per questo le forze si rappresentano con i <b>vettori</b>, degli oggetti matematici che si rappresentano graficamente con delle frecce: la lunghezza della freccia indica l'intensità, la retta su cui giace indica la direzione, la sua punta indica il verso.</p>
   <p>In tutta la pagina useremo sempre gli stessi colori:</p>
   <div class="key" aria-label="Legenda dei colori">
     <span class="cF"><i></i> forza</span>

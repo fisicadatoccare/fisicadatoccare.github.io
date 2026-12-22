@@ -27,15 +27,13 @@ function seg(btns, on) {
 {
   const fig = $('fig-puck');
   const R = 17, K = 3.2, PX = 100; // R puck radius (px), K "spring" constant (1/s²), PX = pixels per metre
-  const st = { x: 0, y: 0, vx: 0, vy: 0, trail: [], acc: 0, pull: null, init: false, touched: false, showTrail: true };
-  const roEl = $('ro-puck');
-  let roT = 1;
+  const st = { x: 0, y: 0, vx: 0, vy: 0, trail: [], acc: 0, pull: null, init: false, showTrail: true };
   Lab.create(fig, {
     resize(S) {
       if (!st.init) { st.x = S.W * 0.2; st.y = S.H * 0.62; const sp = Math.min(S.W, 700) * 0.2; st.vx = sp; st.vy = -sp * 0.4; st.init = true; }
       st.x = Math.min(Math.max(st.x, R), S.W - R); st.y = Math.min(Math.max(st.y, R), S.H - R);
     },
-    down(S, p) { st.pull = p; st.touched = true; },
+    down(S, p) { st.pull = p; },
     move(S, p) { st.pull = p; },
     up() { st.pull = null; },
     step(S, dt) {
@@ -53,12 +51,6 @@ function seg(btns, on) {
       // trail: one point every 0.1 s, the last 40
       st.acc += dt;
       if (st.acc >= 0.1) { st.acc = 0; st.trail.push([st.x, st.y]); if (st.trail.length > 40) st.trail.shift(); }
-      roT += dt;
-      if (roT > 0.15) {
-        roT = 0;
-        const v = Math.hypot(st.vx, st.vy) / PX;
-        roEl.textContent = 'Velocità: ' + num(v, 2) + ' m/s' + (st.pull ? ' · stai applicando una forza: la velocità cambia' : (v > 0.005 ? ' · nessuna forza: la velocità resta costante' : ' · fermo'));
-      }
     },
     draw(S, c) {
       const { W, H } = S;
@@ -81,7 +73,6 @@ function seg(btns, on) {
       ball(c, st.x, st.y, R, C.obj, C.objhi);
       if (st.pull) arrow(c, st.x, st.y, st.pull.x, st.pull.y, C.F, { width: 4, label: ['F'] });
       arrow(c, st.x, st.y, st.x + st.vx * 0.45, st.y + st.vy * 0.45, C.v, { width: 4, label: ['v'] });
-      if (!st.touched) text(c, 'Premi sulla pista e trascina per spingere il disco', W / 2, 26, { align: 'center', font: '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif', color: C.muted });
     }
   });
   $('b-puck-stop').addEventListener('click', () => { st.vx = 0; st.vy = 0; st.trail = []; });
