@@ -213,6 +213,12 @@ var{font-style:italic}
 .fig.drag>canvas{touch-action:none;cursor:crosshair}
 /* square figure: at most 400 px wide, never wider than the column, height equal to the width */
 .fig.square{width:400px;max-width:100%;height:auto;aspect-ratio:1}
+/* small figure to the right of a paragraph: <div class="beside"><p>…</p><div class="fig">…</div></div>.
+   On narrow screens the figure goes below the paragraph */
+.beside{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:0 24px;align-items:center;margin-bottom:1em}
+.beside>p{margin:0}
+.beside>.fig{height:var(--h,252px)}
+@media(max-width:600px){.beside{grid-template-columns:minmax(0,1fr);gap:1em}.beside>.fig{height:var(--h,230px)}}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;margin-top:12px;font:15px/1.3 var(--ui)}
 .rng{display:grid;gap:4px;flex:1 1 200px;max-width:320px}
 .rng>span{display:flex;justify-content:space-between;gap:10px;font-weight:600}

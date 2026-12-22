@@ -79,6 +79,42 @@ function seg(btns, on) {
   $('c-puck-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
 }
 
+/* ---------- 1b. The parts of a vector (next to the paragraph that introduces vectors) ----------
+   Still figure: a force F drawn as an arrow, with its magnitude (dimension line as long as the arrow),
+   its direction (dashed line the arrow lies on) and its sense (the tip). No physical scale.
+   Everything is drawn in a frame rotated along the arrow: origin at the centre of the figure, x towards the tip. */
+{
+  const TILT = 38 * Math.PI / 180; // angle of the arrow above the horizontal
+  const TAIL = -52, TIP = 88;      // ends of the arrow along the rotated x axis (px)
+  const DIM = 26;                  // distance of the dimension line from the arrow (px)
+  Lab.create($('fig-vector'), {
+    draw(S, c) {
+      const { W, H } = S;
+      c.translate(W / 2, H / 2);
+      c.rotate(-TILT);
+      // direction: dashed line across the whole figure
+      c.strokeStyle = C.muted; c.lineWidth = 1.5; c.setLineDash([6, 5]);
+      c.beginPath(); c.moveTo(-W, 0); c.lineTo(W, 0); c.stroke();
+      c.setLineDash([]);
+      text(c, 'direzione', TAIL - 14, -14, { align: 'right' });
+      // magnitude: dimension line parallel to the arrow, with a tick at each end
+      c.strokeStyle = C.ink;
+      c.beginPath();
+      c.moveTo(TAIL, DIM); c.lineTo(TIP, DIM);
+      for (const x of [TAIL, TIP]) { c.moveTo(x, DIM - 6); c.lineTo(x, DIM + 6); }
+      c.stroke();
+      text(c, 'intensità', (TAIL + TIP) / 2, DIM + 16, { align: 'center' });
+      // the force, and its sense at the tip
+      arrow(c, TAIL, 0, TIP, 0, C.F, { width: 5 });
+      text(c, 'verso', TIP, -20, { align: 'center' });
+      // the name of the vector stays upright: back to the unrotated frame, above the middle of the arrow
+      const mid = (TAIL + TIP) / 2 - 8, up = 24;
+      c.rotate(TILT);
+      vlabel(c, 'F', mid * Math.cos(TILT) - up * Math.sin(TILT), -mid * Math.sin(TILT) - up * Math.cos(TILT), C.F);
+    }
+  });
+}
+
 /* ---------- 2. Adding forces ----------
    Three forces applied to the same box; the resultant R is the vector sum R = F1 + F2 + F3.
    Forces are in newtons, with y upwards; sc = pixels per newton (one square = 1 N).
