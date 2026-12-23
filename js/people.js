@@ -13,6 +13,7 @@
      ('fabric', 'fabric2', 'paint', 'wood', 'metal', 'wall', 'rubber', 'hair': see js/drawings.js) or a '#rrggbb' colour;
    - pose: 'standing' (standing still), 'walking' (walking), 'pushing' (pushing: torso leaning, arms against an object),
            'armsUp' (arms raised), 'reaching' (arms stretched forward, upright), 'throwing' (elbow forward and hand up, to throw);
+   - lift: only for 'throwing', raises (+) or lowers (−) the front hand by this many px along a vertical line, bending the arm to follow;
    - ph: step phase (radians) for 'walking' and 'pushing'; dir: +1 faces right, −1 faces left;
    - skates: true adds skate blades under the shoes.
    People.faded(c, x, y, h, o, a): the same person, transparent with opacity a (for the silhouettes left behind).
@@ -128,8 +129,19 @@ window.People = (() => {
     };
     /* The arms are as long as in the collection's figures: with the arm straight, the hand reaches mid-thigh. */
     const ls = 0.177 * h, la = 0.165 * h;
+    /* Arm that moves the hand vertically by d (px) from the pose (a, e): the shoulder, the elbow and the centre of the hand
+       (15 units past the wrist, as in handPoint) form a triangle with two known sides, so its angles follow from
+       the distance r between shoulder and hand (law of cosines). The elbow always bends the natural way (e ≥ 0). */
+    const lifted = (a, e, d) => {
+      const lf = la + 15 * h / 430;                                    // elbow to centre of the hand
+      const hx = ls * Math.sin(a) + lf * Math.sin(a + e), hy = ls * Math.cos(a) + lf * Math.cos(a + e) - d;
+      const r = Math.min(Math.hypot(hx, hy), ls + lf);                 // beyond full stretch the arm stays straight
+      const bend = Math.acos(Math.max(-1, Math.min(1, (r * r - ls * ls - lf * lf) / (2 * ls * lf))));
+      return { a: Math.atan2(hx, hy) - Math.atan2(lf * Math.sin(bend), ls + lf * Math.cos(bend)), e: bend };
+    };
     const B = [0, 1].map(i => {
-      const { a, e } = arm(i, stepping ? p + i * Math.PI : 0);
+      let { a, e } = arm(i, stepping ? p + i * Math.PI : 0);
+      if (i === 0 && pose === 'throwing' && o.lift) ({ a, e } = lifted(a, e, o.lift));
       const sp = { x: 0, y: -0.295 * h };
       const elbow = { x: sp.x + ls * Math.sin(a), y: sp.y + ls * Math.cos(a) };
       const wrist = { x: elbow.x + la * Math.sin(a + e), y: elbow.y + la * Math.cos(a + e) };

@@ -38,6 +38,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
    A girl on an open flatcar travelling at constant velocity V throws a ball upwards with u = 6 m/s.
    Model: free fall without air, y(t) = h0 + u t − g t²/2; horizontally the ball keeps the velocity
    of the flatcar (law of inertia), so it always stays above the girl's hand.
+   The arm moves the hand along the same vertical line: it lowers the ball, pushes it up until it leaves at speed u,
+   then catches it at the same height, slowing it down. Ball and hand have the same velocity at release and at catch.
    The figure has two panels: above the ground frame (still camera), below the flatcar frame
    (camera moving with the flatcar: it is the ground that slides backwards).
    The flatcar reappears from the left when it leaves on the right; throws start only if the ball lands inside the figure. */
@@ -46,7 +48,26 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   // the ball starts from the girl's hand, in the throwing pose: position (m) relative to her feet, taken from the drawing
   const handPos = People.hand(hp, { pose: 'throwing' }), hand = -handPos.y, hx = handPos.x;   // hand above the deck, ahead of the feet
   const Tf = 2 * u / g;                                             // flight time (s)
-  const st = { xw: 4, xu: 0, fly: false, t: 0, pause: 0.5, trail: [], showTrail: true, vw: 20 };
+  /* Motion of the hand: [time from release (s), height above the release point (m), velocity (m/s)].
+     Between two rows the height is the cubic with those heights and velocities at its ends;
+     push and catch are uniformly accelerated, since they last 2·distance/u. */
+  const rest = -0.35, low = -0.6, high = 0.15, wait = -0.05;        // heights (m): at rest, lowest, arm stretched, while the ball is up
+  const push = -2 * low / u, stop = 2 * high / u;                   // duration of the push and of the follow-through (s)
+  const moves = [
+    [-push - 0.4, rest, 0], [-push, low, 0], [0, 0, u],              // lowers the ball, then pushes it up
+    [stop, high, 0], [Tf / 2, wait, 0], [Tf - stop, high, 0],        // follow-through, waits, reaches for the ball
+    [Tf, 0, -u], [Tf + push, low, 0], [Tf + push + 0.4, rest, 0]     // catches it and returns to rest
+  ];
+  const tStart = moves[0][0], tEnd = moves[moves.length - 1][0];
+  const lift = t => {                                               // height of the hand above the release point (m)
+    if (t <= tStart || t >= tEnd) return rest;
+    const i = moves.findIndex(m => t < m[0]), [ta, ya, va] = moves[i - 1], [tb, y2, v2] = moves[i];
+    const T = tb - ta, s = (t - ta) / T, q = 1 - s;
+    return q * q * ((1 + 2 * s) * ya + s * T * va) + s * s * ((3 - 2 * s) * y2 - q * T * v2);
+  };
+  // t = time from release: the ball flies for 0 ≤ t < Tf, the arm is at rest once t reaches tEnd
+  const st = { xw: 4, xu: 0, t: tEnd, pause: 0.3, trail: [], showTrail: true, vw: 20 };
+  const flying = () => st.t >= 0 && st.t < Tf;
   let V = 3;
   Lab.range('r-throw-V', v => num(v, 1) + ' m/s', v => { V = v; });
   $('c-throw-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
@@ -60,15 +81,17 @@ function bracket(c, x1, x2, y, label, col, up = true) {
     step(S, dt) {
       st.xw += V * dt; st.xu += V * dt;
       if (V === 0 && (st.xw < Lw / 2 || st.xw > st.vw - Lw / 2)) st.xw = st.vw / 2; // at rest: it must stay in view
-      if (!st.fly && st.xw - Lw / 2 > st.vw) st.xw = -Lw / 2;                       // reappears from the left
-      if (st.fly) {
-        st.t += dt;
-        if (st.t >= Tf) { st.fly = false; st.pause = 0; }
-        else st.trail.push([st.xw + hx, st.t]);
+      if (!flying() && st.xw - Lw / 2 > st.vw) st.xw = -Lw / 2;                       // reappears from the left
+      if (st.t < tEnd) {
+        const before = st.t < 0;
+        st.t += dt; st.pause = 0;
+        if (before && st.t >= 0) st.trail = [];                       // release: a new trajectory begins
+        if (flying()) st.trail.push([st.xw + hx, st.t]);
       } else {
         st.pause += dt;
-        // throw only if the whole flight (displacement V·Tf) stays inside the figure
-        if (st.pause > 0.7 && st.xw > Lw / 2 && st.xw + hx + V * Tf < st.vw - 0.5) { st.fly = true; st.t = 0; st.trail = []; }
+        // throw only if the whole flight (displacement V·Tf, from the release point xr) stays inside the figure
+        const xr = st.xw - V * tStart;
+        if (st.pause > 0.3 && xr > Lw / 2 && xr + hx + V * Tf < st.vw - 0.5) st.t = tStart;
       }
     },
     draw(S, c) {
@@ -90,10 +113,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         }
         c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, top + half - gy);
         c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
-        // flatcar: railway flatcar (the wheels turn with the distance travelled), girl in the middle in the throwing pose
+        // flatcar: railway flatcar (the wheels turn with the distance travelled), girl in the middle, her arm following the throw
         const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2);
         Drawings.platform(c, x0, x1, gy, Y(deck), st.xu / 0.3);
-        People.draw(c, X(st.xw), Y(deck), hp * ppm, { pose: 'throwing', head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' });
+        People.draw(c, X(st.xw), Y(deck), hp * ppm, { pose: 'throwing', lift: lift(st.t) * ppm, head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' });
         // trajectory: points of the ball, each drawn where the observer of that panel saw it
         if (st.showTrail) {
           for (let i = 0; i < st.trail.length; i += 2) {
@@ -103,11 +126,11 @@ function bracket(c, x1, x2, y, label, col, up = true) {
           }
         }
         // ball: in flight, or in the hand
-        const t = st.fly ? st.t : 0, bx = X(st.xw + hx), by = Y(deck + yb(t)), br = Math.max(5, 0.12 * ppm);
+        const fly = flying(), t = fly ? st.t : 0, bx = X(st.xw + hx), by = Y(deck + (fly ? yb(t) : hand + lift(st.t))), br = Math.max(5, 0.12 * ppm);
         Drawings.ball(c, bx, by, br, t * 4);
         // velocity of the ball measured by this observer: (V, vy) from the ground, (0, vy) from the flatcar
         const k = ppm * 0.28;
-        if (st.fly) arrow(c, bx, by, bx + (pan === 0 ? V : 0) * k, by - vyb(t) * k, C.v, { width: 3, label: ['v'], ldist: 14 });
+        if (fly) arrow(c, bx, by, bx + (pan === 0 ? V : 0) * k, by - vyb(t) * k, C.v, { width: 3, label: ['v'], ldist: 14 });
         // velocity of the flatcar (from the ground) or of the ground (from the flatcar)
         if (V > 0) {
           if (pan === 0) arrow(c, x1 + 8, Y(deck) + 4, x1 + 8 + V * k, Y(deck) + 4, C.v, { width: 3, label: ['V'] });
