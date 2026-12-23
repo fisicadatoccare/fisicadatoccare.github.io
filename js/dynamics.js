@@ -269,32 +269,43 @@ function reveal(fig) {
 }
 
 /* ---------- 4. Galileo's two inclined planes ----------
-   Frictionless sphere on two planes: the first tilted at 30° and h0 = 1 m high, the second with adjustable slope.
-   A single coordinate s along the path is used: s < 0 on the first plane, s > 0 on the second, s = 0 at the lowest point.
-   Acceleration along the path: a = g·sin(t1) going down, a = −g·sin(th) going up.
+   Frictionless sphere on two planes: the first tilted at 45°, the second with adjustable slope th,
+   joined by a circular arc of radius R tangent to both, so the path has no corner.
+   What is tracked is the centre of the sphere: it starts h0 = 1 m above its lowest point.
+   A single coordinate s along the path is used: s = 0 at the lowest point, s < 0 towards the first plane, s > 0 towards the second.
+   Acceleration along the path: a = −g·sin(φ), where φ is the slope at point s (negative going down, positive going up).
    By energy the sphere always climbs back to h0; with th = 0 it never climbs and goes on forever.
    (Simplified model: a sliding point mass, the rotation of the sphere is neglected.) */
 {
-  const g = 9.8, h0 = 1, t1 = Math.PI / 6, L1 = h0 / Math.sin(t1);
-  let st = { s: -L1, v: 0, maxY: 0, out: 0 };
-  let view = null, th = Math.PI / 6;
-  const reset = () => { st = { s: -L1, v: 0, maxY: 0, out: 0 }; };
-  const deg = Lab.range('r-th', v => v + '°', () => { reset(); });
+  const g = 9.8, h0 = 1, t1 = Math.PI / 4, R = 0.5;
+  const TOP = 0.15; // how far the planes extend above the starting height (m)
+  // climb(t, y): path length from the lowest point up to height y, along the arc and then a plane of slope t
+  const climb = (t, y) => R * t + (y - R * (1 - Math.cos(t))) / Math.sin(t);
+  const s0 = -climb(t1, h0);
+  let st, th = Math.PI / 6;
+  const reset = () => { st = { s: s0, v: 0, maxY: 0, out: 0 }; };
+  reset();
+  const deg = Lab.range('r-th', v => v + '°', reset);
   const ro = $('ro-galileo');
-  // pos(s): position (x, y in m), normal (nx, ny) and tangent (tx, ty) of the plane at point s
-  const pos = s => s < 0 ? { x: s * Math.cos(t1), y: -s * Math.sin(t1), nx: Math.sin(t1), ny: Math.cos(t1), tx: Math.cos(t1), ty: -Math.sin(t1) }
-                         : { x: s * Math.cos(th), y: s * Math.sin(th), nx: -Math.sin(th), ny: Math.cos(th), tx: Math.cos(th), ty: Math.sin(th) };
-  // target: range of abscissas (m) to frame, so we see how far the sphere climbs (max 15 m)
-  const target = W => {
-    const xmin = -L1 * Math.cos(t1) - 0.3;
-    const xmax = th > 0.001 ? Math.min(h0 / Math.tan(th), 15) + 0.5 : 8;
-    return { xmin, xmax };
+  // slope(s): angle of the path at point s; on the arc it grows steadily from −t1 to th
+  const slope = s => Math.min(Math.max(s / R, -t1), th);
+  // pos(s): position (x, y in m) of the centre of the sphere and slope f of the path at point s
+  const pos = s => {
+    const f = slope(s), d = s - R * f; // d: stretch already covered on the straight plane (0 on the arc)
+    return { x: R * Math.sin(f) + d * Math.cos(f), y: R * (1 - Math.cos(f)) + d * Math.sin(f), f };
+  };
+  // Fixed framing, the same for every slope: about 7.4 m wide, so from about 10° up the whole climb is visible.
+  // On narrow screens the scale does not go below 58 px/m and the visible stretch is shorter.
+  // (ox, oy) is the lowest point of the centre of the sphere, r the radius of the sphere (px)
+  const layout = S => {
+    const ppm = Math.max(S.W / 7.4, 58), r = ppm < 80 ? 9 : 11;
+    const ox = 14 + r - pos(-climb(t1, h0 + TOP)).x * ppm;
+    return { ppm, r, ox, oy: S.H - 36 - r, xmax: (S.W - ox) / ppm };
   };
   function report() {
-    const d = deg();
-    ro.textContent = d === 0
+    ro.textContent = deg() === 0
       ? 'Piano orizzontale: la sfera non può più risalire a 1 m, quindi non si ferma mai e prosegue a velocità costante.'
-      : 'Per tornare a 1 m di altezza la sfera percorre ' + num(h0 / Math.sin(th), 2) + ' m sul secondo piano. Altezza massima raggiunta: ' + num(st.maxY, 2) + ' m.';
+      : 'Per tornare a 1 m di altezza la sfera percorre ' + num(climb(th, h0), 2) + ' m dal punto più basso. Altezza massima raggiunta: ' + num(st.maxY, 2) + ' m.';
   }
   let roT = 1;
   Lab.create($('fig-galileo'), {
@@ -303,52 +314,55 @@ function reveal(fig) {
       // 20 substeps per frame: the integration stays accurate and the sphere returns to the right height
       const n = 20, h = dt / n;
       for (let i = 0; i < n; i++) {
-        const a = st.s < 0 ? g * Math.sin(t1) : -g * Math.sin(th);
-        st.v += a * h; st.s += st.v * h;
-        if (st.s < -L1) { st.s = -L1; st.v = 0; }
+        st.v -= g * Math.sin(slope(st.s)) * h; st.s += st.v * h;
+        if (st.s < s0) { st.s = s0; st.v = 0; }
       }
-      if (st.s > 0) st.maxY = Math.max(st.maxY, st.s * Math.sin(th));
-      const tg = target(S.W);
-      if (!view) view = tg;
-      // the framing adapts gradually when the slope changes
-      const k = Math.min(1, dt * 5);
-      view.xmin += (tg.xmin - view.xmin) * k; view.xmax += (tg.xmax - view.xmax) * k;
-      if (deg() === 0 && st.s > view.xmax + 0.5) { st.out += dt; if (st.out > 0.8) reset(); }
+      if (st.s > 0) st.maxY = Math.max(st.maxY, pos(st.s).y);
+      // on the horizontal plane the sphere never comes back: start again shortly after it leaves the frame
+      if (th === 0 && pos(st.s).x > layout(S).xmax + 0.5) { st.out += dt; if (st.out > 0.8) reset(); }
       roT += dt; if (roT > 0.2) { roT = 0; report(); }
     },
     draw(S, c) {
       const { W, H } = S;
-      const v = view || target(W);
-      const span = v.xmax - v.xmin;
-      const ppm = Math.min((W - 32) / span, (H - 70) / (1.3 * h0));
-      const ox = (W - span * ppm) / 2 - v.xmin * ppm, oy = H - 36;
+      const { ppm, r, ox, oy, xmax } = layout(S);
       const P = (x, y) => [ox + x * ppm, oy - y * ppm];
+      // point of the surface under the sphere: one radius away from its centre, perpendicular to the path
+      const under = s => { const p = pos(s), [x, y] = P(p.x, p.y); return [x + Math.sin(p.f) * r, y + Math.cos(p.f) * r]; };
+      const floor = oy + r;
       // ground
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, oy, W, H - oy);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, oy); c.lineTo(W, oy); c.stroke();
+      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, floor, W, H - floor);
+      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, floor); c.lineTo(W, floor); c.stroke();
       // starting height
       const [, hy] = P(0, h0);
       c.save(); c.setLineDash([6, 6]); c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
-      // label on the left, above the first plane: there the line never crosses the inclined planes
-      text(c, 'altezza di partenza: 1 m', 10, hy - 12, { align: 'left', color: C.muted, font: UIF });
-      // planes
-      const wedge = pts => { c.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); c.fillStyle = alpha(C.obj, 0.22); c.fill(); };
-      const x1 = -L1 * Math.cos(t1);
-      wedge([[x1, 0], [x1, h0], [0, 0]]);
-      if (th > 0.001) { const xr = Math.min(1.3 * h0 / Math.tan(th), (W - ox) / ppm + 1); wedge([[0, 0], [xr, xr * Math.tan(th)], [xr, 0]]); c.strokeStyle = C.obj; c.lineWidth = 3; c.beginPath(); c.moveTo(...P(0, 0)); c.lineTo(...P(xr, xr * Math.tan(th))); c.stroke(); }
-      c.strokeStyle = C.obj; c.lineWidth = 3; c.beginPath(); c.moveTo(...P(x1, h0)); c.lineTo(...P(0, 0)); c.stroke();
-      // maximum height reached
-      if (th > 0.001 && st.maxY > 0.02) {
-        const xm = st.maxY / Math.tan(th), [mx, my] = P(xm, st.maxY);
+      // surface: first plane, arc, second plane (up to its top or just past the edge of the figure)
+      const sEdge = R * th + (xmax + 0.5) / Math.cos(th);
+      const left = under(-climb(t1, h0 + TOP));
+      const right = under(th > 0 ? Math.min(climb(th, h0 + TOP), sEdge) : sEdge);
+      const surface = () => {
+        c.beginPath(); c.moveTo(...left);
+        c.arc(ox, oy - R * ppm, R * ppm + r, Math.PI / 2 + t1, Math.PI / 2 - th, true);
+        c.lineTo(...right);
+      };
+      surface(); c.lineTo(right[0], floor); c.lineTo(left[0], floor); c.closePath();
+      c.fillStyle = alpha(C.obj, 0.22); c.fill();
+      surface(); c.strokeStyle = C.obj; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke();
+      // label between the two planes, where the line is free at every slope (shorter on narrow screens)
+      text(c, ppm < 80 ? 'partenza: 1 m' : 'altezza di partenza: 1 m', P(pos(s0).x, 0)[0] + r + 8, hy - 12, { color: C.muted, font: UIF });
+      // maximum height reached by the centre of the sphere
+      if (th > 0 && st.maxY > 0.02) {
+        const top = pos(climb(th, Math.max(st.maxY, R * (1 - Math.cos(th)))));
+        const [mx, my] = P(top.x, st.maxY);
         c.fillStyle = C.v; c.beginPath(); c.arc(mx, my, 4, 0, Math.PI * 2); c.fill();
       }
       // sphere
-      const p = pos(st.s), r = 11;
-      const [bx, by] = P(p.x, p.y);
-      const cxp = bx + p.nx * r, cyp = by - p.ny * r;
-      c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(cxp + 2, cyp + 3, r, r * 0.9, 0, 0, Math.PI * 2); c.fill();
-      Drawings.ball(c, cxp, cyp, r, st.s * 1.2);                    // the ball spins as it moves (only for the eye)
-      if (Math.abs(st.v) > 0.05) arrow(c, cxp, cyp, cxp + p.tx * st.v * 22, cyp - p.ty * st.v * 22, C.v, { width: 3.5, label: ['v'] });
+      const p = pos(st.s), [bx, by] = P(p.x, p.y);
+      c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(bx + 2, by + 3, r, r * 0.9, 0, 0, Math.PI * 2); c.fill();
+      Drawings.ball(c, bx, by, r, st.s * 1.2);                    // the ball spins as it moves (only for the eye)
+      const k = st.v * 0.2 * ppm;                                 // length of the velocity arrow (px)
+      if (Math.abs(st.v) > 0.05) arrow(c, bx, by, bx + Math.cos(p.f) * k, by - Math.sin(p.f) * k, C.v, { width: 3.5, label: ['v'] });
+      // on the gentlest slopes the sphere leaves the frame for a while: say how far it is
+      if (bx > W + r) text(c, 'sfera a ' + num(st.s, 1) + ' m →', W - 10, hy - 12, { align: 'right', color: C.muted, font: UIF });
     }
   });
   $('b-galileo').addEventListener('click', reset);
