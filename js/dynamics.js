@@ -169,10 +169,13 @@ function reveal(fig) {
     draw(S, c) {
       grid(c, S.W, S.H, sc, C.grid, cx, cy);
       const R = F.reduce((s, f) => ({ x: s.x + f.x, y: s.y + f.y }), { x: 0, y: 0 });
-      // box
-      c.fillStyle = 'rgba(0,0,0,.15)'; rrect(c, cx - 19, cy - 15, 42, 38, 5); c.fill();
-      c.fillStyle = C.obj; rrect(c, cx - 21, cy - 19, 42, 38, 5); c.fill();
-      c.fillStyle = alpha(C.objhi, 0.5); c.fillRect(cx - 17, cy - 16, 34, 4);
+      // box: designed for 34.5 px per newton (usual scale on wide screens) and resized with the grid, so it always covers the same squares
+      const k = sc / 34.5;
+      c.save(); c.translate(cx, cy); c.scale(k, k);
+      c.fillStyle = 'rgba(0,0,0,.15)'; rrect(c, -19, -15, 42, 38, 5); c.fill();
+      c.fillStyle = C.obj; rrect(c, -21, -19, 42, 38, 5); c.fill();
+      c.fillStyle = alpha(C.objhi, 0.5); c.fillRect(-17, -16, 34, 4);
+      c.restore();
       if (chain) {
         let px = cx, py = cy;
         F.forEach((f, i) => { const nx = px + f.x * sc, ny = py - f.y * sc; arrow(c, px, py, nx, ny, alpha(C.F, 0.5), { width: 2.5, dash: [6, 5] }); px = nx; py = ny; });
@@ -184,7 +187,7 @@ function reveal(fig) {
         c.beginPath(); c.arc(t.x, t.y, sel === i ? 9 : 7, 0, Math.PI * 2); c.fill(); c.stroke();
       });
       if (Math.hypot(R.x, R.y) > 0.05) arrow(c, cx, cy, cx + R.x * sc, cy - R.y * sc, C.F, { width: 6, label: ['R'], ldist: 20 });
-      else text(c, 'risultante nulla', cx, cy + 40, { align: 'center', color: C.F, font: UIF });
+      else text(c, 'risultante nulla', cx, cy + 23 * k + 17, { align: 'center', color: C.F, font: UIF });
     }
   });
   $('c-tip-to-tail').addEventListener('change', e => { chain = e.target.checked; fit(); S.render(); });
