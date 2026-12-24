@@ -7,7 +7,7 @@
    To draw a tilted object (on a slope, on a board) just rotate the canvas before calling it. */
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
-  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil'];
+  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star'];
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -384,7 +384,7 @@ window.Drawings = (() => {
     }
   }
 
-  /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds, two rows of hills, a stone pavement whose surface is at y, soil below.
+  /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds (and stars, in the dark theme), two rows of hills, a stone pavement whose surface is at y, soil below.
      cam = abscissa (m) of the left edge, ppm = pixels per metre: when the camera moves, the farther things are the less they shift.
      The slabs are 1 m long, with their joints at whole metres ---- */
   function landscape(c, W, H, y, cam, ppm) {
@@ -392,6 +392,15 @@ window.Drawings = (() => {
     const sky = c.createLinearGradient(0, 0, 0, y);
     sky.addColorStop(0, K.sky); sky.addColorStop(1, K.horizon);
     c.fillStyle = sky; c.fillRect(0, 0, W, y);
+    // stars: so far away that they do not shift with the camera. Steps of 0.755 and 0.57 (modulo 1) scatter them evenly without a
+    // visible pattern, always in the same places; they have three sizes and brightnesses, and fade towards the horizon
+    c.fillStyle = K.star;
+    for (let i = 1; i <= Math.min(60, W / 9); i++) {
+      const sx = (i * 0.7549) % 1 * W, sy = (i * 0.5698) % 1, bright = [0.45, 0.65, 1][i * 7 % 11 % 3];
+      c.globalAlpha = bright * (1 - 0.7 * sy);
+      c.beginPath(); c.arc(sx, sy * y * 0.8, 0.6 + 0.8 * bright, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
     // clouds: [abscissa and height as fractions of the scene, width in px on a wide scene]; those leaving on the left come back on the right
     const span = W + 160, size = Math.max(0.65, Math.min(1, W / 650));
     for (const [fx, fy, full] of [[0.16, 0.3, 74], [0.5, 0.16, 96], [0.83, 0.34, 64]]) {
