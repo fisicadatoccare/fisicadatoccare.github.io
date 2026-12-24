@@ -512,7 +512,7 @@ function outdoors(c, W, H, y, cam, ppm) {
   const climb = (t, y) => R * t + (y - R * (1 - Math.cos(t))) / Math.sin(t);
   const s0 = -climb(t1, h0);
   let st, th = Math.PI / 3;
-  const reset = () => { st = { s: s0, v: 0, maxY: 0, out: 0 }; };
+  const reset = () => { st = { s: s0, v: 0, maxY: 0 }; };
   reset();
   const deg = Lab.range('r-th', v => v + '°', reset);
   // While the slider is pressed the sphere waits at the starting point; it sets off on release.
@@ -529,13 +529,23 @@ function outdoors(c, W, H, y, cam, ppm) {
     const f = slope(s), d = s - R * f; // d: stretch already covered on the straight plane (0 on the arc)
     return { x: R * Math.sin(f) + d * Math.cos(f), y: R * (1 - Math.cos(f)) + d * Math.sin(f), f };
   };
-  // Fixed framing, the same for every slope: about 7.4 m wide, so from about 10° up the whole climb is visible.
+  // The scale is the same for every slope: about 7.4 m wide, so from about 10° up the whole climb is visible.
   // On narrow screens the scale does not go below 58 px/m and the visible stretch is shorter.
   // (ox, oy) is the lowest point of the centre of the sphere, r the radius of the sphere (px)
   const layout = S => {
     const ppm = Math.max(S.W / 7.4, 58), r = ppm < 80 ? 9 : 11;
     const ox = 14 + r - pos(-climb(t1, h0 + TOP)).x * ppm;
-    return { ppm, r, ox, oy: S.H - 36 - r, xmax: (S.W - ox) / ppm };
+    return { ppm, r, ox, oy: S.H - 36 - r };
+  };
+  // camera(S): how far the view has moved to the right (px). If the whole path fits in the figure the view stays still;
+  // otherwise it follows the sphere, keeping it away from the right edge by at least 15% of the width
+  // (a little more on narrow screens, so that the longest velocity arrow fits too)
+  const VSCALE = 0.2; // length of the velocity arrow: metres of drawing per m/s
+  const camera = S => {
+    const { ppm, r, ox } = layout(S);
+    if (th > 0 && ox + pos(climb(th, h0)).x * ppm + r <= S.W) return 0;
+    const margin = Math.max(0.15 * S.W, Math.sqrt(2 * g * h0) * VSCALE * ppm + 28);
+    return Math.max(0, ox + pos(st.s).x * ppm - (S.W - margin));
   };
   function report() {
     ro.textContent = deg() === 0
@@ -553,13 +563,12 @@ function outdoors(c, W, H, y, cam, ppm) {
         if (st.s < s0) { st.s = s0; st.v = 0; }
       }
       if (st.s > 0) st.maxY = Math.max(st.maxY, pos(st.s).y);
-      // on the horizontal plane the sphere never comes back: start again shortly after it leaves the frame
-      if (th === 0 && pos(st.s).x > layout(S).xmax + 0.5) { st.out += dt; if (st.out > 0.8) reset(); }
       roT += dt; if (roT > 0.2) { roT = 0; report(); }
     },
     draw(S, c) {
       const { W, H } = S;
-      const { ppm, r, ox, oy, xmax } = layout(S);
+      const { ppm, r, ox: ox0, oy } = layout(S);
+      const cam = camera(S), ox = ox0 - cam, xmax = (W - ox) / ppm; // xmax: abscissa of the right edge of the figure (m)
       const P = (x, y) => [ox + x * ppm, oy - y * ppm];
       // point of the surface under the sphere: one radius away from its centre, perpendicular to the path
       const under = s => { const p = pos(s), [x, y] = P(p.x, p.y); return [x + Math.sin(p.f) * r, y + Math.cos(p.f) * r]; };
@@ -567,9 +576,13 @@ function outdoors(c, W, H, y, cam, ppm) {
       // ground
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, floor, W, H - floor);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, floor); c.lineTo(W, floor); c.stroke();
+      // one notch per metre on the ground: they show the motion when the view follows the sphere
+      c.strokeStyle = alpha(C.obj, 0.5); c.beginPath();
+      for (let m = Math.ceil(-ox / ppm); m <= xmax; m++) { const [x] = P(m, 0); c.moveTo(x, floor); c.lineTo(x, floor + 8); }
+      c.stroke();
       // starting height
       const [, hy] = P(0, h0);
-      c.save(); c.setLineDash([6, 6]); c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
+      c.save(); c.setLineDash([6, 6]); c.lineDashOffset = cam; c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
       // surface: first plane, arc, second plane (up to its top or just past the edge of the figure)
       const sEdge = R * th + (xmax + 0.5) / Math.cos(th);
       const left = under(-climb(t1, h0 + TOP));
@@ -582,8 +595,9 @@ function outdoors(c, W, H, y, cam, ppm) {
       surface(); c.lineTo(right[0], floor); c.lineTo(left[0], floor); c.closePath();
       c.fillStyle = alpha(C.obj, 0.22); c.fill();
       surface(); c.strokeStyle = C.obj; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke();
-      // label between the two planes, where the line is free at every slope (shorter on narrow screens)
-      text(c, ppm < 80 ? 'partenza: 1 m' : 'altezza di partenza: 1 m', P(pos(s0).x, 0)[0] + r + 8, hy - 12, { color: C.muted, font: UIF });
+      // label between the two planes, where the line is free at every slope (shorter on narrow screens);
+      // when the view moves it stops at the left edge
+      text(c, ppm < 80 ? 'partenza: 1 m' : 'altezza di partenza: 1 m', Math.max(10, P(pos(s0).x, 0)[0] + r + 8), hy - 12, { color: C.muted, font: UIF });
       // maximum height reached by the centre of the sphere
       if (th > 0 && st.maxY > 0.02) {
         const top = pos(climb(th, Math.max(st.maxY, R * (1 - Math.cos(th)))));
@@ -594,10 +608,8 @@ function outdoors(c, W, H, y, cam, ppm) {
       const p = pos(st.s), [bx, by] = P(p.x, p.y);
       c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(bx + 2, by + 3, r, r * 0.9, 0, 0, Math.PI * 2); c.fill();
       Drawings.ball(c, bx, by, r, st.s * 1.2);                    // the ball spins as it moves (only for the eye)
-      const k = st.v * 0.2 * ppm;                                 // length of the velocity arrow (px)
+      const k = st.v * VSCALE * ppm;                              // length of the velocity arrow (px)
       if (Math.abs(st.v) > 0.05) arrow(c, bx, by, bx + Math.cos(p.f) * k, by - Math.sin(p.f) * k, C.v, { width: 3.5, label: ['v'] });
-      // on the gentlest slopes the sphere leaves the frame for a while: say how far it is
-      if (bx > W + r) text(c, 'sfera a ' + num(st.s, 1) + ' m →', W - 10, hy - 12, { align: 'right', color: C.muted, font: UIF });
     }
   });
   $('b-galileo').addEventListener('click', reset);
