@@ -20,15 +20,17 @@
   }
 
   const SCENE = {
-    // Chapter 1: a person pushes a crate; the force of the hand (red) and the velocity of the crate (blue)
+    // Chapter 1: the person who pushes the crate in the simulation on Aristotle, in the same landscape and with the same proportions
+    // (person 1.7 m tall, crate 1 m wide); the force of the hands (red) and the velocity of the crate (blue) are added
     1(c) {
-      floor(c, 236);
-      const o = { pose: 'pushing', ph: 0.8, head: 'pony', torso: 'hoodie', shirt: 'paint', skin: '#d4a181', shoe: 'tennis' };
-      const h = 175, mn = People.hand(h, o), xc = 250;              // xc = left side of the crate
-      People.draw(c, xc - mn.x, 236, h, o);
-      Drawings.crate(c, xc + 55, 236, 110, 100);
-      arrow(c, xc + 4, 160, xc + 74, 160, C.F, { width: 6 });
-      arrow(c, xc + 18, 112, xc + 88, 112, C.v, { width: 6 });
+      const ppm = 104, y = 240, h = 1.7 * ppm, xc = 212;             // pixels per metre, ground, height of the person, left side of the crate
+      const o = { pose: 'pushing', ph: 1.5 * Math.PI, head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
+      Drawings.landscape(c, 400, 280, y, 16 - xc / ppm, ppm);        // crate at a joint between two slabs; at 16 m no cloud is right above the head
+      const hand = People.hand(h, o);
+      Drawings.crate(c, xc + ppm / 2, y, ppm, ppm);
+      People.draw(c, xc - hand.x, y, h, o);
+      arrow(c, xc + 4, y + hand.y, xc + 74, y + hand.y, C.F, { width: 6 });
+      arrow(c, xc + 17, y - ppm - 22, xc + 87, y - ppm - 22, C.v, { width: 6 });
     },
     // Chapter 2: the girl on the moving cart throws the ball straight up; seen from the ground the ball traces a parabola
     2(c) {
