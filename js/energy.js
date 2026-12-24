@@ -934,9 +934,35 @@ function trackSim(o) {
    Two people climb the same stairs (6 m) at constant speed in the times chosen by the reader. Work against the weight W = m g h,
    average power P = W / t. The powers are compared with everyday machines on a logarithmic scale (each tick is ×10). */
 {
-  const HS = 6, N = 10, ro = readout('ro-stairs');
+  const HS = 6, ro = readout('ro-stairs');
   const WHO = [{ head: 'pony', torso: 'tshirt', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' }, { head: 'short-2', torso: 'hoodie', shirt: 'paint', skin: '#8d5b3e', shoe: 'tennis' }];
   const MACHINES = [['lampadina', 10, 'lampadina'], ['asciugacapelli', 2000, 'phon'], ['automobile', 70000, 'auto']];   // indicative powers (W), with a short name for narrow screens
+  /* Joints of a person climbing N steps, each tw wide and rise tall (px), for a figure h tall. p = number of steps climbed by the feet:
+     during the j-th unit of p one foot (0 when j is odd, 1 when it is even) goes from step j − 2 to step j, while the other stands still
+     on step j − 1; one last move brings the feet together on the landing, so p goes from 0 to N + 1. The foot is lifted before it goes
+     forward, to clear the edge of the step. The hip rises steadily: the standing leg starts bent and straightens, pushing the body up.
+     Returns the pose and the position of the body: x from the foot of the stairs, y above the ground (px). */
+  function climb(p, N, tw, rise, h) {
+    const ease = q => q * q * (3 - 2 * q), at = k => (k - 1) * tw + (k > 0 ? 0.025 * h : 0);    // at(k) = abscissa of the ankle on step k: the heel is on the step
+    const level = clamp(p - 0.9, 0, N), x = at(clamp(p - 0.6, 0, N)) + 0.03 * h, y = level * rise;
+    const moving = ease(clamp(Math.min(p, N + 1 - p), 0, 1));         // 0 at rest, 1 in full stride: blends the two poses
+    const pose = People.mixJoints(People.joints({ pose: 'standing' }), People.joints({ pose: 'walking', ph: Math.PI * (p - 0.5) }), moving);
+    const hip = 0.505 - 0.015 * moving, drop = hip - pose.hip, lean = 0.13 * moving;
+    const j = Math.min(Math.floor(p) + 1, N + 1), q = clamp((p - j + 1) / 0.9, 0, 1);   // current move and its progress: 10% with both feet down
+    pose.feet = [0, 1].map(i => {
+      const swinging = (j % 2 === 1) === (i === 0), a = Math.max(0, swinging ? j - 2 : j - 1), b = Math.min(j, N);
+      let fx = at(a), fy = a * rise, tilt = 0;
+      if (swinging) {
+        fx += ease(q) ** 1.3 * (at(b) - at(a));
+        fy += (1 - (1 - q) ** 2) * (b - a) * rise + 0.35 * rise * Math.sin(Math.PI * q);
+        tilt = -0.45 * Math.sin(Math.PI * q) * (1 - q);               // the heel leaves the step first
+      }
+      return { x: (fx - x) / h + (i ? -0.012 : 0.012), y: (fy - y) / h + 18 / 430, tilt };
+    });
+    pose.hands = pose.hands.map(m => ({ x: m.x + 0.295 * Math.sin(lean), y: m.y + drop }));
+    Object.assign(pose, { hip, lean });
+    return { pose, x, y };
+  }
   let t = 0, running = false;
   const restart = () => { t = 0; running = false; report(); sim.render(); };
   const M = [slider('r-mA', v => v + ' kg', () => restart()), slider('r-mB', v => v + ' kg', () => restart())];
@@ -952,18 +978,15 @@ function trackSim(o) {
       if (t >= Math.max(T[0](), T[1]())) running = false;
     },
     draw(S, c) {
-      const { W, H } = S, KD = Drawings.colours(), yf = H - 118, w = W / 2, hs = yf - 110, sw = w * 0.62;
+      const { W, H } = S, KD = Drawings.colours(), yf = H - 118, w = W / 2, sw = w * 0.62, hs = Math.min(yf - 110, sw * 1.15), N = Math.round(hs / 12);   // steps about 12 px tall, in proportion to the people
       [0, 1].forEach(i => {
         // one staircase in each half: N steps, then the landing
-        const x0 = i * w + w * 0.14, f = Math.min(1, t / T[i]()), h = Math.min(92, w * 0.5);
+        const x0 = i * w + w * 0.2, f = Math.min(1, t / T[i]()), h = Math.min(92, w * 0.5);
         c.fillStyle = KD.stone; c.beginPath(); c.moveTo(x0, yf);
         for (let k = 0; k < N; k++) { c.lineTo(x0 + k * sw / N, yf - (k + 1) * hs / N); c.lineTo(x0 + (k + 1) * sw / N, yf - (k + 1) * hs / N); }
         c.lineTo((i + 1) * w - 8, yf - hs); c.lineTo((i + 1) * w - 8, yf); c.closePath(); c.fill();
-        // the person follows the edges of the steps, then stands on the landing
-        const px = x0 - w * 0.06 + f * (sw + w * 0.1), q = clamp((px - x0) / sw * N, -1, N - 1);
-        const py = yf - clamp(Math.floor(q) + 1 + Math.max(0, (q - Math.floor(q) - 0.6) / 0.4), 0, N) * hs / N;
-        const moving = f > 0 && f < 1;
-        People.draw(c, px, py, h, { ...WHO[i], pose: moving ? 'walking' : 'standing', ph: f * N * Math.PI });
+        const b = climb(f * (N + 1), N, sw / N, hs / N, h);
+        People.draw(c, x0 + b.x, yf - b.y, h, { ...WHO[i], pose: b.pose });
         lab(c, 'AB'[i] + ' · ' + num(Math.min(t, T[i]()), 1) + ' s', i * w + 14, 18, 'left', C.ink);
         lab(c, num(power(i), 0) + ' W', i * w + 14, 38, 'left', C.ink, '700 20px "Atkinson Hyperlegible Next", system-ui, sans-serif');
       });
