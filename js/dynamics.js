@@ -204,6 +204,8 @@ function reveal(fig) {
    While «Spingi» is held down a person pushes a crate at constant velocity; when it is released the crate stops almost at once.
    «Dai uno spintone» gives it a shove: the crate leaves their hands, slides a short way and stops. It looks as if motion
    needed a force; friction is deliberately neither drawn nor mentioned here, because the text introduces it right after the figure.
+   A second person watches from the right, stepping back to make room for the crate; each time the crate has stopped, a thought
+   cloud above their head says what the experience suggests.
    Model: crate of mass M on a floor with kinetic friction μ·M·g, so M·a = F − μ·M·g while it moves.
    - Steady push: F = μ·M·g (a little more during the first instants, to get it moving).
    - Shove: constant force F (slider) while the hands stay on the crate, over the distance REACH; then F = 0. By the work-energy
@@ -219,6 +221,9 @@ function reveal(fig) {
   const PALM = 0.044 * HP;                          // from the wrist to the palm (m)
   const LEFT = -1.35;                               // abscissa of the left edge of the figure at the start (m)
   const LOOK = { head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
+  const WATCHER = { head: 'long', torso: 'hoodie', shirt: 'fabric', skin: '#e8c4a0', dir: -1 };
+  const WATCHER_H = 1.62, BACK = 1.6;               // height of the watcher (m) and their top speed when stepping back (m/s)
+  const THOUGHT = 'Sembra che per tenere la cassa in movimento serva una forza continua';
   const handX = People.hand(HP, { pose: 'pushing' }).x;   // from the hip to the palms while pushing (m)
 
   /* A "stance" is {xh, J}: abscissa of the hip (m) and joints of the person (People.joints, in fractions of the height).
@@ -267,11 +272,13 @@ function reveal(fig) {
   let held = false;                                 // «Spingi» is being held down
   let st;
   /* from, to: stances the person is moving between, in dur seconds; x0 = where the crate was when the current shove or slide began;
-     want = a shove has been asked for; msg = what the readout says. */
+     want = a shove has been asked for; msg = what the readout says.
+     Watcher: wx = abscissa (m; null = at their usual place), wphase = step phase, wgait = how much they are walking (0 = still, 1 = full step);
+     rest = time since the crate stopped (s), null if it is moving or has not moved yet. */
   function reset() {
     const s = stepping('pushing', -handX, strideStart(0));
     st = { ph: 'idle', t: 0, x: 0, v: 0, F: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
-           want: false, msg: 'La cassa è ferma.' };
+           want: false, msg: 'La cassa è ferma.', wx: null, wphase: 0, wgait: 0, rest: null };
   }
   reset();
   const enter = ph => { st.ph = ph; st.t = 0; };
@@ -351,13 +358,52 @@ function reveal(fig) {
       if (st.v === 0 && st.t >= st.dur) st.ph = 'idle';   // same stances as before, already completed
     }
   }
+  // width of the figure in metres and abscissa of its left edge: the camera follows the crate once it is past 44% of the width
+  let width = 7.2;
+  const camera = () => Math.max(LEFT, st.x - 0.44 * width);
+  // the watcher steps back, still facing the crate, to stay near the right edge; they stand still while the crate slides or rests
+  function watch(dt) {
+    const place = camera() + width - 0.6;
+    if (st.wx === null) st.wx = place;
+    const free = st.ph !== 'idle' && st.ph !== 'shove' && st.ph !== 'slide';
+    const d = free ? Math.max(0, Math.min(BACK * dt, place - st.wx)) : 0;
+    st.wx += d; st.wphase -= STEP * d;              // the phase runs backwards, like their steps
+    const gait = dt > 0 ? Math.min(1, d / dt / 0.6) : 0;
+    st.wgait += (gait - st.wgait) * Math.min(1, dt * 8);
+    if (st.v > 0) st.rest = 0;
+    else if (st.rest !== null) st.rest += dt;
+    if (st.ph === 'push' || st.ph === 'shove') st.rest = 0;
+  }
+  // thought cloud with its bottom at y, centred on x as far as the figure (W wide) allows; (hx, hy) = top of the thinker's head
+  function cloud(c, W, x, y, hx, hy) {
+    const LH = 17, lines = [''];
+    c.font = UIF;
+    for (const word of THOUGHT.split(' ')) {        // wrap the text at 175 px
+      const last = lines[lines.length - 1], longer = last ? last + ' ' + word : word;
+      if (last && c.measureText(longer).width > 175) lines.push(word); else lines[lines.length - 1] = longer;
+    }
+    const w = Math.max(...lines.map(l => c.measureText(l).width)) + 14, h = lines.length * LH + 4, R = 12;   // text box and puff radius
+    const x0 = Math.min(x - w / 2, W - w - R - 6), y0 = y - R - h;
+    // puffs evenly spaced along the sides of the box, plus two small ones leading to the head
+    const puffs = [], nx = Math.round(w / 22), ny = Math.round(h / 22);
+    for (let i = 0; i <= nx; i++) puffs.push([x0 + w * i / nx, y0, R], [x0 + w * i / nx, y0 + h, R]);
+    for (let i = 1; i < ny; i++) puffs.push([x0, y0 + h * i / ny, R], [x0 + w, y0 + h * i / ny, R]);
+    puffs.push([hx - 2, hy - 14, 4.5], [hx + 2, hy - 5, 2.5]);
+    // the same shape twice, first slightly larger: what is left visible of the first is the outline
+    for (const [colour, extra] of [[C.muted, 1.5], [C.bg, 0]]) {
+      c.fillStyle = colour; c.beginPath(); c.rect(x0, y0, w, h);
+      for (const [px, py, r] of puffs) { c.moveTo(px + r + extra, py); c.arc(px, py, r + extra, 0, Math.PI * 2); }
+      c.fill();
+    }
+    lines.forEach((l, i) => text(c, l, x0 + w / 2, y0 + 2 + LH * (i + 0.5), { align: 'center', halo: C.bg }));
+  }
   const report = () => { if (ro.textContent !== st.msg) ro.textContent = st.msg; };
   const sim = Lab.create($('fig-aristotle'), {
-    step(S, dt) { advance(dt); report(); },
+    resize(S) { width = Math.max(6.5, Math.min(7.2, S.W / 58)); st.wx = null; },   // 6.5 m leave room for the longest slide before the watcher
+    step(S, dt) { advance(dt); watch(dt); report(); },
     draw(S, c) {
       const { W, H } = S;
-      // ppm = pixels per metre; the camera (cam = abscissa of the left edge, m) follows the crate once it is past the middle
-      const ppm = Math.max(62, W / 7.2), cam = Math.max(LEFT, st.x - 0.5 * W / ppm);
+      const ppm = W / width, cam = camera();            // ppm = pixels per metre
       const X = x => (x - cam) * ppm, gy = H - 34;
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
@@ -368,6 +414,15 @@ function reveal(fig) {
       const side = SIDE * ppm, bx = X(st.x), p = person();
       Drawings.crate(c, bx + side / 2, gy, side, side);
       People.draw(c, X(p.xh), gy, HP * ppm, { ...LOOK, pose: p.J });
+      const wx = X(st.wx === null ? cam + width - 0.6 : st.wx), wh = WATCHER_H * ppm;
+      const still = People.joints({ pose: 'standing' }), walking = People.joints({ pose: 'walking', ph: st.wphase });
+      People.draw(c, wx, gy, wh, { ...WATCHER, pose: People.mixJoints(still, walking, st.wgait) });
+      if (st.rest > 0.4) {                          // shortly after the crate has stopped, the cloud grows out of the head
+        const k = ease((st.rest - 0.4) / 0.3), hy = gy - wh;
+        c.save(); c.translate(wx, hy); c.scale(k, k); c.translate(-wx, -hy);
+        cloud(c, W, wx, hy - 21, wx, hy);
+        c.restore();
+      }
       // force: from the hands into the crate (0.0045 m per newton); velocity: above the crate (0.5 m per m/s)
       if (st.F > 0) { const y = gy - 0.68 * ppm; arrow(c, bx + 3, y, bx + 3 + st.F * 0.0045 * ppm, y, C.F, { width: 4, label: ['F'] }); }
       if (st.v > 0) { const y = gy - side - 16, x = bx + side / 2; arrow(c, x, y, x + st.v * 0.5 * ppm, y, C.v, { width: 4, label: ['v'] }); }
