@@ -517,6 +517,21 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       ? 'Piano orizzontale: la sfera non può più risalire a 1 m, quindi non si ferma mai e prosegue a velocità costante.'
       : 'Per tornare a 1 m di altezza la sfera percorre ' + num(climb(th, h0), 2) + ' m dal punto più basso. Altezza massima raggiunta: ' + num(st.maxY, 2) + ' m.';
   }
+  // The town on the horizon: the tower of Pisa, h tall and with its base at (x, y), and around it lower buildings and trees.
+  // Each row: object of Scenery, distance from the tower and height (fractions of size), options.
+  // size (px) is as large as h on wide screens; on narrow ones it is smaller, so that the houses do not crowd the sphere.
+  // They are slightly faded (haze), so that the tower stands out, and stay below the dashed line of the starting height
+  const TOWN = [
+    ['cypress', -1.79, 0.3], ['house', -1.55, 0.24], ['umbrellaPine', -1.24, 0.34], ['flats', -1.0, 0.36, { floors: 2, walls: 'marble' }],
+    ['flats', -0.72, 0.45, { floors: 3 }], ['cottage', -0.44, 0.27], ['cypress', -0.27, 0.32],
+    ['tree', 0.29, 0.25], ['flats', 0.53, 0.4, { floors: 3, walls: 'marble', awning: 'hot' }], ['house', 0.84, 0.25, { flip: true }],
+    ['cypress', 1.07, 0.32], ['cypress', 1.16, 0.26], ['cottage', 1.38, 0.24, { flip: true }], ['umbrellaPine', 1.68, 0.32]
+  ];
+  function town(c, x, y, h, size) {
+    const gap = 0.12 * (h - size);                              // the tower keeps its width: smaller houses move away from it
+    for (const [name, d, k, o] of TOWN) Scenery[name](c, x + d * size + Math.sign(d) * gap, y, k * size, { haze: 0.22, ...o });
+    Drawings.tower(c, x, y, h);
+  }
   let roT = 1;
   Lab.create($('fig-galileo'), {
     step(S, dt) {
@@ -538,9 +553,9 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       // point of the surface under the sphere: one radius away from its centre, perpendicular to the path
       const under = s => { const p = pos(s), [x, y] = P(p.x, p.y); return [x + Math.sin(p.f) * r, y + Math.cos(p.f) * r]; };
       const floor = oy + r;
-      // plain with the leaning tower of Pisa; the distances on the pavement are horizontal, from the lowest point of the path.
-      // They show the motion when the view follows the sphere
-      outdoors(c, W, H, floor, -ox / ppm, ppm, { landmark: (dx, yb) => Drawings.tower(c, W * 0.74 - dx, yb, floor * 0.68) });
+      // plain with the leaning tower of Pisa among the houses; the distances on the pavement are horizontal, from the lowest point
+      // of the path. They show the motion when the view follows the sphere
+      outdoors(c, W, H, floor, -ox / ppm, ppm, { landmark: (dx, yb) => town(c, W * 0.74 - dx, yb, floor * 0.68, Math.min(floor * 0.68, 1.4 * ppm)) });
       // starting height
       const [, hy] = P(0, h0);
       c.save(); c.setLineDash([6, 6]); c.lineDashOffset = cam; c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
