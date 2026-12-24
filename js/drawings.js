@@ -682,6 +682,120 @@ window.Drawings = (() => {
     c.strokeStyle = colours().metal; c.lineWidth = 1.5; c.stroke();
   }
 
+  // ---- basketball HOOP facing left: centre of the rim at (x, y), foot of the pole on the ground at yf; ppm = pixels per metre.
+  //      Rim 45 cm wide; the backboard starts 15 cm behind the rim, 15 cm below it, and is 1.05 m tall ----
+  function hoop(c, x, y, yf, ppm) {
+    const P = pen(c, Math.max(2, 0.05 * ppm)), r = 0.225 * ppm, xb = x + 0.375 * ppm;
+    P.strand('metal', () => { c.moveTo(xb + 0.95 * ppm, yf); c.lineTo(xb + 0.95 * ppm, y - 0.1 * ppm); c.lineTo(xb + 0.05 * ppm, y - 0.35 * ppm); }, 2);
+    P.shape('light', () => rr(c, xb, y - 0.9 * ppm, 0.07 * ppm, 1.05 * ppm, 2));
+    c.save(); c.globalAlpha *= 0.8;
+    P.strand('rope', () => {                                          // net: crossed strands, narrower at the bottom
+      for (let i = 0; i <= 3; i++) {
+        const a = -r + i * 2 * r / 3;
+        c.moveTo(x + a, y); c.lineTo(x + 0.6 * a + 0.12 * r, y + 0.42 * ppm);
+        c.moveTo(x + a, y); c.lineTo(x + 0.6 * a - 0.12 * r, y + 0.42 * ppm);
+      }
+    }, 0.35);
+    c.restore();
+    P.strand('hot', () => { c.moveTo(x - r, y); c.lineTo(xb, y); });  // rim and its support
+  }
+
+  /* ---- tower CRANE: tower at x with its foot at y, jib at height yj (y of its lower edge) reaching xe on the right; the trolley is at xt
+     and its hook hangs at yh. s = side of the lattice (px) ---- */
+  function crane(c, x, y, yj, xe, xt, yh, s = 14) {
+    const P = pen(c, 2), xl = x - 0.18 * (xe - x);                    // xl = end of the short arm, with the counterweight
+    const lattice = (x1, y1, x2, y2) => {                             // two rails joined by zigzag bars
+      const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(L / s)), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+      P.strand('paint', () => {
+        for (const d of [-s / 2, s / 2]) { c.moveTo(x1 - uy * d, y1 + ux * d); c.lineTo(x2 - uy * d, y2 + ux * d); }
+        for (let i = 0; i <= n; i++) {
+          const d = i % 2 ? s / 2 : -s / 2, t = i / n * L, px = x1 + ux * t - uy * d, py = y1 + uy * t + ux * d;
+          i ? c.lineTo(px, py) : c.moveTo(px, py);
+        }
+      });
+    };
+    P.shape('metal', () => c.rect(x - 1.6 * s, y - 6, 3.2 * s, 6));
+    lattice(x, y - 6, x, yj - s);
+    P.strand('metal', () => { c.moveTo(xl, yj - s); c.lineTo(x, yj - 3.6 * s); c.lineTo(x + 0.7 * (xe - x), yj - s); }, 0.7);
+    lattice(x, yj - s, x, yj - 3.4 * s);
+    lattice(xl, yj - s / 2, xe, yj - s / 2);
+    P.shape('metal', () => c.rect(xl, yj, 1.6 * s, 1.5 * s));
+    P.shape('fabric2', () => rr(c, x - 0.8 * s, yj, 1.6 * s, 1.5 * s, 3));   // cabin
+    P.shape('glass', () => c.rect(x, yj + 0.25 * s, 0.6 * s, 0.6 * s));
+    P.strand('rubber', () => { c.moveTo(xt, yj + 4); c.lineTo(xt, yh); }, 0.7);
+    P.shape('rubber', () => rr(c, xt - 0.7 * s, yj - 1, 1.4 * s, 6, 3));     // trolley
+    P.dot(xt, yh, 3, 'rubber');
+  }
+
+  // ---- racing CAR seen from above, centred at (x, y), L long, heading towards ang (radians, y downwards); steer = angle of the front wheels ----
+  function carTop(c, x, y, L, ang, steer = 0) {
+    c.save(); c.translate(x, y); c.rotate(ang); c.scale(L / 100, L / 100);  // drawn 100 units long
+    const P = pen(c, 3), tyre = (tx, ty, a) => { c.save(); c.translate(tx, ty); c.rotate(a); P.shape('rubber', () => rr(c, -10, -5, 20, 10, 3)); c.restore(); };
+    for (const s of [-1, 1]) { tyre(-28, 22 * s, 0); tyre(28, 21 * s, steer); }
+    P.shape('fabric', () => { c.moveTo(-46, -15); c.lineTo(8, -16); c.lineTo(48, -6); c.lineTo(48, 6); c.lineTo(8, 16); c.lineTo(-46, 15); c.closePath(); });
+    P.shape('fabric', () => c.rect(-50, -21, 10, 42), true);          // rear wing
+    P.shape('light', () => c.rect(-40, -3, 84, 6));                   // stripe
+    P.dot(-6, 0, 9, 'rubber'); P.dot(-6, 0, 6.5, 'paint');            // cockpit and helmet
+    c.restore();
+  }
+
+  // ---- DOG seen from above, centred at (x, y), L long, heading towards ang; ph = phase of the run (legs and tail) ----
+  function dogTop(c, x, y, L, ang, ph = 0) {
+    c.save(); c.translate(x, y); c.rotate(ang); c.scale(L / 100, L / 100);
+    const P = pen(c, 9), w = Math.sin(ph);
+    P.strand('wood', () => {
+      c.moveTo(-34, 0); c.quadraticCurveTo(-48, 3 * w, -56, 12 * w);  // tail
+      for (const [px, py, s] of [[-24, -14, 1], [-24, 14, -1], [16, -14, -1], [16, 14, 1]]) { c.moveTo(px, py * 0.7); c.lineTo(px + 10 * w * s, py * 1.25); }
+    });
+    P.shape('wood', () => rr(c, -38, -15, 66, 30, 15));               // body
+    P.shape('hair', () => rr(c, -20, -10, 26, 20, 10));               // spot on the back
+    P.shape('wood', () => { c.ellipse(34, 0, 15, 13, 0, 0, Math.PI * 2); rr(c, 40, -6, 17, 12, 6); });
+    P.shape('hair', () => { c.ellipse(29, -13, 9, 5, 0.5, 0, Math.PI * 2); c.closePath(); c.moveTo(38, 13); c.ellipse(29, 13, 9, 5, -0.5, 0, Math.PI * 2); });
+    P.dot(56, 0, 3.5, 'rubber');                                      // nose
+    c.restore();
+  }
+
+  // ---- TREE seen from above: crown of radius r centred at (x, y) ----
+  function treeTop(c, x, y, r) {
+    const P = pen(c, 2);
+    c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.arc(x + 0.12 * r, y + 0.16 * r, r, 0, Math.PI * 2); c.fill();
+    P.shape('meadow', () => { for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; circle(c, x + 0.62 * r * Math.cos(a), y + 0.62 * r * Math.sin(a), 0.42 * r); } circle(c, x, y, 0.7 * r); }, true);
+    P.shape('hill', () => circle(c, x - 0.12 * r, y - 0.14 * r, 0.45 * r));
+  }
+
+  // ---- ball LAUNCHER: barrel L long from the pivot (x, y) towards ang (radians above the horizontal, to the right), standing on yf ----
+  function launcher(c, x, y, L, ang, yf) {
+    const P = pen(c, baseWidth(3 * L)), w = 0.42 * L;
+    P.shape('metal', () => { c.moveTo(x - 0.1 * L, y); c.lineTo(x + 0.1 * L, y); c.lineTo(x + 0.45 * L, yf); c.lineTo(x - 0.45 * L, yf); c.closePath(); }, true);
+    c.save(); c.translate(x, y); c.rotate(-ang);
+    P.shape('fabric2', () => rr(c, -0.35 * L, -w / 2, 1.35 * L, w, 0.12 * L));
+    P.shape('metal', () => rr(c, 0.86 * L, -0.58 * w, 0.14 * L, 1.16 * w, 2));
+    c.restore();
+    P.dot(x, y, 0.11 * L, 'metal');
+  }
+
+  // ---- RECORD on a turntable seen from above: radius r, turned by rot (radians) ----
+  function record(c, x, y, r, rot = 0) {
+    const P = pen(c, 2);
+    P.shape('rubber', () => circle(c, x, y, r));
+    c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1;
+    for (let k = 0.44; k < 0.97; k += 0.075) { c.beginPath(); c.arc(x, y, k * r, 0, Math.PI * 2); c.stroke(); }
+    P.shape('cold', () => circle(c, x, y, 0.33 * r));                 // label, with a mark that shows the rotation
+    c.save(); c.translate(x, y); c.rotate(rot); P.shape('light', () => rr(c, 0.13 * r, -0.035 * r, 0.15 * r, 0.07 * r, 2)); c.restore();
+    P.dot(x, y, Math.max(2.5, 0.025 * r), 'light');
+  }
+
+  // ---- LADYBIRD seen from above, centred at (x, y), L long, heading towards ang; colour = role (not red, which is kept for the forces) ----
+  function ladybird(c, x, y, L, ang, role = 'paint') {
+    c.save(); c.translate(x, y); c.rotate(ang); c.scale(L / 100, L / 100);
+    const P = pen(c, 5);
+    P.dot(38, 0, 18, 'hair');
+    P.shape(role, () => c.ellipse(-6, 0, 43, 37, 0, 0, Math.PI * 2));
+    P.detail(() => { c.moveTo(-48, 0); c.lineTo(36, 0); }, 1);
+    for (const [px, py] of [[12, 18], [12, -18], [-18, 21], [-18, -21]]) P.dot(px, py, 7, 'hair');
+    c.restore();
+  }
+
   /* ---- BICYCLE seen from the side, facing right, L long: wheels on the ground at y, midpoint between the hubs at x;
      rot = rotation of the wheels, ped = angle of the pedals (radians) ---- */
   function bicycle(c, x, y, L, rot = 0, ped = 0) {
@@ -904,7 +1018,7 @@ window.Drawings = (() => {
     P.strand('rope', () => { for (const f of [0.27, 0.73]) { c.moveTo(x0 + f * w, y0 + 1); c.lineTo(x0 + f * w, y - 1); } });
   }
 
-  return { colours, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  return { colours, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
