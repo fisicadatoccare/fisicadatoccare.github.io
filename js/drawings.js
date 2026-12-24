@@ -24,28 +24,35 @@ window.Drawings = (() => {
     return K;
   }
 
+  // blend of two colours in the form 'rgb(r, g, b)': k = 0 gives a, k = 1 gives b
+  function mix(a, b, k) {
+    const p = a.match(/[\d.]+/g), q = b.match(/[\d.]+/g);
+    return 'rgb(' + [0, 1, 2].map(i => Math.round(p[i] * (1 - k) + q[i] * k)).join(',') + ')';
+  }
+
   /* ---- the "pen": three ways to fill or stroke a path ----
      shape(role, trace, far): trace() builds the path, which is filled with the colour of the role;
        far = true darkens it a little (parts at the back, to give depth).
      strand(role, trace, w): just a line w times the base thickness s wide (ropes, cables, springs).
      detail(trace, w): thin dark detail on top of a shape (wood grain, spokes, seams).
-     dot(x, y, r, role): small disc (pins, headlights). */
-  function pen(c, s) {
-    const K = colours();
+     dot(x, y, r, role): small disc (pins, headlights).
+     haze (0 to 1) blends the colours into the horizon, for things far away. */
+  function pen(c, s, haze = 0) {
+    const K = colours(), col = role => haze ? mix(K[role], K.horizon, haze) : K[role];
     return {
       shape(role, trace, far = false) {
-        c.beginPath(); trace(); c.fillStyle = K[role]; c.fill();
+        c.beginPath(); trace(); c.fillStyle = col(role); c.fill();
         if (far) { c.fillStyle = 'rgba(0,0,0,.2)'; c.fill(); }
       },
       strand(role, trace, w = 1) {
-        c.beginPath(); trace(); c.strokeStyle = K[role];
+        c.beginPath(); trace(); c.strokeStyle = col(role);
         c.lineWidth = s * w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
       },
       detail(trace, w = 0.6) {
         c.beginPath(); trace(); c.strokeStyle = 'rgba(0,0,0,.24)';
         c.lineWidth = s * w; c.lineCap = 'round'; c.stroke();
       },
-      dot(x, y, r, role) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = K[role]; c.fill(); }
+      dot(x, y, r, role) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col(role); c.fill(); }
     };
   }
   // base thickness suited to the size of the drawing: proportional, but between 1.5 and 3 px
@@ -498,9 +505,9 @@ window.Drawings = (() => {
   }
 
   /* ---- GUELPH TOWER of Pisa (15th century), h tall, base centred at (x, y): slender square brick shaft, with a slightly wider top
-     resting on tall pointed arches with white stone corbels, openings under the eaves and a low roof. Drawn 100 units tall, y downwards ---- */
-  function guelphTower(c, x, y, h) {
-    const P = pen(c, 0.6);
+     resting on tall pointed arches with white stone corbels, openings under the eaves and a low roof. Drawn 100 units tall, y downwards; haze as in pen ---- */
+  function guelphTower(c, x, y, h, haze = 0) {
+    const P = pen(c, 0.6, haze);
     c.save(); c.translate(x, y); c.scale(h / 100, h / 100);
     P.shape('brick', () => { c.moveTo(-11, 0); c.lineTo(-9.6, -84); c.lineTo(9.6, -84); c.lineTo(11, 0); c.closePath(); });   // shaft, tapering slightly
     P.detail(() => { for (let i = 0; i < 28; i++) { const a = -8 + (i * 0.618 % 1) * 13, b = -4 - i * 2.6; c.moveTo(a, b); c.lineTo(a + 3, b); } });
@@ -1236,7 +1243,7 @@ window.Drawings = (() => {
     for (let i = 0; i < 3; i++) { c.moveTo(0, 0); c.arc(0, 0, 0.92 * R, i * Math.PI * 2 / 3, i * Math.PI * 2 / 3 + 0.6); c.closePath(); }
     c.fill(); c.restore();
   }
-  return { colours, roller, flywheel, merryGoRound, swivel, personTop, flatDisc, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, guelphTower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  return { colours, roller, flywheel, merryGoRound, swivel, personTop, flatDisc, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, guelphTower, mix, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            earth, rockyGlobe, sun, cannon, satellite, dish, apple, ship,

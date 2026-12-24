@@ -10,16 +10,10 @@
    Other options are listed above each object. "Role" options (leaves, walls, roof...) take a colour role of drawings.js.
    Scenery.names lists all the objects. */
 window.Scenery = (() => {
-  const { rr, colours } = Drawings;
+  const { rr, colours, mix } = Drawings;
   const TAU = Math.PI * 2;
 
   // ---- colours and tools ----
-
-  // blend of two colours in the form 'rgb(r, g, b)': k = 0 gives a, k = 1 gives b
-  function mix(a, b, k) {
-    const p = a.match(/[\d.]+/g), q = b.match(/[\d.]+/g);
-    return 'rgb(' + [0, 1, 2].map(i => Math.round(p[i] * (1 - k) + q[i] * k)).join(',') + ')';
-  }
 
   const circle = (c, x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); };
   const polygon = (c, ...pts) => { pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
