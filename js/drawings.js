@@ -7,7 +7,7 @@
    To draw a tilted object (on a slope, on a board) just rotate the canvas before calling it. */
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
-  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble'];
+  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble', 'asphalt', 'plaster', 'parquet'];
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -411,12 +411,14 @@ window.Drawings = (() => {
     c.restore();
   }
 
-  /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds (and stars, in the dark theme), two rows of hills, a stone pavement whose surface is at y, soil below.
+  /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds (and stars, in the dark theme), two rows of hills, the ground with its surface at y.
      cam = abscissa (m) of the left edge, ppm = pixels per metre: when the camera moves, the farther things are the less they shift.
-     The slabs are 1 m long, with their joints at whole metres.
-     landmark(dx, yb), optional, changes the setting: a plain with low hills on the horizon, and on the plain whatever the function draws;
-     dx = how far it has shifted to the left (px), yb = height of its base ---- */
-  function landscape(c, W, H, y, cam, ppm, landmark) {
+     o = optional settings:
+     - ground: 'stone' (default: slabs 1 m long, with their joints at whole metres, and soil below), 'lawn', 'road', 'rails' or 'ice';
+     - clouds: false leaves them out;
+     - landmark(dx, yb) changes the setting: a plain with low hills on the horizon, and on the plain whatever the function draws;
+       dx = how far it has shifted to the left (px), yb = height of its base ---- */
+  function landscape(c, W, H, y, cam, ppm, { ground = 'stone', clouds = true, landmark } = {}) {
     const K = colours(), P = pen(c, 2);
     const sky = c.createLinearGradient(0, 0, 0, y);
     sky.addColorStop(0, K.sky); sky.addColorStop(1, K.horizon);
@@ -430,20 +432,23 @@ window.Drawings = (() => {
       c.beginPath(); c.arc(sx, sy * y * 0.8, 0.6 + 0.8 * bright, 0, Math.PI * 2); c.fill();
     }
     c.globalAlpha = 1;
-    // clouds: [abscissa and height as fractions of the scene, width in px on a wide scene]; those leaving on the left come back on the right
-    const span = W + 160, size = Math.max(0.65, Math.min(1, W / 650));
-    for (const [fx, fy, full] of [[0.16, 0.3, 74], [0.5, 0.16, 96], [0.83, 0.34, 64]]) {
+    // clouds: [abscissa and height as fractions of the scene, width in px on a wide scene]; those leaving on the left come back on the right.
+    // They are smaller on narrow screens and in low scenes
+    const span = W + 160, size = Math.max(0.65, Math.min(1, W / 650)) * Math.min(1, y / 150);
+    if (clouds) for (const [fx, fy, full] of [[0.16, 0.3, 74], [0.5, 0.16, 96], [0.83, 0.34, 64]]) {
       const x = (((fx * span - cam * ppm * 0.06) % span) + span) % span - 80, yc = fy * y, w = full * size;
       P.shape('cloud', () => {
         rr(c, x - w / 2, yc - w * 0.1, w, w * 0.2, w * 0.1);
         circle(c, x - w * 0.14, yc - w * 0.09, w * 0.15); circle(c, x + w * 0.12, yc - w * 0.13, w * 0.2);
       });
     }
-    // hills: height h (fraction of y) modulated by two sine waves, shifted by the fraction "shift" of the camera movement
+    // hills: height h (fraction of y) modulated by two sine waves, shifted by the fraction "shift" of the camera movement.
+    // In the scenes seen from far away (few pixels per metre) they are drawn at 45 px/m, otherwise they would be too close together
+    const hillScale = Math.max(45, ppm);
     const hills = (role, h, shift, phase) => P.shape(role, () => {
       c.moveTo(0, y);
       for (let x = 0; x <= W + 8; x += 8) {
-        const m = x / ppm + cam * shift + phase;                      // position along the hills (m)
+        const m = (x + cam * ppm * shift) / hillScale + phase;         // position along the hills (m)
         c.lineTo(x, y - y * h * (1 + 0.3 * Math.sin(m * 0.9) + 0.18 * Math.sin(m * 2.1 + 1)));
       }
       c.lineTo(W + 8, y); c.closePath();
@@ -458,12 +463,56 @@ window.Drawings = (() => {
       hills('hill', 0.24, 0.15, 0);
       hills('meadow', 0.11, 0.35, 4);
     }
-    // soil and pavement
-    const slab = 10, first = Math.floor(cam);
-    c.fillStyle = K.soil; c.fillRect(0, y, W, H - y);
-    c.fillStyle = K.stone; c.fillRect(0, y, W, slab);
-    P.detail(() => { for (let m = first; (m - cam) * ppm < W + 1; m++) { const x = (m - cam) * ppm; c.moveTo(x, y + 1); c.lineTo(x, y + slab - 1); } }, 0.9);
-    c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(0, y + slab, W, 2);   // shadow under the slabs
+    // ground: what lies below the surface, then the surface layer
+    c.fillStyle = { road: K.asphalt, ice: K.ice }[ground] || K.soil; c.fillRect(0, y, W, H - y);
+    if (ground === 'stone') paving(c, W, y, cam, ppm, 'stone');
+    else if (ground === 'lawn') {
+      c.fillStyle = K.meadow; c.fillRect(0, y, W, 9);
+      c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(0, y, W, 9);        // darker than the meadow behind
+    } else if (ground === 'road') { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, y, W, 2); }
+    else if (ground === 'ice') { c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, y, W, 3); }
+    else if (ground === 'rails') {                                    // sleepers about 0.6 m apart, at least 14 px, and the rail on top of them
+      const gap = Math.max(0.6, 14 / ppm);
+      P.shape('rope', () => { for (let i = Math.floor(cam / gap); (i * gap - cam) * ppm < W; i++) c.rect((i * gap - cam) * ppm, y + 4, gap * ppm * 0.5, 5); });
+      P.shape('metal', () => c.rect(0, y, W, 4));
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, y + 3, W, 1);
+    }
+  }
+
+  // surface layer of a floor, 10 px thick below height y: slabs 1 m long (2 m, 3 m... if they would be too short to be seen)
+  function paving(c, W, y, cam, ppm, role) {
+    const P = pen(c, 2), thick = 10, long = Math.ceil(24 / ppm);
+    P.shape(role, () => c.rect(0, y, W, thick));
+    P.detail(() => { for (let m = Math.floor(cam / long) * long; (m - cam) * ppm < W + 1; m += long) { const x = (m - cam) * ppm; c.moveTo(x, y + 1); c.lineTo(x, y + thick - 1); } }, 0.9);
+    c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(0, y + thick, W, 2);  // shadow under the slabs
+  }
+
+  /* ---- ROOM filling a W × H scene, for the indoor experiments: plain wall with a panelled lower part and a skirting board,
+     wooden floor whose surface is at y. cam and ppm as in landscape: the wall and the floor shift together.
+     windows = list of [x, y, w, h] (px): each shows the sky and a hill ---- */
+  function room(c, W, H, y, cam = 0, ppm = 80, windows = []) {
+    const K = colours(), P = pen(c, 2), yp = y - Math.min(90, y * 0.3);   // yp = top of the panelling
+    c.fillStyle = K.plaster; c.fillRect(0, 0, W, y);
+    for (const [wx, wy, w, h] of windows) {
+      const sky = c.createLinearGradient(0, wy, 0, wy + h);
+      sky.addColorStop(0, K.sky); sky.addColorStop(1, K.horizon);
+      c.fillStyle = sky; c.fillRect(wx, wy, w, h);
+      P.shape('hill', () => { c.moveTo(wx, wy + h); c.lineTo(wx, wy + h * 0.8); c.quadraticCurveTo(wx + w * 0.4, wy + h * 0.55, wx + w, wy + h * 0.78); c.lineTo(wx + w, wy + h); c.closePath(); });
+      P.shape('wall', () => {                                        // frame, central bar and sill
+        c.rect(wx - 5, wy - 5, w + 10, 5); c.rect(wx - 5, wy, 5, h); c.rect(wx + w, wy, 5, h);
+        c.rect(wx + w / 2 - 2, wy, 4, h); c.rect(wx - 10, wy + h, w + 20, 6);
+      });
+    }
+    c.fillStyle = 'rgba(120,90,50,.09)'; c.fillRect(0, yp, W, y - yp);
+    c.strokeStyle = 'rgba(120,90,50,.16)'; c.lineWidth = 1.5; c.beginPath();
+    c.moveTo(0, yp); c.lineTo(W, yp);
+    const wide = Math.ceil(40 / ppm);                                 // width of a panel (m)
+    for (let m = Math.floor(cam / wide) * wide; (m - cam) * ppm < W; m += wide) { const x = (m - cam) * ppm; c.moveTo(x, yp); c.lineTo(x, y); }
+    c.stroke();
+    P.shape('wall', () => c.rect(0, y - 7, W, 7));                    // skirting board
+    P.shape('parquet', () => c.rect(0, y, W, H - y));
+    c.fillStyle = 'rgba(0,0,0,.1)'; c.fillRect(0, y + 10, W, H - y - 10);
+    paving(c, W, y, cam, ppm, 'parquet');
   }
 
   // ---- coil SPRING from (x1, y1) to (x2, y2), wide 2·a px, with n coils: the more it is stretched, the wider apart they are ----
@@ -503,7 +552,7 @@ window.Drawings = (() => {
     P.shape('hot', () => rr(c, x - w / 2, y - hv, w, hv * 0.26, 2));
   }
 
-  return { colours, spring, car, vase, landscape, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  return { colours, spring, car, vase, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();
