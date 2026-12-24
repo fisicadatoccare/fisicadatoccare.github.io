@@ -81,7 +81,7 @@
    The role ray is the amber of the light rays (red, blue and purple are taken by the vectors).
    The roles hot and cold are the two ends of the temperature colour scale (warm orange, cool teal: red and blue stay
    reserved for the vectors); flame is the burner flame, ice the colour of ice cubes; the stars are visible only in the dark theme.
-   The roles from leaf to opening are for the decorative objects (js/scenery.js); in the dark theme the window panes (pane) and the
+   The roles from leaf to sage are for the decorative objects (js/scenery.js); in the dark theme the window panes (pane) and the
    small windows of the old buildings (opening) are lit
    and the lamps shine (glow). */
 :root{--d-wood:#c98d4f;--d-fabric:#2f8f87;--d-fabric2:#46557c;--d-hair:#3b2a22;--d-metal:#a3abc0;
@@ -90,21 +90,21 @@
 --d-hot:#e8935a;--d-cold:#86b9c4;--d-flame:#f2a43d;--d-ice:#dceff6;
 --d-sky:#a3d3f7;--d-horizon:#e6f5fe;--d-cloud:#ffffff;--d-hill:#b5dcbb;--d-meadow:#8cca8c;--d-stone:#c9b58f;--d-soil:#ecdcba;--d-marble:#f6efe0;--d-star:transparent;
 --d-asphalt:#b4b9c8;--d-plaster:#f5efe3;--d-parquet:#cfa878;--d-ray:#d98500;
---d-leaf:#62ad68;--d-pine:#3d8567;--d-bark:#8a6549;--d-rock:#a9afbf;--d-peak:#93a9c9;--d-facade:#f3dfba;--d-roof:#c4795a;--d-brick:#b98263;--d-pane:#9cc8e8;--d-glow:rgba(255,214,120,0);--d-slate:#35584f;--d-snow:#ffffff;--d-opening:#6d5f66}
+--d-leaf:#62ad68;--d-pine:#3d8567;--d-bark:#8a6549;--d-rock:#a9afbf;--d-peak:#93a9c9;--d-facade:#f3dfba;--d-roof:#c4795a;--d-brick:#b98263;--d-pane:#9cc8e8;--d-glow:rgba(255,214,120,0);--d-slate:#35584f;--d-snow:#ffffff;--d-opening:#6d5f66;--d-ochre:#ecc364;--d-sienna:#dd935d;--d-sage:#a8c596}
 :root[data-site-theme=dark]{--d-wood:#cf9858;--d-fabric:#3faea4;--d-fabric2:#7d8cc0;--d-hair:#6a4c3c;--d-metal:#7c86a6;
 --d-rubber:#3f4970;--d-paint:#e3b347;--d-glass:#2f5389;--d-backdrop:#15244c;--d-wall:#2b3966;--d-rope:#c29262;--d-light:#c5ccdb;
 --d-water:#2f6fa3;--d-oil:#a8943c;
 --d-hot:#c9773f;--d-cold:#3e7d89;--d-flame:#e8912c;--d-ice:#55758f;
 --d-sky:#0d1847;--d-horizon:#2c4487;--d-cloud:#34498c;--d-hill:#1d4a63;--d-meadow:#1f5f55;--d-stone:#6d7196;--d-soil:#2b3259;--d-marble:#8c97c4;--d-star:#f3efd9;
 --d-asphalt:#454d72;--d-plaster:#1b2650;--d-parquet:#7a6460;--d-ray:#ffc44d;
---d-leaf:#2f8468;--d-pine:#246a63;--d-bark:#6d5560;--d-rock:#66709c;--d-peak:#33477f;--d-facade:#6c76a8;--d-roof:#94616a;--d-brick:#7d5a6c;--d-pane:#f6cf78;--d-glow:rgba(255,214,120,.4);--d-slate:#1d3d42;--d-snow:#b4bfe0;--d-opening:#e6b765}
+--d-leaf:#2f8468;--d-pine:#246a63;--d-bark:#6d5560;--d-rock:#66709c;--d-peak:#33477f;--d-facade:#6c76a8;--d-roof:#94616a;--d-brick:#7d5a6c;--d-pane:#f6cf78;--d-glow:rgba(255,214,120,.4);--d-slate:#1d3d42;--d-snow:#b4bfe0;--d-opening:#e6b765;--d-ochre:#8a7d7d;--d-sienna:#865f6c;--d-sage:#4d7a84}
 @media (prefers-color-scheme:dark){:root:not([data-site-theme]){--d-wood:#cf9858;--d-fabric:#3faea4;--d-fabric2:#7d8cc0;--d-hair:#6a4c3c;
 --d-metal:#7c86a6;--d-rubber:#3f4970;--d-paint:#e3b347;--d-glass:#2f5389;--d-backdrop:#15244c;--d-wall:#2b3966;--d-rope:#c29262;--d-light:#c5ccdb;
 --d-water:#2f6fa3;--d-oil:#a8943c;
 --d-hot:#c9773f;--d-cold:#3e7d89;--d-flame:#e8912c;--d-ice:#55758f;
 --d-sky:#0d1847;--d-horizon:#2c4487;--d-cloud:#34498c;--d-hill:#1d4a63;--d-meadow:#1f5f55;--d-stone:#6d7196;--d-soil:#2b3259;--d-marble:#8c97c4;--d-star:#f3efd9;
 --d-asphalt:#454d72;--d-plaster:#1b2650;--d-parquet:#7a6460;--d-ray:#ffc44d;
---d-leaf:#2f8468;--d-pine:#246a63;--d-bark:#6d5560;--d-rock:#66709c;--d-peak:#33477f;--d-facade:#6c76a8;--d-roof:#94616a;--d-brick:#7d5a6c;--d-pane:#f6cf78;--d-glow:rgba(255,214,120,.4);--d-slate:#1d3d42;--d-snow:#b4bfe0;--d-opening:#e6b765}}
+--d-leaf:#2f8468;--d-pine:#246a63;--d-bark:#6d5560;--d-rock:#66709c;--d-peak:#33477f;--d-facade:#6c76a8;--d-roof:#94616a;--d-brick:#7d5a6c;--d-pane:#f6cf78;--d-glow:rgba(255,214,120,.4);--d-slate:#1d3d42;--d-snow:#b4bfe0;--d-opening:#e6b765;--d-ochre:#8a7d7d;--d-sienna:#865f6c;--d-sage:#4d7a84}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--read);overflow-x:clip}

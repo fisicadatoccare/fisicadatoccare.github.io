@@ -517,21 +517,26 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       ? 'Piano orizzontale: la sfera non può più risalire a 1 m, quindi non si ferma mai e prosegue a velocità costante.'
       : 'Per tornare a 1 m di altezza la sfera percorre ' + num(climb(th, h0), 2) + ' m dal punto più basso. Altezza massima raggiunta: ' + num(st.maxY, 2) + ' m.';
   }
-  // The town on the horizon: the tower of Pisa, h tall and with its base at (x, y), and around it lower buildings and trees,
+  // The town on the horizon: the leaning tower of Pisa, h tall and with its base at (x, y), and around it the Guelph Tower, lower buildings and trees,
   // of kinds that Galileo could have seen.
   // Each row: object of Scenery, distance from the tower and height (fractions of size), options.
   // size (px) is as large as h on wide screens; on narrow ones it is smaller, so that the houses do not crowd the sphere.
   // They are slightly faded (haze), so that the tower stands out, and stay below the dashed line of the starting height
+  // The town houses stand side by side, in the warm colours of the streets along the Arno
   const TOWN = [
-    ['townWall', -1.95, 0.17, { w: 4, haze: 0.4 }], ['townWall', 1.75, 0.17, { w: 4, haze: 0.4 }],
-    ['cypress', -1.87, 0.3], ['oldHouse', -1.6, 0.25], ['umbrellaPine', -1.3, 0.34], ['palace', -1.02, 0.34, { walls: 'marble' }],
-    ['towerHouse', -0.76, 0.56], ['oldHouse', -0.53, 0.27], ['cypress', -0.28, 0.32],
-    ['tree', 0.29, 0.25], ['towerHouse', 0.46, 0.46, { flip: true }], ['palace', 0.72, 0.35], ['oldHouse', 1.05, 0.26, { flip: true, walls: 'marble' }],
-    ['cypress', 1.27, 0.32], ['cypress', 1.35, 0.26], ['oldHouse', 1.62, 0.27], ['umbrellaPine', 1.95, 0.32]
+    ['townWall', -2.4, 0.17, { w: 4, haze: 0.4 }], ['townWall', 2.25, 0.17, { w: 4, haze: 0.4 }],
+    ['cypress', -2.15, 0.3], ['oldHouse', -1.92, 0.25], ['umbrellaPine', -1.7, 0.33],
+    ['townHouse', -1.504, 0.42, { walls: 'ochre', columns: 2, loggia: true }], ['palace', -1.254, 0.34, { walls: 'marble' }],
+    ['townHouse', -0.976, 0.4, { walls: 'sage' }], ['townHouse', -0.609, 0.36, { walls: 'ochre', floors: 2 }],
+    ['townHouse', -0.436, 0.4, { walls: 'sienna', columns: 2 }], ['towerHouse', -0.787, 0.54], ['cypress', -0.27, 0.3],
+    ['tree', 0.27, 0.22], ['townHouse', 0.463, 0.38, { walls: 'facade' }], ['townHouse', 0.88, 0.36, { walls: 'sage', columns: 2, floors: 2 }],
+    ['townHouse', 0.689, 0.46, { walls: 'sienna', loggia: true }], ['oldHouse', 1.36, 0.26, { flip: true, walls: 'marble' }],
+    ['cypress', 1.55, 0.3], ['palace', 1.8, 0.35, { walls: 'ochre' }], ['umbrellaPine', 2.08, 0.32]
   ];
   function town(c, x, y, h, size) {
     const gap = 0.12 * (h - size);                              // the tower keeps its width: smaller houses move away from it
     for (const [name, d, k, o] of TOWN) Scenery[name](c, x + d * size + Math.sign(d) * gap, y, k * size, { haze: 0.22, ...o });
+    Drawings.guelphTower(c, x + 1.1 * size + gap, y, 0.62 * size);   // the real one is about 35 m tall, against the 57 m of the leaning tower
     Drawings.tower(c, x, y, h);
   }
   let roT = 1;
