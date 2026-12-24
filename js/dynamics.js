@@ -30,6 +30,14 @@ function reveal(fig) {
   }
 }
 
+// Outdoor scene shared by the two crate simulations: landscape and stone pavement whose surface is at y, with the distance (m)
+// written under the joint at every metre. cam = abscissa of the left edge (m), ppm = pixels per metre
+function outdoors(c, W, H, y, cam, ppm) {
+  Drawings.landscape(c, W, H, y, cam, ppm);
+  const soil = Drawings.colours().soil;
+  for (let m = Math.max(0, Math.ceil(cam - 1)); (m - cam) * ppm < W + 20; m++) text(c, m + ' m', (m - cam) * ppm, y + 23, { align: 'center', halo: soil });
+}
+
 /* ---------- 1. Puck on ice (at the top of the page) ----------
    Shows the first and second laws together. Frictionless rink: with no force the velocity stays constant.
    While pressed, the pointer pulls the puck with a force proportional to the distance (like a spring):
@@ -203,19 +211,20 @@ function reveal(fig) {
 /* ---------- 2b. Aristotle's everyday experience: pushing a crate ----------
    While «Spingi» is held down a person pushes a crate at constant velocity; when it is released the crate stops almost at once.
    «Dai uno spintone» gives it a shove: the crate leaves their hands, slides a short way and stops. It looks as if motion
-   needed a force; friction is deliberately neither drawn nor mentioned here, because the text introduces it right after the figure.
+   needed a force. No vectors are drawn: friction, which explains what happens, is introduced by the text right after the figure.
    Once the visitor has tried both the push and the shove, each time the crate has stopped a thought cloud above the
    person's head says what the experience suggests; it goes away as soon as a button is pressed.
    Model: crate of mass M on a floor with kinetic friction μ·M·g, so M·a = F − μ·M·g while it moves.
-   - Steady push: F = μ·M·g (a little more during the first instants, to get it moving).
-   - Shove: constant force F (slider) while the hands stay on the crate, over the distance REACH; then F = 0. By the work-energy
-     theorem the crate then slides by REACH·(F / (μ·M·g) − 1).
+   - Steady push: F = μ·M·g, so the velocity stays constant (a little more during the first instants, to get it moving).
+   - Shove: constant force F = SHOVE while the hands stay on the crate, over the distance REACH; then F = 0. By the work-energy
+     theorem the crate then slides by REACH·(F / (μ·M·g) − 1), about 0.8 m.
    st.x = left side of the crate (m), where the hands are; st.hip = abscissa of the person's hip (m).
    Phases (st.ph): 'idle' (waiting for a command), 'approach' (walking up to the crate), 'grip' (placing hands and feet to push),
    'push', 'release' (hands still on the crate, which stops), 'windUp' (bending the elbows), 'shove', 'slide'. */
 {
   const M = 20, MU = 0.4, G = 9.8, DEC = MU * G;    // mass (kg), friction coefficient, g (m/s²), braking deceleration (m/s²)
-  const V = 0.8, ACC = 2, REACH = 0.35;             // pushing speed (m/s), initial acceleration (m/s²), distance covered by the shove (m)
+  const V = 0.8, ACC = 2;                           // pushing speed (m/s) and initial acceleration (m/s²)
+  const SHOVE = 250, REACH = 0.35;                  // force of the shove (N) and distance over which it acts (m)
   const SIDE = 1, HP = 1.7;                         // side of the crate, height of the person (m)
   const WALK = 1.4, STEP = 4.5;                     // walking speed (m/s), step phase per metre walked (rad/m)
   const PALM = 0.044 * HP;                          // from the wrist to the palm (m)
@@ -265,7 +274,6 @@ function reveal(fig) {
     return { xh, J };
   }
 
-  const force = Lab.range('r-shove', v => num(v, 0) + ' N (' + (v < 210 ? 'debole' : v < 290 ? 'medio' : 'forte') + ')');
   let held = false;                                 // «Spingi» is being held down
   let st;
   /* from, to: stances the person is moving between, in dur seconds; x0 = where the crate was when the current shove or slide began;
@@ -274,7 +282,7 @@ function reveal(fig) {
      pushed, shoved = what the visitor has already tried; cloud = how far the thought cloud is open (0 = hidden, 1 = full size). */
   function reset() {
     const s = stepping('pushing', -handX, strideStart(0));
-    st = { ph: 'idle', t: 0, x: 0, v: 0, F: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
+    st = { ph: 'idle', t: 0, x: 0, v: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
            want: false, rest: null,
            pushed: false, shoved: false, cloud: st ? st.cloud : 0 };   // if it is open, the cloud closes with its animation
   }
@@ -326,10 +334,8 @@ function reveal(fig) {
     } else if (st.ph === 'grip') {
       if (st.t >= st.dur) { st.hip = st.x - handX; enter(held ? 'push' : 'release'); }
     } else if (st.ph === 'push') {
-      if (!held) { st.F = 0; enter('release'); return; }
-      const a = st.v < V ? ACC : 0;
-      st.F = M * (DEC + a);
-      st.v = Math.min(V, st.v + a * dt);
+      if (!held) { enter('release'); return; }
+      st.v = Math.min(V, st.v + ACC * dt);
       st.x += st.v * dt;
       follow();
     } else if (st.ph === 'release') {
@@ -338,14 +344,14 @@ function reveal(fig) {
       else if (st.v === 0 && st.want) obey();
       else if (st.t > 0.4) moveTo('idle', straightened(person()), 0.6);
     } else if (st.ph === 'windUp') {
-      if (st.t >= st.dur + 0.1) { st.x0 = st.x; st.F = force(); st.want = false; enter('shove'); }
+      if (st.t >= st.dur + 0.1) { st.x0 = st.x; st.want = false; enter('shove'); }
     } else if (st.ph === 'shove') {
       // uniformly accelerated from rest: v² = 2·a·(distance), so the speed at release is right at any frame rate
-      const a = st.F / M - DEC;
+      const a = SHOVE / M - DEC;
       st.x = Math.min(st.x0 + REACH, st.x0 + a * st.t * st.t / 2);
       st.v = Math.sqrt(2 * a * (st.x - st.x0));
       if (st.x >= st.x0 + REACH) {
-        st.F = 0; st.x0 = st.x;
+        st.x0 = st.x;
         moveTo('slide', upright(st.foot, st.front), 0.8);
       }
     } else if (st.ph === 'slide') {
@@ -402,9 +408,7 @@ function reveal(fig) {
       const { W, H } = S;
       const ppm = W / width, cam = camera();            // ppm = pixels per metre
       const X = x => (x - cam) * ppm, gy = H - 34;
-      Drawings.landscape(c, W, H, gy, cam, ppm);
-      const soil = Drawings.colours().soil;
-      for (let m = Math.max(0, Math.ceil(cam - 1)); X(m) < W + 20; m++) text(c, m + ' m', X(m), gy + 23, { align: 'center', halo: soil });   // one joint of the pavement per metre
+      outdoors(c, W, H, gy, cam, ppm);
       const side = SIDE * ppm, bx = X(st.x), p = person();
       Drawings.crate(c, bx + side / 2, gy, side, side);
       People.draw(c, X(p.xh), gy, HP * ppm, { ...LOOK, pose: p.J });
@@ -416,9 +420,6 @@ function reveal(fig) {
         cloud(c, W, hx, hy - 21, hx, hy);
         c.restore();
       }
-      // force: from the hands into the crate (0.0045 m per newton); velocity: above the crate (0.5 m per m/s)
-      if (st.F > 0) { const y = gy - 0.68 * ppm; arrow(c, bx + 3, y, bx + 3 + st.F * 0.0045 * ppm, y, C.F, { width: 4, label: ['F'] }); }
-      if (st.v > 0) { const y = gy - side - 16, x = bx + side / 2; arrow(c, x, y, x + st.v * 0.5 * ppm, y, C.v, { width: 4, label: ['v'] }); }
     }
   });
   // «Spingi» works while it is held down, with the pointer or with the space bar or Enter
@@ -442,9 +443,10 @@ function reveal(fig) {
 /* ---------- 3. Block slowed down by friction ----------
    Block launched at v0 on a horizontal plane. Kinetic friction: F = μ·m·g, hence deceleration a = μ·g
    (independent of mass). With μ = 0 the block keeps going at constant velocity: the law of inertia.
-   The camera follows the block; the silhouettes ("ghosts") are positions every 0.25 s, as in a stroboscopic photo. */
+   The camera follows the block; the silhouettes ("ghosts") are positions every 0.25 s, as in a stroboscopic photo.
+   Same scenery, scale and kind of crate as the previous simulation; the crate is smaller, so the silhouettes stay apart. */
 {
-  const g = 9.8, v0 = 4, L = 0.7; // g (m/s²), launch speed (m/s), block length (m)
+  const g = 9.8, v0 = 4, L = 0.7; // g (m/s²), launch speed (m/s), side of the crate (m)
   let st = { x: 0, v: v0, t: 0, ghosts: [0], gT: 0, done: false };
   const mu = Lab.range('r-mu', v => num(v, 2));
   const launch = () => { st = { x: 0, v: v0, t: 0, ghosts: [0], gT: 0, done: false }; };
@@ -463,27 +465,23 @@ function reveal(fig) {
     },
     draw(S, c) {
       const { W, H } = S;
-      // ppm = pixels per metre (about 9 m visible), vw = visible metres, cam = abscissa (m) of the left edge
-      const ppm = Math.max(36, Math.min(110, W / 9)), vw = W / ppm;
-      const cam = Math.max(0, st.x - vw * 0.5) - 0.4;
-      const X = x => (x - cam) * ppm, gy = H * 0.68;
-      // floor
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
-      const every = ppm < 55 ? 2 : 1;
-      for (let m = Math.ceil(cam / every) * every; m < cam + vw + 1; m += every) {
-        const x = X(m);
-        c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy + 10); c.stroke();
-        text(c, m + ' m', x, gy + 24, { align: 'center', color: C.muted, halo: C.paper, font: UIF });
+      // vw = visible metres (as in the previous simulation), ppm = pixels per metre, cam = abscissa (m) of the left edge
+      const vw = Math.max(5.8, Math.min(7.2, W / 58)), ppm = W / vw;
+      const cam = Math.max(0, st.x - vw * 0.38) - 0.6;
+      const X = x => (x - cam) * ppm, gy = H - 34, side = L * ppm;
+      outdoors(c, W, H, gy, cam, ppm);
+      const light = Drawings.colours().light;
+      for (const gx of st.ghosts) {
+        rrect(c, X(gx), gy - side, side, side, 3);
+        c.fillStyle = alpha(light, 0.28); c.fill();
+        c.strokeStyle = alpha(light, 0.95); c.lineWidth = 1.5; c.stroke();
       }
-      const bh = Math.max(28, 0.5 * ppm), bw = L * ppm;
-      for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), gy - bh, bw, bh, 4); c.stroke(); }
       const bx = X(st.x);
-      Drawings.crate(c, bx + bw / 2, gy, bw, bh);                    // the block is a wooden crate
+      Drawings.crate(c, bx + side / 2, gy, side, side);
       if (st.v > 0) {
-        arrow(c, bx + bw / 2, gy - bh - 16, bx + bw / 2 + st.v * 28, gy - bh - 16, C.v, { width: 4, label: ['v'] });
+        arrow(c, bx + side / 2, gy - side - 16, bx + side / 2 + st.v * 28, gy - side - 16, C.v, { width: 4, label: ['v'] });
         const f = mu() * g;
-        if (f > 0) arrow(c, bx + bw / 2, gy - 6, bx + bw / 2 - f * 14, gy - 6, C.F, { width: 4, label: ['F', 'att'], ldist: 22 });
+        if (f > 0) arrow(c, bx + side / 2, gy - 6, bx + side / 2 - f * 14, gy - 6, C.F, { width: 4, label: ['F', 'att'], ldist: 22 });
       }
     }
   });
