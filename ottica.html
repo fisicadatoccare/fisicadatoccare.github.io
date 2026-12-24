@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'ottica geometrica</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sull'ottica geometrica: raggi di luce, ombre ed eclissi, camera oscura, riflessione e specchio piano, specchi sferici, rifrazione e legge di Snell, riflessione totale e fibra ottica, lenti, occhio, miopia e ipermetropia, cannocchiale. Pagina in bozza: ci sono le simulazioni, i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=28">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: the coin that appears -->
+<header class="hero band">
+  <div class="in">
+    <h1>L'ottica geometrica</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo, con l'invito a prevedere che cosa succede versando l'acqua, senza spostare né l'occhio né la moneta.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-coin" style="--h:max(340px,calc(980px - 116vw))" data-label="Una tazza vista di lato con una moneta sul fondo, nascosta dal bordo; un riquadro mostra che cosa vede l'occhio mentre si versa l'acqua"></div>
+      <div class="ctl">
+        <label class="rng"><span>Livello dell'acqua <output for="r-coin"></output></span><input type="range" id="r-coin" min="0" max="8.5" step="0.1" value="0"></label>
+      </div>
+      <p class="ro" id="ro-coin"></p>
+      <figcaption>Versa l'acqua un po' alla volta e guarda il riquadro. L'occhio e la moneta non si spostano.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#raggi">Raggi</a>
+    <a href="#riflessione">Riflessione</a>
+    <a href="#specchi-sferici">Specchi sferici</a>
+    <a href="#rifrazione">Rifrazione</a>
+    <a href="#riflessione-totale">Riflessione totale</a>
+    <a href="#lenti">Lenti</a>
+    <a href="#occhio">Occhio</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché, per capire che cosa è successo alla moneta, bisogna seguire la strada della luce: l'occhio dà per scontato che la luce sia arrivata in linea retta.</p>
+
+  <h2 id="raggi">I raggi di luce</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle sorgenti di luce e dei corpi illuminati: vediamo un oggetto quando la sua luce entra nell'occhio.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del modello del raggio di luce; corpi opachi e corpi trasparenti; ombra e penombra.</p>
+</div>
+
+<!-- S2: shadow and penumbra -->
+<figure class="exp">
+  <div class="fig drag" id="fig-shadow" style="--h:440px" data-label="Una lampada, una palla e uno schermo; sotto, lo schermo visto di fronte con l'ombra e la penombra, e la lampada come la vede un occhio appoggiato allo schermo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Diametro della lampada <output for="r-lamp"></output></span><input type="range" id="r-lamp" min="0.5" max="12" step="0.5" value="5"></label>
+    <label class="rng"><span>Distanza tra lampada e palla <output for="r-ball"></output></span><input type="range" id="r-ball" min="50" max="95" step="1" value="70"></label>
+  </div>
+  <p class="ro" id="ro-shadow"></p>
+  <figcaption>Trascina l'occhio lungo lo schermo. La palla ha un diametro di 8 cm e lo schermo è a 120 cm dalla lampada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle eclissi come ombre molto grandi: eclissi di Sole e di Luna, totali, parziali e anulari.</p>
+</div>
+
+<!-- S3: eclipses -->
+<figure class="exp">
+  <div class="fig" id="fig-eclipse" style="--h:440px" data-label="Il Sole, la Terra e la Luna lungo la sua orbita, con i coni d'ombra; sotto, il cielo visto da un osservatore sulla Terra"></div>
+  <div class="ctl">
+    <label class="rng"><span>Posizione della Luna <output for="r-moon"></output></span><input type="range" id="r-moon" min="-180" max="180" step="1" value="8"></label>
+    <label class="rng"><span>Distanza della Luna <output for="r-moond"></output></span><input type="range" id="r-moond" min="356" max="407" step="1" value="356"></label>
+    <label class="rng"><span>Posizione dell'osservatore <output for="r-obs"></output></span><input type="range" id="r-obs" min="-70" max="70" step="1" value="0"></label>
+    <button id="b-sun">Eclissi di Sole</button>
+    <button id="b-moon">Eclissi di Luna</button>
+  </div>
+  <p class="ro" id="ro-eclipse"></p>
+  <figcaption>Dimensioni e distanze non sono in scala. I gradi si contano dalla direzione del Sole; il punto giallo sulla Terra è l'osservatore. L'orbita della Luna in realtà è un po' inclinata: per questo non c'è un'eclissi ogni mese.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della camera oscura: perché un forellino basta a formare un'immagine, e perché l'immagine è capovolta.</p>
+</div>
+
+<!-- S4: pinhole camera -->
+<figure class="exp">
+  <div class="fig" id="fig-pin" style="--h:clamp(400px,66vw,460px)" data-label="Una candela davanti a una scatola con un forellino; sotto, l'immagine capovolta della candela sul fondo della scatola"></div>
+  <div class="ctl">
+    <label class="rng"><span>Distanza della candela <output for="r-pinp"></output></span><input type="range" id="r-pinp" min="15" max="45" step="1" value="30"></label>
+    <label class="rng"><span>Profondità della scatola <output for="r-pinb"></output></span><input type="range" id="r-pinb" min="8" max="30" step="1" value="20"></label>
+    <label class="rng"><span>Diametro del foro <output for="r-pind"></output></span><input type="range" id="r-pind" min="0.5" max="12" step="0.5" value="2"></label>
+  </div>
+  <p class="ro" id="ro-pin"></p>
+  <figcaption>Con un foro piccolo l'immagine è nitida ma buia, con un foro grande è luminosa ma sfocata. Le differenze di luminosità sono attenuate: in realtà sono molto più forti.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità della luce: la quantità esatta, 299&thinsp;792&thinsp;458 m/s, e l'approssimazione a c = 3,00 × 10<sup>8</sup> m/s; guardare lontano è guardare nel passato.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda su ombre, eclissi o velocità della luce.</p>
+
+  <h2 id="riflessione">La riflessione e lo specchio piano</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di raggio incidente, raggio riflesso e perpendicolare; le due leggi della riflessione.</p>
+</div>
+
+<!-- S5: the laser and the mirror -->
+<figure class="exp">
+  <div class="fig drag" id="fig-laser" style="--h:clamp(280px,56vw,380px)" data-label="Un laser colpisce uno specchio e il raggio si riflette; un goniometro misura i due angoli"></div>
+  <div class="ctl">
+    <label class="rng"><span>Angolo di incidenza <output for="r-laser"></output></span><input type="range" id="r-laser" min="0" max="80" step="1" value="40"></label>
+    <div class="seg" role="group" aria-label="Superficie">
+      <button data-surface="mirror" aria-pressed="true">Specchio</button>
+      <button data-surface="rough" aria-pressed="false">Superficie ruvida</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-laser"></p>
+  <figcaption>Trascina il laser. Con la superficie ruvida partono raggi paralleli: i trattini sono le perpendicolari nei punti colpiti. Le irregolarità sono molto ingrandite.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della differenza tra riflessione e diffusione.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'immagine virtuale: il punto da cui i raggi sembrano provenire.</p>
+</div>
+
+<!-- S6: a person in the mirror -->
+<figure class="exp">
+  <div class="fig" id="fig-mirror" style="--h:clamp(240px,48vw,340px)" data-label="Una persona di lato davanti a uno specchio appeso al muro, con i raggi dalla testa e dai piedi all'occhio e l'immagine dietro lo specchio"></div>
+  <div class="ctl">
+    <label class="rng"><span>Distanza dallo specchio <output for="r-mird"></output></span><input type="range" id="r-mird" min="0.6" max="2.4" step="0.1" value="1.4"></label>
+    <label class="rng"><span>Altezza dello specchio <output for="r-mirh"></output></span><input type="range" id="r-mirh" min="0.2" max="1.7" step="0.05" value="0.5"></label>
+    <label class="rng"><span>Bordo inferiore da terra <output for="r-mirb"></output></span><input type="range" id="r-mirb" min="0.2" max="1.5" step="0.05" value="1"></label>
+    <button id="b-mirror">Specchio alto metà della persona</button>
+  </div>
+  <p class="ro" id="ro-mirror"></p>
+  <figcaption>La persona è alta 1,70 m. La parte più marcata dell'immagine è quella che la persona riesce a vedere. Prova a cambiare solo la distanza: che cosa succede?</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle proprietà dell'immagine di uno specchio piano: simmetrica, diritta, della stessa grandezza; che cosa scambia davvero uno specchio.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: il percorso di un raggio tra due specchi ad angolo retto.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sullo specchio piano.</p>
+
+  <h2 id="specchi-sferici">Gli specchi sferici</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione degli specchi concavi e convessi: centro, vertice, asse ottico e fuoco; f = r / 2 per gli specchi poco aperti.</p>
+</div>
+
+<!-- S7: where the rays meet -->
+<figure class="exp">
+  <div class="fig" id="fig-focus" style="--h:clamp(200px,44vw,310px)" data-label="Un fascio di raggi paralleli all'asse colpisce uno specchio curvo e si riflette verso il fuoco"></div>
+  <div class="ctl">
+    <label class="rng"><span>Curvatura <output for="r-curv"></output></span><input type="range" id="r-curv" min="-10" max="10" step="1" value="6"></label>
+    <label class="rng"><span>Apertura dello specchio <output for="r-aper"></output></span><input type="range" id="r-aper" min="3" max="16" step="1" value="8"></label>
+    <div class="seg" role="group" aria-label="Forma dello specchio">
+      <button data-shape="sphere" aria-pressed="true">Sferico</button>
+      <button data-shape="parabola" aria-pressed="false">Parabolico</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-focus"></p>
+  <figcaption>C è il centro della sfera, V il vertice, F il fuoco. Allarga lo specchio e guarda i raggi più esterni; poi passa allo specchio parabolico.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della costruzione di un'immagine con i raggi principali; immagini reali e immagini virtuali.</p>
+</div>
+
+<!-- S8: the candle in front of the mirror -->
+<figure class="exp">
+  <div class="fig drag" id="fig-mimg" style="--h:clamp(370px,64vw,450px)" data-label="Una candela davanti a uno specchio sferico, con i raggi principali, l'immagine e uno schermo; sotto, che cosa appare sullo schermo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Distanza candela p <output for="r-mimgp"></output></span><input type="range" id="r-mimgp" min="5" max="80" step="1" value="60"></label>
+    <label class="rng"><span>Distanza focale f <output for="r-mimgf"></output></span><input type="range" id="r-mimgf" min="10" max="30" step="1" value="20"></label>
+    <label class="rng"><span>Distanza dello schermo <output for="r-mimgs"></output></span><input type="range" id="r-mimgs" min="5" max="85" step="0.5" value="50"></label>
+    <div class="seg" role="group" aria-label="Tipo">
+      <button data-mimg="1" aria-pressed="true">Concavo</button>
+      <button data-mimg="-1" aria-pressed="false">Convesso</button>
+    </div>
+    <button id="b-mimg">Metti a fuoco lo schermo</button>
+  </div>
+  <p class="ro" id="ro-mimg"></p>
+  <figcaption>Trascina la candela e lo schermo. La candela è alta 10 cm. Per semplicità lo schermo non fa ombra ai raggi, e uno specchio molto curvo è trattato come se fosse poco aperto.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge dei punti coniugati: da dove si parte (legge della riflessione, proprietà del fuoco, specchio poco aperto) e che significato hanno p, q e f.</p>
+
+  <!-- derivation of the law of conjugate points for a concave mirror. The two figures share the same geometry, in SVG units:
+       p = 360, q = 180, f = 120, AB = 60, A'B' = 30, axis at y = 150, vertex V at x = 560 -->
+  <details class="deriv">
+    <summary>Come si ricava <small>4 passaggi, 2 figure</small></summary>
+    <p class="setup">Davanti a uno specchio concavo c'è un oggetto AB, appoggiato all'asse ottico. La sua immagine è A′B′. Per trovarla bastano due raggi che partono da B: uno che colpisce il vertice V e uno parallelo all'asse. Ciascuno dei due forma una coppia di triangoli simili.</p>
+    <ol class="steps">
+      <li><svg class="geo" viewBox="172 58 418 190" role="img" aria-label="Il raggio che va da B al vertice V si riflette verso B′. I triangoli ABV e A′B′V, colorati, sono rettangoli e hanno in V angoli uguali.">
+          <path class="tri" d="M200 150V90L560 150Z"/><path class="tri" d="M380 150V180L560 150Z"/>
+          <path class="axis" d="M172 150H590"/>
+          <path class="mirror" d="M546 70A240 240 0 0 1 546 230"/>
+          <path class="ray" d="M200 90L560 150L380 180"/>
+          <path class="angle" d="M511 150A49 49 0 0 1 511.7 141.9M505 150A55 55 0 0 0 505.7 159"/>
+          <path class="thing" d="M200 150V90M380 150V180"/>
+          <path class="dim" d="M200 236H560M200 231V241M560 231V241M380 210H560M380 205V215M560 205V215"/>
+          <text x="190" y="169">A</text><text x="200" y="80">B</text><text x="380" y="141">A′</text><text x="366" y="192">B′</text><text x="575" y="144">V</text>
+          <text class="q" x="290" y="229">p</text><text class="q" x="450" y="203">q</text>
+        </svg>
+        <p class="eq"><span class="m">("A′B′")/("AB") = q/p</span></p>
+        <p class="why">Il raggio che colpisce il vertice si riflette in modo simmetrico rispetto all'asse, perché in V l'asse è perpendicolare allo specchio. I triangoli rettangoli ABV e A′B′V hanno quindi in V lo stesso angolo: sono simili, e i loro cateti sono in proporzione. Qui <var>p</var> = AV è la distanza dell'oggetto e <var>q</var> = A′V quella dell'immagine.</p></li>
+      <li><svg class="geo" viewBox="172 58 418 190" role="img" aria-label="Il raggio che parte da B parallelo all'asse colpisce lo specchio in M e si riflette passando per il fuoco F, fino a B′. I triangoli MHF e B′A′F, colorati, sono rettangoli e hanno in F angoli opposti al vertice.">
+          <path class="tri" d="M552 90V150H438Z"/><path class="tri" d="M380 180V150H438Z"/>
+          <path class="axis" d="M172 150H590"/>
+          <path class="mirror" d="M546 70A240 240 0 0 1 546 230"/>
+          <path class="ray" d="M200 90H552L380 180"/>
+          <path class="thing" d="M200 150V90M380 150V180"/>
+          <circle class="dot" cx="438" cy="150" r="4.5"/>
+          <path class="dim" d="M552 90V150M438 210H560M438 205V215M560 205V215M380 210H438M380 205V215"/>
+          <text x="190" y="169">A</text><text x="200" y="80">B</text><text x="380" y="141">A′</text><text x="366" y="192">B′</text><text x="575" y="144">V</text>
+          <text x="438" y="137">F</text><text x="532" y="82">M</text><text x="541" y="168">H</text>
+          <text class="q" x="499" y="203">f</text><text class="q" x="409" y="232">q − f</text>
+        </svg>
+        <p class="eq"><span class="m">("A′B′")/("AB") = (q - f)/f</span></p>
+        <p class="why">Il raggio parallelo all'asse colpisce lo specchio in M e si riflette passando per il fuoco F. I triangoli rettangoli B′A′F e MHF hanno in F angoli opposti al vertice, quindi sono simili: A′B′ sta a MH come A′F sta a HF. MH è uguale ad AB. Se lo specchio è poco aperto, H e V quasi coincidono, quindi HF ≈ VF = <var>f</var>; infine A′F = <var>q</var> − <var>f</var>.</p></li>
+      <li><p class="eq"><span class="m">q/p = (q - f)/f = q/f - 1</span></p>
+        <p class="why">I due rapporti hanno lo stesso primo membro, quindi sono uguali tra loro.</p></li>
+      <li><p class="eq"><span class="m">1/p = 1/f - 1/q</span></p>
+        <p class="why">Si dividono tutti i termini per <var>q</var>. Resta da portare 1/<var>q</var> a sinistra. Con la regola dei segni la stessa legge vale anche per le immagini virtuali e per gli specchi convessi.</p></li>
+    </ol>
+  </details>
+  <p class="formula"><span class="m">1/p + 1/q = 1/f</span></p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'ingrandimento, G = −q / p, e della regola dei segni per gli specchi.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: lo specchio convesso di un incrocio stradale.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sugli specchi sferici.</p>
+
+  <h2 id="rifrazione">La rifrazione</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'indice di rifrazione, n = c / v: la luce cambia velocità passando da un mezzo a un altro.</p>
+</div>
+
+<!-- S9: from one medium to another -->
+<figure class="exp">
+  <div class="fig drag" id="fig-snell" style="--h:max(360px,calc(960px - 110vw))" data-label="Un raggio laser attraversa il confine tra due mezzi trasparenti; accanto, il grafico del seno dell'angolo di incidenza in funzione del seno dell'angolo di rifrazione"></div>
+  <div class="ctl">
+    <label class="rng"><span>Angolo di incidenza <output for="r-snell"></output></span><input type="range" id="r-snell" min="0" max="85" step="1" value="50"></label>
+    <div class="media">Sopra
+    <div class="seg" role="group" aria-label="Mezzo di partenza">
+      <button data-m1="air" aria-pressed="true">Aria</button>
+      <button data-m1="water" aria-pressed="false">Acqua</button>
+      <button data-m1="glass" aria-pressed="false">Vetro</button>
+      <button data-m1="diamond" aria-pressed="false">Diamante</button>
+    </div>
+    </div>
+    <div class="media">Sotto
+    <div class="seg" role="group" aria-label="Mezzo di arrivo">
+      <button data-m2="air" aria-pressed="false">Aria</button>
+      <button data-m2="water" aria-pressed="true">Acqua</button>
+      <button data-m2="glass" aria-pressed="false">Vetro</button>
+      <button data-m2="diamond" aria-pressed="false">Diamante</button>
+    </div>
+    </div>
+    <button id="b-snell">Svuota il grafico</button>
+  </div>
+  <p class="ro" id="ro-snell"></p>
+  <figcaption>Trascina il laser: ogni prova aggiunge un punto al grafico. Una parte della luce viene sempre riflessa. La linea tratteggiata è la strada che il raggio farebbe senza rifrazione.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge di Snell, n<sub>1</sub> sin i = n<sub>2</sub> sin r: il raggio si avvicina alla perpendicolare quando entra nel mezzo con indice maggiore.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché l'occhio vede la moneta in un punto diverso da quello in cui si trova.</p>
+</div>
+
+<!-- S10: the coin again, with the rays -->
+<figure class="exp">
+  <div class="fig drag" id="fig-coin2" style="--h:max(340px,calc(980px - 116vw))" data-label="La tazza con la moneta, ora con i raggi che vanno dalla moneta all'occhio e la posizione apparente della moneta"></div>
+  <div class="ctl">
+    <label class="rng"><span>Livello dell'acqua <output for="r-coin2"></output></span><input type="range" id="r-coin2" min="0" max="8.5" step="0.1" value="8.5"></label>
+  </div>
+  <p class="ro" id="ro-coin2"></p>
+  <figcaption>Trascina l'occhio. Le linee tratteggiate prolungano all'indietro i raggi che arrivano all'occhio: si incontrano dove la moneta sembra essere.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risposta alla domanda iniziale; la profondità apparente e la matita che sembra spezzata.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: un raggio che attraversa una lastra di vetro ed esce parallelo a sé stesso.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla rifrazione.</p>
+
+  <h2 id="riflessione-totale">La riflessione totale</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa succede quando la luce passa a un mezzo con indice minore: il raggio si allontana dalla perpendicolare, fino all'angolo limite.</p>
+</div>
+
+<!-- S11: the lamp at the bottom of the pool -->
+<figure class="exp">
+  <div class="fig" id="fig-pool" style="--h:500px" data-label="Una lampada sul fondo di una piscina manda raggi in tutte le direzioni: alcuni escono dall'acqua, altri si riflettono sulla superficie; sotto, il cerchio di luce visto dall'alto"></div>
+  <div class="ctl">
+    <label class="rng"><span>Angolo del raggio evidenziato <output for="r-poola"></output></span><input type="range" id="r-poola" min="0" max="80" step="1" value="30"></label>
+    <label class="rng"><span>Profondità <output for="r-pool"></output></span><input type="range" id="r-pool" min="0.5" max="3" step="0.1" value="2.5"></label>
+    <div class="seg" role="group" aria-label="Liquido">
+      <button data-liquid="1.33" data-name="acqua" aria-pressed="true">Acqua</button>
+      <button data-liquid="1.47" data-name="olio" aria-pressed="false">Olio</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-pool"></p>
+  <figcaption>Aumenta l'angolo del raggio evidenziato fino a quando non esce più. I trattini segnano il bordo del cerchio da cui esce la luce.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'angolo limite, sin i<sub>lim</sub> = n<sub>2</sub> / n<sub>1</sub>; perché il fenomeno esiste solo in un verso; i miraggi.</p>
+</div>
+
+<!-- S12: the optical fibre -->
+<figure class="exp">
+  <div class="fig" id="fig-fibre" style="--h:clamp(260px,58vw,420px)" data-label="Un raggio laser entra in una fibra ottica e rimbalza al suo interno fino all'altro capo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Angolo di ingresso <output for="r-fibrea"></output></span><input type="range" id="r-fibrea" min="0" max="60" step="1" value="20"></label>
+    <label class="rng"><span>Curvatura della fibra <output for="r-fibreb"></output></span><input type="range" id="r-fibreb" min="0" max="180" step="5" value="0"></label>
+  </div>
+  <p class="ro" id="ro-fibre"></p>
+  <figcaption>Il nucleo ha indice 1,50 e il rivestimento 1,40. Il raggio di ingresso è disegnato in aria. Una fibra vera è più sottile di un millimetro e può curvare molto di più prima di perdere luce.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla riflessione totale.</p>
+
+  <h2 id="lenti">Le lenti</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come una lente devia la luce con due rifrazioni; lenti sottili convergenti e divergenti; fuochi e distanza focale.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del potere diottrico, 1 / f, e della diottria.</p>
+</div>
+
+<!-- S13: shaping a lens -->
+<figure class="exp">
+  <div class="fig" id="fig-lens" style="--h:clamp(180px,38vw,280px)" data-label="Un fascio di raggi paralleli attraversa una lente e converge nel fuoco, o diverge"></div>
+  <div class="ctl">
+    <label class="rng"><span>Curvatura delle facce <output for="r-lens"></output></span><input type="range" id="r-lens" min="-10" max="10" step="1" value="8"></label>
+    <div class="seg" role="group" aria-label="Materiale della lente">
+      <button data-glass="1.5" aria-pressed="true">Vetro, n 1,50</button>
+      <button data-glass="1.8" aria-pressed="false">Vetro denso, n 1,80</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-lens"></p>
+  <figcaption>Le due facce sono uguali. Nel modello della lente sottile ogni raggio è disegnato come se piegasse una volta sola, a metà della lente.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dei tre raggi principali e delle immagini prodotte da una lente.</p>
+</div>
+
+<!-- S14: the candle and the lens -->
+<figure class="exp">
+  <div class="fig drag" id="fig-limg" style="--h:clamp(370px,64vw,450px)" data-label="Una candela davanti a una lente, con i raggi principali, l'immagine e uno schermo; sotto, che cosa appare sullo schermo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Distanza candela p <output for="r-limgp"></output></span><input type="range" id="r-limgp" min="5" max="70" step="1" value="45"></label>
+    <label class="rng"><span>Distanza focale f <output for="r-limgf"></output></span><input type="range" id="r-limgf" min="10" max="30" step="1" value="18"></label>
+    <label class="rng"><span>Distanza dello schermo <output for="r-limgs"></output></span><input type="range" id="r-limgs" min="5" max="75" step="0.5" value="50"></label>
+    <div class="seg" role="group" aria-label="Tipo">
+      <button data-limg="1" aria-pressed="true">Convergente</button>
+      <button data-limg="-1" aria-pressed="false">Divergente</button>
+    </div>
+    <button id="b-limg">Metti a fuoco lo schermo</button>
+  </div>
+  <p class="ro" id="ro-limg"></p>
+  <figcaption>Trascina la candela e lo schermo. Porta la candela tra il fuoco e la lente: hai una lente d'ingrandimento.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge dei punti coniugati e dell'ingrandimento per le lenti, con la regola dei segni.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: a che distanza mettere lo schermo di un proiettore.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulle lenti.</p>
+
+  <h2 id="occhio">L'occhio e il cannocchiale</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di com'è fatto l'occhio; l'immagine sulla retina è reale e capovolta; il cristallino mette a fuoco cambiando forma.</p>
+</div>
+
+<!-- S15: focusing: the eye -->
+<figure class="exp">
+  <div class="fig" id="fig-eye" style="--h:clamp(400px,66vw,450px)" data-label="Un occhio in sezione con i raggi che arrivano da un oggetto e si incontrano sulla retina, davanti o dietro; sotto, che cosa vede la persona"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Tipo di occhio">
+      <button data-eye="0" aria-pressed="true">Normale</button>
+      <button data-eye="3" aria-pressed="false">Miope</button>
+      <button data-eye="-3" aria-pressed="false">Ipermetrope</button>
+    </div>
+    <label class="rng"><span>Distanza dell'oggetto <output for="r-eyep"></output></span><input type="range" id="r-eyep" min="0" max="8" step="0.1" value="0"></label>
+    <label class="rng"><span>Lente correttiva <output for="r-eyeg"></output></span><input type="range" id="r-eyeg" min="-6" max="6" step="0.5" value="0"></label>
+  </div>
+  <p class="ro" id="ro-eye"></p>
+  <figcaption>Verso destra l'oggetto si avvicina. Distanze e deviazioni non sono in scala. Un occhio normale giovane mette a fuoco da circa 25 cm in poi, o anche da più vicino.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della miopia e delle lenti divergenti; dell'ipermetropia e delle lenti convergenti.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del cannocchiale: due lenti in fila, obiettivo e oculare; l'ingrandimento angolare.</p>
+</div>
+
+<!-- S16: the telescope -->
+<figure class="exp">
+  <div class="fig" id="fig-tel" style="--h:400px" data-label="Un cannocchiale in sezione con i raggi che attraversano obiettivo e oculare; sotto, la Luna a occhio nudo e nel cannocchiale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Distanza focale dell'obiettivo <output for="r-tel1"></output></span><input type="range" id="r-tel1" min="40" max="100" step="5" value="80"></label>
+    <label class="rng"><span>Distanza focale dell'oculare <output for="r-tel2"></output></span><input type="range" id="r-tel2" min="4" max="20" step="1" value="8"></label>
+  </div>
+  <p class="ro" id="ro-tel"></p>
+  <figcaption>I raggi arrivano paralleli dal bordo della Luna. Le lenti sono disegnate più grandi del vero rispetto alla lunghezza del tubo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">QUIZ DA SCRIVERE: domanda sull'occhio o sul cannocchiale.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: leggi della riflessione; punti coniugati e ingrandimento; indice di rifrazione; legge di Snell; angolo limite; potere diottrico.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 14: l'ottica geometrica</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=18"></script>
+<script src="js/people.js?v=12"></script>
+<script src="js/math.js?v=1"></script>
+<script src="js/optics.js?v=1"></script>
+</body>
+</html>

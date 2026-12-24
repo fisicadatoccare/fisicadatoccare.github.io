@@ -75,6 +75,7 @@
    a few soft colours, each tied to a "role" (wood, clothing fabric, metal, glass...). These too
    have one value for the light theme and one for the dark theme. Liquids (water, oil) are drawn slightly transparent
    (see Drawings.liquid), so what is inside shows through.
+   The role ray is the amber of the light rays (red, blue and purple are taken by the vectors).
    The roles hot and cold are the two ends of the temperature colour scale (warm orange, cool teal: red and blue stay
    reserved for the vectors); flame is the burner flame, ice the colour of ice cubes; the stars are visible only in the dark theme. */
 :root{--d-wood:#c98d4f;--d-fabric:#2f8f87;--d-fabric2:#46557c;--d-hair:#3b2a22;--d-metal:#a3abc0;
@@ -82,19 +83,19 @@
 --d-water:#8cc4ea;--d-oil:#d8c25e;
 --d-hot:#e8935a;--d-cold:#86b9c4;--d-flame:#f2a43d;--d-ice:#dceff6;
 --d-sky:#a3d3f7;--d-horizon:#e6f5fe;--d-cloud:#ffffff;--d-hill:#b5dcbb;--d-meadow:#8cca8c;--d-stone:#c9b58f;--d-soil:#ecdcba;--d-marble:#f6efe0;--d-star:transparent;
---d-asphalt:#b4b9c8;--d-plaster:#f5efe3;--d-parquet:#cfa878}
+--d-asphalt:#b4b9c8;--d-plaster:#f5efe3;--d-parquet:#cfa878;--d-ray:#d98500}
 :root[data-site-theme=dark]{--d-wood:#cf9858;--d-fabric:#3faea4;--d-fabric2:#7d8cc0;--d-hair:#6a4c3c;--d-metal:#7c86a6;
 --d-rubber:#3f4970;--d-paint:#e3b347;--d-glass:#2f5389;--d-backdrop:#15244c;--d-wall:#2b3966;--d-rope:#c29262;--d-light:#c5ccdb;
 --d-water:#2f6fa3;--d-oil:#a8943c;
 --d-hot:#c9773f;--d-cold:#3e7d89;--d-flame:#e8912c;--d-ice:#55758f;
 --d-sky:#0d1847;--d-horizon:#2c4487;--d-cloud:#34498c;--d-hill:#1d4a63;--d-meadow:#1f5f55;--d-stone:#6d7196;--d-soil:#2b3259;--d-marble:#8c97c4;--d-star:#f3efd9;
---d-asphalt:#454d72;--d-plaster:#1b2650;--d-parquet:#7a6460}
+--d-asphalt:#454d72;--d-plaster:#1b2650;--d-parquet:#7a6460;--d-ray:#ffc44d}
 @media (prefers-color-scheme:dark){:root:not([data-site-theme]){--d-wood:#cf9858;--d-fabric:#3faea4;--d-fabric2:#7d8cc0;--d-hair:#6a4c3c;
 --d-metal:#7c86a6;--d-rubber:#3f4970;--d-paint:#e3b347;--d-glass:#2f5389;--d-backdrop:#15244c;--d-wall:#2b3966;--d-rope:#c29262;--d-light:#c5ccdb;
 --d-water:#2f6fa3;--d-oil:#a8943c;
 --d-hot:#c9773f;--d-cold:#3e7d89;--d-flame:#e8912c;--d-ice:#55758f;
 --d-sky:#0d1847;--d-horizon:#2c4487;--d-cloud:#34498c;--d-hill:#1d4a63;--d-meadow:#1f5f55;--d-stone:#6d7196;--d-soil:#2b3259;--d-marble:#8c97c4;--d-star:#f3efd9;
---d-asphalt:#454d72;--d-plaster:#1b2650;--d-parquet:#7a6460}}
+--d-asphalt:#454d72;--d-plaster:#1b2650;--d-parquet:#7a6460;--d-ray:#ffc44d}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--read);overflow-x:clip}
@@ -224,6 +225,22 @@ var{font-style:italic}
 .deriv .steps .why{font:15px/1.5 var(--ui);color:var(--muted);margin:0}
 .deriv[open] .steps{animation:deriv-in .2s ease-out}
 @keyframes deriv-in{from{opacity:0;transform:translateY(-4px)}}
+/* figures inside a derivation: an inline SVG as wide as the step, drawn with the classes below so that it follows the theme.
+   .setup is an introductory paragraph before the first step */
+.deriv .setup{margin:0;padding:14px 18px 0;font:15px/1.5 var(--ui)}
+.deriv svg.geo{display:block;width:100%;height:auto;margin:10px 0 6px}
+.geo text{font:600 17px var(--ui);fill:var(--ink);text-anchor:middle}
+.geo .q{font-style:italic} /* names of the distances, italic as in the formulas */
+.geo .axis{stroke:var(--muted);stroke-width:1.5;fill:none}
+.geo .dim{stroke:var(--muted);stroke-width:1.2;fill:none}
+.geo .mirror{stroke:var(--obj);stroke-width:5;fill:none;stroke-linecap:round}
+.geo .ray{stroke:var(--d-ray);stroke-width:2.5;fill:none;stroke-linejoin:round}
+.geo .tri{fill:var(--d-fabric);fill-opacity:.22;stroke:var(--d-fabric);stroke-width:1.5;stroke-linejoin:round}
+.geo .thing{stroke:var(--ink);stroke-width:4;fill:none}
+.geo .angle{stroke:var(--ink);stroke-width:1.5;fill:none}
+.geo .dot{fill:var(--ink)}
+/* on narrow screens the figure also takes the space under the step number */
+@media(max-width:600px){.deriv svg.geo{width:calc(100% + 40px);max-width:none;margin-left:-40px;padding-top:30px}.geo text{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.deriv[open] .steps{animation:none}.deriv>summary::before{transition:none}}
 
 /* experiments: .fig holds the canvas, .ctl the controls, .ro the numeric readout.
@@ -256,6 +273,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:transparent}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* group of buttons with a short label on its left (the two media of the refraction experiment) */
+.media{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;font-weight:600}
+.media .seg button{padding-inline:14px}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--v)}
 /* clickable words in the text that drive the nearby simulation: they look like text with a dashed underline, plus a small ▸ */
