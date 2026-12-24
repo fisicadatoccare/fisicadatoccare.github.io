@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La velocità e il moto rettilineo uniforme</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla velocità e il moto rettilineo uniforme: punto materiale e traiettoria, posizione, spostamento e strada percorsa, velocità media, conversione tra m/s e km/h, grafico spazio-tempo, velocità istantanea e retta tangente, legge oraria, grafico velocità-tempo, incontri e inseguimenti. Pagina in bozza: ci sono le simulazioni, i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=30">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: walk it yourself -->
+<header class="hero band">
+  <div class="in">
+    <h1>La velocità e il moto rettilineo uniforme</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo, con l'invito a muovere la persona e a guardare che cosa succede nel grafico, senza spiegarlo ancora.</p>
+    <figure class="exp">
+      <div class="fig drag" id="fig-walk" style="--h:500px" data-label="Una persona da trascinare lungo una strada di 10 metri; sotto, il grafico della sua posizione nel tempo si disegna da solo"></div>
+      <div class="ctl">
+        <button id="b-walk-model" class="go">Dammi una linea da ricalcare</button>
+        <button id="b-walk-reset">Ricomincia</button>
+      </div>
+      <p class="ro" id="ro-walk"></p>
+      <figcaption>Trascina la persona avanti e indietro per 10 secondi. Poi prova a muoverti in modo da ricalcare la linea grigia.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#posizione">Dove e quando</a>
+    <a href="#media">Velocità media</a>
+    <a href="#grafico">Grafico spazio-tempo</a>
+    <a href="#istantanea">Velocità istantanea</a>
+    <a href="#uniforme">Moto uniforme</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle tre cose che servono per capire la linea: dire dove, dire quando, dire quanto in fretta.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cv"><i></i> velocità</span>
+  </div>
+
+  <h2 id="posizione">Dove e quando</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del punto materiale e della traiettoria.</p>
+</div>
+
+<!-- S2: from cyclist to point -->
+<figure class="exp">
+  <div class="fig" id="fig-park" style="--h:clamp(280px,56vw,400px)" data-label="Un parco visto dall’alto con una bicicletta che percorre un sentiero e lascia la sua traccia"></div>
+  <div class="ctl">
+    <label class="rng"><span>Larghezza inquadrata <output for="r-park"></output></span><input type="range" id="r-park" min="0" max="100" step="1" value="0"></label>
+    <div class="seg" role="group" aria-label="Percorso">
+      <button data-path="line" aria-pressed="false">Rettilineo</button>
+      <button data-path="bend" aria-pressed="true">Curvo</button>
+      <button data-path="loop" aria-pressed="false">Chiuso</button>
+    </div>
+    <button id="b-park" class="go">Riparti</button>
+  </div>
+  <p class="ro" id="ro-park"></p>
+  <figcaption>Allarga l’inquadratura: la bici diventa un punto, la traiettoria resta. La bici va a 6 m/s.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del fatto che il moto dipende da chi lo osserva, con rimando al capitolo Sistemi di riferimento e relatività galileiana.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell’asse orientato (origine, verso, unità di misura) e della differenza tra istante e intervallo di tempo.</p>
+</div>
+
+<!-- S3: position, displacement, distance travelled -->
+<figure class="exp">
+  <div class="fig drag" id="fig-disp" style="--h:370px" data-label="Una persona da trascinare lungo una strada con un asse graduato; sotto, una freccia per lo spostamento e un filo per la strada percorsa"></div>
+  <div class="ctl">
+    <label class="rng"><span>Origine dell’asse <output for="r-disp"></output></span><input type="range" id="r-disp" min="0" max="14" step="1" value="0"></label>
+    <label class="chk"><input type="checkbox" id="c-disp"> Inverti il verso dell’asse</label>
+    <button id="b-disp" class="go">Riparti da qui</button>
+  </div>
+  <p class="ro" id="ro-disp"></p>
+  <figcaption>Trascina la persona avanti e indietro, poi sposta l’origine (il triangolo arancione). La sagoma chiara segna la posizione di partenza.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dello spostamento, Δs = s₂ − s₁: il significato del segno e la differenza dalla strada percorsa.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda su spostamento e strada percorsa.</p>
+
+  <h2 id="media">La velocità media</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità media, v = Δs / Δt, e del suo segno; m/s e km/h, con il fattore 3,6.</p>
+</div>
+
+<!-- S4: one second of road -->
+<figure class="exp">
+  <div class="fig" id="fig-second" style="--h:430px" data-label="Un’automobile su una strada con il tratto percorso in pochi secondi colorato; sotto, le barre delle distanze percorse a velocità diverse"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità <output for="r-sv"></output></span><input type="range" id="r-sv" min="5" max="130" step="5" value="50"></label>
+    <label class="rng"><span>Tempo <output for="r-st"></output></span><input type="range" id="r-st" min="1" max="3" step="0.5" value="1"></label>
+    <button id="b-second" class="go">Parti</button>
+  </div>
+  <p class="ro" id="ro-second"></p>
+  <figcaption>Quanta strada passa mentre guardi il telefono per 2 o 3 secondi? L’animazione è in tempo reale. In alto la scala cambia con la distanza, le barre in basso hanno sempre la stessa scala.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle formule inverse, Δs = v Δt e Δt = Δs / v.</p>
+</div>
+
+<!-- S5: the misleading average -->
+<figure class="exp">
+  <div class="fig" id="fig-mean" style="--h:470px" data-label="Una ciclista sale e scende lungo la stessa strada a velocità diverse; sotto, due barre con i tempi e una scala delle velocità medie"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità in salita <output for="r-m1"></output></span><input type="range" id="r-m1" min="5" max="20" step="1" value="10"></label>
+    <label class="rng"><span>Velocità in discesa <output for="r-m2"></output></span><input type="range" id="r-m2" min="10" max="50" step="1" value="30"></label>
+    <label class="rng"><span>La tua previsione <output for="r-mg"></output></span><input type="range" id="r-mg" min="5" max="50" step="1" value="20"></label>
+    <button id="b-mean" class="go">Parti</button>
+  </div>
+  <p class="ro" id="ro-mean"></p>
+  <figcaption>La velocità media è quella dell’intero percorso, salita più discesa: strada totale divisa per tempo totale. La ciclista è disegnata molto più grande della strada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché la media va calcolata su tutta la strada e tutto il tempo, e non facendo la media delle velocità.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della differenza tra velocità media calcolata con lo spostamento e con la strada percorsa: nell’andata e ritorno la prima è zero.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: quanto è lontano il temporale, dal ritardo del tuono sul lampo.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla velocità media.</p>
+
+  <h2 id="grafico">Il grafico spazio-tempo</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si passa da una tabella di tempi e posizioni a un grafico.</p>
+</div>
+
+<!-- S6: from the motion to the graph -->
+<figure class="exp">
+  <div class="fig" id="fig-build" style="--h:clamp(400px,72vw,500px)" data-label="Una persona cammina lasciando una sagoma ogni secondo; poi la strada si dispone in verticale e le sagome diventano i punti del grafico"></div>
+  <div class="ctl">
+    <button id="b-build" class="go">Cammina</button>
+    <label class="rng"><span>Costruisci il grafico <output for="r-build"></output></span><input type="range" id="r-build" min="0" max="100" step="1" value="0"></label>
+  </div>
+  <p class="ro" id="ro-build"></p>
+  <figcaption>I numeri sopra le sagome sono gli istanti. Dopo la camminata muovi il cursore: prima la strada si alza, poi le sagome scorrono verso destra.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché il grafico non è la traiettoria: una linea che sale non è una salita.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della pendenza come velocità: tratto ripido, tratto orizzontale, tratto che scende.</p>
+</div>
+
+<!-- S7: draw the journey -->
+<figure class="exp">
+  <div class="fig drag" id="fig-trip" style="--h:500px" data-label="Una persona su una strada e, sotto, il suo grafico spazio-tempo fatto di cinque tratti da modificare trascinando sei punti"></div>
+  <p class="ro" id="p-trip" aria-live="polite"></p>
+  <div class="ctl">
+    <button id="b-trip" class="go">Esegui il moto</button>
+    <button id="b-trip-task">Dammi una sfida</button>
+  </div>
+  <p class="ro" id="ro-trip"></p>
+  <figcaption>Trascina i sei punti e poi guarda la persona eseguire il moto. I numeri blu sono le velocità dei tratti, in m/s.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della linea vista all’inizio del capitolo, che ora si può leggere.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: leggere un grafico a tratti, calcolare la velocità in ciascun tratto e quella media totale.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul grafico spazio-tempo.</p>
+
+  <h2 id="istantanea">La velocità istantanea</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del fatto che la media nasconde quello che succede in mezzo; il tachimetro.</p>
+</div>
+
+<!-- S8: the average-speed check -->
+<figure class="exp">
+  <div class="fig" id="fig-tutor" style="--h:440px" data-label="Un’automobile in autostrada tra due portali distanti 6 chilometri; sotto, il tachimetro e la velocità media dal primo portale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità nel tratto 1 <output for="r-t1"></output></span><input type="range" id="r-t1" min="80" max="180" step="5" value="160"></label>
+    <label class="rng"><span>Velocità nel tratto 2 <output for="r-t2"></output></span><input type="range" id="r-t2" min="80" max="180" step="5" value="110"></label>
+    <label class="rng"><span>Velocità nel tratto 3 <output for="r-t3"></output></span><input type="range" id="r-t3" min="80" max="180" step="5" value="120"></label>
+    <label class="chk"><input type="checkbox" id="c-tutor"> Frena a 110 km/h davanti ai portali</label>
+    <button id="b-tutor" class="go">Parti</button>
+  </div>
+  <p class="ro" id="ro-tutor"></p>
+  <figcaption>I portali misurano soltanto l’istante in cui passi. Il viaggio dura qualche minuto e qui è accelerato; l’auto è disegnata molto più grande della strada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità media calcolata in un intervallo di tempo sempre più breve.</p>
+</div>
+
+<!-- S9: the lens on the graph -->
+<figure class="exp">
+  <div class="fig drag" id="fig-lens" style="--h:clamp(400px,calc(780px - 60vw),580px)" data-label="Un grafico spazio-tempo curvo con la retta secante e la retta tangente in un punto, e una lente che ingrandisce i dintorni del punto"></div>
+  <div class="ctl">
+    <label class="rng"><span>Istante t <output for="r-lt"></output></span><input type="range" id="r-lt" min="1" max="6" step="0.1" value="2"></label>
+    <label class="rng"><span>Intervallo Δt <output for="r-ld"></output></span><input type="range" id="r-ld" min="0" max="100" step="1" value="0"></label>
+  </div>
+  <p class="ro" id="ro-lens"></p>
+  <figcaption>Moto di una bici che parte e poi si ferma. Riduci Δt: la secante (tratteggiata) ruota fino a coincidere con la tangente (blu), e nella lente la curva diventa quasi una retta.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità istantanea come pendenza della retta tangente; la velocità è un vettore. Il perché la velocità cambia si vede nel capitolo seguente, sull’accelerazione.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla velocità istantanea.</p>
+
+  <h2 id="uniforme">Il moto rettilineo uniforme</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del moto rettilineo uniforme: distanze uguali in tempi uguali; proporzionalità diretta tra spazio percorso e tempo.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge oraria, s = s₀ + v t.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: legge oraria a partire dalla definizione di velocità.</p>
+</div>
+
+<!-- S10: the equation of motion -->
+<figure class="exp">
+  <div class="fig" id="fig-law" style="--h:clamp(430px,calc(800px - 60vw),600px)" data-label="Un carrello su una rotaia; sotto, il grafico spazio-tempo e il grafico velocità-tempo si disegnano insieme"></div>
+  <div class="ctl">
+    <label class="rng"><span>Posizione iniziale s₀ <output for="r-l0"></output></span><input type="range" id="r-l0" min="-4" max="4" step="0.5" value="-4"></label>
+    <label class="rng"><span>Velocità v <output for="r-lv"></output></span><input type="range" id="r-lv" min="-1.2" max="1.2" step="0.1" value="1"></label>
+    <button id="b-law" class="go">Avvia</button>
+  </div>
+  <p class="ro" id="ro-law"></p>
+  <figcaption>Rotaia senza attrito. La bandierina segna la posizione iniziale. Nel secondo grafico l’area colorata è lo spostamento: sotto l’asse è negativo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa fanno s₀ e v alla retta del grafico spazio-tempo.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del grafico velocità-tempo e del perché la sua area è lo spostamento.</p>
+</div>
+
+<!-- S11: meetings and chases -->
+<figure class="exp">
+  <div class="fig drag" id="fig-meet" style="--h:500px" data-label="Due persone sulla stessa strada e una bandierina da trascinare dove si pensa che si incontreranno; sotto, i due grafici spazio-tempo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità di A <output for="r-ma"></output></span><input type="range" id="r-ma" min="0.5" max="2" step="0.1" value="1.6"></label>
+    <label class="rng"><span>Partenza di B <output for="r-mb0"></output></span><input type="range" id="r-mb0" min="2" max="18" step="1" value="8"></label>
+    <label class="rng"><span>Velocità di B <output for="r-mb"></output></span><input type="range" id="r-mb" min="-2" max="2" step="0.1" value="0.8"></label>
+    <button id="b-meet" class="go">Parti</button>
+  </div>
+  <p class="ro" id="ro-meet"></p>
+  <figcaption>A (verde) parte dall’origine, B (giallo) più avanti. Con una velocità negativa B va incontro ad A. Il tempo scorre due volte più in fretta del vero e le persone sono disegnate più grandi della strada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si trova l’incontro con un’equazione, uguagliando le due leggi orarie.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: un inseguimento, risolto prima con il grafico e poi con le due leggi orarie.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla legge oraria.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: posizione e spostamento; velocità media e istantanea; conversione tra m/s e km/h; pendenza del grafico spazio-tempo; legge oraria del moto rettilineo uniforme.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 4: la velocità e il moto rettilineo uniforme</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=10"></script>
+<script src="js/drawings.js?v=22"></script>
+<script src="js/people.js?v=13"></script>
+<script src="js/graphs.js?v=1"></script>
+<script src="js/velocity.js?v=1"></script>
+</body>
+</html>

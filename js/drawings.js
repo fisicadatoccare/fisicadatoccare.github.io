@@ -796,6 +796,72 @@ window.Drawings = (() => {
     c.restore();
   }
 
+  /* ---- BICYCLE seen from the side, facing right, L long: wheels on the ground at y, midpoint between the hubs at x;
+     rot = rotation of the wheels, ped = angle of the pedals (radians) ---- */
+  function bicycle(c, x, y, L, rot = 0, ped = 0) {
+    const P = pen(c, Math.max(1.2, 0.022 * L)), r = 0.19 * L;
+    const at = ([a, b]) => [x + a * L, y - b * L];                    // points in fractions of L, from the ground up
+    const lines = (role, w, ...paths) => P.strand(role, () => paths.forEach(p => p.forEach((q, i) => i ? c.lineTo(...at(q)) : c.moveTo(...at(q)))), w);
+    const hubs = [[-0.31, 0.19], [0.31, 0.19]], crank = [-0.05, 0.17], seat = [-0.15, 0.49], head = [0.2, 0.5];
+    for (const h of hubs) {
+      const [hx, hy] = at(h);
+      c.strokeStyle = 'rgba(130,140,165,.55)'; c.lineWidth = 1; c.beginPath();   // spokes
+      for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4; c.moveTo(hx, hy); c.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r); }
+      c.stroke();
+      P.strand('rubber', () => circle(c, hx, hy, r * 0.94), 1.15);
+      P.strand('metal', () => circle(c, hx, hy, r * 0.84), 0.5);
+    }
+    const foot = k => [crank[0] + 0.085 * Math.cos(ped) * k, crank[1] - 0.085 * Math.sin(ped) * k];
+    lines('metal', 0.8, [crank, foot(-1)]);
+    lines('paint', 1.3, [hubs[0], crank, head, seat, hubs[0]], [crank, seat], [head, hubs[1]]);
+    lines('rubber', 1, [head, [0.18, 0.58], [0.26, 0.59]]);            // stem and handlebar
+    lines('metal', 0.8, [seat, [-0.16, 0.53]]);
+    lines('rubber', 2, [[-0.2, 0.545], [-0.11, 0.54]]);                // saddle
+    P.dot(...at(crank), 0.035 * L, 'metal');
+    lines('metal', 0.8, [crank, foot(1)]);
+  }
+
+  // ---- BICYCLE with its rider seen from above, centred at (x, y), L long, heading towards the angle ang (radians) ----
+  function bicycleTop(c, x, y, L, ang) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    const P = pen(c, Math.max(1, 0.03 * L));
+    P.shape('rubber', () => rr(c, -L / 2, -0.02 * L, L, 0.04 * L, 0.02 * L));                 // the two wheels, in line
+    P.strand('paint', () => { c.moveTo(-0.3 * L, 0); c.lineTo(0.27 * L, 0); });
+    P.strand('metal', () => { c.moveTo(0.2 * L, -0.17 * L); c.quadraticCurveTo(0.3 * L, 0, 0.2 * L, 0.17 * L); });
+    P.strand('fabric', () => { for (const s of [-1, 1]) { c.moveTo(0, 0.11 * L * s); c.lineTo(0.2 * L, 0.16 * L * s); } }, 1.8);   // arms
+    P.shape('fabric', () => c.ellipse(-0.05 * L, 0, 0.1 * L, 0.145 * L, 0, 0, Math.PI * 2));  // shoulders
+    P.dot(0.02 * L, 0, 0.075 * L, 'hair');
+    c.restore();
+  }
+
+  /* ---- SPEEDOMETER with centre (x, y) and radius r: needle on a 240° arc from 0 to max, numbers every "step" (km/h);
+     limit (optional) = the part of the scale beyond it is marked in orange ---- */
+  function speedometer(c, x, y, r, v, max, step, limit) {
+    const P = pen(c, 2), ang = q => (150 + 240 * Math.max(0, Math.min(1, q / max))) * Math.PI / 180;
+    P.shape('metal', () => circle(c, x, y, r));
+    P.shape('light', () => circle(c, x, y, r * 0.93));
+    if (limit) { c.strokeStyle = colours().hot; c.lineWidth = r * 0.08; c.lineCap = 'butt'; c.beginPath(); c.arc(x, y, r * 0.86, ang(limit), ang(max)); c.stroke(); }
+    c.save(); c.fillStyle = '#2b3043'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '600 ' + Math.max(9, Math.round(r * 0.17)) + 'px "Atkinson Hyperlegible Next", system-ui, sans-serif';
+    for (let q = 0; q <= max + 1e-9; q += step / 2) {
+      const a = ang(q), big = Math.round(q / step * 2) % 2 === 0;
+      P.detail(() => { c.moveTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9); c.lineTo(x + Math.cos(a) * r * (big ? 0.77 : 0.83), y + Math.sin(a) * r * (big ? 0.77 : 0.83)); });
+      if (big) c.fillText(String(Math.round(q)), x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62);
+    }
+    c.restore();
+    const a = ang(v);
+    P.strand('rubber', () => { c.moveTo(x - Math.cos(a) * r * 0.14, y - Math.sin(a) * r * 0.14); c.lineTo(x + Math.cos(a) * r * 0.74, y + Math.sin(a) * r * 0.74); });
+    P.dot(x, y, r * 0.09, 'rubber');
+  }
+
+  // ---- motorway GANTRY with a camera, seen from the side of the road: post at x on the ground at y, h tall, arm towards the left ----
+  function gantry(c, x, y, h) {
+    const P = pen(c, 2);
+    P.shape('metal', () => { rr(c, x - 0.03 * h, y - h, 0.06 * h, h, 1); rr(c, x - 0.4 * h, y - h, 0.43 * h, 0.07 * h, 1); });
+    P.shape('fabric2', () => rr(c, x - 0.4 * h, y - 0.93 * h, 0.2 * h, 0.13 * h, 2));
+    P.dot(x - 0.36 * h, y - 0.865 * h, 0.035 * h, 'glass');
+  }
+
   /* ---- DYNAMOMETER (spring balance): its fixed ring at (x, y), the body L long towards ang (radians, y downwards).
      The hook rod comes out of the other end by 0.45·L at full scale; frac (0–1) = reading / full scale.
      Returns the position of the hook {x, y}, where the rope or the object is attached ---- */
@@ -952,7 +1018,7 @@ window.Drawings = (() => {
     P.strand('rope', () => { for (const f of [0.27, 0.73]) { c.moveTo(x0 + f * w, y0 + 1); c.lineTo(x0 + f * w, y - 1); } });
   }
 
-  return { colours, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  return { colours, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
