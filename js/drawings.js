@@ -7,7 +7,7 @@
    To draw a tilted object (on a slope, on a board) just rotate the canvas before calling it. */
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
-  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice'];
+  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil'];
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -384,7 +384,43 @@ window.Drawings = (() => {
     }
   }
 
-  return { colours, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds, two rows of hills, a stone pavement whose surface is at y, soil below.
+     cam = abscissa (m) of the left edge, ppm = pixels per metre: when the camera moves, the farther things are the less they shift.
+     The slabs are 1 m long, with their joints at whole metres ---- */
+  function landscape(c, W, H, y, cam, ppm) {
+    const K = colours(), P = pen(c, 2);
+    const sky = c.createLinearGradient(0, 0, 0, y);
+    sky.addColorStop(0, K.sky); sky.addColorStop(1, K.horizon);
+    c.fillStyle = sky; c.fillRect(0, 0, W, y);
+    // clouds: [abscissa and height as fractions of the scene, width in px on a wide scene]; those leaving on the left come back on the right
+    const span = W + 160, size = Math.max(0.65, Math.min(1, W / 650));
+    for (const [fx, fy, full] of [[0.16, 0.3, 74], [0.5, 0.16, 96], [0.83, 0.34, 64]]) {
+      const x = (((fx * span - cam * ppm * 0.06) % span) + span) % span - 80, yc = fy * y, w = full * size;
+      P.shape('cloud', () => {
+        rr(c, x - w / 2, yc - w * 0.1, w, w * 0.2, w * 0.1);
+        circle(c, x - w * 0.14, yc - w * 0.09, w * 0.15); circle(c, x + w * 0.12, yc - w * 0.13, w * 0.2);
+      });
+    }
+    // hills: height h (fraction of y) modulated by two sine waves, shifted by the fraction "shift" of the camera movement
+    const hills = (role, h, shift, phase) => P.shape(role, () => {
+      c.moveTo(0, y);
+      for (let x = 0; x <= W + 8; x += 8) {
+        const m = x / ppm + cam * shift + phase;                      // position along the hills (m)
+        c.lineTo(x, y - y * h * (1 + 0.3 * Math.sin(m * 0.9) + 0.18 * Math.sin(m * 2.1 + 1)));
+      }
+      c.lineTo(W + 8, y); c.closePath();
+    });
+    hills('hill', 0.24, 0.15, 0);
+    hills('meadow', 0.11, 0.35, 4);
+    // soil and pavement
+    const slab = 10, first = Math.floor(cam);
+    c.fillStyle = K.soil; c.fillRect(0, y, W, H - y);
+    c.fillStyle = K.stone; c.fillRect(0, y, W, slab);
+    P.detail(() => { for (let m = first; (m - cam) * ppm < W + 1; m++) { const x = (m - cam) * ppm; c.moveTo(x, y + 1); c.lineTo(x, y + slab - 1); } }, 0.9);
+    c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(0, y + slab, W, 2);   // shadow under the slabs
+  }
+
+  return { colours, landscape, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();

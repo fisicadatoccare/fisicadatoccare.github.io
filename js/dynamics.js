@@ -404,12 +404,9 @@ function reveal(fig) {
       const { W, H } = S;
       const ppm = W / width, cam = camera();            // ppm = pixels per metre
       const X = x => (x - cam) * ppm, gy = H - 34;
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
-      for (let m = Math.max(0, Math.ceil(cam - 1)); X(m) < W + 20; m++) {   // a mark every metre
-        c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(X(m), gy); c.lineTo(X(m), gy + 8); c.stroke();
-        text(c, m + ' m', X(m), gy + 21, { align: 'center', color: C.muted });
-      }
+      Drawings.landscape(c, W, H, gy, cam, ppm);
+      const soil = Drawings.colours().soil;
+      for (let m = Math.max(0, Math.ceil(cam - 1)); X(m) < W + 20; m++) text(c, m + ' m', X(m), gy + 23, { align: 'center', halo: soil });   // one joint of the pavement per metre
       const side = SIDE * ppm, bx = X(st.x), p = person();
       Drawings.crate(c, bx + side / 2, gy, side, side);
       People.draw(c, X(p.xh), gy, HP * ppm, { ...LOOK, pose: p.J });
