@@ -266,17 +266,16 @@ function reveal(fig) {
   }
 
   const force = Lab.range('r-shove', v => num(v, 0) + ' N (' + (v < 210 ? 'debole' : v < 290 ? 'medio' : 'forte') + ')');
-  const ro = $('ro-aristotle');
   let held = false;                                 // «Spingi» is being held down
   let st;
   /* from, to: stances the person is moving between, in dur seconds; x0 = where the crate was when the current shove or slide began;
-     want = a shove has been asked for; msg = what the readout says.
+     want = a shove has been asked for.
      rest = time since the crate stopped (s), null if it has not moved yet;
      pushed, shoved = what the visitor has already tried; cloud = how far the thought cloud is open (0 = hidden, 1 = full size). */
   function reset() {
     const s = stepping('pushing', -handX, strideStart(0));
     st = { ph: 'idle', t: 0, x: 0, v: 0, F: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
-           want: false, msg: 'La cassa è ferma.', rest: null,
+           want: false, rest: null,
            pushed: false, shoved: false, cloud: st ? st.cloud : 0 };   // if it is open, the cloud closes with its animation
   }
   reset();
@@ -327,20 +326,19 @@ function reveal(fig) {
     } else if (st.ph === 'grip') {
       if (st.t >= st.dur) { st.hip = st.x - handX; enter(held ? 'push' : 'release'); }
     } else if (st.ph === 'push') {
-      if (!held) { st.F = 0; st.msg = 'La persona smette di spingere: la cassa si ferma.'; enter('release'); return; }
+      if (!held) { st.F = 0; enter('release'); return; }
       const a = st.v < V ? ACC : 0;
       st.F = M * (DEC + a);
       st.v = Math.min(V, st.v + a * dt);
       st.x += st.v * dt;
       follow();
-      st.msg = 'La persona spinge: la cassa si muove a velocità costante.';
     } else if (st.ph === 'release') {
       brake(dt); follow();
       if (held) enter('push');
       else if (st.v === 0 && st.want) obey();
       else if (st.t > 0.4) moveTo('idle', straightened(person()), 0.6);
     } else if (st.ph === 'windUp') {
-      if (st.t >= st.dur + 0.1) { st.x0 = st.x; st.F = force(); st.want = false; st.msg = 'La persona dà uno spintone alla cassa.'; enter('shove'); }
+      if (st.t >= st.dur + 0.1) { st.x0 = st.x; st.F = force(); st.want = false; enter('shove'); }
     } else if (st.ph === 'shove') {
       // uniformly accelerated from rest: v² = 2·a·(distance), so the speed at release is right at any frame rate
       const a = st.F / M - DEC;
@@ -348,12 +346,10 @@ function reveal(fig) {
       st.v = Math.sqrt(2 * a * (st.x - st.x0));
       if (st.x >= st.x0 + REACH) {
         st.F = 0; st.x0 = st.x;
-        st.msg = 'Nessuno la spinge più: la cassa scivola ancora un po\'…';
         moveTo('slide', upright(st.foot, st.front), 0.8);
       }
     } else if (st.ph === 'slide') {
       brake(dt);
-      if (st.v === 0) st.msg = 'Dopo lo spintone la cassa è scivolata per ' + num(st.x - st.x0, 1) + ' m, poi si è fermata.';
       if (st.v === 0 && st.t >= st.dur) st.ph = 'idle';   // same stances as before, already completed
     }
   }
@@ -399,10 +395,9 @@ function reveal(fig) {
     }
     lines.forEach((l, i) => text(c, l, x0, y0 + LH * (i + 0.5 - lines.length / 2), { align: 'center', halo: C.bg }));
   }
-  const report = () => { if (ro.textContent !== st.msg) ro.textContent = st.msg; };
   const sim = Lab.create($('fig-aristotle'), {
     resize(S) { width = Math.max(5.8, Math.min(7.2, S.W / 58)); },   // 5.8 m keep the person in view even after the longest slide
-    step(S, dt) { advance(dt); remember(dt); report(); },
+    step(S, dt) { advance(dt); remember(dt); },
     draw(S, c) {
       const { W, H } = S;
       const ppm = W / width, cam = camera();            // ppm = pixels per metre
@@ -426,7 +421,6 @@ function reveal(fig) {
       if (st.v > 0) { const y = gy - side - 16, x = bx + side / 2; arrow(c, x, y, x + st.v * 0.5 * ppm, y, C.v, { width: 4, label: ['v'] }); }
     }
   });
-  report();
   // «Spingi» works while it is held down, with the pointer or with the space bar or Enter
   const push = $('b-push-hold');
   const hold = on => { held = on; push.classList.toggle('held', on); };
@@ -442,7 +436,7 @@ function reveal(fig) {
   push.addEventListener('keyup', e => { if (isKey(e)) { e.preventDefault(); hold(false); } });
   window.addEventListener('blur', () => hold(false));
   $('b-shove').addEventListener('click', () => { if (st.ph !== 'windUp' && st.ph !== 'shove') st.want = true; });
-  $('b-aristotle-reset').addEventListener('click', () => { reset(); report(); sim.render(); });
+  $('b-aristotle-reset').addEventListener('click', () => { reset(); sim.render(); });
 }
 
 /* ---------- 3. Block slowed down by friction ----------
@@ -452,10 +446,7 @@ function reveal(fig) {
 {
   const g = 9.8, v0 = 4, L = 0.7; // g (m/s²), launch speed (m/s), block length (m)
   let st = { x: 0, v: v0, t: 0, ghosts: [0], gT: 0, done: false };
-  const surf = m => m === 0 ? 'nessun attrito' : m < 0.05 ? 'ghiaccio' : m < 0.15 ? 'molto liscia' : m < 0.3 ? 'liscia' : 'ruvida';
-  const mu = Lab.range('r-mu', v => num(v, 2) + ' (' + surf(v) + ')');
-  const ro = $('ro-friction');
-  let roT = 1;
+  const mu = Lab.range('r-mu', v => num(v, 2));
   const launch = () => { st = { x: 0, v: v0, t: 0, ghosts: [0], gT: 0, done: false }; };
   Lab.create($('fig-friction'), {
     step(S, dt) {
@@ -468,14 +459,6 @@ function reveal(fig) {
         st.gT += dt;
         if (st.gT >= 0.25) { st.gT -= 0.25; st.ghosts.push(st.x); if (st.ghosts.length > 400) st.ghosts.shift(); }
         if (st.x > 5000) st.done = true;
-      }
-      roT += dt;
-      if (roT > 0.1) {
-        roT = 0;
-        let s = 'Tempo ' + num(st.t, 1) + ' s · spazio ' + num(st.x, 2) + ' m · velocità ' + num(st.v, 2) + ' m/s';
-        if (st.done && st.v === 0) s += ' · si è fermato dopo ' + num(st.x, 2) + ' m';
-        else if (mu() === 0 && st.t > 1.5) s += ' · senza attrito non si fermerà più';
-        ro.textContent = s;
       }
     },
     draw(S, c) {
