@@ -10,6 +10,7 @@ Il sito è online all'indirizzo https://fisicadatoccare.it (anche https://fisica
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
+- **Il lavoro e l'energia meccanica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
 - **La temperatura e il calore**: termometro e scale di temperatura, equilibrio termico, agitazione termica, dilatazione lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento, con esercizi svolti e quiz.
@@ -25,9 +26,10 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `dinamica.html`: capitolo 1, i principi della dinamica
 - `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
-- `fluidostatica.html`: capitolo 4, la statica dei fluidi
-- `fluidodinamica.html`: capitolo 5, i fluidi in movimento
-- `termologia.html`: capitolo 6, la temperatura e il calore
+- `energia.html`: capitolo 4, il lavoro e l'energia meccanica
+- `fluidostatica.html`: capitolo 5, la statica dei fluidi
+- `fluidodinamica.html`: capitolo 6, i fluidi in movimento
+- `termologia.html`: capitolo 7, la temperatura e il calore
 - `chi-sono.html`: chi scrive il sito e perché, come è fatto, licenze e crediti
 - `css/style.css`: stile comune a tutte le pagine
 - `fonts/`: i caratteri del sito, con le loro licenze
@@ -35,15 +37,16 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/math.js`: le formule. Si scrivono in una notazione breve (per esempio `v = sqrt(2 g d)`) dentro `<span class="m">`, e lo script le trasforma in MathML, che il browser disegna da sé (radici, frazioni, pedici)
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri...) in stile piatto
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, automobili...) in stile piatto
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli della pagina principale
 - `js/dynamics.js`: le simulazioni del capitolo 1
 - `js/reference-frames.js`: le simulazioni del capitolo 2
 - `js/applications.js`: le simulazioni del capitolo 3
-- `js/fluid-statics.js`: le simulazioni del capitolo 4
-- `js/fluid-dynamics.js`: le simulazioni del capitolo 5
-- `js/thermology.js`: le simulazioni del capitolo 6
+- `js/energy.js`: le simulazioni del capitolo 4
+- `js/fluid-statics.js`: le simulazioni del capitolo 5
+- `js/fluid-dynamics.js`: le simulazioni del capitolo 6
+- `js/thermology.js`: le simulazioni del capitolo 7
 
 In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni.
 
@@ -76,6 +79,17 @@ Per farla comparire basta aggiungere questa riga subito prima di `<footer>`; per
 ```
 
 Il testo si può adattare pagina per pagina; lo stile (classe `.draft` in `css/style.css`) segue il tema light/dark.
+
+## Segnaposto per i testi da scrivere
+
+Un capitolo può essere pubblicato in bozza con le sole simulazioni. Al posto di ogni testo mancante c'è un segnaposto
+tratteggiato (classe `.todo` in `css/style.css`) che dice che cosa va spiegato in quel punto:
+
+```html
+<p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del lavoro di una forza inclinata.</p>
+```
+
+Quando il testo è pronto, si sostituisce il segnaposto con i paragrafi normali.
 
 ## Riquadro con i passaggi di una derivazione
 
