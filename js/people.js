@@ -111,8 +111,9 @@ window.People = (() => {
     const stepping = pose === 'walking' || pose === 'pushing';
     const lean = pose === 'pushing' ? 0.32 : 0;                    // torso leaning forward (rad)
     const rp = FOOT * h;
-    // height of the hip: when walking it is lowest with the feet far apart and highest when they pass each other
-    const hip = pose === 'walking' ? 0.503 + 0.016 * Math.cos(2 * p) : pose === 'pushing' ? 0.487 + 0.005 * Math.cos(2 * p) : 0.521;
+    // height of the hip: when walking it is lowest with the feet far apart; in between it is as high as the leg on the ground
+    // allows, so that this leg is almost straight (its knee gives a little just after landing, as in a real step)
+    const hip = pose === 'walking' ? 0.5205 - 0.034 * Math.abs(Math.sin(p)) ** 3 : pose === 'pushing' ? 0.495 - 0.01 * Math.sin(p) ** 2 : 0.521;
     const G = [0, 1].map(i => legTo(h, hip, stepping ? step(p + i * Math.PI, pose === 'pushing')
       : { x: i ? -0.024 : 0.024, y: ANKLE, tilt: 0 }));               // standing: feet flat, slightly apart
     const ay = -(hip - ANKLE + FOOT) * h;
@@ -172,12 +173,12 @@ window.People = (() => {
   const STRIDE = 0.41, HEEL = -11 / 430, TOE = 45 / 430;               // HEEL, TOE = ends of the sole, from the ankle
   function step(q, pushing) {
     const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-    const land = pushing ? 0.08 : 0.28, leave = pushing ? -0.55 : -0.45, mid = pushing ? -0.11 : 0;   // tilt on landing and on leaving the ground; centre of the step
+    const land = pushing ? 0.08 : 0.28, leave = pushing ? -0.5 : -0.45, mid = pushing ? -0.09 : 0;   // tilt on landing and on leaving the ground; centre of the step
     // height of the ankle when the lowest end of the sole touches the ground
     const height = t => ANKLE * Math.cos(t) - Math.min(HEEL * Math.sin(t), TOE * Math.sin(t));
     // foot on the ground, at the fraction u of its contact: it turns around the heel (toe up) or the toe (heel up), which stay still
     const ground = u => {
-      const tilt = land * (1 - smooth(u / 0.25)) + leave * smooth((u - 0.45) / 0.55), end = tilt > 0 ? HEEL : TOE;
+      const tilt = land * (1 - smooth(u / 0.25)) + leave * smooth((u - 0.6) / 0.4), end = tilt > 0 ? HEEL : TOE;
       return { x: mid + STRIDE * (0.5 - u) + end * (1 - Math.cos(tilt)) - ANKLE * Math.sin(tilt), y: height(tilt), tilt };
     };
     const u = (((q / Math.PI - 0.5) % 2) + 2) % 2;                     // 0–1 on the ground, 1–2 in the air

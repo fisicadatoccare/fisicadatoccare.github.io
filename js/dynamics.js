@@ -251,7 +251,7 @@ function outdoors(c, W, H, y, cam, ppm, o) {
     const hand = { x: f(w.x), y: f(w.y) };
     return { xh, J: { lean, hip: f(height), palm: wrist ? 1 : 0, feet, hands: [hand, hand] } };
   }
-  const upright = (foot, front) => planted(foot, front, { hip: -0.17, height: 0.86, lean: 0 });
+  const upright = (foot, front) => planted(foot, front, { hip: -0.17, height: 0.866, lean: 0 });
   // shove: k = 0 elbows bent and weight back, k = 1 arms stretched and body forward; the hands always stay on the crate
   const shoving = k => planted(st.foot, st.front, {
     hip: -0.02 + 0.1 * k, height: 0.8, lean: 0.12 + 0.26 * k, heel: 0.07 * k, wrist: { x: st.x - PALM, y: 0.85 }
