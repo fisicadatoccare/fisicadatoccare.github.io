@@ -7,7 +7,7 @@
    To draw a tilted object (on a slope, on a board) just rotate the canvas before calling it. */
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
-  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble', 'asphalt', 'plaster', 'parquet'];
+  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble', 'asphalt', 'plaster', 'parquet', 'ray'];
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -552,7 +552,53 @@ window.Drawings = (() => {
     P.shape('hot', () => rr(c, x - w / 2, y - hv, w, hv * 0.26, 2));
   }
 
-  return { colours, spring, car, vase, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  // ---- CANDLE: base centred at (x, y), h tall including the flame; a negative h draws it upside down (inverted images) ----
+  function candle(c, x, y, h) {
+    c.save(); c.translate(x, y); c.scale(Math.abs(h) / 100, h / 100);  // drawn 100 units tall, y still downwards
+    const P = pen(c, 2.5);
+    P.shape('metal', () => rr(c, -16, -5, 32, 5, 2));                 // saucer
+    P.shape('cold', () => rr(c, -8, -62, 16, 58, 2));
+    P.detail(() => { c.moveTo(4, -56); c.lineTo(4, -10); }, 1);
+    P.strand('rubber', () => { c.moveTo(0, -62); c.lineTo(0, -70); });
+    P.shape('flame', () => { c.moveTo(0, -100); c.bezierCurveTo(4, -88, 9, -82, 9, -75); c.bezierCurveTo(9, -63, -9, -63, -9, -75); c.bezierCurveTo(-9, -82, -4, -88, 0, -100); });
+    P.shape('light', () => { c.moveTo(0, -84); c.bezierCurveTo(5, -76, 4, -68, 0, -68); c.bezierCurveTo(-4, -68, -5, -76, 0, -84); });
+    c.restore();
+  }
+
+  // ---- LASER pointer, L long: the light comes out at (x, y) towards the angle ang (radians, y downwards) ----
+  function laser(c, x, y, L, ang) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    const P = pen(c, 2), h = L * 0.3;
+    P.shape('metal', () => rr(c, -L * 0.18, -h * 0.35, L * 0.18, h * 0.7, 1));
+    P.shape('fabric2', () => rr(c, -L, -h / 2, L * 0.85, h, 3));
+    P.shape('paint', () => rr(c, -L * 0.62, -h / 2, L * 0.16, h, 0));
+    c.restore();
+  }
+
+  // ---- EYE of an observer: ball of radius r centred at (x, y), looking towards the angle ang (radians) ----
+  function eye(c, x, y, r, ang) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = '#ffffff'; c.fill();
+    c.strokeStyle = colours().metal; c.lineWidth = 1.5; c.stroke();
+    c.save(); c.clip();
+    const P = pen(c, 2);
+    P.shape('fabric', () => c.ellipse(r * 0.78, 0, r * 0.36, r * 0.62, 0, 0, Math.PI * 2));
+    P.shape('rubber', () => c.ellipse(r * 0.92, 0, r * 0.2, r * 0.3, 0, 0, Math.PI * 2));
+    c.restore(); c.restore();
+  }
+
+  /* ---- glass LENS centred at (x, y), seen in section: half height a, bulge s of each face (px):
+     s > 0 thicker in the middle (converging), s < 0 thinner in the middle (diverging) ---- */
+  function lens(c, x, y, a, s) {
+    const e = s >= 0 ? 1.5 : 1.5 - s;                                 // half thickness at the rim
+    c.beginPath();
+    c.moveTo(x - e, y - a); c.lineTo(x + e, y - a); c.quadraticCurveTo(x + e + 2 * s, y, x + e, y + a);
+    c.lineTo(x - e, y + a); c.quadraticCurveTo(x - e - 2 * s, y, x - e, y - a); c.closePath();
+    c.save(); c.globalAlpha *= 0.75; c.fillStyle = colours().glass; c.fill(); c.restore();
+    c.strokeStyle = colours().metal; c.lineWidth = 1.5; c.stroke();
+  }
+
+  return { colours, candle, laser, eye, lens, spring, car, vase, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();

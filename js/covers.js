@@ -143,6 +143,18 @@
       c.fillStyle = KD.light; c.beginPath(); c.ellipse(290, 232, 40, 5, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = alpha(KD.water, 0.8); c.beginPath(); c.ellipse(290, 228, 30, 4, 0, 0, Math.PI * 2); c.fill();
       Drawings.iceCube(c, 290, 214, 26, 0.15);
+    },
+    // Chapter 14: a candle, a converging lens and the upside-down image on a screen, with the three principal rays.
+    // The image is where the rays really meet: 1/p + 1/q = 1/f, with p = 130 and f = 66 units
+    14(c) {
+      const KD = Drawings.colours(), y0 = 142, x0 = 196, p = 130, f = 66, q = p * f / (p - f), h = 92, hi = h * q / p;
+      c.strokeStyle = C.muted; c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(-400, y0); c.lineTo(800, y0); c.stroke(); c.setLineDash([]);
+      c.fillStyle = KD.wall; c.fillRect(x0 + q, y0 - 110, 9, 226);     // screen
+      c.strokeStyle = KD.ray; c.lineWidth = 4; c.lineJoin = 'round';
+      for (const y of [h, 0, -hi]) { c.beginPath(); c.moveTo(x0 - p, y0 - h); c.lineTo(x0, y0 - y); c.lineTo(x0 + q, y0 + hi); c.stroke(); }
+      Drawings.lens(c, x0, y0, 112, 13);
+      Drawings.candle(c, x0 - p, y0, h);
+      Drawings.candle(c, x0 + q, y0, -hi);
     }
   };
 
