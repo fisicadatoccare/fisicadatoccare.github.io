@@ -466,7 +466,44 @@ window.Drawings = (() => {
     c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(0, y + slab, W, 2);   // shadow under the slabs
   }
 
-  return { colours, landscape, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  // ---- coil SPRING from (x1, y1) to (x2, y2), wide 2·a px, with n coils: the more it is stretched, the wider apart they are ----
+  function spring(c, x1, y1, x2, y2, a = 10, n = 9) {
+    const L = Math.hypot(x2 - x1, y2 - y1), P = pen(c, 2.6), end = Math.min(8, L * 0.12);   // end = straight piece at each end
+    c.save(); c.translate(x1, y1); c.rotate(Math.atan2(y2 - y1, x2 - x1));
+    P.strand('metal', () => {
+      c.moveTo(0, 0); c.lineTo(end, 0);
+      for (let i = 0; i < 2 * n; i++) c.lineTo(end + (i + 0.5) / (2 * n) * (L - 2 * end), i % 2 ? a : -a);
+      c.lineTo(L - end, 0); c.lineTo(L, 0);
+    });
+    c.restore();
+  }
+
+  // ---- CAR seen from the side, facing right: front bumper at x, wheels on the ground at y, L long; colour = role; rot = wheel rotation ----
+  function car(c, x, y, L, role = 'fabric', rot = 0) {
+    const P = pen(c, baseWidth(L)), r = 0.085 * L, x0 = x - L, yb = y - 0.9 * r, hb = 0.15 * L;  // yb = bottom of the body, hb = its height
+    P.shape(role, () => {                                             // cabin
+      c.moveTo(x0 + 0.14 * L, yb - hb); c.lineTo(x0 + 0.27 * L, yb - 2 * hb); c.lineTo(x0 + 0.56 * L, yb - 2 * hb); c.lineTo(x0 + 0.74 * L, yb - hb); c.closePath();
+    });
+    P.shape('glass', () => {                                          // side windows
+      c.moveTo(x0 + 0.21 * L, yb - hb); c.lineTo(x0 + 0.29 * L, yb - 1.83 * hb); c.lineTo(x0 + 0.40 * L, yb - 1.83 * hb); c.lineTo(x0 + 0.40 * L, yb - hb); c.closePath();
+      c.moveTo(x0 + 0.44 * L, yb - hb); c.lineTo(x0 + 0.44 * L, yb - 1.83 * hb); c.lineTo(x0 + 0.54 * L, yb - 1.83 * hb); c.lineTo(x0 + 0.67 * L, yb - hb); c.closePath();
+    });
+    P.shape(role, () => rr(c, x0, yb - hb, L, hb, 0.05 * L));         // body
+    P.dot(x - 0.03 * L, yb - 0.65 * hb, Math.max(1.5, 0.018 * L), 'light');   // headlight
+    wheel(c, x0 + 0.2 * L, y - r, r, rot, P);
+    wheel(c, x - 0.2 * L, y - r, r, rot, P);
+  }
+
+  // ---- flower VASE: base centred at (x, y), h tall including the plant ----
+  function vase(c, x, y, h) {
+    const P = pen(c, 2), hv = 0.45 * h, w = 0.5 * h;
+    P.strand('meadow', () => { for (const d of [-0.24, 0, 0.24]) { c.moveTo(x, y - hv); c.quadraticCurveTo(x, y - 0.7 * h, x + d * h, y - 0.84 * h); } });
+    for (const [d, r] of [[-0.24, 0.1], [0, 0.13], [0.24, 0.1]]) P.dot(x + d * h, y - 0.86 * h, r * h, 'paint');
+    P.shape('hot', () => { c.moveTo(x - w * 0.42, y - hv * 0.8); c.lineTo(x + w * 0.42, y - hv * 0.8); c.lineTo(x + w * 0.28, y); c.lineTo(x - w * 0.28, y); c.closePath(); });
+    P.shape('hot', () => rr(c, x - w / 2, y - hv, w, hv * 0.26, 2));
+  }
+
+  return { colours, spring, car, vase, landscape, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();

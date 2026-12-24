@@ -267,6 +267,10 @@ figcaption{font:15px/1.5 var(--ui);color:var(--muted);margin-top:8px;max-width:7
 .key i{width:26px;height:3px;border-radius:2px;background:currentColor;position:relative}
 .key i::after{content:"";position:absolute;right:-4px;top:-4px;border:solid transparent;border-width:5px 0 5px 7px;border-left-color:currentColor}
 
+/* placeholder for a text still to be written: <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di…</p> */
+.todo{border:1.5px dashed var(--objhi);border-radius:10px;padding:12px 16px;font:15px/1.5 var(--ui);color:var(--muted)}
+.hero .todo{border-color:rgba(255,255,255,.5);color:var(--bandink)}
+
 /* final summary */
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;max-width:1000px;margin:1.5em auto}
 .sum div{background:var(--panel);border-radius:14px;padding:18px 20px}

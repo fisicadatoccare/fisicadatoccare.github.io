@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il lavoro e l'energia meccanica</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sul lavoro e l'energia meccanica: lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza. Pagina in bozza: ci sono le simulazioni (pista da modellare, cassa e fune, frenata, tre strade per un terrazzo, molla, pendolo con chiodo, lanciatore a molla, scala), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=26">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="index.html">Tutti i capitoli</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: the track to shape -->
+<header class="hero band">
+  <div class="in">
+    <h1>Il lavoro e l'energia meccanica</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo, con l'invito a prevedere se il carrellino supererà la collina.</p>
+    <figure class="exp">
+      <div class="fig drag" id="fig-track" style="--h:clamp(240px,50vw,340px)" data-label="Una pista con colline e valli da modellare trascinando sei punti, e un carrellino che parte dal punto più a sinistra"></div>
+      <div class="ctl">
+        <button id="b-track" class="go">Lascia andare</button>
+        <button id="b-track-reset">Riporta alla partenza</button>
+      </div>
+      <p class="ro" id="ro-track"></p>
+      <figcaption>Trascina i punti bianchi per alzare o abbassare la pista. Riesci a far arrivare il carrellino alla bandierina? La pista è senza attrito.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#lavoro">Lavoro</a>
+    <a href="#cinetica">Energia cinetica</a>
+    <a href="#gravitazionale">Peso</a>
+    <a href="#molla">Molla</a>
+    <a href="#conservazione">Conservazione</a>
+    <a href="#attrito">Attrito</a>
+    <a href="#potenza">Potenza</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché le sole forze non bastano: bisognerebbe rifare i conti a ogni cambio di pendenza, e cerchiamo una grandezza che permetta di saltare tutto il percorso.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza</span>
+    <span class="cv"><i></i> velocità</span>
+  </div>
+
+  <h2 id="lavoro">Il lavoro di una forza</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del lavoro nel linguaggio comune e in fisica; il lavoro di una forza parallela allo spostamento (W = F s) e il joule.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del lavoro di una forza inclinata (W = F s cos α): conta solo la componente lungo lo spostamento; lavoro motore, resistente e nullo.</p>
+</div>
+
+<!-- S2: work of each force on a crate -->
+<figure class="exp">
+  <div class="fig" id="fig-work" style="--h:470px" data-label="Una persona tira con una fune una cassa che si sposta sul pavimento; sotto, una barra per il lavoro di ogni forza"></div>
+  <div class="ctl">
+    <label class="rng"><span>Forza della fune <output for="r-wF"></output></span><input type="range" id="r-wF" min="0" max="100" step="5" value="80"></label>
+    <label class="rng"><span>Angolo con lo spostamento <output for="r-wA"></output></span><input type="range" id="r-wA" min="0" max="180" step="5" value="30"></label>
+    <button id="b-work" class="go">Sposta la cassa</button>
+  </div>
+  <p class="ro" id="ro-work"></p>
+  <figcaption>Cassa di 20 kg, già in moto verso destra; attrito dinamico con μ<sub>d</sub> = 0,30. Oltre i 90° la persona sta dietro e trattiene la cassa. La durata dell'animazione non è in scala.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché peso e forza normale non compiono lavoro su un piano orizzontale, e del perché chi regge una valigia da fermo non compie lavoro sulla valigia.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del lavoro di una forza che cambia lungo il percorso: è l'area sotto il grafico forza-posizione.</p>
+</div>
+
+<!-- S3: work as the area under the graph -->
+<figure class="exp">
+  <div class="fig drag" id="fig-area" style="--h:440px" data-label="Grafico della forza in funzione della posizione, da modificare trascinando sei punti; sotto, un carrello percorre il tratto e l'area si colora"></div>
+  <div class="ctl">
+    <label class="rng"><span>Numero di rettangoli <output for="r-area"></output></span><input type="range" id="r-area" min="2" max="40" step="1" value="5"></label>
+    <button id="b-area" class="go">Fai partire il carrello</button>
+  </div>
+  <p class="ro" id="ro-area"></p>
+  <figcaption>Trascina i punti per disegnare la forza. Il carrello ha massa 10 kg e parte a 0,5 m/s. Aumentando il numero di rettangoli, la loro somma si avvicina all'area esatta.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul segno del lavoro.</p>
+
+  <h2 id="cinetica">L'energia cinetica</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'energia cinetica: un corpo in moto può compiere lavoro; K = ½ m v² dipende dal quadrato della velocità.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del teorema dell'energia cinetica: il lavoro totale è uguale alla variazione di energia cinetica.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: teorema dell'energia cinetica a partire da F = m a.</p>
+</div>
+
+<!-- S4: same push, different masses -->
+<figure class="exp">
+  <div class="fig" id="fig-push" style="--h:340px" data-label="Due carrelli di massa diversa spinti con la stessa forza per lo stesso tratto, con una barra per l'energia cinetica di ciascuno"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A <output for="r-pA"></output></span><input type="range" id="r-pA" min="2" max="12" step="1" value="3"></label>
+    <label class="rng"><span>Massa di B <output for="r-pB"></output></span><input type="range" id="r-pB" min="2" max="12" step="1" value="12"></label>
+    <label class="rng"><span>Forza della spinta <output for="r-pF"></output></span><input type="range" id="r-pF" min="10" max="60" step="5" value="30"></label>
+    <label class="rng"><span>Lunghezza della spinta <output for="r-pD"></output></span><input type="range" id="r-pD" min="1" max="4" step="0.5" value="3"></label>
+    <button id="b-push" class="go">Spingi</button>
+    <button id="b-push-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-push"></p>
+  <figcaption>I carrelli partono da fermi e scorrono senza attrito. La spinta agisce solo nel tratto colorato; poi la velocità resta costante.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del teorema letto al contrario: quanto lavoro serve per fermare un corpo in moto.</p>
+</div>
+
+<!-- S5: braking distance -->
+<figure class="exp">
+  <div class="fig" id="fig-brake" style="--h:480px" data-label="Due auto che frenano dalla stessa linea a velocità diverse; sotto, il grafico dello spazio di frenata in funzione della velocità"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità di A <output for="r-bA"></output></span><input type="range" id="r-bA" min="30" max="130" step="10" value="50"></label>
+    <label class="rng"><span>Velocità di B <output for="r-bB"></output></span><input type="range" id="r-bB" min="30" max="130" step="10" value="100"></label>
+    <div class="seg" role="group" aria-label="Asfalto">
+      <button data-road="0.7" aria-pressed="true">Asciutto</button>
+      <button data-road="0.4" aria-pressed="false">Bagnato</button>
+    </div>
+    <button id="b-brake" class="go">Frena</button>
+    <button id="b-brake-clear">Svuota il grafico</button>
+  </div>
+  <p class="ro" id="ro-brake"></p>
+  <figcaption>Coefficienti d'attrito indicativi: 0,7 sull'asciutto e 0,4 sul bagnato. È solo lo spazio di frenata: manca la strada percorsa nel tempo di reazione. Le auto sono disegnate più grandi della strada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: una slitta tirata sulla neve; la velocità finale si calcola con il teorema dell'energia cinetica.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sull'energia cinetica.</p>
+
+  <h2 id="gravitazionale">Il lavoro del peso e l'energia potenziale gravitazionale</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del lavoro del peso quando un corpo sale, scende o si sposta in orizzontale.</p>
+</div>
+
+<!-- S6: three ways to the terrace -->
+<figure class="exp">
+  <div class="fig" id="fig-ways" style="--h:520px" data-label="Una cassa sale su un terrazzo con un montacarichi, una rampa o una scala; sotto, il grafico del lavoro del peso in funzione della strada percorsa"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Strada">
+      <button data-way="lift" aria-pressed="true">Montacarichi</button>
+      <button data-way="ramp" aria-pressed="false">Rampa</button>
+      <button data-way="stairs" aria-pressed="false">Scala</button>
+    </div>
+    <label class="rng"><span>Massa della cassa <output for="r-ym"></output></span><input type="range" id="r-ym" min="5" max="30" step="1" value="10"></label>
+    <label class="rng"><span>Altezza del terrazzo <output for="r-yh"></output></span><input type="range" id="r-yh" min="1.5" max="4" step="0.5" value="3"></label>
+    <button id="b-ways" class="go">Porta su la cassa</button>
+  </div>
+  <p class="ro" id="ro-ways"></p>
+  <figcaption>La cassa si muove senza attrito. Prova tutte e tre le strade: le curve restano nel grafico, così puoi confrontarle.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle forze conservative; l'energia potenziale gravitazionale U = m g h e la relazione W = −ΔU; l'energia appartiene al sistema corpo-Terra.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della scelta del livello zero dell'energia potenziale.</p>
+</div>
+
+<!-- S7: where the zero is -->
+<figure class="exp">
+  <div class="fig drag" id="fig-zero" style="--h:400px" data-label="Una casa con un vaso sul balcone e una linea dello zero da trascinare in verticale; a destra, l'energia potenziale del vaso sul tetto, sul balcone e in strada"></div>
+  <div class="ctl">
+    <button data-zero="0">Zero in strada</button>
+    <button data-zero="3">Zero sul balcone</button>
+    <button data-zero="6">Zero sul tetto</button>
+  </div>
+  <p class="ro" id="ro-zero"></p>
+  <figcaption>Trascina la linea dello zero. Il vaso ha massa 2 kg; il balcone è a 3 m dalla strada, il tetto a 6 m. I valori di U sono quelli che il vaso avrebbe a ciascun livello.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul lavoro del peso e sul livello zero.</p>
+
+  <h2 id="molla">La molla e l'energia potenziale elastica</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della forza elastica (F = k x) e della costante elastica della molla.</p>
+</div>
+
+<!-- S8: stretching and compressing a spring -->
+<figure class="exp">
+  <div class="fig drag" id="fig-spring" style="--h:420px" data-label="Una molla da allungare o comprimere trascinandone l'estremità; sotto, i grafici della forza e dell'energia elastica in funzione dell'allungamento"></div>
+  <div class="ctl">
+    <label class="rng"><span>Allungamento <output for="r-sx"></output></span><input type="range" id="r-sx" min="-20" max="20" step="1" value="10"></label>
+    <label class="rng"><span>Costante elastica <output for="r-sk"></output></span><input type="range" id="r-sk" min="50" max="400" step="10" value="200"></label>
+  </div>
+  <p class="ro" id="ro-spring"></p>
+  <figcaption>Trascina il blocco di legno. La freccia è la forza della mano. L'area colorata nel primo grafico è il lavoro compiuto dalla mano, che ritrovi come energia nel secondo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'energia potenziale elastica: il lavoro è l'area del triangolo, quindi U = ½ k x²; anche la forza elastica è conservativa.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sull'energia elastica.</p>
+
+  <h2 id="conservazione">La conservazione dell'energia meccanica</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'energia meccanica E = K + U e della sua conservazione, quando compiono lavoro solo forze conservative.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: conservazione dell'energia meccanica a partire dal teorema dell'energia cinetica.</p>
+</div>
+
+<!-- S9: the pendulum and the peg -->
+<figure class="exp">
+  <div class="fig drag" id="fig-pend" style="--h:clamp(320px,64vw,440px)" data-label="Un pendolo che oscilla, con un chiodo che può accorciare il filo a metà oscillazione, e la barra dell'energia divisa in cinetica e potenziale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Distanza del chiodo dal perno <output for="r-peg"></output></span><input type="range" id="r-peg" min="0" max="0.9" step="0.05" value="0"></label>
+    <button id="b-pend" class="go">Lascia andare</button>
+    <button id="b-pend-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-pend"></p>
+  <figcaption>Pendolo lungo 1 m con una pallina di 0,5 kg, senza attrito. Trascina la pallina per cambiare la quota di partenza. L'esperimento con il chiodo è di Galileo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché la tensione del filo non compie lavoro: è sempre perpendicolare allo spostamento.</p>
+</div>
+
+<!-- S10: the track with the energy bars -->
+<figure class="exp">
+  <div class="fig drag" id="fig-bars" style="--h:clamp(290px,58vw,400px)" data-label="La pista da modellare con il carrellino; in alto, la barra dell'energia totale divisa in cinetica e potenziale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa del carrellino <output for="r-tm"></output></span><input type="range" id="r-tm" min="0.5" max="5" step="0.5" value="1"></label>
+    <button id="b-bars" class="go">Lascia andare</button>
+    <button id="b-bars-reset">Riporta alla partenza</button>
+  </div>
+  <p class="ro" id="ro-bars"></p>
+  <figcaption>Trascina i punti bianchi per cambiare la pista, senza attrito. Sotto il carrellino la colonna divide la quota di partenza in due parti: una per l'energia potenziale, l'altra per l'energia cinetica.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risposta alla domanda iniziale: il carrellino arriva solo dove U non supera E, e la velocità dipende solo dalla quota; collegamento con la sfera di Galileo del capitolo I principi della dinamica.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle trasformazioni di energia quando ci sono sia il peso sia una molla.</p>
+</div>
+
+<!-- S11: the spring launcher -->
+<figure class="exp">
+  <div class="fig drag" id="fig-launch" style="--h:500px" data-label="Una molla compressa lancia una pallina verso l'alto; una bandierina segna l'altezza prevista e una barra mostra l'energia elastica, cinetica e gravitazionale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Compressione <output for="r-lx"></output></span><input type="range" id="r-lx" min="3" max="10" step="0.5" value="8"></label>
+    <label class="rng"><span>Costante elastica <output for="r-lk"></output></span><input type="range" id="r-lk" min="100" max="400" step="10" value="300"></label>
+    <label class="rng"><span>Massa della pallina <output for="r-lm"></output></span><input type="range" id="r-lm" min="50" max="200" step="10" value="50"></label>
+    <button id="b-launch" class="go">Lancia</button>
+  </div>
+  <p class="ro" id="ro-launch"></p>
+  <figcaption>Le altezze sono misurate dal punto in cui la pallina si stacca dalla molla. La molla è disegnata 6 volte più grande e il contatto è mostrato 20 volte più lento.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: la velocità alla fine di uno scivolo d'acqua senza attrito.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla conservazione dell'energia meccanica.</p>
+
+  <h2 id="attrito">Quando c'è attrito</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del lavoro dell'attrito, che dipende dal percorso: l'attrito non è una forza conservativa.</p>
+</div>
+
+<!-- S12: the longer road costs more -->
+<figure class="exp">
+  <div class="fig drag" id="fig-floor" style="--h:400px" data-label="Un pavimento visto dall'alto, su cui si trascina una cassa da A a B lungo un percorso qualsiasi; sotto, il lavoro dell'attrito in ogni prova"></div>
+  <div class="ctl">
+    <button id="b-floor">Vai dritto</button>
+    <button id="b-floor-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-floor"></p>
+  <figcaption>Cassa di 20 kg, μ<sub>d</sub> = 0,30; da A a B ci sono 6 m. Confronta con le tre strade per il terrazzo: lì il lavoro del peso era sempre lo stesso.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del bilancio con le forze non conservative: il loro lavoro è uguale alla variazione dell'energia meccanica.</p>
+</div>
+
+<!-- S13: the rough track -->
+<figure class="exp">
+  <div class="fig drag" id="fig-rough" style="--h:clamp(290px,58vw,400px)" data-label="La pista da modellare, ora con attrito; la barra dell'energia totale è divisa in cinetica, potenziale e termica"></div>
+  <div class="ctl">
+    <label class="rng"><span>Coefficiente d'attrito <output for="r-mu"></output></span><input type="range" id="r-mu" min="0" max="0.4" step="0.02" value="0.1"></label>
+    <button id="b-rough" class="go">Lascia andare</button>
+    <button id="b-rough-reset">Riporta alla partenza</button>
+  </div>
+  <p class="ro" id="ro-rough"></p>
+  <figcaption>Carrellino di 1 kg. La linea tratteggiata arancione è la quota che il carrellino potrebbe ancora raggiungere: scende man mano che l'attrito trasforma energia meccanica in energia termica.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della conservazione dell'energia totale: l'energia si trasforma, non sparisce; rimando al mulinello di Joule nel capitolo La temperatura e il calore.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: una cassa che scende da una rampa ruvida.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul lavoro dell'attrito.</p>
+
+  <h2 id="potenza">La potenza</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della potenza: lo stesso lavoro in tempi diversi, P = W / t; il watt; il kilowattora come unità di energia.</p>
+</div>
+
+<!-- S14: running up the stairs -->
+<figure class="exp">
+  <div class="fig" id="fig-stairs" style="--h:440px" data-label="Due persone salgono la stessa scala in tempi diversi; sotto, la loro potenza su una scala con lampadina, asciugacapelli e automobile"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A <output for="r-mA"></output></span><input type="range" id="r-mA" min="40" max="100" step="5" value="60"></label>
+    <label class="rng"><span>Tempo di A <output for="r-tA"></output></span><input type="range" id="r-tA" min="3" max="20" step="1" value="5"></label>
+    <label class="rng"><span>Massa di B <output for="r-mB"></output></span><input type="range" id="r-mB" min="40" max="100" step="5" value="60"></label>
+    <label class="rng"><span>Tempo di B <output for="r-tB"></output></span><input type="range" id="r-tB" min="3" max="20" step="1" value="12"></label>
+    <button id="b-stairs" class="go">Via!</button>
+    <button id="b-stairs-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-stairs"></p>
+  <figcaption>Scala alta 6 m. Si conta solo il lavoro contro il peso. In basso ogni tacca vale 10 volte la precedente; le potenze di confronto sono indicative.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della potenza a velocità costante, P = F v, e del perché in salita si scala la marcia.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla potenza.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: lavoro; energia cinetica e teorema; energia potenziale gravitazionale ed elastica; conservazione dell'energia meccanica; lavoro delle forze non conservative; potenza.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Le simulazioni ci sono già, i testi sono ancora da scrivere.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 4: il lavoro e l'energia meccanica</span>
+    <a href="index.html">Torna all'indice dei capitoli</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=15"></script>
+<script src="js/people.js?v=11"></script>
+<script src="js/energy.js?v=1"></script>
+</body>
+</html>

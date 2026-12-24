@@ -70,9 +70,25 @@
       arrow(c, cx, cy, cx - Math.cos(a) * pp, cy + Math.sin(a) * pp, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
       arrow(c, cx, cy, cx + Math.sin(a) * pn, cy + Math.cos(a) * pn, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
     },
-    // Chapter 4: a water tank; a wooden cube floats (weight and buoyant force equal and opposite),
-    // a submerged cube gets forces from the water on every face, larger at the bottom
+    // Chapter 4: a cart on a track with two hills; the dashed line is the starting height, and at the cart the column splits it
+    // into potential energy (up to the track) and kinetic energy (from the track to the line), with the colours of the chapter
     4(c) {
+      const KD = Drawings.colours(), y0 = 236, y = x => 158 - 56 * Math.cos((x - 40) / 38) * (1 - (x - 40) / 900) + (x - 40) * 0.05;
+      const track = () => { for (let x = -40; x <= 440; x += 4) c.lineTo(x, y(x)); };
+      c.fillStyle = KD.hill; c.beginPath(); c.moveTo(-40, y0); track(); c.lineTo(440, y0); c.closePath(); c.fill();
+      floor(c, y0);
+      const xc = 122, yc = y(xc), hs = y(40);                          // cart, and starting height
+      c.fillStyle = KD.fabric; c.fillRect(xc - 8, yc, 16, y0 - yc);
+      c.fillStyle = KD.paint; c.fillRect(xc - 8, hs, 16, yc - hs);
+      c.strokeStyle = C.muted; c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(-40, hs); c.lineTo(440, hs); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = C.obj; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); track(); c.stroke();
+      const slope = Math.atan((y(xc + 1) - y(xc - 1)) / 2);
+      c.save(); c.translate(xc, yc - 3); c.rotate(slope); Drawings.cart(c, 0, 0, 58, 20, 0.5); c.restore();
+      arrow(c, xc + 38 * Math.cos(slope), yc - 20 + 38 * Math.sin(slope), xc + 100 * Math.cos(slope), yc - 20 + 100 * Math.sin(slope), C.v, { width: 6 });
+    },
+    // Chapter 5: a water tank; a wooden cube floats (weight and buoyant force equal and opposite),
+    // a submerged cube gets forces from the water on every face, larger at the bottom
+    5(c) {
       const KD = Drawings.colours(), ys = 110, yb = 250;
       Drawings.tank(c, 40, 70, 360, yb, ys);
       // floating cube, half submerged
@@ -92,9 +108,9 @@
         arrow(c, x0 + s + L + 2, yy, x0 + s + 2, yy, C.F, { width: 3 });
       }
     },
-    // Chapter 5: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
+    // Chapter 6: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
     // and land on the table at distance 2√(d · y), with d = depth below the free surface and y = height of the hole
-    5(c) {
+    6(c) {
       const KD = Drawings.colours(), water = KD.water || KD.glass;
       const yT = 236, x0 = 100, w = 56, level = 156;                   // table, bottle, water level
       c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-400, yT); c.lineTo(800, yT); c.stroke();
@@ -110,8 +126,8 @@
       c.fillStyle = water; c.fillRect(x0 + 3, yT - level, w - 6, level - 3);
       c.strokeStyle = KD.metal; c.lineWidth = 3; c.beginPath(); Drawings.rr(c, x0, yT - 176, w, 176, 8); c.stroke();
     },
-    // Chapter 6: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
-    6(c) {
+    // Chapter 7: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
+    7(c) {
       const KD = Drawings.colours();
       floor(c, 236);
       const yg = Drawings.burner(c, 175, 236, 120, 0.9, 0.4);
