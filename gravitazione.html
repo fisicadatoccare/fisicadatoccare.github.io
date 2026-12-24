@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La gravitazione</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla gravitazione: modello geocentrico ed eliocentrico, leggi di Keplero, legge di gravitazione universale, esperimento di Cavendish, campo gravitazionale, satelliti e orbita geostazionaria, energia potenziale gravitazionale, velocità di fuga. Pagina in bozza: ci sono le simulazioni (cannone sulla montagna, moto di Marte, ellisse con chiodi e spago, aree uguali, gara dei pianeti, mela e Luna, bilancia di torsione, mappa del campo, salto su altri mondi, satelliti, pozzo gravitazionale), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=30">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: the cannon on the mountain -->
+<header class="hero band">
+  <div class="in">
+    <h1>La gravitazione</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo: la mela si stacca dal ramo e cade, la Luna resta lassù. Invito a prevedere che cosa succede a una palla di cannone sparata in orizzontale sempre più forte.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-cannon" style="--h:clamp(380px,72vw,480px)" data-label="Un cannone in cima a una montagna altissima spara in orizzontale: la palla cade sempre più lontano, finché fa il giro della Terra"></div>
+      <div class="ctl">
+        <label class="rng"><span>Velocità della palla <output for="r-cannon"></output></span><input type="range" id="r-cannon" min="2" max="8.5" step="0.1" value="4"></label>
+        <button id="b-cannon" class="go">Spara</button>
+        <button id="b-cannon-clear">Cancella i tiri</button>
+      </div>
+      <p class="ro" id="ro-cannon"></p>
+      <figcaption>Aumenta la velocità un po' alla volta: qual è la più piccola che non fa cadere la palla? La montagna è alta un decimo del raggio terrestre, 72 volte l'Everest, e la resistenza dell'aria è trascurata. Il tempo scorre 500 volte più veloce.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#terra-o-sole">Terra o Sole?</a>
+    <a href="#keplero">Keplero</a>
+    <a href="#legge">Gravitazione universale</a>
+    <a href="#campo">Campo</a>
+    <a href="#satelliti">Satelliti</a>
+    <a href="#energia">Energia e fuga</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della palla in orbita: cade come le altre, ma la Terra si curva sotto di lei. Per capire se vale anche per la Luna, si parte da ciò che si vede in cielo.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza</span>
+    <span class="cv"><i></i> velocità</span>
+    <span class="ca"><i></i> accelerazione e campo gravitazionale</span>
+  </div>
+
+  <h2 id="terra-o-sole">Al centro la Terra o il Sole?</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del modello geocentrico e di quello eliocentrico; lo strano moto di Marte, che ogni tanto sembra tornare indietro tra le stelle.</p>
+</div>
+
+<!-- S2: Mars goes backwards -->
+<figure class="exp">
+  <div class="fig" id="fig-mars" style="--h:max(400px,calc(880px - 85vw))" data-label="A sinistra Terra e Marte in moto attorno al Sole, visti da sopra; a destra la posizione di Marte tra le stelle vista dalla Terra"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Che cosa resta fermo">
+      <button data-still="sun" aria-pressed="true">Sole fermo</button>
+      <button data-still="earth" aria-pressed="false">Terra ferma</button>
+    </div>
+    <button id="b-mars">Pausa</button>
+  </div>
+  <p class="ro" id="ro-mars"></p>
+  <figcaption>Un secondo vale 20 giorni; i puntini nel cielo segnano la posizione di Marte ogni 10 giorni. Le orbite sono disegnate come circonferenze, con le distanze in scala; Sole e pianeti sono molto ingranditi.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dei due punti di vista: descrivono le stesse osservazioni, ma dal Sole il moto è molto più semplice. Collegamento con il capitolo Sistemi di riferimento e relatività galileiana.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul moto apparente di Marte.</p>
+
+  <h2 id="keplero">Le leggi di Keplero</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della prima legge: ogni pianeta percorre un'ellisse e il Sole occupa uno dei due fuochi. Che cos'è un'ellisse; fuochi, semiassi, eccentricità.</p>
+</div>
+
+<!-- S3: the ellipse with two nails and a string -->
+<figure class="exp">
+  <div class="fig drag" id="fig-ellipse" style="--h:clamp(300px,64vw,430px)" data-label="Un'ellisse tracciata da una matita che tende uno spago fissato a due chiodi; i chiodi e la matita si possono trascinare"></div>
+  <div class="ctl">
+    <button data-orbit="earth">Terra</button>
+    <button data-orbit="mars">Marte</button>
+    <button data-orbit="mercury">Mercurio</button>
+    <button data-orbit="halley">Cometa di Halley</button>
+  </div>
+  <p class="ro" id="ro-ellipse"></p>
+  <figcaption>Trascina la matita e i chiodi. I pulsanti mostrano la forma delle orbite vere, tutte disegnate con lo stesso semiasse maggiore: confrontale con la circonferenza tratteggiata.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della seconda legge: il segmento che unisce il Sole al pianeta spazza aree uguali in tempi uguali; perielio e afelio.</p>
+</div>
+
+<!-- S4: equal areas in equal times -->
+<figure class="exp">
+  <div class="fig" id="fig-areas" style="--h:clamp(300px,60vw,420px)" data-label="Un pianeta su un'orbita ellittica: gli spicchi spazzati in tempi uguali sono colorati e una freccia mostra la velocità"></div>
+  <div class="ctl">
+    <label class="rng"><span>Eccentricità <output for="r-areae"></output></span><input type="range" id="r-areae" min="0" max="0.8" step="0.05" value="0.5"></label>
+    <label class="rng"><span>Durata di uno spicchio <output for="r-areat"></output></span><input type="range" id="r-areat" min="0.5" max="2" step="0.5" value="1"></label>
+    <button id="b-areas">Pausa</button>
+  </div>
+  <p class="ro" id="ro-areas"></p>
+  <figcaption>Confronta gli spicchi vicini al Sole con quelli lontani: hanno forma diversa e la stessa area. Il pianeta è immaginario, con la stessa distanza media dal Sole e lo stesso periodo della Terra. 1 UA è la distanza media tra la Terra e il Sole, circa 150 milioni di km.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della seconda legge con la conservazione del momento angolare: la forza punta sempre verso il Sole, quindi il suo momento rispetto al Sole è nullo. Richiamo al capitolo <a href="corpi-in-rotazione.html#momento-angolare">Dinamica dei corpi in rotazione</a>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della terza legge: il quadrato del periodo è proporzionale al cubo del semiasse maggiore.</p>
+</div>
+
+<!-- S5: the race of the planets -->
+<figure class="exp">
+  <div class="fig drag" id="fig-race" style="--h:max(400px,calc(1080px - 105vw))" data-label="Un pianeta da trascinare più vicino o più lontano dal Sole corre accanto alla Terra; accanto, il grafico del periodo in funzione della distanza"></div>
+  <div class="ctl">
+    <button id="b-race" class="go">Via!</button>
+    <div class="seg" role="group" aria-label="Assi del grafico">
+      <button data-kepler="plain" aria-pressed="true">a e T</button>
+      <button data-kepler="powers" aria-pressed="false">a³ e T²</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="c-race"> Pianeti veri</label>
+    <button id="b-race-clear">Cancella i punti</button>
+  </div>
+  <p class="ro" id="ro-race"></p>
+  <figcaption>Trascina il pianeta giallo, poi premi «Via!»: a ogni giro completato si aggiunge un punto al grafico. Le orbite sono circolari; un anno dura 4 secondi.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: il periodo di un asteroide di cui si conosce la distanza media dal Sole.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulle leggi di Keplero.</p>
+
+  <h2 id="legge">La legge di gravitazione universale</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del problema aperto: Keplero dice come si muovono i pianeti, non perché. L'idea di Newton: la forza che fa cadere la mela è la stessa che trattiene la Luna.</p>
+</div>
+
+<!-- S6: the apple and the Moon -->
+<figure class="exp">
+  <div class="fig drag" id="fig-apple" style="--h:440px" data-label="La Terra e la Luna in scala, con una mela da trascinare tra le due; sotto, il grafico dell'accelerazione in funzione della distanza"></div>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="c-apple"> Ingrandisci il grafico 1000 volte</label>
+  </div>
+  <p class="ro" id="ro-apple"></p>
+  <figcaption>Trascina la mela verso la Luna. Dimensioni e distanze della Terra e della Luna sono in scala, la mela no. Il punto della Luna è calcolato solo dal raggio e dal periodo della sua orbita: ingrandisci il grafico per vedere se sta sulla curva.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge F = G m₁ m₂ / d²; il valore di G; una sfera attrae come se tutta la sua massa fosse concentrata nel centro.</p>
+</div>
+
+<!-- S7: two bodies attract each other -->
+<figure class="exp">
+  <div class="fig drag" id="fig-pair" style="--h:510px" data-label="Due corpi che si attraggono con forze uguali e opposte; sotto, il grafico della forza in funzione della distanza"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Corpi">
+      <button data-pair="people" aria-pressed="true">Due persone</button>
+      <button data-pair="ships" aria-pressed="false">Due navi</button>
+      <button data-pair="moon" aria-pressed="false">Terra e Luna</button>
+    </div>
+    <label class="rng"><span>Massa di sinistra <output for="r-gm1"></output></span><input type="range" id="r-gm1" min="0.5" max="2" step="0.1" value="1"></label>
+    <label class="rng"><span>Massa di destra <output for="r-gm2"></output></span><input type="range" id="r-gm2" min="0.5" max="2" step="0.1" value="1"></label>
+    <button id="b-near">Distanza iniziale</button>
+    <button id="b-far">Distanza doppia</button>
+  </div>
+  <p class="ro" id="ro-pair"></p>
+  <figcaption>Trascina uno dei due corpi per cambiare la distanza. Le lunghezze delle frecce si possono confrontare solo all'interno dello stesso esempio. Dimensioni dei corpi e distanze non sono in scala; per le persone e le navi il calcolo è approssimato, perché non sono sfere.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché non ci accorgiamo dell'attrazione tra gli oggetti che ci circondano; come si misura una forza così piccola.</p>
+</div>
+
+<!-- S8: weighing the Earth in a laboratory -->
+<figure class="exp">
+  <div class="fig" id="fig-cav" style="--h:480px" data-label="Una bilancia di torsione vista dall'alto: due sfere piccole su un'asta appesa a un filo, due sfere grandi che si avvicinano e un raggio di luce riflesso su una scala"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Posizione delle sfere grandi">
+      <button data-cav="0" aria-pressed="true">Lontane</button>
+      <button data-cav="1" aria-pressed="false">Vicine, lato 1</button>
+      <button data-cav="-1" aria-pressed="false">Vicine, lato 2</button>
+    </div>
+    <label class="rng"><span>Massa di ogni sfera grande <output for="r-cavm"></output></span><input type="range" id="r-cavm" min="0.5" max="2.5" step="0.1" value="1.5"></label>
+    <label class="rng"><span>Distanza tra i centri <output for="r-cavr"></output></span><input type="range" id="r-cavr" min="4.5" max="6" step="0.1" value="4.7"></label>
+  </div>
+  <p class="ro" id="ro-cav"></p>
+  <figcaption>Avvicina le sfere grandi e aspetta: l'asta oscilla molto lentamente, con un periodo di 10 minuti, qui accelerato 90 volte. La rotazione dell'asta è disegnata 14 volte più grande del vero; la posizione della macchia sulla scala invece è quella reale. Si trascura l'attrazione di ogni sfera grande sulla sfera piccola più lontana.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: la massa della Terra da g, da G e dal raggio terrestre.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla legge di gravitazione universale.</p>
+
+  <h2 id="campo">Il campo gravitazionale</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del campo gravitazionale: una massa modifica lo spazio intorno a sé; g = F / m, che per una sfera vale G M / r². Il valore 9,8 m/s² vale solo vicino al suolo.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché tutti i corpi cadono con la stessa accelerazione: massa inerziale e massa gravitazionale.</p>
+</div>
+
+<!-- S9: the map of the field -->
+<figure class="exp">
+  <div class="fig drag" id="fig-field" style="--h:clamp(300px,62vw,420px)" data-label="Una griglia di frecce viola mostra il campo gravitazionale attorno a uno o due corpi; una sonda da trascinare indica i contributi e la loro somma"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Corpi">
+      <button data-field="one" aria-pressed="true">Solo la Terra</button>
+      <button data-field="two" aria-pressed="false">Due pianeti</button>
+      <button data-field="moon" aria-pressed="false">Terra e Luna</button>
+    </div>
+    <label class="rng" id="l-fieldm"><span>Massa di B <output for="r-fieldm"></output></span><input type="range" id="r-fieldm" min="0.2" max="2" step="0.1" value="1"></label>
+  </div>
+  <p class="ro" id="ro-field"></p>
+  <figcaption>Trascina la sonda e i pianeti. Con due corpi, le frecce tratteggiate sono i due contributi e quella piena è la loro somma. Riesci a trovare il punto in cui il campo è nullo? Nella mappa contano direzione e verso delle frecce: le lunghezze sono compresse. I pianeti sono ingranditi.</figcaption>
+</figure>
+
+<!-- S10: a jump on other worlds -->
+<figure class="exp">
+  <div class="fig" id="fig-jump" style="--h:clamp(380px,70vw,460px)" data-label="Una persona salta sulla Terra, sulla Luna, su Marte o su un pianeta inventato; un righello confronta le altezze raggiunte"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Mondo">
+      <button data-world="earth" aria-pressed="true">Terra</button>
+      <button data-world="moon" aria-pressed="false">Luna</button>
+      <button data-world="mars" aria-pressed="false">Marte</button>
+      <button data-world="invented" aria-pressed="false">Inventato</button>
+    </div>
+    <label class="rng" id="l-jm"><span>Massa del pianeta <output for="r-jm"></output></span><input type="range" id="r-jm" min="0.2" max="3" step="0.1" value="2"></label>
+    <label class="rng" id="l-jr"><span>Raggio del pianeta <output for="r-jr"></output></span><input type="range" id="r-jr" min="0.5" max="1.5" step="0.1" value="1"></label>
+    <button id="b-jump" class="go">Salta</button>
+  </div>
+  <p class="ro" id="ro-jump"></p>
+  <figcaption>La persona si stacca dal suolo sempre con la stessa velocità, 2,8 m/s. In realtà la spinta delle gambe darebbe velocità un po' diverse da un mondo all'altro, e una tuta spaziale peserebbe parecchio.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: quanto vale g su un pianeta con massa e raggio doppi di quelli della Terra.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul campo gravitazionale.</p>
+
+  <h2 id="satelliti">I satelliti</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'orbita circolare: la forza centripeta è la gravità, quindi v = √(G M / r). Conta solo la distanza, non la massa del satellite.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: la terza legge di Keplero per le orbite circolari, e la massa di un corpo celeste a partire da un suo satellite.</p>
+</div>
+
+<!-- S11: putting a satellite into orbit -->
+<figure class="exp">
+  <div class="fig" id="fig-sat" style="--h:clamp(340px,72vw,480px)" data-label="Un satellite in orbita attorno alla Terra, vista da sopra il polo; un'antenna sull'equatore gira con la Terra"></div>
+  <div class="ctl">
+    <label class="rng"><span>Quota <output for="r-sat"></output></span><input type="range" id="r-sat" min="0" max="1" step="0.001" value="0.3"></label>
+    <button data-sat="400">Stazione Spaziale</button>
+    <button data-sat="20200">GPS</button>
+    <button data-sat="378000">Luna</button>
+  </div>
+  <p class="ro" id="ro-sat"></p>
+  <figcaption>Cerca la quota a cui il satellite resta sempre sopra l'antenna. Le orbite sono in scala con la Terra; satellite e antenna sono ingranditi. Qui tutte le orbite sono disegnate sopra l'equatore, anche se quelle vere della Stazione Spaziale e dei GPS sono inclinate.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché gli astronauti galleggiano: alla quota della Stazione Spaziale g vale ancora circa 8,7 m/s². Non manca la gravità: sono in caduta libera insieme alla stazione. Richiamo all'ascensore del capitolo Sistemi di riferimento e relatività galileiana.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: la quota di un satellite geostazionario.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sui satelliti.</p>
+
+  <h2 id="energia">L'energia e la velocità di fuga</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'energia potenziale gravitazionale: m g h vale solo vicino al suolo, dove g è quasi costante. In generale U = −G M m / r, con lo zero a distanza infinita; che cosa significa un'energia negativa.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: U dall'area sotto il grafico forza-distanza, divisa in tratti sottili, senza integrali.</p>
+</div>
+
+<!-- S12: the gravitational well -->
+<figure class="exp">
+  <div class="fig" id="fig-well" style="--h:500px" data-label="Una sonda lanciata in verticale dalla Terra; sotto, il grafico dell'energia potenziale in funzione della distanza, con la linea dell'energia totale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità di lancio <output for="r-well"></output></span><input type="range" id="r-well" min="1" max="14" step="0.1" value="9"></label>
+    <button id="b-well" class="go">Lancia</button>
+    <label class="chk"><input type="checkbox" id="c-well"> Vicino al suolo</label>
+  </div>
+  <p class="ro" id="ro-well"></p>
+  <figcaption>La sonda ha massa 1 kg e l'aria è trascurata. Il tratto giallo è l'energia cinetica: la sonda si ferma dove le due linee si incontrano. Con «Vicino al suolo» il grafico mostra i primi 100 km e confronta la curva con m g h.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità di fuga, v = √(2 G M / R): per la Terra circa 11,2 km/s, qualunque sia la massa del corpo lanciato.</p>
+</div>
+
+<!-- S13: the cannon again -->
+<figure class="exp">
+  <div class="fig" id="fig-escape" style="--h:clamp(480px,88vw,600px)" data-label="Il cannone sulla montagna, ora con velocità maggiori e con le barre dell'energia cinetica, potenziale e totale"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Da dove si spara">
+      <button data-gun="earth" aria-pressed="true">Terra</button>
+      <button data-gun="moon" aria-pressed="false">Luna</button>
+      <button data-gun="mars" aria-pressed="false">Marte</button>
+    </div>
+    <label class="rng"><span>Velocità della palla <output for="r-escape"></output></span><input type="range" id="r-escape" min="1" max="14" step="0.1" value="9"></label>
+    <button id="b-escape" class="go">Spara</button>
+    <button id="b-circ">Orbita circolare</button>
+    <button id="b-esc">Velocità di fuga</button>
+    <button id="b-escape-clear">Cancella i tiri</button>
+  </div>
+  <p class="ro" id="ro-escape"></p>
+  <figcaption>L'inquadratura si allarga per seguire la palla, e lontano dal pianeta il tempo scorre più veloce. La montagna è alta un decimo del raggio del pianeta: lassù la velocità di fuga è un po' minore che al suolo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della forma dell'orbita a partire dal segno dell'energia totale: caduta, orbita circolare, orbita ellittica, fuga.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dei buchi neri: se una stella si contrae, la velocità di fuga dalla sua superficie cresce; quando supera quella della luce si ha un buco nero.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: da un piccolo asteroide si può scappare con un salto?</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla velocità di fuga.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: le tre leggi di Keplero; gravitazione universale; campo gravitazionale; velocità orbitale; energia potenziale; velocità di fuga. In chiusura, la risposta alla domanda iniziale: perché la Luna non cade?</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 13: la gravitazione</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=10"></script>
+<script src="js/drawings.js?v=26"></script>
+<script src="js/people.js?v=13"></script>
+<script src="js/graphs.js?v=1"></script>
+<script src="js/gravitation.js?v=1"></script>
+</body>
+</html>
