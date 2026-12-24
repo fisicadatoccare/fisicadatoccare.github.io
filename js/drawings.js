@@ -245,6 +245,91 @@ window.Drawings = (() => {
     c.restore();
   }
 
+  // ---- MATTRESS lying on the ground: from x0 to x1, base at y, h thick ----
+  function mattress(c, x0, x1, y, h) {
+    const P = pen(c, 2), L = x1 - x0;
+    P.shape('fabric', () => rr(c, x0, y - h, L, h, h * 0.35));
+    P.shape('light', () => rr(c, x0, y - h * 0.62, L, h * 0.24, 0));
+    P.detail(() => { for (let x = x0 + 18; x < x1 - 8; x += 22) { c.moveTo(x, y - h * 0.88); c.lineTo(x, y - h * 0.7); } }, 0.6);
+  }
+
+  // ---- hexagonal BOLT head seen from above, centred at (x, y), radius r, turned by rot ----
+  function bolt(c, x, y, r, rot = 0) {
+    const P = pen(c, 2);
+    P.shape('rubber', () => { for (let i = 0; i < 6; i++) { const a = rot + i * Math.PI / 3; c[i ? 'lineTo' : 'moveTo'](x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); });
+    P.dot(x, y, r * 0.35, 'metal');
+  }
+
+  // ---- WRENCH around a bolt at (x, y): L = distance from the bolt to the end of the handle, r = radius of the bolt.
+  //      It lies along the x axis: rotate the canvas to tilt it ----
+  function wrench(c, x, y, L, r) {
+    const P = pen(c, 2.4), t = r * 0.72;                             // t = half width of the handle
+    P.shape('metal', () => rr(c, x + r, y - t, L - r, 2 * t, t));
+    // open jaw: a disc with a slot as wide as the bolt, open on the side opposite to the handle
+    P.shape('metal', () => {
+      const R = 2.1 * r, a = Math.asin(0.87 * r / R);
+      c.moveTo(x + 0.75 * r, y - 0.87 * r); c.lineTo(x - R * Math.cos(a), y - 0.87 * r);
+      c.arc(x, y, R, Math.PI + a, Math.PI - a + 2 * Math.PI); c.lineTo(x + 0.75 * r, y + 0.87 * r); c.closePath();
+    });
+    P.detail(() => { c.moveTo(x + 3 * r, y); c.lineTo(x + L - 1.5 * r, y); }, 1.2);
+  }
+
+  // ---- STEERING WHEEL centred at (x, y), radius R, turned by rot ----
+  function steeringWheel(c, x, y, R, rot = 0) {
+    const P = pen(c, 0.13 * R);
+    P.strand('metal', () => { for (const a of [0, Math.PI, Math.PI / 2]) { c.moveTo(x, y); c.lineTo(x + 0.94 * R * Math.cos(a + rot), y + 0.94 * R * Math.sin(a + rot)); } }, 0.9);
+    P.strand('rubber', () => circle(c, x, y, R), 1.1);
+    P.shape('rubber', () => circle(c, x, y, 0.24 * R));
+    P.dot(x, y, 0.1 * R, 'metal');
+  }
+
+  // ---- LADDER from (x1, y1) to (x2, y2), seen almost from the side: two rails w apart and rungs every gap px ----
+  function ladder(c, x1, y1, x2, y2, w, gap) {
+    const L = Math.hypot(x2 - x1, y2 - y1), P = pen(c, Math.max(2.5, w * 0.35));
+    c.save(); c.translate(x1, y1); c.rotate(Math.atan2(y2 - y1, x2 - x1));
+    P.strand('rope', () => { for (let s = gap; s < L - gap * 0.4; s += gap) { c.moveTo(s, 0); c.lineTo(s, -w); } }, 0.9);
+    P.strand('wood', () => { c.moveTo(0, 0); c.lineTo(L, 0); c.moveTo(0, -w); c.lineTo(L, -w); });
+    c.restore();
+  }
+
+  /* ---- three everyday levers, drawn along the segment from x (left end) to x + L, at height y ----
+     crowbar: the bent tip is at the left end; wheelbarrow: the axle of the wheel is at (x, y), the handles at the right end;
+     tweezers: the two arms are joined at the left end, the lower one runs along y at its right end. */
+  function crowbar(c, x, y, L) {
+    const P = pen(c, 9);
+    P.strand('fabric2', () => { c.moveTo(x, y); c.lineTo(x + 0.03 * L, y + 7); c.lineTo(x + 0.1 * L, y + 2); c.lineTo(x + L, y); });
+  }
+  function wheelbarrow(c, x, y, L) {
+    const P = pen(c, 6), r = Math.min(30, 0.085 * L), t = Math.min(64, 0.2 * L);   // t = depth of the tray
+    P.strand('metal', () => { c.moveTo(x + 0.58 * L, y - 2); c.lineTo(x + 0.63 * L, y + r); c.lineTo(x + 0.7 * L, y + r); }, 0.8);   // leg
+    P.shape('fabric', () => { c.moveTo(x + 0.08 * L, y - t); c.lineTo(x + 0.68 * L, y - 0.85 * t); c.lineTo(x + 0.56 * L, y - 3); c.lineTo(x + 0.2 * L, y - 3); c.closePath(); });
+    P.shape('soil', () => { c.moveTo(x + 0.1 * L, y - t); c.quadraticCurveTo(x + 0.36 * L, y - 1.65 * t, x + 0.66 * L, y - 0.86 * t); c.closePath(); }, true);
+    P.strand('wood', () => { c.moveTo(x, y); c.lineTo(x + L, y); });
+    wheel(c, x, y, r);
+  }
+  function tweezers(c, x, y, L) {
+    const P = pen(c, 6), g = 0.1 * L;                               // g = opening at the tips
+    P.strand('metal', () => { c.moveTo(x, y - g / 2); c.quadraticCurveTo(x + 0.5 * L, y - 1.35 * g, x + L, y - g); }, 1);
+    P.strand('metal', () => { c.moveTo(x, y - g / 2); c.quadraticCurveTo(x + 0.5 * L, y + 0.35 * g, x + L, y); }, 1);
+    P.dot(x, y - g / 2, 6, 'metal');
+  }
+
+  /* ---- ROLY-POLY toy: hemisphere of radius R whose centre is at (x, y), with a puppet on top, tilted by rot;
+     the ballast is a small disc at the distance b above the centre (negative = below) ---- */
+  function rolyPoly(c, x, y, R, rot, b) {
+    const P = pen(c, 2);
+    c.save(); c.translate(x, y); c.rotate(rot);
+    P.shape('fabric', () => { c.moveTo(-0.62 * R, 0); c.bezierCurveTo(-0.6 * R, -0.75 * R, -0.36 * R, -1.02 * R, 0, -1.02 * R); c.bezierCurveTo(0.36 * R, -1.02 * R, 0.6 * R, -0.75 * R, 0.62 * R, 0); c.closePath(); });
+    P.shape('paint', () => { c.moveTo(-R, 0); c.arc(0, 0, R, Math.PI, 0, true); c.closePath(); });
+    c.beginPath(); c.arc(0, -1.36 * R, 0.4 * R, 0, Math.PI * 2); c.fillStyle = '#d4a181'; c.fill();                  // head
+    P.shape('fabric2', () => { c.moveTo(-0.42 * R, -1.5 * R); c.lineTo(0, -2.2 * R); c.lineTo(0.42 * R, -1.5 * R); c.closePath(); });   // hat
+    P.dot(0, -2.2 * R, 0.09 * R, 'paint');
+    P.dot(-0.14 * R, -1.34 * R, 0.045 * R, 'rubber'); P.dot(0.14 * R, -1.34 * R, 0.045 * R, 'rubber');
+    P.detail(() => c.arc(0, -1.27 * R, 0.14 * R, 0.3, Math.PI - 0.3), 1);
+    P.dot(0, -b, 0.17 * R, 'rubber');
+    c.restore();
+  }
+
   /* ---- LIQUID inside any container: trace() builds the inner outline of the container,
      the liquid fills it from height y (free surface, px) downwards. role = colour of the liquid
      ('water', 'oil', 'metal' for mercury...) or an 'rgb(...)'/'#rrggbb' colour; a = opacity.
@@ -663,39 +748,6 @@ window.Drawings = (() => {
     P.dot(x - 0.36 * h, y - 0.865 * h, 0.035 * h, 'glass');
   }
 
-  // ---- TRAM seen from the side, facing right: front at x, wheels on the rails at y, L long; rot = wheel rotation ----
-  function tram(c, x, y, L, rot = 0) {
-    const P = pen(c, baseWidth(L)), x0 = x - L, r = 0.04 * L, h = 0.3 * L, yb = y - 1.2 * r;   // yb = bottom of the body, h = its height
-    P.strand('metal', () => { const xm = x0 + 0.42 * L; c.moveTo(xm, yb - h); c.lineTo(xm + 0.06 * L, yb - h - 0.05 * L); c.lineTo(xm, yb - h - 0.1 * L); });   // pantograph
-    P.shape('paint', () => {                                          // body, with a slanted front
-      c.moveTo(x0 + 0.03 * L, yb); c.lineTo(x0, yb - 0.1 * h); c.lineTo(x0 + 0.02 * L, yb - h); c.lineTo(x - 0.07 * L, yb - h); c.lineTo(x, yb - 0.35 * h); c.lineTo(x, yb); c.closePath();
-    });
-    P.shape('light', () => c.rect(x0 + 0.008 * L, yb - 0.4 * h, L * 0.99, 0.08 * h));
-    P.shape('glass', () => {                                          // windows, door, windscreen
-      for (const a of [0.05, 0.19, 0.47, 0.61]) rr(c, x0 + a * L, yb - 0.86 * h, 0.12 * L, 0.38 * h, 2);
-      rr(c, x0 + 0.34 * L, yb - 0.86 * h, 0.1 * L, 0.8 * h, 2);
-      c.moveTo(x - 0.22 * L, yb - 0.86 * h); c.lineTo(x - 0.08 * L, yb - 0.86 * h); c.lineTo(x - 0.022 * L, yb - 0.48 * h); c.lineTo(x - 0.22 * L, yb - 0.48 * h); c.closePath();
-    });
-    for (const a of [0.14, 0.24, 0.7, 0.8]) wheel(c, x0 + a * L, y - r, r, rot, P);
-  }
-
-  /* ---- ground and sky of another world, filling a W × H scene with the ground at height y.
-     world = 'moon' (no air: plain sky, craters) or 'mars' (dusty sky, reddish ground) ---- */
-  function planet(c, W, H, y, world) {
-    const K = colours(), P = pen(c, 2), mars = world === 'mars';
-    const sky = c.createLinearGradient(0, 0, 0, y);
-    sky.addColorStop(0, mars ? K.backdrop : K.wall); sky.addColorStop(1, K.backdrop);
-    c.fillStyle = sky; c.fillRect(0, 0, W, y);
-    if (mars) { c.globalAlpha = 0.28; c.fillStyle = K.hot; c.fillRect(0, 0, W, y); c.globalAlpha = 1; }
-    const role = mars ? 'hot' : 'metal';
-    c.globalAlpha = 0.55;
-    P.shape(role, () => { c.moveTo(0, y); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y - 16 - 9 * Math.sin(x * 0.021) - 5 * Math.sin(x * 0.053 + 1)); c.lineTo(W + 8, y); c.closePath(); });
-    c.globalAlpha = 1;
-    P.shape(role, () => c.rect(0, y, W, H - y));
-    c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath();                   // craters (or stones, on Mars)
-    for (let i = 0; i * 74 < W; i++) { const x = 30 + i * 74, w = mars ? 4 + i % 3 * 2 : 9 + i % 3 * 5; c.moveTo(x + w, y + 9 + i % 2 * 6); c.ellipse(x, y + 9 + i % 2 * 6, w, 3, 0, 0, Math.PI * 2); }
-    c.fill();
-  }
   /* ---- DYNAMOMETER (spring balance): its fixed ring at (x, y), the body L long towards ang (radians, y downwards).
      The hook rod comes out of the other end by 0.45·L at full scale; frac (0–1) = reading / full scale.
      Returns the position of the hook {x, y}, where the rope or the object is attached ---- */
@@ -794,7 +846,99 @@ window.Drawings = (() => {
     text(c, 'verso', tx - 34, ty - 28, { align: 'right' });
   }
 
-  return { colours, tram, planet, bicycle, bicycleTop, speedometer, gantry, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  // ---- PUCK seen from above: centre (x, y), radius r; colour = role ----
+  function puck(c, x, y, r, role = 'paint') {
+    const P = pen(c, baseWidth(4 * r));
+    P.shape(role, () => circle(c, x, y, r));
+    P.detail(() => circle(c, x, y, r * 0.76), 0.7);
+  }
+
+  // ---- EGG standing at (x, y), h tall; broken = true draws the shell in pieces with the spilled yolk ----
+  const SHELL = '#e3bd93';                                            // same in both themes, like the skin of the people
+  function egg(c, x, y, h, broken = false) {
+    const P = pen(c, 2), w = 0.38 * h;                                // w = half width at the widest point
+    if (!broken) {
+      c.fillStyle = SHELL; c.beginPath(); c.moveTo(x, y - h); c.bezierCurveTo(x + w * 0.8, y - h, x + w * 1.25, y, x, y); c.bezierCurveTo(x - w * 1.25, y, x - w * 0.8, y - h, x, y - h); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1.2; c.stroke();
+      return;
+    }
+    P.shape('light', () => c.ellipse(x, y - 2, h * 0.95, h * 0.13, 0, 0, Math.PI * 2));      // egg white
+    P.shape('paint', () => { c.moveTo(x - h * 0.3, y - 3); c.quadraticCurveTo(x, y - h * 0.5, x + h * 0.3, y - 3); c.closePath(); });
+    for (const s of [-1, 1]) {                                         // two halves of the shell with a jagged edge
+      const cx = x + s * h * 0.62;
+      c.fillStyle = SHELL; c.beginPath(); c.moveTo(cx - 0.3 * h, y - 0.3 * h);
+      for (let i = 1; i <= 6; i++) c.lineTo(cx - 0.3 * h + i * 0.1 * h, y - (i % 2 ? 0.2 : 0.32) * h);
+      c.quadraticCurveTo(cx + 0.28 * h, y, cx, y); c.quadraticCurveTo(cx - 0.28 * h, y, cx - 0.3 * h, y - 0.3 * h); c.fill();
+    }
+  }
+
+  // ---- ROCKET pointing right, centred at (x, y), L long; fuel = fraction of the tank still full (0–1); fire = true shows the flame ----
+  function rocket(c, x, y, L, fuel = 1, fire = false) {
+    const P = pen(c, baseWidth(L)), a = 0.13 * L, xb = x - 0.45 * L, xn = x + 0.2 * L;   // a = half thickness, xb = back, xn = base of the nose
+    if (fire) P.shape('flame', () => { c.moveTo(xb - 0.05 * L, y - a * 0.55); c.quadraticCurveTo(xb - 0.32 * L, y, xb - 0.05 * L, y + a * 0.55); c.closePath(); });
+    P.shape('metal', () => { c.moveTo(xb + 2, y - a * 0.4); c.lineTo(xb - 0.07 * L, y - a * 0.75); c.lineTo(xb - 0.07 * L, y + a * 0.75); c.lineTo(xb + 2, y + a * 0.4); c.closePath(); });   // nozzle
+    for (const s of [-1, 1]) P.shape('hot', () => { c.moveTo(xb, y + s * a); c.lineTo(xb - 0.06 * L, y + s * a * 2.1); c.lineTo(xb + 0.08 * L, y + s * a * 1.9); c.lineTo(xb + 0.2 * L, y + s * a); c.closePath(); });   // fins
+    P.shape('light', () => c.rect(xb, y - a, xn - xb, 2 * a));
+    P.shape('hot', () => { c.moveTo(xn, y - a); c.quadraticCurveTo(xn + 0.2 * L, y - a * 0.85, x + 0.5 * L, y); c.quadraticCurveTo(xn + 0.2 * L, y + a * 0.85, xn, y + a); c.closePath(); });
+    const x1 = xb + 0.05 * L, w = 0.38 * L;                           // window on the tank, with the level of the fuel
+    P.shape('fabric2', () => rr(c, x1, y - a * 0.6, w, a * 1.2, 3));
+    P.shape('paint', () => rr(c, x1, y - a * 0.6, w * fuel, a * 1.2, 3));
+    P.dot(xn - 0.09 * L, y, a * 0.45, 'glass');                       // porthole
+  }
+
+  // ---- archery ARROW flying to the right: tip at (x, y), L long ----
+  function archeryArrow(c, x, y, L) {
+    const P = pen(c, Math.max(2.5, 0.035 * L));
+    P.strand('wood', () => { c.moveTo(x - L, y); c.lineTo(x - 6, y); });
+    P.shape('rubber', () => { c.moveTo(x, y); c.lineTo(x - 11, y - 5); c.lineTo(x - 11, y + 5); c.closePath(); });
+    for (const s of [-1, 1]) P.shape('hot', () => { c.moveTo(x - L, y + s * 7); c.lineTo(x - L * 0.82, y + s * 7); c.lineTo(x - L * 0.74, y); c.lineTo(x - L * 0.94, y); c.closePath(); });
+  }
+
+  // ---- STRAW BALE: base centred at (x, y), w wide and h tall, with two strings ----
+  function bale(c, x, y, w, h) {
+    const P = pen(c, 2.5), x0 = x - w / 2, y0 = y - h;
+    P.shape('paint', () => rr(c, x0, y0, w, h, 0.08 * h));
+    P.detail(() => {                                                 // stalks, scattered always in the same way
+      for (let i = 1; i <= 26; i++) { const px = x0 + 0.05 * w + (i * 0.7549 % 1) * 0.78 * w, py = y0 + 0.1 * h + (i * 0.5698 % 1) * 0.8 * h; c.moveTo(px, py); c.lineTo(px + 0.12 * w, py + (i % 3 - 1) * 0.03 * h); }
+    }, 0.5);
+    P.strand('rope', () => { for (const f of [0.27, 0.73]) { c.moveTo(x0 + f * w, y0 + 1); c.lineTo(x0 + f * w, y - 1); } });
+  }
+
+  // ---- TRAM seen from the side, facing right: front at x, wheels on the rails at y, L long; rot = wheel rotation ----
+  function tram(c, x, y, L, rot = 0) {
+    const P = pen(c, baseWidth(L)), x0 = x - L, r = 0.04 * L, h = 0.3 * L, yb = y - 1.2 * r;   // yb = bottom of the body, h = its height
+    P.strand('metal', () => { const xm = x0 + 0.42 * L; c.moveTo(xm, yb - h); c.lineTo(xm + 0.06 * L, yb - h - 0.05 * L); c.lineTo(xm, yb - h - 0.1 * L); });   // pantograph
+    P.shape('paint', () => {                                          // body, with a slanted front
+      c.moveTo(x0 + 0.03 * L, yb); c.lineTo(x0, yb - 0.1 * h); c.lineTo(x0 + 0.02 * L, yb - h); c.lineTo(x - 0.07 * L, yb - h); c.lineTo(x, yb - 0.35 * h); c.lineTo(x, yb); c.closePath();
+    });
+    P.shape('light', () => c.rect(x0 + 0.008 * L, yb - 0.4 * h, L * 0.99, 0.08 * h));
+    P.shape('glass', () => {                                          // windows, door, windscreen
+      for (const a of [0.05, 0.19, 0.47, 0.61]) rr(c, x0 + a * L, yb - 0.86 * h, 0.12 * L, 0.38 * h, 2);
+      rr(c, x0 + 0.34 * L, yb - 0.86 * h, 0.1 * L, 0.8 * h, 2);
+      c.moveTo(x - 0.22 * L, yb - 0.86 * h); c.lineTo(x - 0.08 * L, yb - 0.86 * h); c.lineTo(x - 0.022 * L, yb - 0.48 * h); c.lineTo(x - 0.22 * L, yb - 0.48 * h); c.closePath();
+    });
+    for (const a of [0.14, 0.24, 0.7, 0.8]) wheel(c, x0 + a * L, y - r, r, rot, P);
+  }
+
+  /* ---- ground and sky of another world, filling a W × H scene with the ground at height y.
+     world = 'moon' (no air: plain sky, craters) or 'mars' (dusty sky, reddish ground) ---- */
+  function planet(c, W, H, y, world) {
+    const K = colours(), P = pen(c, 2), mars = world === 'mars';
+    const sky = c.createLinearGradient(0, 0, 0, y);
+    sky.addColorStop(0, mars ? K.backdrop : K.wall); sky.addColorStop(1, K.backdrop);
+    c.fillStyle = sky; c.fillRect(0, 0, W, y);
+    if (mars) { c.globalAlpha = 0.28; c.fillStyle = K.hot; c.fillRect(0, 0, W, y); c.globalAlpha = 1; }
+    const role = mars ? 'hot' : 'metal';
+    c.globalAlpha = 0.55;
+    P.shape(role, () => { c.moveTo(0, y); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y - 16 - 9 * Math.sin(x * 0.021) - 5 * Math.sin(x * 0.053 + 1)); c.lineTo(W + 8, y); c.closePath(); });
+    c.globalAlpha = 1;
+    P.shape(role, () => c.rect(0, y, W, H - y));
+    c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath();                   // craters (or stones, on Mars)
+    for (let i = 0; i * 74 < W; i++) { const x = 30 + i * 74, w = mars ? 4 + i % 3 * 2 : 9 + i % 3 * 5; c.moveTo(x + w, y + 9 + i % 2 * 6); c.ellipse(x, y + 9 + i % 2 * 6, w, 3, 0, 0, Math.PI * 2); }
+    c.fill();
+  }
+  return { colours, tram, planet, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
+           mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();

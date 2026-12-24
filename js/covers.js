@@ -2,7 +2,7 @@
    objects (js/drawings.js) and the same people (js/people.js) as the simulations.
    Each scene is designed in a 400 × 280 unit box that is scaled up to cover the figure,
    like an image with object-fit: cover; the parts beyond the edges are cropped.
-   Arrows follow the site colours: red for forces, blue for velocities, purple for accelerations. */
+   Arrows follow the site colours: red for forces, blue for velocities, petrol green for momenta. */
 {
   const { C, arrow, alpha } = Lab;
 
@@ -35,6 +35,19 @@
       Drawings.laundry(c, 200, ym, 100);
       for (const s of [-1, 1]) arrow(c, 200, ym, 200 + s * T * half / L, ym - T * sag / L, C.F, { width: 6 });
       arrow(c, 200, ym + 62, 200, ym + 62 + P, C.F, { width: 6 });
+    },
+    // Chapter 2: the plank that sticks out of the terrace with the crate, and the two weights that would turn it opposite ways
+    // around the edge
+    2(c) {
+      const KD = Drawings.colours(), k = 74, x0 = 214, y0 = 138;      // pixels per metre; edge of the terrace
+      Drawings.landscape(c, 400, 280, 244, 0, k, { ground: 'lawn' });
+      c.fillStyle = KD.wall; c.fillRect(0, y0, x0 - 8, 244 - y0);
+      c.fillStyle = KD.stone; c.fillRect(0, y0, x0, 12);
+      Drawings.plank(c, x0 - 3.2 * k, y0 - 9, x0 + 1.8 * k, y0 - 9, 9);
+      Drawings.crate(c, x0 + 1.05 * k, y0 - 9, 60, 60);
+      arrow(c, x0 - 0.7 * k, y0 - 4, x0 - 0.7 * k, y0 + 66, C.F, { width: 6 });
+      arrow(c, x0 + 1.05 * k, y0 - 39, x0 + 1.05 * k, y0 + 66, C.F, { width: 6 });
+      c.beginPath(); c.arc(x0, y0, 7, 0, Math.PI * 2); c.fillStyle = C.paper; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 3; c.stroke();
     },
     // Chapter 3: a water tank; a wooden cube floats (weight and buoyant force equal and opposite),
     // a submerged cube gets forces from the water on every face, larger at the bottom
@@ -152,6 +165,18 @@
       const slope = Math.atan((y(xc + 1) - y(xc - 1)) / 2);
       c.save(); c.translate(xc, yc - 3); c.rotate(slope); Drawings.cart(c, 0, 0, 58, 20, 0.5); c.restore();
       arrow(c, xc + 38 * Math.cos(slope), yc - 20 + 38 * Math.sin(slope), xc + 100 * Math.cos(slope), yc - 20 + 100 * Math.sin(slope), C.v, { width: 6 });
+    },
+    // Chapter 11: the person on the ice throws a ball and slides the other way; the two momenta (petrol green) are equal and opposite
+    11(c) {
+      const y = 236, ppm = 92, h = 1.7 * ppm, x = 246;                  // ice, pixels per metre, height and position of the person
+      Drawings.landscape(c, 400, 280, y, 0, ppm, { ground: 'ice' });
+      // arms stretched after the throw, both hands forward (format of People.joints)
+      const pose = { ...People.joints({ pose: 'standing' }), hands: [{ x: 0.3, y: 0.75 }, { x: 0.31, y: 0.72 }], lean: 0.08, palm: 0 };
+      People.draw(c, x, y, h, { pose, dir: -1, head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' });
+      const yb = y - 0.72 * h, xb = 128;                               // ball
+      Drawings.ball(c, xb, yb, 17, 0.6, 'hot');
+      arrow(c, xb - 22, yb, xb - 98, yb, C.p, { width: 7 });
+      arrow(c, x + 26, yb, x + 102, yb, C.p, { width: 7 });
     },
     // Chapter 12: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
     // and land on the table at distance 2√(d · y), with d = depth below the free surface and y = height of the hole

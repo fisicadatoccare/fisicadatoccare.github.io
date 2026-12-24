@@ -806,43 +806,21 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
 {
   const Fp = 120, Tp = 0.5;
   const WIND = 0.5, HOLD = 0.1, RISE = 0.9;         // time to bend the elbows, pause before the push, time to straighten up (s)
-  /* Proportions of the body, as fractions of the height (see js/people.js): shoulder above the hip, length of the straight arm
-     (a hair less, so the elbow never locks), from the wrist to the palm (forwards), height added by the skate blades */
-  const TORSO = 0.295, ARM = 0.338, PALM = 0.022, BLADE = 10 / 430;
-  const CROUCH = 0.47;                              // height of the hip during the push
   const heightOf = m => 1.7 * Math.cbrt(m / 70);    // height (m), growing a little with the mass
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
-  /* The push for two given masses. During it the hips move apart by Fp·Tp²/2·(1/mA + 1/mB); both skaters stretch by the same
-     fraction of their own height, so the distance from hip to palm goes from s0 to s1 (fractions of the height).
-     lean0, lean1 = tilt of the torso at the start and at the end (rad); y = height of the palms above the ice (m). */
+  // the push for two given masses: heights and poses (People.pushOff). During it the hips move apart by Fp·Tp²/2·(1/mA + 1/mB)
   function plan(mA, mB) {
     const hA = heightOf(mA), hB = heightOf(mB);
-    const stretch = Fp * Tp * Tp / 2 * (1 / mA + 1 / mB) / (hA + hB);
-    const lean1 = 0.2 + 1.3 * stretch, lean0 = lean1 - 1.6 * stretch;   // the torso does almost half of the stretch, the arms the rest
-    const shoulder = CROUCH + TORSO * Math.cos(lean1) + BLADE;
-    const y = 0.96 * shoulder * (hA + hB) / 2;      // halfway between the two shoulders, slightly lower
-    // farthest reach of a skater: the straight arm slopes up or down to the common height of the palms
-    const farthest = h => TORSO * Math.sin(lean1) + Math.sqrt(ARM ** 2 - (y / h - 0.04 - shoulder) ** 2) + PALM;
-    const s1 = Math.min(farthest(hA), farthest(hB)), s0 = s1 - stretch;
-    return { hA, hB, s0, s1, lean0, lean1, y };
+    return { hA, hB, ...People.pushOff(hA, hB, Fp * Tp * Tp / 2 * (1 / mA + 1 / mB)) };
   }
-  // joints of a skater h metres tall (People.joints format); k = 0 elbows bent, k = 1 arms stretched
-  function pushing(h, P, k) {
-    const lean = P.lean0 + (P.lean1 - P.lean0) * k;
-    const wrist = { x: P.s0 + (P.s1 - P.s0) * k - PALM, y: P.y / h - BLADE - 0.04 };   // the hand points up: its centre is 0.04 above the wrist
-    return { lean, hip: CROUCH, palm: 1, feet: feet(0.2 * lean, 0.07), hands: [wrist, wrist] };   // feet under the centre of mass
-  }
-  // skates flat on the ice, one ahead and one behind (gap) of the point at distance x from the hip
-  const feet = (x, gap) => [{ x: x - gap, y: 18 / 430, tilt: 0 }, { x: x + gap, y: 18 / 430, tilt: 0 }];
-  const UPRIGHT = { ...People.joints({ pose: 'standing' }), hip: 0.51, feet: feet(0, 0.045) };
   // the pose of a skater h metres tall now
   function pose(h) {
     const P = st.plan;
-    if (st.ph === 'idle') return UPRIGHT;
-    if (st.ph === 'windUp') return People.mixJoints(UPRIGHT, pushing(h, P, 0), ease(st.t / WIND));
-    if (st.ph === 'push') return pushing(h, P, (st.t / Tp) ** 2);        // uniformly accelerated from rest, like the bodies
-    return People.mixJoints(pushing(h, P, 1), UPRIGHT, ease(st.t / RISE));
+    if (st.ph === 'idle') return P.upright;
+    if (st.ph === 'windUp') return People.mixJoints(P.upright, P.pushing(h, 0), ease(st.t / WIND));
+    if (st.ph === 'push') return P.pushing(h, (st.t / Tp) ** 2);        // uniformly accelerated from rest, like the bodies
+    return People.mixJoints(P.pushing(h, 1), P.upright, ease(st.t / RISE));
   }
   // both at rest, at the distance from which the push starts
   function fresh(mA, mB) {

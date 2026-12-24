@@ -12,6 +12,7 @@ La pagina principale mostra i capitoli completi; quelli ancora in lavorazione so
 anche se è ancora in bozza come gli altri.
 
 - **Forze ed equilibrio del punto materiale** (in bozza: ci sono le simulazioni, i testi sono da scrivere): forze come vettori, somma e componenti, massa e peso, condizione di equilibrio, legge di Hooke, forze vincolari e tensione, attrito statico, piano inclinato.
+- **L'equilibrio del corpo rigido** (in bozza: ci sono le simulazioni, i testi sono da scrivere): retta d'azione e momento di una forza, coppie di forze, condizioni di equilibrio, leve, baricentro, base di appoggio e stabilità.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **La velocità e il moto rettilineo uniforme** (in bozza: ci sono le simulazioni, i testi sono da scrivere): punto materiale e traiettoria, posizione e spostamento, velocità media, grafico spazio-tempo, velocità istantanea, legge oraria, incontri e inseguimenti.
 - **L'accelerazione** (in bozza: ci sono le simulazioni, i testi sono da scrivere): accelerazione media e istantanea, segno dell'accelerazione, grafico velocità-tempo, moto rettilineo uniformemente accelerato, spazio di arresto, caduta libera e lancio verso l'alto.
@@ -19,6 +20,7 @@ anche se è ancora in bozza come gli altri.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 - **Il lavoro e l'energia meccanica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza.
+- **Impulso, quantità di moto e urti** (in bozza: ci sono le simulazioni, i testi sono da scrivere): quantità di moto, teorema dell'impulso, conservazione della quantità di moto, propulsione a reazione, urti elastici e anelastici lungo una retta e nel piano, centro di massa.
 - **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
 - **La temperatura e il calore**: termometro e scale di temperatura, equilibrio termico, agitazione termica, dilatazione lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento, con esercizi svolti e quiz.
 - **L'ottica geometrica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): raggi di luce, ombre ed eclissi, camera oscura, riflessione e specchio piano, specchi sferici, rifrazione e legge di Snell, riflessione totale e fibre ottiche, lenti, occhio e cannocchiale.
@@ -35,6 +37,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `index.html`: pagina principale, con i capitoli completi
 - `bozze.html`: i capitoli ancora in bozza
 - `forze.html`: capitolo 1, forze ed equilibrio del punto materiale
+- `corporigido.html`: capitolo 2, l'equilibrio del corpo rigido
 - `fluidostatica.html`: capitolo 3, la statica dei fluidi
 - `velocita.html`: capitolo 4, la velocità e il moto rettilineo uniforme
 - `accelerazione.html`: capitolo 5, l'accelerazione
@@ -42,6 +45,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `riferimento.html`: capitolo 8, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 9, applicazioni dei principi della dinamica
 - `energia.html`: capitolo 10, il lavoro e l'energia meccanica
+- `quantita-di-moto.html`: capitolo 11, impulso, quantità di moto e urti
 - `fluidodinamica.html`: capitolo 12, i fluidi in movimento
 - `termologia.html`: capitolo 13, la temperatura e il calore
 - `ottica.html`: capitolo 14, l'ottica geometrica
@@ -53,10 +57,11 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/graphs.js`: i grafici del moto (assi con tacche e nomi, curve, aree, punti da trascinare, triangolo della pendenza)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, tram, biciclette, tachimetri, candele, lenti...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, tram, biciclette, tachimetri, candele, lenti, razzi, leve, scale a pioli...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
 - `js/forces.js`: le simulazioni del capitolo 1
+- `js/rigid-body.js`: le simulazioni del capitolo 2
 - `js/fluid-statics.js`: le simulazioni del capitolo 3
 - `js/velocity.js`: le simulazioni del capitolo 4
 - `js/acceleration.js`: le simulazioni del capitolo 5
@@ -64,11 +69,12 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/reference-frames.js`: le simulazioni del capitolo 8
 - `js/applications.js`: le simulazioni del capitolo 9
 - `js/energy.js`: le simulazioni del capitolo 10
+- `js/momentum.js`: le simulazioni del capitolo 11
 - `js/fluid-dynamics.js`: le simulazioni del capitolo 12
 - `js/thermology.js`: le simulazioni del capitolo 13
 - `js/optics.js`: le simulazioni del capitolo 14
 
-In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni. I raggi di luce sono color ambra.
+In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni, **verde petrolio** per la quantità di moto e l'impulso. I raggi di luce sono color ambra.
 
 ## Scelte tecniche
 
