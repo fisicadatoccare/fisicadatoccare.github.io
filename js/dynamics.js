@@ -521,8 +521,9 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   // of kinds that Galileo could have seen.
   // Each row: object of Scenery, distance from the tower and height (fractions of size), options.
   // size (px) is as large as h on wide screens; on narrow ones it is smaller, so that the houses do not crowd the sphere.
-  // They are slightly faded (haze), so that the tower stands out, and stay below the dashed line of the starting height
+  // They are slightly faded (HAZE), so that the tower stands out, and stay below the dashed line of the starting height
   // The town houses stand side by side, in the warm colours of the streets along the Arno
+  const HAZE = 0.22;
   const TOWN = [
     ['townWall', -2.4, 0.17, { w: 4, haze: 0.4 }], ['townWall', 2.25, 0.17, { w: 4, haze: 0.4 }],
     ['cypress', -2.15, 0.3], ['oldHouse', -1.92, 0.25], ['umbrellaPine', -1.7, 0.33],
@@ -535,8 +536,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   ];
   function town(c, x, y, h, size) {
     const gap = 0.12 * (h - size);                              // the tower keeps its width: smaller houses move away from it
-    for (const [name, d, k, o] of TOWN) Scenery[name](c, x + d * size + Math.sign(d) * gap, y, k * size, { haze: 0.22, ...o });
-    Drawings.guelphTower(c, x + 1.1 * size + gap, y, 0.62 * size);   // the real one is about 35 m tall, against the 57 m of the leaning tower
+    for (const [name, d, k, o] of TOWN) Scenery[name](c, x + d * size + Math.sign(d) * gap, y, k * size, { haze: HAZE, ...o });
+    Drawings.guelphTower(c, x + 1.1 * size + gap, y, 0.62 * size, HAZE);   // the real one is about 35 m tall, against the 57 m of the leaning tower
     Drawings.tower(c, x, y, h);
   }
   let roT = 1;
