@@ -505,7 +505,7 @@ function outdoors(c, W, H, y, cam, ppm, o) {
    A single coordinate s along the path is used: s = 0 at the lowest point, s < 0 towards the first plane, s > 0 towards the second.
    Acceleration along the path: a = −g·sin(φ), where φ is the slope at point s (negative going down, positive going up).
    By energy the sphere always climbs back to h0; with th = 0 it never climbs and goes on forever.
-   (Simplified model: a sliding point mass, the rotation of the sphere is neglected.) */
+   (Simplified model: a sliding point mass, the rotation of the sphere is drawn but does not affect its speed.) */
 {
   const g = 9.8, h0 = 1, t1 = Math.PI / 3, R = 0.5;
   const TOP = 0.15; // how far the planes extend above the starting height (m)
@@ -605,8 +605,7 @@ function outdoors(c, W, H, y, cam, ppm, o) {
       }
       // sphere
       const p = pos(st.s), [bx, by] = P(p.x, p.y);
-      c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(bx + 2, by + 3, r, r * 0.9, 0, 0, Math.PI * 2); c.fill();
-      Drawings.ball(c, bx, by, r, st.s * 1.2);                    // the ball spins as it moves (only for the eye)
+      Drawings.ball(c, bx, by, r, st.s * ppm / r);                // it rolls without slipping: angle = distance / radius
       const k = st.v * VSCALE * ppm;                              // length of the velocity arrow (px)
       if (Math.abs(st.v) > 0.05) arrow(c, bx, by, bx + Math.cos(p.f) * k, by - Math.sin(p.f) * k, C.v, { width: 3.5, label: ['v'] });
     }
