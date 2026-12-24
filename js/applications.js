@@ -1,6 +1,6 @@
 /* Simulations of the chapter "Applicazioni dei principi della dinamica" (applying the laws of motion).
    Each { } block is an independent simulation, bound to a <div class="fig"> in applicazioni.html.
-   Shared conventions (the same as in chapter 1):
+   Shared conventions (the same as in js/dynamics.js):
    - physical quantities are in SI units (m, s, kg, N); conversion to pixels happens only when drawing;
    - on screen y grows downwards, in the physical world upwards: hence the minus signs;
    - st holds the state of the simulation, step() advances it by dt seconds, draw() draws it;
