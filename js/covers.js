@@ -1,4 +1,4 @@
-/* Chapter covers on the home page: a small still scene for each chapter (no animation), drawn with the same
+/* Chapter covers on the home page and on the drafts page (bozze.html): a small still scene for each chapter (no animation), drawn with the same
    objects (js/drawings.js) and the same people (js/people.js) as the simulations.
    Each scene is designed in a 400 × 280 unit box that is scaled up to cover the figure,
    like an image with object-fit: cover; the parts beyond the edges are cropped.

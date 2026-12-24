@@ -7,6 +7,10 @@ Il sito è online all'indirizzo https://fisicadatoccare.it (anche https://fisica
 
 ## Capitoli
 
+La pagina principale mostra i capitoli completi; quelli ancora in lavorazione sono raccolti in una pagina a parte,
+`bozze.html`, raggiungibile da un link sotto i capitoli. Per ora il primo capitolo sta nella pagina principale come esempio,
+anche se è ancora in bozza come gli altri.
+
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
@@ -22,7 +26,8 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 
 ## Com'è organizzato
 
-- `index.html`: indice dei capitoli
+- `index.html`: pagina principale, con i capitoli completi
+- `bozze.html`: i capitoli ancora in bozza
 - `dinamica.html`: capitolo 1, i principi della dinamica
 - `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
@@ -39,7 +44,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, automobili...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
-- `js/covers.js`: le scene disegnate nelle schede dei capitoli della pagina principale
+- `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
 - `js/dynamics.js`: le simulazioni del capitolo 1
 - `js/reference-frames.js`: le simulazioni del capitolo 2
 - `js/applications.js`: le simulazioni del capitolo 3
@@ -66,7 +71,17 @@ In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** p
 
 1. Copiare `dinamica.html` come modello, mantenendo nel `<head>` `css/style.css`, `js/theme.js` e i collegamenti al logo.
 2. Creare `js/<capitolo>.js` con le simulazioni: ognuna è un blocco `{ … }` che chiama `Lab.create`.
-3. Aggiungere una scheda per il nuovo capitolo in `index.html`.
+3. Disegnare la scena della scheda in `js/covers.js`.
+4. Aggiungere una scheda per il nuovo capitolo in `bozze.html`; nel capitolo, i link nella barra in alto e nel piè di pagina
+   portano a `bozze.html`.
+
+## Pubblicare un capitolo completo
+
+1. Spostare la sua scheda da `bozze.html` a `index.html`, sopra il link ai capitoli in bozza, e aggiungere il capitolo
+   al piè di pagina di `index.html`.
+2. Nel capitolo, riportare a `index.html` i due link a `bozze.html` («Tutti i capitoli» nella barra in alto e
+   «Torna all'indice dei capitoli» nel piè di pagina).
+3. Togliere dal capitolo la striscia «Pagina in bozza» (vedi sotto).
 
 ## Segnare una pagina come bozza
 
