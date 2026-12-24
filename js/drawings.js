@@ -497,25 +497,26 @@ window.Drawings = (() => {
     c.restore();
   }
 
-  /* ---- GUELPH TOWER of Pisa (15th century), h tall, base centred at (x, y): square brick shaft with stone corners and small windows,
-     a wider crown with battlements resting on small arches, and a turret on top. Drawn 100 units tall, y downwards ---- */
+  /* ---- GUELPH TOWER of Pisa (15th century), h tall, base centred at (x, y): slender square brick shaft, with a slightly wider top
+     resting on tall pointed arches with white stone corbels, openings under the eaves and a low roof. Drawn 100 units tall, y downwards ---- */
   function guelphTower(c, x, y, h) {
-    const P = pen(c, 0.7);
-    // battlements: n square merlons as wide as the gaps between them, from x0 to x1, resting on the height y0
-    const merlons = (x0, x1, y0, n, tall) => { const m = (x1 - x0) / (2 * n - 1); for (let i = 0; i < n; i++) c.rect(x0 + 2 * i * m, y0 - tall, m, tall + 0.3); };
-    // openings with a round top: [middle, sill, width, height]
-    const openings = (role, list) => P.shape(role, () => { for (const [a, b, w, t] of list) { c.moveTo(a - w / 2, b); c.lineTo(a - w / 2, b - t + w / 2); c.arc(a, b - t + w / 2, w / 2, Math.PI, 0); c.lineTo(a + w / 2, b); c.closePath(); } });
+    const P = pen(c, 0.6);
     c.save(); c.translate(x, y); c.scale(h / 100, h / 100);
-    P.shape('brick', () => { c.rect(-6, -96, 12, 20); merlons(-6.8, 6.8, -96, 4, 4); c.rect(-6.8, -96.5, 13.6, 1.8); });   // turret
-    P.shape('brick', () => { c.moveTo(-13, 0); c.lineTo(-11, -12); c.lineTo(-11, -72); c.lineTo(11, -72); c.lineTo(11, -12); c.lineTo(13, 0); c.closePath(); });   // shaft, wider at the foot
-    P.detail(() => { for (let i = 0; i < 26; i++) { const a = -8 + (i * 0.618 % 1) * 12, b = -4 - i * 2.6; c.moveTo(a, b); c.lineTo(a + 3.5, b); } });
-    P.shape('stone', () => { for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const w = i % 2 ? 2.4 : 4, b = -14 - i * 4.8; c.rect(s > 0 ? 11 - w : -11, b, w, 3.4); } });   // corner stones
-    P.shape('brick', () => { c.rect(-14, -81, 28, 9); merlons(-14, 14, -81, 6, 5); });                        // crown
-    openings('rubber', [-11.2, -5.6, 0, 5.6, 11.2].map(a => [a, -71.8, 3.6, 4.2]));                           // arches that carry it
-    P.shape('stone', () => c.rect(-14.4, -77.4, 28.8, 1.2));
-    openings('opening', [[0, -56, 4, 8], [0, -36, 4, 8], [0, -86, 3.4, 6]]);
-    openings('bark', [[0, 0, 7, 12]]);
-    c.fillStyle = 'rgba(20,30,70,.13)'; c.fillRect(6, -72, 5, 72); c.fillRect(8, -81, 6, 9); c.fillRect(3, -96, 3, 15);   // side in the shade
+    P.shape('brick', () => { c.moveTo(-11, 0); c.lineTo(-9.6, -84); c.lineTo(9.6, -84); c.lineTo(11, 0); c.closePath(); });   // shaft, tapering slightly
+    P.detail(() => { for (let i = 0; i < 28; i++) { const a = -8 + (i * 0.618 % 1) * 13, b = -4 - i * 2.6; c.moveTo(a, b); c.lineTo(a + 3, b); } });
+    P.shape('marble', () => { for (const [a, b, w] of [[-9.6, -72, 2.6], [-9.8, -67, 1.8], [-5, -38, 2.6], [-1.5, -36, 1.8], [6.9, -70, 2.6]]) c.rect(a, b, w, 1.8); });   // a few white stones among the bricks
+    P.shape('brick', () => c.rect(-12, -97, 24, 13));                 // wider top
+    for (let i = 0; i < 5; i++) {
+      const a = -12 + i * 4.8;                                        // left end of the i-th arch
+      P.shape('rubber', () => { c.moveTo(a + 0.9, -80); c.lineTo(a + 0.9, -85.5); c.quadraticCurveTo(a + 1.1, -88, a + 2.4, -89.6); c.quadraticCurveTo(a + 3.7, -88, a + 3.9, -85.5); c.lineTo(a + 3.9, -80); c.closePath(); });
+    }
+    P.shape('marble', () => {                                         // corbels: they narrow downwards until they meet the shaft
+      for (let i = 0; i < 6; i++) { const a = -12 + i * 4.8, k = a * 0.8; c.moveTo(a - 0.9, -85); c.lineTo(a + 0.9, -85); c.lineTo(k + 0.5, -78.5); c.lineTo(k - 0.5, -78.5); c.closePath(); }
+    });
+    P.shape('opening', () => { for (const a of [-9.6, -2.6, 4.4]) c.rect(a, -96, 5.2, 2.8); c.rect(-1.2, -66, 2.4, 3.6); c.rect(-1.2, -47, 2.4, 3.6); });
+    P.shape('bark', () => c.rect(-3, -10, 6, 10));
+    c.fillStyle = 'rgba(20,30,70,.13)'; c.beginPath(); c.moveTo(4.6, -84); c.lineTo(9.6, -84); c.lineTo(11, 0); c.lineTo(5.4, 0); c.closePath(); c.fill(); c.fillRect(6, -97, 6, 13);   // side in the shade
+    P.shape('roof', () => { c.moveTo(-14, -97); c.lineTo(-7, -100); c.lineTo(7, -100); c.lineTo(14, -97); c.closePath(); });
     c.restore();
   }
 
