@@ -517,15 +517,17 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       ? 'Piano orizzontale: la sfera non può più risalire a 1 m, quindi non si ferma mai e prosegue a velocità costante.'
       : 'Per tornare a 1 m di altezza la sfera percorre ' + num(climb(th, h0), 2) + ' m dal punto più basso. Altezza massima raggiunta: ' + num(st.maxY, 2) + ' m.';
   }
-  // The town on the horizon: the tower of Pisa, h tall and with its base at (x, y), and around it lower buildings and trees.
+  // The town on the horizon: the tower of Pisa, h tall and with its base at (x, y), and around it lower buildings and trees,
+  // of kinds that Galileo could have seen.
   // Each row: object of Scenery, distance from the tower and height (fractions of size), options.
   // size (px) is as large as h on wide screens; on narrow ones it is smaller, so that the houses do not crowd the sphere.
   // They are slightly faded (haze), so that the tower stands out, and stay below the dashed line of the starting height
   const TOWN = [
-    ['cypress', -1.79, 0.3], ['house', -1.55, 0.24], ['umbrellaPine', -1.24, 0.34], ['flats', -1.0, 0.36, { floors: 2, walls: 'marble' }],
-    ['flats', -0.72, 0.45, { floors: 3 }], ['cottage', -0.44, 0.27], ['cypress', -0.27, 0.32],
-    ['tree', 0.29, 0.25], ['flats', 0.53, 0.4, { floors: 3, walls: 'marble', awning: 'hot' }], ['house', 0.84, 0.25, { flip: true }],
-    ['cypress', 1.07, 0.32], ['cypress', 1.16, 0.26], ['cottage', 1.38, 0.24, { flip: true }], ['umbrellaPine', 1.68, 0.32]
+    ['townWall', -1.95, 0.17, { w: 4, haze: 0.4 }], ['townWall', 1.75, 0.17, { w: 4, haze: 0.4 }],
+    ['cypress', -1.87, 0.3], ['oldHouse', -1.6, 0.25], ['umbrellaPine', -1.3, 0.34], ['palace', -1.02, 0.34, { walls: 'marble' }],
+    ['towerHouse', -0.76, 0.56], ['oldHouse', -0.53, 0.27], ['cypress', -0.28, 0.32],
+    ['tree', 0.29, 0.25], ['towerHouse', 0.46, 0.46, { flip: true }], ['palace', 0.72, 0.35], ['oldHouse', 1.05, 0.26, { flip: true, walls: 'marble' }],
+    ['cypress', 1.27, 0.32], ['cypress', 1.35, 0.26], ['oldHouse', 1.62, 0.27], ['umbrellaPine', 1.95, 0.32]
   ];
   function town(c, x, y, h, size) {
     const gap = 0.12 * (h - size);                              // the tower keeps its width: smaller houses move away from it

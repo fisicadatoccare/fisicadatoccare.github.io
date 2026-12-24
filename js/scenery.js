@@ -256,22 +256,6 @@ window.Scenery = (() => {
     B.fill(awning, () => polygon(c, [-w / 2 + 1.05 * cell, -base * 0.84], [w / 2 - 0.25 * cell, -base * 0.84], [w / 2 - 0.13 * cell, -base * 0.58], [-w / 2 + 0.93 * cell, -base * 0.58]));
   });
 
-  // village church with its bell tower
-  const church = item((c, B) => {
-    B.fill('facade', () => polygon(c, [-12, 0], [-12, -34], [16, -53], [44, -34], [44, 0]));
-    B.line('roof', () => { c.moveTo(-15, -33); c.lineTo(16, -54); c.lineTo(47, -33); }, 4.5);
-    B.dot('pane', 16, -35, 5); B.line('light', () => circle(c, 16, -35, 5), 1.2);
-    door(c, B, 16, 12, 22, 'bark', true);
-    B.fill('facade', () => c.rect(-34, -76, 20, 76));                 // bell tower
-    B.shade(() => c.rect(-18, -76, 4, 76));
-    B.fill('rock', () => { c.rect(-36, -77, 24, 2.4); c.rect(-36, -52, 24, 2); });
-    B.fill('roof', () => polygon(c, [-37, -77], [-24, -93], [-11, -77]));
-    B.line('metal', () => { c.moveTo(-24, -92); c.lineTo(-24, -99); c.moveTo(-26.2, -97); c.lineTo(-21.8, -97); }, 1.2);
-    B.fill('rubber', () => { c.moveTo(-29, -55); c.lineTo(-29, -66); c.arc(-24, -66, 5, Math.PI, 0); c.lineTo(-19, -55); c.closePath(); });
-    B.fill('paint', () => { c.moveTo(-27, -57.5); c.quadraticCurveTo(-26, -59, -26, -62); c.arc(-24, -62, 2, Math.PI, 0); c.quadraticCurveTo(-22, -59, -21, -57.5); c.closePath(); });
-    B.dot('light', -24, -41, 4.6); B.seam(() => { c.moveTo(-24, -44); c.lineTo(-24, -41); c.lineTo(-21.8, -40); }, 0.9);   // clock
-  });
-
   // wooden barn with a two-slope roof
   const barn = item((c, B) => {
     B.fill('brick', () => polygon(c, [-52, 0], [-52, -56], [-34, -83], [0, -96], [34, -83], [52, -56], [52, 0]));
@@ -328,6 +312,71 @@ window.Scenery = (() => {
     door(c, B, 0, 20, 25, 'bark', true); B.seam(() => { for (const x of [-5, 0, 5]) { c.moveTo(x, -22); c.lineTo(x, 0); } }, 0.9);
     B.fill('pane', () => { for (const [x, y] of [[-47, -43], [47, -43], [-6, -60], [6, -60]]) rr(c, x - 1.8, y, 3.6, 9, 1.8); });
     B.seam(() => { for (const [x, y] of [[-28, -20], [-22, -10], [24, -22], [28, -8], [-53, -26], [42, -18]]) { c.moveTo(x, y); c.lineTo(x + 5, y); } }, 1);
+  });
+
+  // ---- OLD BUILDINGS, as in an Italian town between the 15th and the 17th century: small windows without large panes, stone, brick and tiles ----
+
+  // opening with a round top (window or arch), w wide and h tall, with the middle of its sill at (x, y); it adds to the current path
+  const arched = (c, x, y, w, h) => { c.moveTo(x - w / 2, y); c.lineTo(x - w / 2, y - h + w / 2); c.arc(x, y - h + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w / 2, y); c.closePath(); };
+
+  // tiled roof with a low pitch: eaves w wide at the height y, th tall
+  function tiles(c, B, y, w, th) {
+    B.fill('roof', () => polygon(c, [-w / 2, y], [-w / 2 + 1.6 * th, y - th], [w / 2 - 1.6 * th, y - th], [w / 2, y]));
+    B.shade(() => c.rect(-w / 2, y - 1.4, w, 1.4), 0.2);
+  }
+
+  // Renaissance palace: portico on the ground floor, two storeys of arched windows, projecting eaves
+  const palace = item((c, B, { walls = 'facade' }) => {
+    B.fill(walls, () => c.rect(-50, -90, 100, 90));
+    B.shade(() => c.rect(-50, -90, 100, 5), 0.18);                    // shadow of the eaves
+    B.fill('rubber', () => { for (let i = 0; i < 4; i++) arched(c, -36 + 24 * i, 0, 18, 25); });   // portico
+    B.line('rock', () => { for (let i = 0; i < 4; i++) { const x = -36 + 24 * i; c.moveTo(x - 9, -16); c.arc(x, -16, 9, Math.PI, 0); } }, 1.8);
+    B.fill('rock', () => { for (let i = 0; i < 5; i++) c.rect(-50 + 24 * i, -17, 4, 17); c.rect(-51, -32, 102, 2.4); c.rect(-51, -60, 102, 2.4); });
+    for (const y of [-39, -67]) {
+      B.fill('light', () => { for (let i = 0; i < 4; i++) arched(c, -36 + 24 * i, y + 1.5, 12, 18.5); });   // stone surrounds
+      B.fill('opening', () => { for (let i = 0; i < 4; i++) arched(c, -36 + 24 * i, y, 8.5, 15); });
+      B.line('light', () => { for (let i = 0; i < 4; i++) { c.moveTo(-36 + 24 * i, y); c.lineTo(-36 + 24 * i, y - 14); } }, 1.2);   // small central column
+    }
+    tiles(c, B, -89, 112, 11);
+  });
+
+  // medieval tower house: tall and narrow, brick between stone pillars, with a wooden balcony
+  const towerHouse = item((c, B) => {
+    B.fill('brick', () => c.rect(-15, -94, 30, 94));
+    B.seam(() => { for (let y = -90, i = 0; y < -2; y += 4, i++) { const x = -9 + (i * 0.618 % 1) * 14; c.moveTo(x, y); c.lineTo(x + 4, y); } }, 0.6);
+    B.fill('stone', () => { c.rect(-15, -94, 4.5, 94); c.rect(10.5, -94, 4.5, 94); });
+    B.line('stone', () => { c.moveTo(-11.5, -27); c.arc(0, -27, 11.5, Math.PI, 0); }, 3);   // relieving arch above the door
+    B.fill('bark', () => arched(c, 0, 0, 11, 21));
+    B.fill('opening', () => { for (const [x, y] of [[0, -44], [-4.5, -68], [4.5, -68], [0, -82]]) arched(c, x, y, 5, 9); });
+    B.fill('bark', () => { c.rect(-13, -57, 26, 2.2); c.rect(-13, -63.5, 26, 1.4); for (let x = -13; x < 13; x += 4.1) c.rect(x, -63, 1.2, 6); polygon(c, [-11, -55], [-9, -55], [-9, -50]); polygon(c, [9, -55], [11, -55], [9, -50]); });
+    B.shade(() => c.rect(10.5, -94, 4.5, 94), 0.1);
+    tiles(c, B, -93, 37, 7);
+  });
+
+  // modest old house: plaster worn down to the stones, small windows with one wooden shutter, outside staircase
+  const oldHouse = item((c, B, { walls = 'facade' }) => {
+    B.fill(walls, () => c.rect(-44, -84, 88, 84));
+    B.shade(() => c.rect(-44, -84, 88, 6), 0.18);
+    // stones where the plaster has fallen
+    B.fill('stone', () => { for (const [x, y, w] of [[-44, -8, 13], [-30, -8, 9], [-44, -15, 9], [-34, -15, 10], [-44, -22, 12], [30, -66, 14], [35, -73, 9], [27, -59, 10], [38, -59, 6], [-14, -52, 10], [-8, -45, 11]]) rr(c, x, y, w, 6, 1.5); });
+    for (const [x, y] of [[-30, -52], [2, -56]]) {
+      B.fill('opening', () => c.rect(x, y, 11, 15)); B.fill('bark', () => { c.rect(x - 8, y - 0.5, 7.5, 16); c.rect(x - 1.5, y - 2.5, 14, 2.5); });
+      B.fill('rock', () => c.rect(x - 1.5, y + 15, 14, 2.2));
+    }
+    B.fill('bark', () => { arched(c, -9, 0, 18, 28); c.rect(26, -58, 12, 22); });   // front door, and upper door at the top of the stairs
+    B.fill('stone', () => { c.moveTo(46, 0); for (let i = 0; i < 6; i++) { c.lineTo(70 - 4 * i, -6 * i); c.lineTo(70 - 4 * i, -6 * (i + 1)); } c.lineTo(23, -36); c.lineTo(23, 0); c.closePath(); });
+    B.fill('rubber', () => arched(c, 34, 0, 13, 23));                 // cellar under the stairs
+    tiles(c, B, -83, 102, 17);
+  });
+
+  // stretch of town wall with square merlons and a gate; w = width as a multiple of the height
+  const townWall = item((c, B, { w = 3 }) => {
+    const L = w * 100, n = Math.round(w * 4.5), m = L / (2 * n - 1);  // n merlons as wide as the gaps between them
+    B.fill('stone', () => { c.rect(-L / 2, -78, L, 78); for (let i = 0; i < n; i++) c.rect(-L / 2 + 2 * i * m, -100, m, 23); });
+    B.shade(() => c.rect(-L / 2, -76, L, 5), 0.14);
+    B.seam(() => { for (let i = 0; i < 8 * w; i++) { const x = -L / 2 + 6 + (i * 0.618 % 1) * (L - 26), y = -62 + Math.floor((i * 0.755 % 1) * 6) * 11; c.moveTo(x, y); c.lineTo(x + 13, y); } }, 2);
+    B.fill('rubber', () => arched(c, 0, 0, 34, 54));
+    B.line('rock', () => { c.moveTo(-19, 0); c.lineTo(-19, -37); c.arc(0, -37, 19, Math.PI, 0); c.lineTo(19, 0); }, 5);
   });
 
   // ---- STREET, FIELDS ----
@@ -519,7 +568,8 @@ window.Scenery = (() => {
   const objects = {
     tree, oak, birch, cypress, fir, umbrellaPine, palm, bareTree,
     bush, hedge, grass, flowers, reeds, rock, stump,
-    house, cottage, flats, church, barn, windmill, lighthouse, castle,
+    house, cottage, flats, barn, windmill, lighthouse, castle,
+    palace, towerHouse, oldHouse, townWall,
     streetLamp, bench, fence, signpost, well, fountain, haystack, windTurbine, sheep, sailingBoat,
     mountain, balloon, birds,
     bookcase, plant, picture, wallClock, floorLamp, blackboard
