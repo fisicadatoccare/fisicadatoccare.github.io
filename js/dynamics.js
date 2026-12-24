@@ -205,7 +205,7 @@ function reveal(fig) {
    «Dai uno spintone» gives it a shove: the crate leaves their hands, slides a short way and stops. It looks as if motion
    needed a force; friction is deliberately neither drawn nor mentioned here, because the text introduces it right after the figure.
    Once the visitor has tried both the push and the shove, each time the crate has stopped a thought cloud above the
-   person's head says what the experience suggests.
+   person's head says what the experience suggests; it goes away as soon as a button is pressed.
    Model: crate of mass M on a floor with kinetic friction μ·M·g, so M·a = F − μ·M·g while it moves.
    - Steady push: F = μ·M·g (a little more during the first instants, to get it moving).
    - Shove: constant force F (slider) while the hands stay on the crate, over the distance REACH; then F = 0. By the work-energy
@@ -272,12 +272,12 @@ function reveal(fig) {
   /* from, to: stances the person is moving between, in dur seconds; x0 = where the crate was when the current shove or slide began;
      want = a shove has been asked for; msg = what the readout says.
      rest = time since the crate stopped (s), null if it has not moved yet;
-     pushed, shoved = what the visitor has already tried. */
+     pushed, shoved = what the visitor has already tried; cloud = how far the thought cloud is open (0 = hidden, 1 = full size). */
   function reset() {
     const s = stepping('pushing', -handX, strideStart(0));
     st = { ph: 'idle', t: 0, x: 0, v: 0, F: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
            want: false, msg: 'La cassa è ferma.', rest: null,
-           pushed: false, shoved: false };
+           pushed: false, shoved: false, cloud: st ? st.cloud : 0 };   // if it is open, the cloud closes with its animation
   }
   reset();
   const enter = ph => { st.ph = ph; st.t = 0; };
@@ -360,12 +360,15 @@ function reveal(fig) {
   // width of the figure in metres and abscissa of its left edge: the camera follows the crate once it is past 44% of the width
   let width = 7.2;
   const camera = () => Math.max(LEFT, st.x - 0.44 * width);
-  // remembers what the visitor has tried and how long the crate has been still, to decide when to show the thought cloud
+  // remembers what the visitor has tried and how long the crate has been still, and opens or closes the thought cloud (in 0.3 s)
   function remember(dt) {
     if (st.ph === 'push') st.pushed = true;
     if (st.ph === 'shove' || st.ph === 'slide') st.shoved = true;
     if (st.v > 0 || st.ph === 'push' || st.ph === 'shove') st.rest = 0;
     else if (st.rest !== null) st.rest += dt;
+    const waiting = !held && !st.want && (st.ph === 'idle' || st.ph === 'release' || st.ph === 'slide');   // no command being carried out
+    const open = waiting && st.pushed && st.shoved && st.rest > 0.4;
+    st.cloud = Math.max(0, Math.min(1, st.cloud + (open ? dt : -dt) / 0.3));
   }
   // thought cloud with its bottom at y, centred on x as far as the figure (W wide) allows; (hx, hy) = top of the thinker's head
   function cloud(c, W, x, y, hx, hy) {
@@ -410,10 +413,10 @@ function reveal(fig) {
       const side = SIDE * ppm, bx = X(st.x), p = person();
       Drawings.crate(c, bx + side / 2, gy, side, side);
       People.draw(c, X(p.xh), gy, HP * ppm, { ...LOOK, pose: p.J });
-      if (st.pushed && st.shoved && st.rest > 0.4) { // shortly after the crate has stopped, the cloud grows out of the head
+      if (st.cloud > 0) {                           // the cloud grows out of the head and shrinks back into it
         // top of the hair: 0.52 heights above the hip along the torso, which may be leaning
         const hx = X(p.xh + 0.52 * HP * Math.sin(p.J.lean)), hy = gy - (p.J.hip + 0.52 * Math.cos(p.J.lean)) * HP * ppm;
-        const k = ease((st.rest - 0.4) / 0.3);
+        const k = ease(st.cloud);
         c.save(); c.translate(hx, hy); c.scale(k, k); c.translate(-hx, -hy);
         cloud(c, W, hx, hy - 21, hx, hy);
         c.restore();
