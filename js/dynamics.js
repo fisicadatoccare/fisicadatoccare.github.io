@@ -515,6 +515,12 @@ function outdoors(c, W, H, y, cam, ppm) {
   const reset = () => { st = { s: s0, v: 0, maxY: 0, out: 0 }; };
   reset();
   const deg = Lab.range('r-th', v => v + '°', reset);
+  // While the slider is pressed the sphere waits at the starting point; it sets off on release.
+  // 'change' also fires on release: it is a safety net if the browser does not send pointerup
+  let held = false;
+  $('r-th').addEventListener('pointerdown', e => { if (e.button === 0) { held = true; reset(); } });
+  for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, () => { held = false; });
+  $('r-th').addEventListener('change', () => { held = false; });
   const ro = $('ro-galileo');
   // slope(s): angle of the path at point s; on the arc it grows steadily from −t1 to th
   const slope = s => Math.min(Math.max(s / R, -t1), th);
@@ -542,7 +548,7 @@ function outdoors(c, W, H, y, cam, ppm) {
       th = deg() * Math.PI / 180;
       // 20 substeps per frame: the integration stays accurate and the sphere returns to the right height
       const n = 20, h = dt / n;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < n && !held; i++) {
         st.v -= g * Math.sin(slope(st.s)) * h; st.s += st.v * h;
         if (st.s < s0) { st.s = s0; st.v = 0; }
       }
