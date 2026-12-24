@@ -25,6 +25,7 @@
      tilt = rotation of the shoe (rad, 0 = flat, negative = heel raised); palm = 1 hand open against an object, 0 relaxed.
      Knees and elbows are found from these positions.
    People.mixJoints(A, B, t): joints between A (t = 0) and B (t = 1), to move smoothly from one pose to another.
+   People.pushOff(hA, hB, opening): the poses of two skaters who push each other away (see the function).
    People.drawHand(c, x, y, ang, h, skin): a hand on its own (wrist at (x, y), fingers towards ang), sized as for a person h tall.
 
    Units: u = h/430 pixels per unit; 430 units is the height of a full figure in the collection, so the
@@ -442,7 +443,34 @@ window.People = (() => {
     c.drawImage(canvas, 0, 0, w, hh, T.a * x + T.c * y + T.e - w / 2, T.b * x + T.d * y + T.f - (hh - base), w, hh);
     c.restore();
   }
+  /* Two skaters, hA and hB metres tall, who push each other away on the ice (chapters on dynamics and on momentum).
+     During the push their hips move apart by "opening" metres. Both stretch by the same fraction of their own height,
+     so the distance from hip to palm goes from s0 to s1 (fractions of the height); the palms meet at height y above the ice.
+     Returns {s0, s1, upright: pose before and after the push, pushing(h, k): pose of the skater h metres tall,
+     with k = 0 elbows bent, k = 1 arms stretched}. The poses are in the format of People.joints. */
+  function pushOff(hA, hB, opening) {
+    /* Proportions of the body, as fractions of the height: shoulder above the hip, length of the straight arm
+       (a hair less, so the elbow never locks), from the wrist to the palm (forwards), height added by the skate blades */
+    const TORSO = 0.295, ARM = 0.338, PALM = 0.022, BLADE_H = 10 / 430;
+    const CROUCH = 0.47;                                              // height of the hip during the push
+    const stretch = opening / (hA + hB);
+    // tilt of the torso (rad) at the end and at the start: the torso does almost half of the stretch, the arms the rest
+    const lean1 = 0.2 + 1.3 * stretch, lean0 = lean1 - 1.6 * stretch;
+    const shoulder = CROUCH + TORSO * Math.cos(lean1) + BLADE_H;
+    const y = 0.96 * shoulder * (hA + hB) / 2;                        // halfway between the two shoulders, slightly lower
+    // farthest reach of a skater: the straight arm slopes up or down to the common height of the palms
+    const farthest = h => TORSO * Math.sin(lean1) + Math.sqrt(ARM ** 2 - (y / h - 0.04 - shoulder) ** 2) + PALM;
+    const s1 = Math.min(farthest(hA), farthest(hB)), s0 = s1 - stretch;
+    // skates flat on the ice, one ahead and one behind (gap) of the point at distance x from the hip
+    const feet = (x, gap) => [{ x: x - gap, y: ANKLE, tilt: 0 }, { x: x + gap, y: ANKLE, tilt: 0 }];
+    function pushing(h, k) {
+      const lean = lean0 + (lean1 - lean0) * k;
+      const wrist = { x: s0 + (s1 - s0) * k - PALM, y: y / h - BLADE_H - 0.04 };   // the hand points up: its centre is 0.04 above the wrist
+      return { lean, hip: CROUCH, palm: 1, feet: feet(0.2 * lean, 0.07), hands: [wrist, wrist] };   // feet under the centre of mass
+    }
+    return { s0, s1, pushing, upright: { ...joints({ pose: 'standing' }), hip: 0.51, feet: feet(0, 0.045) } };
+  }
   // a hand on its own: wrist at (x, y), fingers in direction ang (radians), h/430 pixels per unit as in a person h tall
   const drawHand = (c, x, y, ang, h, skin = '#b28b67') => hand(c, x, y, ang, h / 430, skin);
-  return { draw, faded, hand: handPoint, joints, mixJoints, drawHand, HEADS, TORSOS };
+  return { draw, faded, hand: handPoint, joints, mixJoints, pushOff, drawHand, HEADS, TORSOS };
 })();

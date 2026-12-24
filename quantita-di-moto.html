@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impulso, quantità di moto e urti</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo su impulso, quantità di moto e urti: quantità di moto di un corpo e di un sistema, teorema dell'impulso, conservazione della quantità di moto, urti elastici e anelastici lungo una retta e nel piano, centro di massa. Pagina in bozza: ci sono le simulazioni (persona sul ghiaccio, calcio al rallentatore, uovo che cade, pattinatori, razzo, laboratorio degli urti, culla di Newton, pendolo balistico, biliardo, manubrio lanciato), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=30">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: standing on the ice -->
+<header class="hero band">
+  <div class="in">
+    <h1>Impulso, quantità di moto e urti</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo: una persona è ferma su un lago ghiacciato senza attrito e non può camminare. Invito a prevedere che cosa succede se lancia via una palla.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-ice" style="--h:clamp(240px,46vw,330px)" data-label="Una persona ferma al centro di un lago ghiacciato, con una cesta di cinque palle da lanciare; ai due lati ci sono le rive"></div>
+      <div class="ctl">
+        <label class="rng"><span>Massa di una palla <output for="r-icem"></output></span><input type="range" id="r-icem" min="1" max="10" step="1" value="5"></label>
+        <label class="rng"><span>Velocità del lancio <output for="r-iceu"></output></span><input type="range" id="r-iceu" min="2" max="10" step="1" value="6"></label>
+        <div class="seg" role="group" aria-label="Verso del lancio">
+          <button data-throw="-1" aria-pressed="true">Lancia a sinistra</button>
+          <button data-throw="1" aria-pressed="false">Lancia a destra</button>
+        </div>
+        <button id="b-ice" class="go">Lancia una palla</button>
+        <button id="b-ice-reset">Ricomincia</button>
+      </div>
+      <p class="ro" id="ro-ice"></p>
+      <figcaption>Il ghiaccio è senza attrito. La persona ha massa 60 kg ed è legata alla cesta, che si muove con lei; la velocità del lancio è misurata rispetto alla persona. Riesci a farla arrivare a riva?</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#quantita-di-moto">Quantità di moto</a>
+    <a href="#impulso">Impulso</a>
+    <a href="#conservazione">Conservazione</a>
+    <a href="#urti">Urti su una retta</a>
+    <a href="#urti-nel-piano">Urti nel piano</a>
+    <a href="#centro-di-massa">Centro di massa</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché serve una grandezza che tenga conto insieme della massa e della velocità: conta sia quanto è pesante la palla sia quanto è veloce il lancio.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza</span>
+    <span class="cv"><i></i> velocità</span>
+    <span class="cp"><i></i> quantità di moto e impulso</span>
+  </div>
+
+  <h2 id="quantita-di-moto">La quantità di moto</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della quantità di moto p = m v: un vettore con la direzione e il verso della velocità; l'unità di misura kg·m/s. Un corpo leggero e veloce può avere la stessa quantità di moto di uno pesante e lento.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della quantità di moto totale di un sistema: è la somma dei vettori quantità di moto dei singoli corpi.</p>
+</div>
+
+<!-- S2: adding momenta -->
+<figure class="exp">
+  <div class="fig drag" id="fig-sum" style="--h:max(350px,calc(980px - 116vw))" data-label="Due dischi visti dall'alto con le frecce delle velocità da trascinare; accanto, le loro quantità di moto sommate punta-coda"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa del disco 1 <output for="r-sm1"></output></span><input type="range" id="r-sm1" min="1" max="5" step="0.5" value="2"></label>
+    <label class="rng"><span>Massa del disco 2 <output for="r-sm2"></output></span><input type="range" id="r-sm2" min="1" max="5" step="0.5" value="3"></label>
+  </div>
+  <p class="ro" id="ro-sum"></p>
+  <figcaption>Trascina le punte delle frecce blu. Riesci a ottenere una quantità di moto totale nulla con tutti e due i dischi in moto?</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla differenza tra quantità di moto ed energia cinetica: la prima ha un verso e si può annullare nella somma, la seconda no.</p>
+
+  <h2 id="impulso">L'impulso di una forza</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'impulso di una forza costante, I = F Δt; l'unità N·s coincide con kg·m/s.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del teorema dell'impulso: l'impulso della forza totale è uguale alla variazione della quantità di moto, I = Δp.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: teorema dell'impulso a partire da F = m a.</p>
+</div>
+
+<!-- S3: same push, same time -->
+<figure class="exp">
+  <div class="fig" id="fig-same" style="--h:430px" data-label="Due carrelli di massa diversa spinti con la stessa forza per lo stesso tempo, con le barre della quantità di moto e dell'energia cinetica di ciascuno"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A <output for="r-tA"></output></span><input type="range" id="r-tA" min="2" max="12" step="1" value="3"></label>
+    <label class="rng"><span>Massa di B <output for="r-tB"></output></span><input type="range" id="r-tB" min="2" max="12" step="1" value="12"></label>
+    <label class="rng"><span>Forza della spinta <output for="r-tF"></output></span><input type="range" id="r-tF" min="4" max="12" step="1" value="10"></label>
+    <label class="rng"><span>Durata della spinta <output for="r-tT"></output></span><input type="range" id="r-tT" min="0.5" max="1.5" step="0.1" value="1"></label>
+    <button id="b-same" class="go">Spingi</button>
+    <button id="b-same-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-same"></p>
+  <figcaption>I carrelli partono da fermi e scorrono senza attrito. Confronta con la simulazione dei due carrelli nel capitolo <a href="energia.html#cinetica">Il lavoro e l'energia meccanica</a>: lì era uguale il tratto percorso durante la spinta, qui la durata.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'impulso di una forza che cambia nel tempo: è l'area sotto il grafico forza-tempo; la forza media è quella costante che dà lo stesso impulso nello stesso tempo.</p>
+</div>
+
+<!-- S4: the kick in slow motion -->
+<figure class="exp">
+  <div class="fig drag" id="fig-kick" style="--h:470px" data-label="Un piede colpisce un pallone al rallentatore; sotto, il grafico della forza in funzione del tempo, con il picco da trascinare"></div>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="c-kick"> Mantieni lo stesso impulso</label>
+    <button id="b-kick" class="go">Calcia</button>
+  </div>
+  <p class="ro" id="ro-kick"></p>
+  <figcaption>Trascina il picco del grafico: verso l'alto la forza è più intensa, verso destra il contatto dura di più. Il rettangolo tratteggiato ha la stessa area della curva. Pallone di 0,43 kg; la forma della curva è semplificata.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché, a parità di variazione della quantità di moto, un urto più lungo richiede una forza più piccola: airbag, casco, ginocchia piegate all'atterraggio.</p>
+</div>
+
+<!-- S5: the falling egg -->
+<figure class="exp">
+  <div class="fig" id="fig-egg" style="--h:max(380px,calc(1000px - 116vw))" data-label="Un uovo cade su un pavimento, un tappeto o uno strato di gommapiuma; accanto, i grafici della forza in funzione del tempo"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Superficie">
+      <button data-surf="floor" aria-pressed="true">Pavimento</button>
+      <button data-surf="rug" aria-pressed="false">Tappeto</button>
+      <button data-surf="foam" aria-pressed="false">Gommapiuma</button>
+    </div>
+    <label class="rng"><span>Altezza di caduta <output for="r-egg"></output></span><input type="range" id="r-egg" min="0.2" max="1.2" step="0.1" value="1"></label>
+    <button id="b-egg" class="go">Lascia cadere</button>
+  </div>
+  <p class="ro" id="ro-egg"></p>
+  <figcaption>Prova le tre superfici dalla stessa altezza: le aree sono uguali. Uovo di 60 g, disegnato più grande; i dati delle superfici sono indicativi. La curva è la forza che servirebbe per fermare l'uovo intero: se supera la linea, il guscio cede prima.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: una palla che rimbalza contro un muro; la variazione della quantità di moto è maggiore di quella che avrebbe se si fermasse.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sull'impulso e sulla durata dell'urto.</p>
+
+  <h2 id="conservazione">La conservazione della quantità di moto</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle forze interne ed esterne a un sistema, e di che cos'è un sistema isolato. Richiamo ai due pattinatori del capitolo I principi della dinamica.</p>
+</div>
+
+<!-- S6: the two skaters again -->
+<figure class="exp">
+  <div class="fig" id="fig-pair" style="--h:clamp(330px,60vw,430px)" data-label="Due pattinatori che scivolano insieme e poi si spingono; sotto, le quantità di moto di ciascuno e quella totale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A <output for="r-kA"></output></span><input type="range" id="r-kA" min="40" max="100" step="5" value="50"></label>
+    <label class="rng"><span>Massa di B <output for="r-kB"></output></span><input type="range" id="r-kB" min="40" max="100" step="5" value="80"></label>
+    <label class="rng"><span>Velocità iniziale comune <output for="r-kV"></output></span><input type="range" id="r-kV" min="0" max="1.5" step="0.1" value="0"></label>
+    <button id="b-pair" class="go">Spingi</button>
+    <button id="b-pair-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-pair"></p>
+  <figcaption>La spinta è di 120 N per 0,5 s, come nel capitolo <a href="dinamica.html">I principi della dinamica</a>. Prova prima da fermi, poi con i pattinatori già in moto: l'inquadratura si sposta con la loro velocità iniziale.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge di conservazione: se la risultante delle forze esterne è nulla, la quantità di moto totale del sistema non cambia.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: conservazione della quantità di moto a partire dal terzo principio e dal teorema dell'impulso.</p>
+</div>
+
+<!-- S7: inside or outside the system -->
+<figure class="exp">
+  <div class="fig" id="fig-sys" style="--h:450px" data-label="Due carrelli con magneti che si respingono senza toccarsi; un riquadro tratteggiato delimita il sistema scelto e un grafico ne mostra la quantità di moto nel tempo"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Sistema">
+      <button data-sys="both" aria-pressed="true">A e B</button>
+      <button data-sys="A" aria-pressed="false">Solo A</button>
+      <button data-sys="B" aria-pressed="false">Solo B</button>
+    </div>
+    <label class="rng"><span>Massa di A <output for="r-ym"></output></span><input type="range" id="r-ym" min="1" max="3" step="0.5" value="1"></label>
+    <label class="rng"><span>Velocità iniziale di A <output for="r-yv"></output></span><input type="range" id="r-yv" min="0.6" max="1.2" step="0.1" value="1.2"></label>
+    <label class="chk"><input type="checkbox" id="c-sys"> Attrito</label>
+    <button id="b-sys" class="go">Fai partire A</button>
+  </div>
+  <p class="ro" id="ro-sys"></p>
+  <figcaption>Il carrello B ha massa 2 kg ed è fermo. Il riquadro tratteggiato delimita il sistema: rosse le forze esterne, sbiadite quelle interne. Con l'attrito, μ<sub>d</sub> = 0,02.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risposta alla domanda iniziale: la persona sul ghiaccio e la palla ricevono quantità di moto opposte; altri esempi di rinculo.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della propulsione a reazione: il razzo non ha bisogno di aria su cui spingere, perché spinge il gas che espelle.</p>
+</div>
+
+<!-- S8: from one throw to the rocket -->
+<figure class="exp">
+  <div class="fig" id="fig-rocket" style="--h:470px" data-label="Un razzo nello spazio espelle il carburante in una o più emissioni; sotto, le quantità di moto del razzo e del gas e la velocità finale in funzione del numero di emissioni"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Numero di emissioni">
+      <button data-burst="1" aria-pressed="true">1</button>
+      <button data-burst="2" aria-pressed="false">2</button>
+      <button data-burst="5" aria-pressed="false">5</button>
+      <button data-burst="50" aria-pressed="false">50</button>
+    </div>
+    <label class="rng"><span>Carburante sulla massa iniziale <output for="r-fuel"></output></span><input type="range" id="r-fuel" min="10" max="90" step="5" value="80"></label>
+    <button id="b-rocket" class="go">Accendi</button>
+  </div>
+  <p class="ro" id="ro-rocket"></p>
+  <figcaption>Prova con 1, 2, 5 e 50 emissioni: la massa di gas espulsa è sempre la stessa. Razzo di 10 t in tutto, gas espulso a 3 km/s rispetto al razzo. L'inquadratura segue il razzo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: una persona salta da un molo su una barca ferma.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla conservazione della quantità di moto.</p>
+
+  <h2 id="urti">Gli urti lungo una retta</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché negli urti la quantità di moto totale si conserva: le forze interne sono molto intense e durano pochissimo, e in quel tempo l'effetto di quelle esterne è trascurabile.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione degli urti elastici, anelastici e completamente anelastici, e di dove va a finire l'energia cinetica che manca: deformazioni, calore, suono.</p>
+</div>
+
+<!-- S9: the collision lab -->
+<figure class="exp">
+  <div class="fig" id="fig-lab" style="--h:350px" data-label="Due carrelli su una rotaia che si urtano; sotto, le loro quantità di moto e la barra dell'energia cinetica"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A <output for="r-lmA"></output></span><input type="range" id="r-lmA" min="1" max="5" step="0.5" value="2"></label>
+    <label class="rng"><span>Massa di B <output for="r-lmB"></output></span><input type="range" id="r-lmB" min="1" max="5" step="0.5" value="1"></label>
+    <label class="rng"><span>Velocità di A <output for="r-lvA"></output></span><input type="range" id="r-lvA" min="-1" max="3" step="0.5" value="2"></label>
+    <label class="rng"><span>Velocità di B <output for="r-lvB"></output></span><input type="range" id="r-lvB" min="-3" max="1" step="0.5" value="-1"></label>
+    <label class="rng"><span>Elasticità <output for="r-le"></output></span><input type="range" id="r-le" min="0" max="1" step="0.1" value="1"></label>
+    <button id="b-lab" class="go">Fai scontrare i carrelli</button>
+    <button id="b-lab-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-lab"></p>
+  <figcaption>L'elasticità è il rapporto tra la velocità con cui i carrelli si allontanano dopo l'urto e quella con cui si avvicinavano: 1 se rimbalzano senza perdite, 0 se restano attaccati. Le velocità positive sono verso destra.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle velocità dopo un urto elastico: si ricavano mettendo insieme la conservazione della quantità di moto e quella dell'energia cinetica.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: velocità finali nell'urto elastico contro un corpo fermo, dalle due leggi di conservazione.</p>
+</div>
+
+<!-- S10: light against heavy -->
+<figure class="exp">
+  <div class="fig" id="fig-ratio" style="--h:440px" data-label="Un disco urta in pieno un disco fermo, visti dall'alto; sotto, il grafico delle velocità dopo l'urto in funzione del rapporto tra le masse"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A : massa di B <output for="r-ratio"></output></span><input type="range" id="r-ratio" min="-1" max="1" step="0.05" value="0"></label>
+    <button id="b-ratio" class="go">Lancia A</button>
+    <button data-ratio="0">Masse uguali</button>
+    <button data-ratio="-1">B molto pesante</button>
+    <button data-ratio="1">B molto leggero</button>
+    <label class="chk"><input type="checkbox" id="c-ratio"> Mostra le curve</label>
+  </div>
+  <p class="ro" id="ro-ratio"></p>
+  <figcaption>Urto elastico: ogni lancio lascia due punti sul grafico, uno per disco. Prova diversi rapporti, poi mostra le curve. v è la velocità iniziale di A; i valori negativi indicano che A torna indietro.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della culla di Newton, con l'invito a prevedere quante sfere si alzeranno.</p>
+</div>
+
+<!-- S11: Newton's cradle -->
+<figure class="exp">
+  <div class="fig" id="fig-cradle" style="--h:clamp(280px,50vw,340px)" data-label="Cinque sfere d'acciaio appese in fila; quelle sollevate a sinistra cadono e altrettante si alzano a destra"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Sfere sollevate">
+      <button data-lift="1" aria-pressed="true">1 sfera</button>
+      <button data-lift="2" aria-pressed="false">2 sfere</button>
+      <button data-lift="3" aria-pressed="false">3 sfere</button>
+      <button data-lift="4" aria-pressed="false">4 sfere</button>
+    </div>
+    <button id="b-cradle" class="go">Lascia andare</button>
+    <button id="b-cradle-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-cradle"></p>
+  <figcaption>Urti elastici e nessun attrito; il movimento è rallentato. In una culla vera l'oscillazione si smorza a poco a poco.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché la sola quantità di moto non basta: due sfere che arrivano a velocità v potrebbero farne partire una a velocità 2v, ma l'energia cinetica raddoppierebbe.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dei problemi in due tempi: prima l'urto, in cui si conserva la quantità di moto, poi il moto che segue, in cui si conserva l'energia meccanica.</p>
+</div>
+
+<!-- S12: the arrow and the bale -->
+<figure class="exp">
+  <div class="fig" id="fig-bale" style="--h:clamp(330px,62vw,430px)" data-label="Una freccia si conficca in una piccola balla di paglia appesa, che oscilla e sale; due riquadri indicano quale legge di conservazione vale in ogni fase"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa della freccia <output for="r-bm"></output></span><input type="range" id="r-bm" min="20" max="40" step="5" value="30"></label>
+    <label class="rng"><span>Massa della balla <output for="r-bM"></output></span><input type="range" id="r-bM" min="0.8" max="3" step="0.1" value="1"></label>
+    <label class="rng"><span>Velocità della freccia <output for="r-bv"></output></span><input type="range" id="r-bv" min="30" max="80" step="5" value="60"></label>
+    <button id="b-bale" class="go">Scocca la freccia</button>
+    <button id="b-bale-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-bale"></p>
+  <figcaption>Funi lunghe 1,5 m. Dall'altezza raggiunta si risale alla velocità della freccia: è il pendolo balistico. Il volo della freccia è rallentato 30 volte.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: un tamponamento in cui le due auto restano agganciate.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sui tipi di urto.</p>
+
+  <h2 id="urti-nel-piano">Gli urti nel piano</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché, essendo la quantità di moto un vettore, negli urti nel piano si conservano separatamente le componenti x e y.</p>
+</div>
+
+<!-- S13: the billiard table -->
+<figure class="exp">
+  <div class="fig drag" id="fig-pool" style="--h:clamp(350px,82vw,540px)" data-label="Un tavolo da biliardo visto dall'alto: la palla A colpisce la palla B, ferma; sotto, la somma delle quantità di moto e le loro componenti"></div>
+  <div class="ctl">
+    <label class="rng"><span>Punto colpito <output for="r-pb"></output></span><input type="range" id="r-pb" min="-100" max="100" step="5" value="50"></label>
+    <label class="rng"><span>Massa di A <output for="r-pm"></output></span><input type="range" id="r-pm" min="100" max="400" step="50" value="200"></label>
+    <div class="seg" role="group" aria-label="Tipo di urto">
+      <button data-pool="elastic" aria-pressed="true">Elastico</button>
+      <button data-pool="stuck" aria-pressed="false">Restano attaccate</button>
+    </div>
+    <button id="b-pool" class="go">Colpisci</button>
+    <button id="b-pool-reset">Rimetti le palle</button>
+  </div>
+  <p class="ro" id="ro-pool"></p>
+  <figcaption>Trascina sul tavolo per mirare. L'asse x è nella direzione in cui parte A. La palla B ha massa 200 g; le palle sono disegnate più grandi e si trascurano gli attriti e le rotazioni.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'angolo retto tra le due direzioni quando le masse sono uguali e l'urto è elastico.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'urto completamente anelastico nel piano: due corpi che arrivano da direzioni diverse e proseguono uniti.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulle componenti della quantità di moto in un urto obliquo.</p>
+
+  <h2 id="centro-di-massa">Il centro di massa</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del centro di massa di due corpi e poi di più corpi: è più vicino al corpo di massa maggiore. Collegamento con il baricentro del capitolo L'equilibrio del corpo rigido.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del moto del centro di massa: si muove come se lì fossero concentrate tutta la massa e tutte le forze esterne; in un sistema isolato la sua velocità è costante.</p>
+</div>
+
+<!-- S14: the thrown dumbbell -->
+<figure class="exp">
+  <div class="fig" id="fig-bell" style="--h:clamp(290px,62vw,440px)" data-label="Due palle di massa diversa unite da un'asta, lanciate in aria mentre ruotano; il centro di massa segue una parabola"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa della palla 1 <output for="r-d1"></output></span><input type="range" id="r-d1" min="1" max="5" step="0.5" value="1"></label>
+    <label class="rng"><span>Massa della palla 2 <output for="r-d2"></output></span><input type="range" id="r-d2" min="1" max="5" step="0.5" value="3"></label>
+    <button id="b-bell" class="go">Lancia</button>
+    <button id="b-bell-cut">Stacca le palle</button>
+    <button id="b-bell-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-bell"></p>
+  <figcaption>Il cerchietto bianco e nero è il centro di massa. Premi «Stacca le palle» durante il volo. Asta lunga 90 cm e di massa trascurabile, senza resistenza dell'aria; il movimento è rallentato 2 volte.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della persona sul ghiaccio, riletta con il centro di massa: quello del sistema formato dalla persona e dalle palle resta fermo, finché nessuno tocca la riva.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul centro di massa.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: quantità di moto; impulso e teorema dell'impulso; conservazione della quantità di moto; tipi di urto e che cosa si conserva in ciascuno; centro di massa.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 11: impulso, quantità di moto e urti</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=10"></script>
+<script src="js/drawings.js?v=21"></script>
+<script src="js/people.js?v=13"></script>
+<script src="js/momentum.js?v=1"></script>
+</body>
+</html>
