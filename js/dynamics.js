@@ -30,10 +30,11 @@ function reveal(fig) {
   }
 }
 
-// Outdoor scene shared by the two crate simulations: landscape and stone pavement whose surface is at y, with the distance (m)
-// written under the joint at every metre. cam = abscissa of the left edge (m), ppm = pixels per metre
-function outdoors(c, W, H, y, cam, ppm) {
-  Drawings.landscape(c, W, H, y, cam, ppm);
+// Outdoor scene shared by the two crate simulations and by Galileo's planes: landscape and stone pavement whose surface is at y, with the distance (m)
+// written under the joint at every metre. cam = abscissa of the left edge (m), ppm = pixels per metre,
+// landmark = optional function that draws something among the hills (see Drawings.landscape)
+function outdoors(c, W, H, y, cam, ppm, landmark) {
+  Drawings.landscape(c, W, H, y, cam, ppm, landmark);
   const soil = Drawings.colours().soil;
   for (let m = Math.max(0, Math.ceil(cam - 1)); (m - cam) * ppm < W + 20; m++) text(c, m + ' m', (m - cam) * ppm, y + 23, { align: 'center', halo: soil });
 }
@@ -573,20 +574,13 @@ function outdoors(c, W, H, y, cam, ppm) {
       // point of the surface under the sphere: one radius away from its centre, perpendicular to the path
       const under = s => { const p = pos(s), [x, y] = P(p.x, p.y); return [x + Math.sin(p.f) * r, y + Math.cos(p.f) * r]; };
       const floor = oy + r;
-      // ground
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, floor, W, H - floor);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, floor); c.lineTo(W, floor); c.stroke();
-      // one notch per metre on the ground, with the horizontal distance from the lowest point:
-      // they show the motion when the view follows the sphere
-      c.strokeStyle = alpha(C.obj, 0.5); c.beginPath();
-      for (let m = Math.max(0, Math.ceil(-ox / ppm)); m <= xmax; m++) { const [x] = P(m, 0); c.moveTo(x, floor); c.lineTo(x, floor + 8); }
-      c.stroke();
-      // the range is one metre wider on each side, so the labels slide out of the frame instead of vanishing
-      for (let m = Math.max(0, Math.ceil(-ox / ppm - 1)); m <= xmax + 1; m++) text(c, m + ' m', P(m, 0)[0], floor + 23, { align: 'center', halo: 'rgba(0,0,0,0)' });
+      // landscape with the leaning tower of Pisa; the distances on the pavement are horizontal, from the lowest point of the path.
+      // They show the motion when the view follows the sphere
+      outdoors(c, W, H, floor, -ox / ppm, ppm, (dx, yb) => Drawings.tower(c, W * 0.74 - dx, yb, floor * 0.68));
       // starting height
       const [, hy] = P(0, h0);
       c.save(); c.setLineDash([6, 6]); c.lineDashOffset = cam; c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
-      // surface: first plane, arc, second plane (up to its top or just past the edge of the figure)
+      // wooden track: first plane, arc, second plane (up to its top or just past the edge of the figure)
       const sEdge = R * th + (xmax + 0.5) / Math.cos(th);
       const left = under(-climb(t1, h0 + TOP));
       const right = under(th > 0 ? Math.min(climb(th, h0 + TOP), sEdge) : sEdge);
@@ -596,8 +590,10 @@ function outdoors(c, W, H, y, cam, ppm) {
         c.lineTo(...right);
       };
       surface(); c.lineTo(right[0], floor); c.lineTo(left[0], floor); c.closePath();
-      c.fillStyle = alpha(C.obj, 0.22); c.fill();
-      surface(); c.strokeStyle = C.obj; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke();
+      const { wood } = Drawings.colours();
+      c.fillStyle = wood; c.fill();
+      surface(); c.lineWidth = 4; c.lineJoin = 'round';
+      for (const col of [wood, 'rgba(0,0,0,.28)']) { c.strokeStyle = col; c.stroke(); }   // running surface: darker wood
       // label between the two planes, where the line is free at every slope (shorter on narrow screens);
       // when the view moves it stops at the left edge
       text(c, ppm < 80 ? 'partenza: 1 m' : 'altezza di partenza: 1 m', Math.max(10, P(pos(s0).x, 0)[0] + r + 8), hy - 12, { color: C.muted, font: UIF });
