@@ -7,7 +7,8 @@
    To draw a tilted object (on a slope, on a board) just rotate the canvas before calling it. */
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
-  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble', 'asphalt', 'plaster', 'parquet', 'ray'];
+  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble', 'asphalt', 'plaster', 'parquet', 'ray',
+    'leaf', 'pine', 'bark', 'rock', 'peak', 'facade', 'roof', 'brick', 'pane', 'glow', 'slate', 'snow', 'opening'];                       // these are for js/scenery.js
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
