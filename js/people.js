@@ -111,9 +111,11 @@ window.People = (() => {
     const stepping = pose === 'walking' || pose === 'pushing';
     const lean = pose === 'pushing' ? 0.32 : 0;                    // torso leaning forward (rad)
     const rp = FOOT * h;
-    // height of the hip: when walking it is lowest with the feet far apart; in between it is as high as the leg on the ground
-    // allows, so that this leg is almost straight (its knee gives a little just after landing, as in a real step)
-    const hip = pose === 'walking' ? 0.5205 - 0.034 * Math.abs(Math.sin(p)) ** 3 : pose === 'pushing' ? 0.51 - 0.01 * Math.sin(p) ** 2 : 0.521;
+    /* Height of the hip: lowest with the feet far apart, just before the front one lands, so that the body is already rising
+       when the leg takes the weight and the knee gives gently. In between it is as high as the leg on the ground allows,
+       so that this leg is almost straight. */
+    const dip = shift => Math.abs(Math.sin(p + shift)) ** 2.5;       // 1 when lowest, 0 when highest; shift = how early (rad)
+    const hip = pose === 'walking' ? 0.52 - 0.034 * dip(0.06) : pose === 'pushing' ? 0.514 - 0.018 * dip(0.25) : 0.521;
     const G = [0, 1].map(i => legTo(h, hip, stepping ? step(p + i * Math.PI, pose === 'pushing')
       : { x: i ? -0.024 : 0.024, y: ANKLE, tilt: 0 }));               // standing: feet flat, slightly apart
     const ay = -(hip - ANKLE + FOOT) * h;
@@ -178,7 +180,7 @@ window.People = (() => {
     const height = t => ANKLE * Math.cos(t) - Math.min(HEEL * Math.sin(t), TOE * Math.sin(t));
     // foot on the ground, at the fraction u of its contact: it turns around the heel (toe up) or the toe (heel up), which stay still
     const ground = u => {
-      const tilt = land * (1 - smooth(u / 0.25)) + leave * smooth((u - 0.6) / 0.4), end = tilt > 0 ? HEEL : TOE;
+      const tilt = land * Math.max(0, 1 - u / 0.15) ** 2 + leave * smooth((u - 0.6) / 0.4), end = tilt > 0 ? HEEL : TOE;
       return { x: mid + STRIDE * (0.5 - u) + end * (1 - Math.cos(tilt)) - ANKLE * Math.sin(tilt), y: height(tilt), tilt };
     };
     const u = (((q / Math.PI - 0.5) % 2) + 2) % 2;                     // 0–1 on the ground, 1–2 in the air
