@@ -576,10 +576,13 @@ function outdoors(c, W, H, y, cam, ppm) {
       // ground
       c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, floor, W, H - floor);
       c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, floor); c.lineTo(W, floor); c.stroke();
-      // one notch per metre on the ground: they show the motion when the view follows the sphere
+      // one notch per metre on the ground, with the horizontal distance from the lowest point:
+      // they show the motion when the view follows the sphere
       c.strokeStyle = alpha(C.obj, 0.5); c.beginPath();
-      for (let m = Math.ceil(-ox / ppm); m <= xmax; m++) { const [x] = P(m, 0); c.moveTo(x, floor); c.lineTo(x, floor + 8); }
+      for (let m = Math.max(0, Math.ceil(-ox / ppm)); m <= xmax; m++) { const [x] = P(m, 0); c.moveTo(x, floor); c.lineTo(x, floor + 8); }
       c.stroke();
+      // the range is one metre wider on each side, so the labels slide out of the frame instead of vanishing
+      for (let m = Math.max(0, Math.ceil(-ox / ppm - 1)); m <= xmax + 1; m++) text(c, m + ' m', P(m, 0)[0], floor + 23, { align: 'center', halo: 'rgba(0,0,0,0)' });
       // starting height
       const [, hy] = P(0, h0);
       c.save(); c.setLineDash([6, 6]); c.lineDashOffset = cam; c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
