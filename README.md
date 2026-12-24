@@ -16,6 +16,7 @@ anche se è ancora in bozza come gli altri.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 - **Il lavoro e l'energia meccanica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
+- **I moti nel piano** (in bozza: ci sono le simulazioni, i testi sono da scrivere): vettori spostamento, velocità e accelerazione, accelerazione in curva, composizione dei moti, moto parabolico e gittata, moto circolare uniforme, radianti, accelerazione centripeta, moto armonico.
 - **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
 - **La temperatura e il calore**: termometro e scale di temperatura, equilibrio termico, agitazione termica, dilatazione lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento, con esercizi svolti e quiz.
 - **L'ottica geometrica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): raggi di luce, ombre ed eclissi, camera oscura, riflessione e specchio piano, specchi sferici, rifrazione e legge di Snell, riflessione totale e fibre ottiche, lenti, occhio e cannocchiale.
@@ -34,6 +35,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
 - `energia.html`: capitolo 4, il lavoro e l'energia meccanica
 - `fluidostatica.html`: capitolo 5, la statica dei fluidi
+- `moti-nel-piano.html`: capitolo 6, i moti nel piano
 - `fluidodinamica.html`: capitolo 6, i fluidi in movimento
 - `termologia.html`: capitolo 7, la temperatura e il calore
 - `ottica.html`: capitolo 14, l'ottica geometrica
@@ -52,6 +54,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/applications.js`: le simulazioni del capitolo 3
 - `js/energy.js`: le simulazioni del capitolo 4
 - `js/fluid-statics.js`: le simulazioni del capitolo 5
+- `js/plane-motion.js`: le simulazioni del capitolo sui moti nel piano
 - `js/fluid-dynamics.js`: le simulazioni del capitolo 6
 - `js/thermology.js`: le simulazioni del capitolo 7
 - `js/optics.js`: le simulazioni del capitolo 14

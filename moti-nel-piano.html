@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I moti nel piano</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui moti nel piano: vettori spostamento, velocità e accelerazione, accelerazione in curva, composizione dei moti, moto parabolico e gittata, moto circolare uniforme, radianti, velocità angolare, accelerazione centripeta, moto armonico. Pagina in bozza: ci sono le simulazioni (tiro a canestro, passeggiata del cane, giro di pista, gru, lancio obliquo, gittata, giradischi, ombra che oscilla), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=28">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: the free throw -->
+<header class="hero band">
+  <div class="in">
+    <h1>I moti nel piano</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo, con l'invito a provare il tiro e a chiedersi se esiste un solo lancio giusto.</p>
+    <figure class="exp">
+      <div class="fig drag" id="fig-shot" style="--h:clamp(300px,88vw,500px)" data-label="Una persona tira a canestro: si trascina la freccia della velocità iniziale e si lancia la palla"></div>
+      <div class="ctl">
+        <button id="b-shot" class="go">Tira</button>
+        <button id="b-shot-clear">Cancella i tentativi</button>
+      </div>
+      <p class="ro" id="ro-shot"></p>
+      <figcaption>Trascina il punto bianco per scegliere la velocità iniziale. Le traiettorie dei tiri precedenti restano in grigio. La resistenza dell'aria è trascurata.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#vettori">Vettori</a>
+    <a href="#curva">In curva</a>
+    <a href="#due-moti">Due moti insieme</a>
+    <a href="#parabolico">Moto parabolico</a>
+    <a href="#circolare">Moto circolare</a>
+    <a href="#armonico">Moto armonico</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché una sola coordinata non basta più: la palla si sposta in avanti e intanto sale e scende.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span><i></i> posizione e spostamento</span>
+    <span class="cv"><i></i> velocità</span>
+    <span class="ca"><i></i> accelerazione</span>
+  </div>
+
+  <h2 id="vettori">Posizione, spostamento e velocità sono vettori</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della posizione nel piano: due coordinate o un vettore posizione.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del vettore spostamento e della differenza tra spostamento e strada percorsa.</p>
+</div>
+
+<!-- S2: distance covered and displacement -->
+<figure class="exp">
+  <div class="fig drag" id="fig-walk" style="--h:clamp(260px,62vw,400px)" data-label="Un parco visto dall'alto: un cane percorre il cammino disegnato e una freccia mostra lo spostamento dalla partenza"></div>
+  <div class="ctl">
+    <button id="b-walk" class="go">Ripeti il percorso</button>
+  </div>
+  <p class="ro" id="ro-walk"></p>
+  <figcaption>Disegna un nuovo percorso con il dito o con il mouse: il cane lo segue a 3 m/s. Prova a farlo tornare al punto di partenza.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità vettoriale media, spostamento diviso intervallo di tempo, e di che cosa succede se l'intervallo di tempo diventa sempre più piccolo.</p>
+</div>
+
+<!-- S3: from the chord to the tangent -->
+<figure class="exp">
+  <div class="fig" id="fig-tangent" style="--h:clamp(230px,52vw,370px)" data-label="Una traiettoria curva con due punti P e Q, lo spostamento tra i due, la velocità media e la retta tangente in P"></div>
+  <div class="ctl">
+    <label class="rng"><span>Istante in P <output for="r-tan-t"></output></span><input type="range" id="r-tan-t" min="0" max="8.9" step="0.1" value="1.5"></label>
+    <label class="rng"><span>Intervallo Δt <output for="r-tan-dt"></output></span><input type="range" id="r-tan-dt" min="0.05" max="3" step="0.05" value="3"></label>
+    <label class="chk"><input type="checkbox" id="c-tan"> Mostra la velocità istantanea</label>
+  </div>
+  <p class="ro" id="ro-tangent"></p>
+  <figcaption>Riduci Δt e osserva la velocità media (in blu) avvicinarsi alla retta tangente. Ogni quadretto è 1 m × 1 m.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità istantanea: è sempre tangente alla traiettoria.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda su spostamento e strada percorsa.</p>
+
+  <h2 id="curva">In curva si accelera sempre</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'accelerazione come variazione del vettore velocità divisa per il tempo: cambia anche se il tachimetro segna sempre lo stesso valore.</p>
+</div>
+
+<!-- S4: a lap of the track -->
+<figure class="exp">
+  <div class="fig" id="fig-lap" style="--h:clamp(350px,84vw,555px)" data-label="Un'auto da corsa vista dall'alto su una pista con curve di raggio diverso, con le frecce della velocità e dell'accelerazione; sotto, le velocità di due istanti vicini con la coda in comune"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Comandi"><button data-lap="0" aria-pressed="true">Velocità costante</button><button data-lap="1" aria-pressed="false">Accelera</button><button data-lap="-1" aria-pressed="false">Frena</button></div>
+    <button id="b-lap">Pausa</button>
+  </div>
+  <p class="ro" id="ro-lap"></p>
+  <figcaption>L'auto è ingrandita. La velocità resta tra 6 e 16 m/s: arrivata al limite, torna costante. Quando ci sono tutte e due le componenti dell'accelerazione, sono tratteggiate.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle due componenti dell'accelerazione: quella tangenziale cambia il modulo della velocità, quella centripeta ne cambia la direzione.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sui comandi di un'auto che la fanno accelerare: acceleratore, freno e volante.</p>
+
+  <h2 id="due-moti">Due moti insieme</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della composizione dei moti: un moto nel piano equivale a due moti rettilinei contemporanei, uno per asse, e ciascuno si svolge come se l'altro non ci fosse.</p>
+</div>
+
+<!-- S5: the crane -->
+<figure class="exp">
+  <div class="fig" id="fig-crane" style="--h:clamp(310px,80vw,520px)" data-label="Una gru: il carrello scorre lungo il braccio mentre il gancio solleva una cassa; la traiettoria è disegnata con le sue proiezioni sui due assi"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Moto del gancio"><button data-hook="const" aria-pressed="true">Gancio a velocità costante</button><button data-hook="acc" aria-pressed="false">Gancio che accelera</button></div>
+    <label class="rng"><span>Velocità del carrello <output for="r-crane-x"></output></span><input type="range" id="r-crane-x" min="0" max="2" step="0.1" value="1.2"></label>
+    <label class="rng" id="l-crane-y"><span>Velocità del gancio <output for="r-crane-y"></output></span><input type="range" id="r-crane-y" min="0" max="2" step="0.1" value="0.8"></label>
+    <label class="rng" id="l-crane-a"><span>Accelerazione del gancio <output for="r-crane-a"></output></span><input type="range" id="r-crane-a" min="0" max="0.5" step="0.05" value="0.2"></label>
+    <button id="b-crane" class="go">Fai partire</button>
+  </div>
+  <p class="ro" id="ro-crane"></p>
+  <figcaption>I punti neri segnano la posizione ogni secondo, sulla traiettoria e sulle due proiezioni. Con «Gancio che accelera» il gancio parte da fermo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si trovano la velocità e il suo modulo dalle due componenti, con il teorema di Pitagora.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Rimando al capitolo <a href="riferimento.html">Sistemi di riferimento e relatività galileiana</a> per chi osserva il moto da un sistema che si muove.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: la cassa della gru, spostamento e velocità.</p>
+
+  <h2 id="parabolico">Il moto parabolico</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione del lancio orizzontale, con una previsione da fare: arriva prima a terra la pallina lasciata cadere o quella lanciata?</p>
+</div>
+
+<!-- S6: two balls, one race -->
+<figure class="exp">
+  <div class="fig" id="fig-race" style="--h:clamp(270px,60vw,400px)" data-label="Due palline partono insieme dalla stessa altezza: A cade da ferma, B è lanciata in orizzontale; linee orizzontali collegano le posizioni negli stessi istanti"></div>
+  <div class="ctl">
+    <label class="rng"><span>Altezza <output for="r-race-h"></output></span><input type="range" id="r-race-h" min="1" max="4" step="0.5" value="3"></label>
+    <label class="rng"><span>Velocità di B <output for="r-race-v"></output></span><input type="range" id="r-race-v" min="0" max="6" step="0.5" value="4"></label>
+    <label class="chk"><input type="checkbox" id="c-race" checked> Mostra le velocità</label>
+    <button id="b-race" class="go">Via!</button>
+  </div>
+  <p class="ro" id="ro-race"></p>
+  <figcaption>Le posizioni sono segnate ogni 0,1 s. Il filmato è rallentato 4 volte.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle leggi del moto sui due assi: x = v₀ t e y = h − ½ g t².</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della traiettoria: è un arco di parabola.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: equazione della parabola, eliminando il tempo dalle due leggi.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione del lancio obliquo e delle componenti della velocità iniziale.</p>
+</div>
+
+<!-- S7: the oblique launch and its two shadows -->
+<figure class="exp">
+  <div class="fig drag" id="fig-shadows" style="--h:clamp(220px,52vw,370px)" data-label="Una palla lanciata in obliquo: un'ombra scorre sul terreno, un'altra sale e scende su una parete"></div>
+  <div class="ctl">
+    <button id="b-shadows" class="go">Lancia</button>
+    <button id="b-shadows-pause">Pausa</button>
+  </div>
+  <p class="ro" id="ro-shadows"></p>
+  <figcaption>Trascina il punto bianco per scegliere la velocità iniziale. Le posizioni sono segnate ogni 0,25 s. Il filmato è rallentato 2 volte.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle leggi del moto obliquo; tempo di volo e altezza massima.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del punto più alto: la velocità non è nulla, resta la componente orizzontale, e l'accelerazione è sempre g.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione della gittata e della domanda: con quale angolo si arriva più lontano?</p>
+</div>
+
+<!-- S8: range and angle -->
+<figure class="exp">
+  <div class="fig" id="fig-range" style="--h:clamp(410px,84vw,560px)" data-label="Una macchina lanciapalle con angolo, velocità e altezza regolabili; sotto, il grafico della gittata in funzione dell'angolo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Angolo <output for="r-range-a"></output></span><input type="range" id="r-range-a" min="5" max="85" step="5" value="30"></label>
+    <label class="rng"><span>Velocità <output for="r-range-v"></output></span><input type="range" id="r-range-v" min="8" max="14" step="1" value="14"></label>
+    <label class="rng"><span>Altezza della pedana <output for="r-range-h"></output></span><input type="range" id="r-range-h" min="0" max="4" step="0.5" value="0"></label>
+    <button id="b-range" class="go">Lancia</button>
+    <button id="b-range-all">Tutti gli angoli insieme</button>
+    <button id="b-range-clear">Svuota il grafico</button>
+  </div>
+  <p class="ro" id="ro-range"></p>
+  <figcaption>Nel grafico i punti pieni sono i lanci con la velocità e l'altezza attuali, quelli vuoti i lanci precedenti.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della formula della gittata su un terreno piano: massimo a 45° e stessa gittata per angoli complementari; che cosa cambia se si parte da più in alto.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: formula della gittata.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Ritorno alla domanda iniziale: quali tiri entrano nel canestro?</p>
+</div>
+
+<!-- S9: the free throw again, with the numbers -->
+<figure class="exp">
+  <div class="fig" id="fig-again" style="--h:clamp(500px,118vw,680px)" data-label="Il tiro a canestro con la traiettoria prevista e le componenti della velocità; sotto, il grafico della velocità che serve per ogni angolo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Angolo <output for="r-again-a"></output></span><input type="range" id="r-again-a" min="20" max="80" step="1" value="60"></label>
+    <label class="rng"><span>Velocità <output for="r-again-v"></output></span><input type="range" id="r-again-v" min="6" max="14" step="0.01" value="6.8"></label>
+    <button id="b-again" class="go">Tira</button>
+    <button id="b-again-set">Usa la velocità giusta</button>
+  </div>
+  <p class="ro" id="ro-again"></p>
+  <figcaption>Nella zona grigia del grafico il tiro è troppo teso: anche se è diretto al centro del canestro, la palla tocca il bordo anteriore del ferro.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Risposta alla domanda iniziale: per ogni angolo abbastanza grande c'è una velocità giusta, e un angolo richiede la velocità minima.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa cambia con la resistenza dell'aria, con rimando al paracadutista nel capitolo <a href="fluidodinamica.html">I fluidi in movimento</a>.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: un tuffo con rincorsa da una piattaforma.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: un pallone calciato in obliquo.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul moto parabolico.</p>
+
+  <h2 id="circolare">Il moto circolare uniforme</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del moto circolare uniforme: periodo, frequenza e velocità v = 2π r / T.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della misura degli angoli in radianti.</p>
+</div>
+
+<!-- S10: the radian -->
+<figure class="exp">
+  <div class="fig drag" id="fig-radian" style="--h:clamp(340px,72vw,460px)" data-label="Una circonferenza con un arco colorato a pezzi lunghi quanto il raggio; sotto, lo stesso arco disteso e misurato in raggi"></div>
+  <div class="ctl">
+    <label class="rng"><span>Raggio <output for="r-radian"></output></span><input type="range" id="r-radian" min="4" max="10" step="1" value="8"></label>
+    <button id="b-radian" class="go">Avvolgi un raggio</button>
+  </div>
+  <p class="ro" id="ro-radian"></p>
+  <figcaption>Trascina il punto bianco lungo la circonferenza. Ogni pezzo colorato è lungo quanto il raggio. Prova a cambiare il raggio senza toccare il punto.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità angolare ω e della relazione v = ω r.</p>
+</div>
+
+<!-- S11: two ladybirds on a record -->
+<figure class="exp">
+  <div class="fig" id="fig-record" style="--h:clamp(300px,64vw,430px)" data-label="Due coccinelle su un disco che gira, a distanze diverse dal centro, con le frecce delle loro velocità"></div>
+  <div class="ctl">
+    <label class="rng"><span>Giri al minuto <output for="r-record-n"></output></span><input type="range" id="r-record-n" min="10" max="60" step="1" value="20"></label>
+    <label class="rng"><span>Distanza di A <output for="r-record-a"></output></span><input type="range" id="r-record-a" min="6" max="14" step="1" value="7"></label>
+    <label class="rng"><span>Distanza di B <output for="r-record-b"></output></span><input type="range" id="r-record-b" min="6" max="14" step="1" value="14"></label>
+    <button id="b-record">Pausa</button>
+  </div>
+  <p class="ro" id="ro-record"></p>
+  <figcaption>Le distanze sono misurate dal centro. La scia dietro ogni coccinella è l'arco percorso nell'ultimo quarto di giro. Il disco ha un raggio di 15 cm; le coccinelle sono ingrandite.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché nel moto circolare uniforme c'è un'accelerazione: la velocità cambia direzione di continuo, come nelle curve della pista.</p>
+</div>
+
+<!-- S12: the centripetal acceleration -->
+<figure class="exp">
+  <div class="fig" id="fig-centre" style="--h:clamp(230px,52vw,360px)" data-label="Un punto che si muove su una circonferenza con le velocità in due istanti; accanto, le stesse velocità con la coda in comune e la loro differenza"></div>
+  <div class="ctl">
+    <label class="rng"><span>Raggio <output for="r-centre-r"></output></span><input type="range" id="r-centre-r" min="2" max="5" step="0.5" value="3"></label>
+    <label class="rng"><span>Velocità <output for="r-centre-v"></output></span><input type="range" id="r-centre-v" min="1" max="4" step="0.5" value="2"></label>
+    <label class="rng"><span>Intervallo Δt <output for="r-centre-dt"></output></span><input type="range" id="r-centre-dt" min="1" max="25" step="1" value="20"></label>
+    <button id="b-centre">Pausa</button>
+  </div>
+  <p class="ro" id="ro-centre"></p>
+  <figcaption>Riduci Δt: Δv diventa perpendicolare alla velocità, e la freccia viola Δv/Δt punta verso il centro. Poi raddoppia la velocità.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'accelerazione centripeta: a = v² / r = ω² r.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: formula dell'accelerazione centripeta.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Rimando alla dinamica: quale forza produce questa accelerazione si vedrà più avanti.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: l'accelerazione dei panni nel cestello di una lavatrice.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul moto circolare uniforme.</p>
+
+  <h2 id="armonico">Il moto armonico</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione del moto armonico: un moto circolare guardato di taglio; esempi di oscillazioni.</p>
+</div>
+
+<!-- S13: the swinging shadow -->
+<figure class="exp">
+  <div class="fig" id="fig-shadow" style="--h:clamp(240px,50vw,350px)" data-label="Una pallina gira su un piatto illuminato di lato e la sua ombra oscilla su una parete; accanto, il grafico posizione-tempo dell'ombra"></div>
+  <div class="ctl">
+    <label class="rng"><span>Raggio <output for="r-shadow-r"></output></span><input type="range" id="r-shadow-r" min="4" max="10" step="1" value="8"></label>
+    <label class="rng"><span>Periodo <output for="r-shadow-t"></output></span><input type="range" id="r-shadow-t" min="2" max="6" step="0.5" value="4"></label>
+    <label class="chk"><input type="checkbox" id="c-shadow" checked> Mostra velocità e accelerazione</label>
+    <button id="b-shadow">Pausa</button>
+  </div>
+  <p class="ro" id="ro-shadow"></p>
+  <figcaption>Il piatto è visto dall'alto. Le frecce della velocità e dell'accelerazione non sono nella stessa scala: ciascuna è disegnata in proporzione al proprio valore massimo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di ampiezza, periodo e pulsazione; legge oraria s = r cos(ω t).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità (massima al centro) e dell'accelerazione (massima agli estremi, sempre rivolta verso il centro): a = −ω² s.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Accenno a molla e pendolo: si comportano così, e il motivo arriva con le forze.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul moto armonico.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: velocità e accelerazione vettoriali; composizione dei moti; moto parabolico; gittata; moto circolare uniforme; accelerazione centripeta; moto armonico.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 6: i moti nel piano</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=19"></script>
+<script src="js/people.js?v=12"></script>
+<script src="js/plane-motion.js?v=1"></script>
+</body>
+</html>

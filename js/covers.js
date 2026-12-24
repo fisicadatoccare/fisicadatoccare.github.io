@@ -129,6 +129,23 @@
       c.fillStyle = water; c.fillRect(x0 + 3, yT - level, w - 6, level - 3);
       c.strokeStyle = KD.metal; c.lineWidth = 3; c.beginPath(); Drawings.rr(c, x0, yT - 176, w, 176, 8); c.stroke();
     },
+    // Chapter "I moti nel piano" (key "plane", so that it does not depend on the numbering): a free throw, with the ball
+    // drawn at equal time intervals along its parabola and the velocity tangent to the path
+    plane(c) {
+      const ppm = 50, y = 244, x0 = 108, h = 1.8 * ppm;               // pixels per metre, ground, feet of the player
+      Drawings.landscape(c, 400, 280, y, 0, ppm, { ground: 'road' });
+      const stand = People.joints({ pose: 'standing' });
+      const o = { pose: { ...stand, lean: 0.05, palm: 0, hands: [{ x: 0.17, y: 1.1 }, { x: 0.15, y: 1.1 }] }, head: 'short-1', torso: 'tshirt', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
+      People.draw(c, x0, y, h, o);
+      const m = People.hand(h, o), xs = x0 + m.x + 3, ys = y + m.y - 7, xr = 284, yr = y - 3.05 * ppm;
+      Drawings.hoop(c, xr, yr, y, ppm);
+      // parabola through the hands and the rim, with its top at yt: x grows evenly in time
+      const yt = 46, a = Math.sqrt(ys - yt), b = Math.sqrt(yr - yt), at = t => [xs + (xr - xs) * t, yt + (t * (a + b) - a) ** 2];
+      for (let i = 0; i <= 10; i++) { const [px, py] = at(i / 10); c.fillStyle = alpha(C.v, 0.25 + 0.05 * i); c.beginPath(); c.arc(px, py, 3, 0, Math.PI * 2); c.fill(); }
+      const [bx, by] = at(0.3), [nx, ny] = at(0.31), L = Math.hypot(nx - bx, ny - by);
+      Drawings.ball(c, bx, by, 8, 0.5, 'hot');
+      arrow(c, bx, by, bx + (nx - bx) / L * 60, by + (ny - by) / L * 60, C.v, { width: 6 });
+    },
     // Chapter 7: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
     7(c) {
       const KD = Drawings.colours();
