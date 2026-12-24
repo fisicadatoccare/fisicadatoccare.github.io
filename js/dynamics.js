@@ -511,7 +511,7 @@ function outdoors(c, W, H, y, cam, ppm) {
   // climb(t, y): path length from the lowest point up to height y, along the arc and then a plane of slope t
   const climb = (t, y) => R * t + (y - R * (1 - Math.cos(t))) / Math.sin(t);
   const s0 = -climb(t1, h0);
-  let st, th = Math.PI / 6;
+  let st, th = Math.PI / 3;
   const reset = () => { st = { s: s0, v: 0, maxY: 0, out: 0 }; };
   reset();
   const deg = Lab.range('r-th', v => v + '°', reset);
