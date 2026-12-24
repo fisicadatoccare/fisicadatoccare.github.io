@@ -416,7 +416,7 @@ window.Drawings = (() => {
      o = optional settings:
      - ground: 'stone' (default: slabs 1 m long, with their joints at whole metres, and soil below), 'lawn', 'road', 'rails' or 'ice';
      - clouds: false leaves them out;
-     - landmark(dx, yb) changes the setting: a plain with low hills on the horizon, and on the plain whatever the function draws;
+     - landmark(dx, yb) changes the setting: a plain with low hills beyond it and, standing on the horizon line, whatever the function draws;
        dx = how far it has shifted to the left (px), yb = height of its base ---- */
   function landscape(c, W, H, y, cam, ppm, { ground = 'stone', clouds = true, landmark } = {}) {
     const K = colours(), P = pen(c, 2);
@@ -454,11 +454,10 @@ window.Drawings = (() => {
       c.lineTo(W + 8, y); c.closePath();
     });
     if (landmark) {
-      const yb = y * 0.94;
-      hills('hill', 0.17, 0.06, 0);
-      c.fillStyle = K.meadow; c.fillRect(0, y * 0.9, W, y * 0.1);     // the plain, up to the horizon
+      const yb = y * 0.9;                                             // horizon: far edge of the plain
+      hills('hill', 0.17, 0.06, 3);
       landmark(cam * ppm * 0.15, yb + 3);
-      c.fillStyle = K.meadow; c.fillRect(0, yb, W, y - yb);           // the nearer part covers the foot of the landmark: it rests on the ground
+      c.fillStyle = K.meadow; c.fillRect(0, yb, W, y - yb);           // the plain covers the foot of the landmark, which rests on the horizon
     } else {
       hills('hill', 0.24, 0.15, 0);
       hills('meadow', 0.11, 0.35, 4);
