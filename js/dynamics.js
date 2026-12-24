@@ -858,30 +858,81 @@ function reveal(fig) {
    Two skaters at rest on frictionless ice. During the push (Tp = 0.5 s) each one receives a force
    of Fp = 120 N in opposite directions (third law): aA = −Fp/mA, aB = +Fp/mB.
    At the end vA = Fp·Tp/mA and vB = Fp·Tp/mB, so mA·vA = mB·vB (= 60 kg·m/s): a preview of momentum.
-   Phases (st.ph): 0 = at rest, 1 = pushing, 2 = gliding at constant velocity, until they leave the figure. */
+   Movement: standing with their arms down, they bend knees and elbows until their palms meet, then stretch their arms and lean
+   into the push; the palms part when the arms are straight, which is when the force ends, and they straighten up while gliding.
+   Phases (st.ph): 'idle' (at rest), 'windUp' (hands up, elbows bent), 'push', 'glide' (constant velocity, until they leave the figure).
+   st.t = time since the phase began (s); xA, xB = abscissas of the hips (m), with the palms meeting near x = 0. */
 {
   const Fp = 120, Tp = 0.5;
-  let st = { ph: 0, t: 0, xA: -0.5, xB: 0.5, vA: 0, vB: 0, mA: 50, mB: 80 };
+  const WIND = 0.5, HOLD = 0.1, RISE = 0.9;         // time to bend the elbows, pause before the push, time to straighten up (s)
+  /* Proportions of the body, as fractions of the height (see js/people.js): shoulder above the hip, length of the straight arm
+     (a hair less, so the elbow never locks), from the wrist to the palm (forwards), height added by the skate blades */
+  const TORSO = 0.295, ARM = 0.338, PALM = 0.022, BLADE = 10 / 430;
+  const CROUCH = 0.47;                              // height of the hip during the push
+  const heightOf = m => 1.7 * Math.cbrt(m / 70);    // height (m), growing a little with the mass
+  const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+
+  /* The push for two given masses. During it the hips move apart by Fp·Tp²/2·(1/mA + 1/mB); both skaters stretch by the same
+     fraction of their own height, so the distance from hip to palm goes from s0 to s1 (fractions of the height).
+     lean0, lean1 = tilt of the torso at the start and at the end (rad); y = height of the palms above the ice (m). */
+  function plan(mA, mB) {
+    const hA = heightOf(mA), hB = heightOf(mB);
+    const stretch = Fp * Tp * Tp / 2 * (1 / mA + 1 / mB) / (hA + hB);
+    const lean1 = 0.2 + 1.3 * stretch, lean0 = lean1 - 1.6 * stretch;   // the torso does almost half of the stretch, the arms the rest
+    const shoulder = CROUCH + TORSO * Math.cos(lean1) + BLADE;
+    const y = 0.96 * shoulder * (hA + hB) / 2;      // halfway between the two shoulders, slightly lower
+    // farthest reach of a skater: the straight arm slopes up or down to the common height of the palms
+    const farthest = h => TORSO * Math.sin(lean1) + Math.sqrt(ARM ** 2 - (y / h - 0.04 - shoulder) ** 2) + PALM;
+    const s1 = Math.min(farthest(hA), farthest(hB)), s0 = s1 - stretch;
+    return { hA, hB, s0, s1, lean0, lean1, y };
+  }
+  // joints of a skater h metres tall (People.joints format); k = 0 elbows bent, k = 1 arms stretched
+  function pushing(h, P, k) {
+    const lean = P.lean0 + (P.lean1 - P.lean0) * k;
+    const wrist = { x: P.s0 + (P.s1 - P.s0) * k - PALM, y: P.y / h - BLADE - 0.04 };   // the hand points up: its centre is 0.04 above the wrist
+    return { lean, hip: CROUCH, palm: 1, feet: feet(0.2 * lean, 0.07), hands: [wrist, wrist] };   // feet under the centre of mass
+  }
+  // skates flat on the ice, one ahead and one behind (gap) of the point at distance x from the hip
+  const feet = (x, gap) => [{ x: x - gap, y: 18 / 430, tilt: 0 }, { x: x + gap, y: 18 / 430, tilt: 0 }];
+  const UPRIGHT = { ...People.joints({ pose: 'standing' }), hip: 0.51, feet: feet(0, 0.045) };
+  // the pose of a skater h metres tall now
+  function pose(h) {
+    const P = st.plan;
+    if (st.ph === 'idle') return UPRIGHT;
+    if (st.ph === 'windUp') return People.mixJoints(UPRIGHT, pushing(h, P, 0), ease(st.t / WIND));
+    if (st.ph === 'push') return pushing(h, P, (st.t / Tp) ** 2);        // uniformly accelerated from rest, like the bodies
+    return People.mixJoints(pushing(h, P, 1), UPRIGHT, ease(st.t / RISE));
+  }
+  // both at rest, at the distance from which the push starts
+  function fresh(mA, mB) {
+    const P = plan(mA, mB);
+    return { ph: 'idle', t: 0, xA: -P.s0 * P.hA, xB: P.s0 * P.hB, vA: 0, vB: 0, mA, mB, plan: P };
+  }
+  let st = fresh(50, 80);
   let S = null;
   const ro = $('ro-skaters');
   function report() {
-    if (st.ph < 2) ro.innerHTML = 'Durante la spinta: <b class="cF">' + Fp + ' N</b> su ciascun pattinatore, in versi opposti.';
+    if (st.ph !== 'glide') ro.innerHTML = 'Durante la spinta: <b class="cF">' + Fp + ' N</b> su ciascun pattinatore, in versi opposti.';
     else ro.innerHTML = '<b class="cv">v<sub>A</sub> = ' + num(Math.abs(st.vA), 2) + ' m/s</b> · <b class="cv">v<sub>B</sub> = ' + num(st.vB, 2) + ' m/s</b> · m<sub>A</sub>·v<sub>A</sub> = ' + num(st.mA * Math.abs(st.vA), 0) + ' kg·m/s · m<sub>B</sub>·v<sub>B</sub> = ' + num(st.mB * st.vB, 0) + ' kg·m/s';
   }
   // the masses can be changed only before the push
-  const getA = Lab.range('r-mA', v => v + ' kg', v => { if (st.ph === 0) { st.mA = v; if (S) S.render(); } });
-  const getB = Lab.range('r-mB', v => v + ' kg', v => { if (st.ph === 0) { st.mB = v; if (S) S.render(); } });
+  const getA = Lab.range('r-mA', v => v + ' kg', v => { if (st.ph === 'idle') { st = fresh(v, st.mB); if (S) S.render(); } });
+  const getB = Lab.range('r-mB', v => v + ' kg', v => { if (st.ph === 'idle') { st = fresh(st.mA, v); if (S) S.render(); } });
   report();
   S = Lab.create($('fig-skaters'), {
     step(S, dt) {
-      if (st.ph === 1) {
-        const h = Math.min(dt, Tp - st.t);
-        st.vA -= Fp / st.mA * h; st.vB += Fp / st.mB * h; st.t += h;
-        if (st.t >= Tp - 1e-9) { st.ph = 2; }
+      if (st.ph === 'idle') return;
+      st.t += dt;
+      if (st.ph === 'windUp' && st.t >= WIND + HOLD) { st.ph = 'push'; st.t -= WIND + HOLD; dt = st.t; }
+      if (st.ph === 'windUp') return;
+      // constant acceleration for h seconds, then constant velocity for what is left of dt: exact at any frame rate
+      const h = st.ph === 'push' ? Math.min(dt, Tp - (st.t - dt)) : 0;
+      const aA = -Fp / st.mA, aB = Fp / st.mB;
+      st.xA += st.vA * dt + aA * h * (dt - h / 2); st.vA += aA * h;
+      st.xB += st.vB * dt + aB * h * (dt - h / 2); st.vB += aB * h;
+      if (st.ph === 'push') {
+        if (st.t >= Tp) { st.ph = 'glide'; st.t -= Tp; }
         report();
-      }
-      if (st.ph >= 1) {
-        st.xA += st.vA * dt; st.xB += st.vB * dt;
       }
     },
     draw(S, c) {
@@ -891,37 +942,33 @@ function reveal(fig) {
       const X = x => W / 2 + x * ppm;
       c.fillStyle = alpha(C.v, 0.1); c.fillRect(0, gy, W, H - gy);
       c.strokeStyle = alpha(C.v, 0.5); c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
-      const touching = st.ph <= 1;
-      /* fig: a skater at x (m), facing the other one (dir); the height grows a little with the mass (cube root).
-         While pushing they stretch their arms: each one is moved back by the length of their own arm
-         (up to the palm, about 8 units ahead of the wrist) minus 0.5 m, so the palms touch in the middle when the centres
-         are at ±0.5 m, i.e. at the start of the push. */
+      // fig: a skater with the hip at x (m), facing the other one (dir)
       const fig = (x, m, name, dir, o) => {
-        const hh = 1.7 * ppm * Math.cbrt(m / 70), pose = touching ? 'reaching' : 'standing';
-        const reach = People.hand(hh, { pose: 'reaching' }).x - 12 * hh / 430;
-        const cx = X(x) - dir * Math.max(0, reach - 0.5 * ppm);
-        People.draw(c, cx, gy, hh, Object.assign({ pose, dir, skates: true }, o));
+        const h = heightOf(m), hh = h * ppm, cx = X(x);
+        People.draw(c, cx, gy, hh, { pose: pose(h), dir, skates: true, ...o });
         // labels on the outside (A on the left, B on the right), so they do not overlap when the two are close
-        text(c, name + ' · ' + m + ' kg', cx + dir * 10, gy + 18, { align: dir > 0 ? 'right' : 'left', color: C.muted, font: UIF });
-        return { cx, sh: gy - hh * 0.8, hh };
+        text(c, name + ' · ' + m + ' kg', dir > 0 ? Math.min(cx + 10, W / 2 - 5) : Math.max(cx - 10, W / 2 + 5), gy + 18, { align: dir > 0 ? 'right' : 'left', color: C.muted, font: UIF });
+        return { cx, hh };
       };
       const a = fig(st.xA, st.mA, 'A', 1, { head: 'pony', torso: 'hoodie', shirt: 'paint', skin: '#d4a181', shoe: 'tennis' });
       const b = fig(st.xB, st.mB, 'B', -1, { head: 'short-beard', torso: 'tshirt', shirt: 'fabric', skin: '#915b3c', shoe: 'tennis' });
-      if (st.ph === 1) {
-        const L = Fp * Math.min(0.6, ppm / 60);
-        arrow(c, a.cx, a.sh - a.hh * 0.42, a.cx - L, a.sh - a.hh * 0.42, C.F, { width: 4, label: ['F', 'BA'], ldist: 20 });
-        arrow(c, b.cx, b.sh - b.hh * 0.42, b.cx + L, b.sh - b.hh * 0.42, C.F, { width: 4, label: ['F', 'AB'], ldist: 20 });
+      const top = gy - Math.max(a.hh, b.hh);           // top of the taller head: forces just above it, velocities higher up
+      if (st.ph === 'push') {
+        const y = top - 14, L = Fp * Math.min(0.6, ppm / 60);
+        arrow(c, a.cx, y, a.cx - L, y, C.F, { width: 4, label: ['F', 'BA'], ldist: 20 });
+        arrow(c, b.cx, y, b.cx + L, y, C.F, { width: 4, label: ['F', 'AB'], ldist: 20 });
       }
-      if (st.ph === 0) text(c, 'Premi «Spingi»', W / 2, 24, { align: 'center', color: C.muted, font: '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
-      if (st.ph >= 1) {
-        const k = 40, y = gy - a.hh - 30;
+      if (st.ph === 'idle') text(c, 'Premi «Spingi»', W / 2, 24, { align: 'center', color: C.muted, font: '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
+      if (st.ph === 'push' || st.ph === 'glide') {
+        const k = 40, y = top - 46;
         if (Math.abs(st.vA) > 0.01) arrow(c, a.cx, y, a.cx + st.vA * k, y, C.v, { width: 3.5, label: ['v', 'A'], ldist: 18 });
         if (Math.abs(st.vB) > 0.01) arrow(c, b.cx, y, b.cx + st.vB * k, y, C.v, { width: 3.5, label: ['v', 'B'], ldist: 18 });
       }
     }
   });
   $('b-skaters').addEventListener('click', () => {
-    st = { ph: 1, t: 0, xA: -0.5, xB: 0.5, vA: 0, vB: 0, mA: getA(), mB: getB() };
+    st = fresh(getA(), getB());
+    st.ph = 'windUp';
     $('b-skaters').textContent = 'Spingi di nuovo';
     report();
   });
