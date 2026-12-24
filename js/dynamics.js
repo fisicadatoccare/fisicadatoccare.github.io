@@ -204,8 +204,8 @@ function reveal(fig) {
    While «Spingi» is held down a person pushes a crate at constant velocity; when it is released the crate stops almost at once.
    «Dai uno spintone» gives it a shove: the crate leaves their hands, slides a short way and stops. It looks as if motion
    needed a force; friction is deliberately neither drawn nor mentioned here, because the text introduces it right after the figure.
-   A second person watches from the right, stepping back to make room for the crate; each time the crate has stopped, a thought
-   cloud above their head says what the experience suggests.
+   A second person watches from the right, stepping back to make room for the crate; once the visitor has tried both the push and
+   the shove, each time the crate has stopped a thought cloud above their head says what the experience suggests.
    Model: crate of mass M on a floor with kinetic friction μ·M·g, so M·a = F − μ·M·g while it moves.
    - Steady push: F = μ·M·g (a little more during the first instants, to get it moving).
    - Shove: constant force F (slider) while the hands stay on the crate, over the distance REACH; then F = 0. By the work-energy
@@ -274,11 +274,13 @@ function reveal(fig) {
   /* from, to: stances the person is moving between, in dur seconds; x0 = where the crate was when the current shove or slide began;
      want = a shove has been asked for; msg = what the readout says.
      Watcher: wx = abscissa (m; null = at their usual place), wphase = step phase, wgait = how much they are walking (0 = still, 1 = full step);
-     rest = time since the crate stopped (s), null if it is moving or has not moved yet. */
+     rest = time since the crate stopped (s), null if it has not moved yet;
+     pushed, shoved = what the visitor has already tried. */
   function reset() {
     const s = stepping('pushing', -handX, strideStart(0));
     st = { ph: 'idle', t: 0, x: 0, v: 0, F: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
-           want: false, msg: 'La cassa è ferma.', wx: null, wphase: 0, wgait: 0, rest: null };
+           want: false, msg: 'La cassa è ferma.', wx: null, wphase: 0, wgait: 0, rest: null,
+           pushed: false, shoved: false };
   }
   reset();
   const enter = ph => { st.ph = ph; st.t = 0; };
@@ -372,7 +374,9 @@ function reveal(fig) {
     st.wgait += (gait - st.wgait) * Math.min(1, dt * 8);
     if (st.v > 0) st.rest = 0;
     else if (st.rest !== null) st.rest += dt;
-    if (st.ph === 'push' || st.ph === 'shove') st.rest = 0;
+    if (st.ph === 'push') { st.rest = 0; st.pushed = true; }
+    if (st.ph === 'shove' || st.ph === 'slide') st.shoved = true;
+    if (st.ph === 'shove') st.rest = 0;
   }
   // thought cloud with its bottom at y, centred on x as far as the figure (W wide) allows; (hx, hy) = top of the thinker's head
   function cloud(c, W, x, y, hx, hy) {
@@ -382,20 +386,26 @@ function reveal(fig) {
       const last = lines[lines.length - 1], longer = last ? last + ' ' + word : word;
       if (last && c.measureText(longer).width > 175) lines.push(word); else lines[lines.length - 1] = longer;
     }
-    const w = Math.max(...lines.map(l => c.measureText(l).width)) + 14, h = lines.length * LH + 4, R = 12;   // text box and puff radius
-    const x0 = Math.min(x - w / 2, W - w - R - 6), y0 = y - R - h;
-    // puffs evenly spaced along the sides of the box, plus two small ones leading to the head
-    const puffs = [], nx = Math.round(w / 22), ny = Math.round(h / 22);
-    for (let i = 0; i <= nx; i++) puffs.push([x0 + w * i / nx, y0, R], [x0 + w * i / nx, y0 + h, R]);
-    for (let i = 1; i < ny; i++) puffs.push([x0, y0 + h * i / ny, R], [x0 + w, y0 + h * i / ny, R]);
+    // ellipse around the text: semi-axes A and B; the puffs are centred on its edge, so the cloud is R wider on every side
+    const R = 14, A = Math.max(...lines.map(l => c.measureText(l).width)) / 2 + 18, B = lines.length * LH / 2 + 8;
+    const x0 = Math.min(x, W - A - R - 4), y0 = y - R - B;           // centre
+    // puffs about 25 px apart along the edge, alternately larger and smaller, plus two small ones leading to the head
+    const DA = 0.01, piece = a => DA * Math.hypot(A * Math.sin(a), B * Math.cos(a));   // length of a small piece of edge at angle a
+    let edge = 0;
+    for (let a = 0; a < 2 * Math.PI; a += DA) edge += piece(a);
+    const n = 2 * Math.round(edge / 50), puffs = [];
+    for (let a = 0, run = 0; puffs.length < n; a += DA) {
+      if (run >= puffs.length * edge / n) puffs.push([x0 + A * Math.cos(a), y0 + B * Math.sin(a), puffs.length % 2 ? R - 2 : R]);
+      run += piece(a);
+    }
     puffs.push([hx - 2, hy - 14, 4.5], [hx + 2, hy - 5, 2.5]);
     // the same shape twice, first slightly larger: what is left visible of the first is the outline
     for (const [colour, extra] of [[C.muted, 1.5], [C.bg, 0]]) {
-      c.fillStyle = colour; c.beginPath(); c.rect(x0, y0, w, h);
+      c.fillStyle = colour; c.beginPath(); c.ellipse(x0, y0, A, B, 0, 0, Math.PI * 2);
       for (const [px, py, r] of puffs) { c.moveTo(px + r + extra, py); c.arc(px, py, r + extra, 0, Math.PI * 2); }
       c.fill();
     }
-    lines.forEach((l, i) => text(c, l, x0 + w / 2, y0 + 2 + LH * (i + 0.5), { align: 'center', halo: C.bg }));
+    lines.forEach((l, i) => text(c, l, x0, y0 + LH * (i + 0.5 - lines.length / 2), { align: 'center', halo: C.bg }));
   }
   const report = () => { if (ro.textContent !== st.msg) ro.textContent = st.msg; };
   const sim = Lab.create($('fig-aristotle'), {
@@ -417,7 +427,7 @@ function reveal(fig) {
       const wx = X(st.wx === null ? cam + width - 0.6 : st.wx), wh = WATCHER_H * ppm;
       const still = People.joints({ pose: 'standing' }), walking = People.joints({ pose: 'walking', ph: st.wphase });
       People.draw(c, wx, gy, wh, { ...WATCHER, pose: People.mixJoints(still, walking, st.wgait) });
-      if (st.rest > 0.4) {                          // shortly after the crate has stopped, the cloud grows out of the head
+      if (st.pushed && st.shoved && st.rest > 0.4) { // shortly after the crate has stopped, the cloud grows out of the head
         const k = ease((st.rest - 0.4) / 0.3), hy = gy - wh;
         c.save(); c.translate(wx, hy); c.scale(k, k); c.translate(-wx, -hy);
         cloud(c, W, wx, hy - 21, wx, hy);
