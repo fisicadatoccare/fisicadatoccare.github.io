@@ -58,6 +58,18 @@
         arrow(c, x0 + s + L + 2, yy, x0 + s + 2, yy, C.F, { width: 3 });
       }
     },
+    // Chapter 4: a person walks along a street leaving a silhouette every second; above, the position-time line drawn by the same walk
+    4(c) {
+      const KD = Drawings.colours(), y = 244, x = i => 80 + 35 * i, look = { pose: 'walking', ph: 0.9, head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' };
+      floor(c, y);
+      c.strokeStyle = C.obj; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(76, 20); c.lineTo(76, 126); c.lineTo(336, 126); c.stroke();   // axes
+      const P = [[0, 118], [1, 94], [2, 70], [3, 70], [4, 48], [5, 26]].map(([i, v]) => [76 + 48 * i, v]);
+      c.strokeStyle = KD.fabric; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); P.forEach(p => c.lineTo(...p)); c.stroke();
+      for (const p of P) { c.fillStyle = KD.fabric; c.beginPath(); c.arc(p[0], p[1], 7, 0, Math.PI * 2); c.fill(); }
+      for (let i = 0; i < 5; i++) People.faded(c, x(i), y, 96, look, 0.15 + 0.1 * i);
+      People.draw(c, x(5), y, 96, look);
+      arrow(c, x(5) + 26, y - 46, x(5) + 80, y - 46, C.v, { width: 6 });
+    },
     // Chapter 5: a car that starts from rest; the marks left at equal time intervals are farther and farther apart (1, 3, 5),
     // the velocity arrows above them grow by the same amount each time, and the acceleration of the car stays the same
     5(c) {

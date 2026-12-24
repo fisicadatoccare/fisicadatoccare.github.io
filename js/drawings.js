@@ -610,6 +610,7 @@ window.Drawings = (() => {
       for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4; c.moveTo(hx, hy); c.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r); }
       c.stroke();
       P.strand('rubber', () => circle(c, hx, hy, r * 0.94), 1.15);
+      P.strand('metal', () => circle(c, hx, hy, r * 0.84), 0.5);
     }
     const foot = k => [crank[0] + 0.085 * Math.cos(ped) * k, crank[1] - 0.085 * Math.sin(ped) * k];
     lines('metal', 0.8, [crank, foot(-1)]);
@@ -695,7 +696,6 @@ window.Drawings = (() => {
     for (let i = 0; i * 74 < W; i++) { const x = 30 + i * 74, w = mars ? 4 + i % 3 * 2 : 9 + i % 3 * 5; c.moveTo(x + w, y + 9 + i % 2 * 6); c.ellipse(x, y + 9 + i % 2 * 6, w, 3, 0, 0, Math.PI * 2); }
     c.fill();
   }
-
   /* ---- DYNAMOMETER (spring balance): its fixed ring at (x, y), the body L long towards ang (radians, y downwards).
      The hook rod comes out of the other end by 0.45·L at full scale; frac (0–1) = reading / full scale.
      Returns the position of the hook {x, y}, where the rope or the object is attached ---- */
