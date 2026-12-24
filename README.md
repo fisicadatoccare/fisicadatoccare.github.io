@@ -8,17 +8,20 @@ Il sito è online all'indirizzo https://fisicadatoccare.it (anche https://fisica
 ## Capitoli
 
 La pagina principale mostra i capitoli completi; quelli ancora in lavorazione sono raccolti in una pagina a parte,
-`bozze.html`, raggiungibile da un link sotto i capitoli. Per ora il primo capitolo sta nella pagina principale come esempio,
+`bozze.html`, raggiungibile da un link sotto i capitoli. Per ora il capitolo sui principi della dinamica sta nella pagina principale come esempio,
 anche se è ancora in bozza come gli altri.
 
+- **Forze ed equilibrio del punto materiale** (in bozza: ci sono le simulazioni, i testi sono da scrivere): forze come vettori, somma e componenti, massa e peso, condizione di equilibrio, legge di Hooke, forze vincolari e tensione, attrito statico, piano inclinato.
+- **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 - **Il lavoro e l'energia meccanica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza.
-- **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
 - **La temperatura e il calore**: termometro e scale di temperatura, equilibrio termico, agitazione termica, dilatazione lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento, con esercizi svolti e quiz.
 - **L'ottica geometrica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): raggi di luce, ombre ed eclissi, camera oscura, riflessione e specchio piano, specchi sferici, rifrazione e legge di Snell, riflessione totale e fibre ottiche, lenti, occhio e cannocchiale.
+
+I numeri dei capitoli seguono l'ordine del programma; quelli che mancano (2, 4, 5, 6 e 11) sono di capitoli in preparazione.
 
 ## Come aprirlo sul proprio computer
 
@@ -29,13 +32,14 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 
 - `index.html`: pagina principale, con i capitoli completi
 - `bozze.html`: i capitoli ancora in bozza
-- `dinamica.html`: capitolo 1, i principi della dinamica
-- `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
-- `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
-- `energia.html`: capitolo 4, il lavoro e l'energia meccanica
-- `fluidostatica.html`: capitolo 5, la statica dei fluidi
-- `fluidodinamica.html`: capitolo 6, i fluidi in movimento
-- `termologia.html`: capitolo 7, la temperatura e il calore
+- `forze.html`: capitolo 1, forze ed equilibrio del punto materiale
+- `fluidostatica.html`: capitolo 3, la statica dei fluidi
+- `dinamica.html`: capitolo 7, i principi della dinamica
+- `riferimento.html`: capitolo 8, sistemi di riferimento e relatività galileiana
+- `applicazioni.html`: capitolo 9, applicazioni dei principi della dinamica
+- `energia.html`: capitolo 10, il lavoro e l'energia meccanica
+- `fluidodinamica.html`: capitolo 12, i fluidi in movimento
+- `termologia.html`: capitolo 13, la temperatura e il calore
 - `ottica.html`: capitolo 14, l'ottica geometrica
 - `chi-sono.html`: chi scrive il sito e perché, come è fatto, licenze e crediti
 - `css/style.css`: stile comune a tutte le pagine
@@ -44,16 +48,17 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/math.js`: le formule. Si scrivono in una notazione breve (per esempio `v = sqrt(2 g d)`) dentro `<span class="m">`, e lo script le trasforma in MathML, che il browser disegna da sé (radici, frazioni, pedici)
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, automobili, candele, lenti...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, candele, lenti...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
-- `js/dynamics.js`: le simulazioni del capitolo 1
-- `js/reference-frames.js`: le simulazioni del capitolo 2
-- `js/applications.js`: le simulazioni del capitolo 3
-- `js/energy.js`: le simulazioni del capitolo 4
-- `js/fluid-statics.js`: le simulazioni del capitolo 5
-- `js/fluid-dynamics.js`: le simulazioni del capitolo 6
-- `js/thermology.js`: le simulazioni del capitolo 7
+- `js/forces.js`: le simulazioni del capitolo 1
+- `js/fluid-statics.js`: le simulazioni del capitolo 3
+- `js/dynamics.js`: le simulazioni del capitolo 7
+- `js/reference-frames.js`: le simulazioni del capitolo 8
+- `js/applications.js`: le simulazioni del capitolo 9
+- `js/energy.js`: le simulazioni del capitolo 10
+- `js/fluid-dynamics.js`: le simulazioni del capitolo 12
+- `js/thermology.js`: le simulazioni del capitolo 13
 - `js/optics.js`: le simulazioni del capitolo 14
 
 In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni. I raggi di luce sono color ambra.
