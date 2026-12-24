@@ -695,7 +695,65 @@ window.Drawings = (() => {
     text(c, 'verso', tx - 34, ty - 28, { align: 'right' });
   }
 
-  return { colours, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  // ---- PUCK seen from above: centre (x, y), radius r; colour = role ----
+  function puck(c, x, y, r, role = 'paint') {
+    const P = pen(c, baseWidth(4 * r));
+    P.shape(role, () => circle(c, x, y, r));
+    P.detail(() => circle(c, x, y, r * 0.76), 0.7);
+  }
+
+  // ---- EGG standing at (x, y), h tall; broken = true draws the shell in pieces with the spilled yolk ----
+  const SHELL = '#e3bd93';                                            // same in both themes, like the skin of the people
+  function egg(c, x, y, h, broken = false) {
+    const P = pen(c, 2), w = 0.38 * h;                                // w = half width at the widest point
+    if (!broken) {
+      c.fillStyle = SHELL; c.beginPath(); c.moveTo(x, y - h); c.bezierCurveTo(x + w * 0.8, y - h, x + w * 1.25, y, x, y); c.bezierCurveTo(x - w * 1.25, y, x - w * 0.8, y - h, x, y - h); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1.2; c.stroke();
+      return;
+    }
+    P.shape('light', () => c.ellipse(x, y - 2, h * 0.95, h * 0.13, 0, 0, Math.PI * 2));      // egg white
+    P.shape('paint', () => { c.moveTo(x - h * 0.3, y - 3); c.quadraticCurveTo(x, y - h * 0.5, x + h * 0.3, y - 3); c.closePath(); });
+    for (const s of [-1, 1]) {                                         // two halves of the shell with a jagged edge
+      const cx = x + s * h * 0.62;
+      c.fillStyle = SHELL; c.beginPath(); c.moveTo(cx - 0.3 * h, y - 0.3 * h);
+      for (let i = 1; i <= 6; i++) c.lineTo(cx - 0.3 * h + i * 0.1 * h, y - (i % 2 ? 0.2 : 0.32) * h);
+      c.quadraticCurveTo(cx + 0.28 * h, y, cx, y); c.quadraticCurveTo(cx - 0.28 * h, y, cx - 0.3 * h, y - 0.3 * h); c.fill();
+    }
+  }
+
+  // ---- ROCKET pointing right, centred at (x, y), L long; fuel = fraction of the tank still full (0–1); fire = true shows the flame ----
+  function rocket(c, x, y, L, fuel = 1, fire = false) {
+    const P = pen(c, baseWidth(L)), a = 0.13 * L, xb = x - 0.45 * L, xn = x + 0.2 * L;   // a = half thickness, xb = back, xn = base of the nose
+    if (fire) P.shape('flame', () => { c.moveTo(xb - 0.05 * L, y - a * 0.55); c.quadraticCurveTo(xb - 0.32 * L, y, xb - 0.05 * L, y + a * 0.55); c.closePath(); });
+    P.shape('metal', () => { c.moveTo(xb + 2, y - a * 0.4); c.lineTo(xb - 0.07 * L, y - a * 0.75); c.lineTo(xb - 0.07 * L, y + a * 0.75); c.lineTo(xb + 2, y + a * 0.4); c.closePath(); });   // nozzle
+    for (const s of [-1, 1]) P.shape('hot', () => { c.moveTo(xb, y + s * a); c.lineTo(xb - 0.06 * L, y + s * a * 2.1); c.lineTo(xb + 0.08 * L, y + s * a * 1.9); c.lineTo(xb + 0.2 * L, y + s * a); c.closePath(); });   // fins
+    P.shape('light', () => c.rect(xb, y - a, xn - xb, 2 * a));
+    P.shape('hot', () => { c.moveTo(xn, y - a); c.quadraticCurveTo(xn + 0.2 * L, y - a * 0.85, x + 0.5 * L, y); c.quadraticCurveTo(xn + 0.2 * L, y + a * 0.85, xn, y + a); c.closePath(); });
+    const x1 = xb + 0.05 * L, w = 0.38 * L;                           // window on the tank, with the level of the fuel
+    P.shape('fabric2', () => rr(c, x1, y - a * 0.6, w, a * 1.2, 3));
+    P.shape('paint', () => rr(c, x1, y - a * 0.6, w * fuel, a * 1.2, 3));
+    P.dot(xn - 0.09 * L, y, a * 0.45, 'glass');                       // porthole
+  }
+
+  // ---- archery ARROW flying to the right: tip at (x, y), L long ----
+  function archeryArrow(c, x, y, L) {
+    const P = pen(c, Math.max(2.5, 0.035 * L));
+    P.strand('wood', () => { c.moveTo(x - L, y); c.lineTo(x - 6, y); });
+    P.shape('rubber', () => { c.moveTo(x, y); c.lineTo(x - 11, y - 5); c.lineTo(x - 11, y + 5); c.closePath(); });
+    for (const s of [-1, 1]) P.shape('hot', () => { c.moveTo(x - L, y + s * 7); c.lineTo(x - L * 0.82, y + s * 7); c.lineTo(x - L * 0.74, y); c.lineTo(x - L * 0.94, y); c.closePath(); });
+  }
+
+  // ---- STRAW BALE: base centred at (x, y), w wide and h tall, with two strings ----
+  function bale(c, x, y, w, h) {
+    const P = pen(c, 2.5), x0 = x - w / 2, y0 = y - h;
+    P.shape('paint', () => rr(c, x0, y0, w, h, 0.08 * h));
+    P.detail(() => {                                                 // stalks, scattered always in the same way
+      for (let i = 1; i <= 26; i++) { const px = x0 + 0.05 * w + (i * 0.7549 % 1) * 0.78 * w, py = y0 + 0.1 * h + (i * 0.5698 % 1) * 0.8 * h; c.moveTo(px, py); c.lineTo(px + 0.12 * w, py + (i % 3 - 1) * 0.03 * h); }
+    }, 0.5);
+    P.strand('rope', () => { for (const f of [0.27, 0.73]) { c.moveTo(x0 + f * w, y0 + 1); c.lineTo(x0 + f * w, y - 1); } });
+  }
+
+  return { colours, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();

@@ -2,7 +2,7 @@
    objects (js/drawings.js) and the same people (js/people.js) as the simulations.
    Each scene is designed in a 400 × 280 unit box that is scaled up to cover the figure,
    like an image with object-fit: cover; the parts beyond the edges are cropped.
-   Arrows follow the site colours: red for forces, blue for velocities. */
+   Arrows follow the site colours: red for forces, blue for velocities, petrol green for momenta. */
 {
   const { C, arrow, alpha } = Lab;
 
@@ -126,6 +126,18 @@
       const slope = Math.atan((y(xc + 1) - y(xc - 1)) / 2);
       c.save(); c.translate(xc, yc - 3); c.rotate(slope); Drawings.cart(c, 0, 0, 58, 20, 0.5); c.restore();
       arrow(c, xc + 38 * Math.cos(slope), yc - 20 + 38 * Math.sin(slope), xc + 100 * Math.cos(slope), yc - 20 + 100 * Math.sin(slope), C.v, { width: 6 });
+    },
+    // Chapter 11: the person on the ice throws a ball and slides the other way; the two momenta (petrol green) are equal and opposite
+    11(c) {
+      const y = 236, ppm = 92, h = 1.7 * ppm, x = 246;                  // ice, pixels per metre, height and position of the person
+      Drawings.landscape(c, 400, 280, y, 0, ppm, { ground: 'ice' });
+      // arms stretched after the throw, both hands forward (format of People.joints)
+      const pose = { ...People.joints({ pose: 'standing' }), hands: [{ x: 0.3, y: 0.75 }, { x: 0.31, y: 0.72 }], lean: 0.08, palm: 0 };
+      People.draw(c, x, y, h, { pose, dir: -1, head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' });
+      const yb = y - 0.72 * h, xb = 128;                               // ball
+      Drawings.ball(c, xb, yb, 17, 0.6, 'hot');
+      arrow(c, xb - 22, yb, xb - 98, yb, C.p, { width: 7 });
+      arrow(c, x + 26, yb, x + 102, yb, C.p, { width: 7 });
     },
     // Chapter 12: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
     // and land on the table at distance 2√(d · y), with d = depth below the free surface and y = height of the hole
