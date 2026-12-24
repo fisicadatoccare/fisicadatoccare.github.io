@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'equilibrio del corpo rigido</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sull'equilibrio del corpo rigido: retta d'azione, braccio e momento di una forza, coppie di forze, condizioni di equilibrio, leve dei tre generi, baricentro, base di appoggio, equilibrio stabile, instabile e indifferente. Pagina in bozza: ci sono le simulazioni (asse su un terrazzo, sbarra sul ghiaccio, chiave inglese, pedale, disco con pesetti, volante, asta su due bilance, altalena, leve, filo a piombo, cassa inclinata, misirizzi, scala), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=30">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: the plank on the terrace -->
+<header class="hero band">
+  <div class="in">
+    <h1>L'equilibrio del corpo rigido</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo, con l'invito a prevedere fin dove si può spostare la cassa prima che l'asse si ribalti.</p>
+    <figure class="exp">
+      <div class="fig drag" id="fig-plank" style="--h:clamp(250px,42vw,360px)" data-label="Un'asse appoggiata su un terrazzo sporge nel vuoto sopra un materasso; una cassa si trascina lungo l'asse"></div>
+      <div class="ctl">
+        <label class="rng"><span>Massa della cassa <output for="r-pkM"></output></span><input type="range" id="r-pkM" min="10" max="60" step="5" value="30"></label>
+        <label class="rng"><span>Sporgenza dell'asse <output for="r-pkS"></output></span><input type="range" id="r-pkS" min="1" max="2.2" step="0.1" value="1.5"></label>
+        <button id="b-plank">Ricomincia</button>
+      </div>
+      <p class="ro" id="ro-plank"></p>
+      <figcaption>Trascina la cassa verso destra. In che punto l'asse si ribalta? E se la cassa è più leggera? L'asse è lunga 5 m e ha massa 20 kg; la cassa non scivola.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#corpo-rigido">Corpo rigido</a>
+    <a href="#momento">Momento</a>
+    <a href="#coppie">Coppie</a>
+    <a href="#equilibrio">Equilibrio</a>
+    <a href="#leve">Leve</a>
+    <a href="#baricentro">Baricentro</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché le forze da sole non bastano: per un corpo esteso conta anche il punto in cui agiscono.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza</span>
+  </div>
+
+  <h2 id="corpo-rigido">Dal punto materiale al corpo rigido</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del corpo rigido come modello: un corpo esteso che non si deforma; può traslare, ruotare o fare entrambe le cose.</p>
+</div>
+
+<!-- S2: same push, different points -->
+<figure class="exp">
+  <div class="fig drag" id="fig-bar" style="--h:400px" data-label="Una sbarra sul ghiaccio vista dall'alto, con una freccia rossa che la spinge in un punto e in una direzione a scelta"></div>
+  <div class="ctl">
+    <button id="b-bar" class="go">Spingi</button>
+    <button id="b-bar-reset">Rimetti la sbarra</button>
+  </div>
+  <p class="ro" id="ro-bar"></p>
+  <figcaption>Trascina la punta della freccia lungo la sbarra e l'altro estremo per cambiare direzione, poi spingi. La spinta è breve e sempre uguale: 12,5 N per 0,4 s, su una sbarra di 10 kg lunga 2 m. Il ghiaccio è senza attrito; le sagome sbiadite sono a mezzo secondo l'una dall'altra.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della retta d'azione di una forza; spostare la forza lungo la sua retta d'azione non cambia l'effetto sul corpo rigido.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla retta d'azione.</p>
+
+  <h2 id="momento">Il momento di una forza</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del braccio: per far ruotare un corpo attorno a un punto contano la forza e la distanza della sua retta d'azione da quel punto.</p>
+</div>
+
+<!-- S3: wrench and bolt -->
+<figure class="exp">
+  <div class="fig drag" id="fig-wrench" style="--h:400px" data-label="Una chiave inglese su un bullone, con una forza da trascinare, la sua retta d'azione e il braccio"></div>
+  <div class="ctl">
+    <button id="b-wrench" class="go">Tira</button>
+    <button id="b-wrench-reset">Rimetti la chiave</button>
+    <button id="b-wrench-zero">Punta verso il bullone</button>
+  </div>
+  <p class="ro" id="ro-wrench"></p>
+  <figcaption>Trascina il punto di applicazione lungo la chiave e la punta della freccia. La linea tratteggiata è la retta d'azione, il segmento scuro è il braccio. La chiave è lunga 30 cm; premendo «Tira» ruota di un angolo proporzionale al momento.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del momento di una forza, M = F b, in N·m; il segno: positivo in verso antiorario, negativo in verso orario.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della seconda strada per calcolare il braccio, b = r sin α, per chi conosce il seno.</p>
+</div>
+
+<!-- S4: bicycle pedal -->
+<figure class="exp">
+  <div class="fig" id="fig-pedal" style="--h:460px" data-label="La pedivella di una bicicletta con una forza verticale sul pedale; accanto, il grafico del momento in funzione dell'angolo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Forza sul pedale <output for="r-pdF"></output></span><input type="range" id="r-pdF" min="100" max="500" step="20" value="300"></label>
+    <label class="rng"><span>Angolo della pedivella <output for="r-pdA"></output></span><input type="range" id="r-pdA" min="0" max="360" step="1" value="50"></label>
+    <button id="b-pedal" class="go">Pedala</button>
+  </div>
+  <p class="ro" id="ro-pedal"></p>
+  <figcaption>L'angolo si misura dalla verticale. La pedivella è lunga 17 cm e la forza è sempre verticale. Dopo mezzo giro spinge l'altro piede; si trascura il peso del piede che risale.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della somma dei momenti: quando le forze sono più di una, i momenti si sommano con il loro segno.</p>
+</div>
+
+<!-- S5: weights on a disc -->
+<figure class="exp">
+  <div class="fig drag" id="fig-disc" style="--h:460px" data-label="Un disco girevole con ganci a distanze diverse dal centro, a cui si appendono pesetti; sotto, i momenti antiorario e orario"></div>
+  <div class="ctl">
+    <button id="b-disc" class="go">Togli il fermo</button>
+    <button id="b-disc-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-disc"></p>
+  <figcaption>Tocca un gancio per appendere un pesetto da 1 N; con quattro pesetti, un altro tocco lo svuota. Riesci a tenere fermo il disco con pesi diversi dalle due parti?</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: la forza necessaria per svitare un bullone con due chiavi di lunghezza diversa.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul braccio di una forza.</p>
+
+  <h2 id="coppie">Le coppie di forze</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle coppie: due forze uguali e opposte su rette parallele hanno risultante nulla, eppure fanno ruotare.</p>
+</div>
+
+<!-- S6: steering wheel -->
+<figure class="exp">
+  <div class="fig drag" id="fig-couple" style="--h:480px" data-label="Un volante con due forze opposte sul bordo e un polo da trascinare; sotto, i momenti delle due forze e la loro somma"></div>
+  <div class="ctl">
+    <label class="rng"><span>Intensità di ciascuna forza <output for="r-cpF"></output></span><input type="range" id="r-cpF" min="5" max="40" step="1" value="20"></label>
+    <label class="rng"><span>Distanza d fra le rette d'azione <output for="r-cpD"></output></span><input type="range" id="r-cpD" min="10" max="38" step="1" value="30"></label>
+  </div>
+  <p class="ro" id="ro-couple"></p>
+  <figcaption>Trascina il polo dove vuoi, anche fuori dal volante. Che cosa succede a M₁, a M₂ e alla loro somma?</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del momento di una coppia, M = F d: non dipende dal polo.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: il momento di una coppia non dipende dal polo.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulle coppie di forze.</p>
+
+  <h2 id="equilibrio">Le due condizioni di equilibrio</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle due condizioni di equilibrio: risultante delle forze nulla e momento risultante nullo; perché servono entrambe.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della libertà di scelta del polo quando il corpo è in equilibrio.</p>
+</div>
+
+<!-- S7: rod on two scales -->
+<figure class="exp">
+  <div class="fig drag" id="fig-scales" style="--h:520px" data-label="Un'asta appoggiata su due bilance con un carico da trascinare; sotto, i momenti delle tre forze rispetto a un polo mobile"></div>
+  <div class="ctl">
+    <label class="rng"><span>Peso del carico <output for="r-scP"></output></span><input type="range" id="r-scP" min="10" max="60" step="5" value="40"></label>
+  </div>
+  <p class="ro" id="ro-scales"></p>
+  <figcaption>Trascina il carico lungo l'asta e il polo sotto l'asta. L'asta è lunga 2 m e il suo peso è trascurabile. Prova a mettere il polo sopra una bilancia o sotto il carico.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come scegliere bene il polo: conviene metterlo dove agisce una forza sconosciuta.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risultante di due forze parallele e del suo punto di applicazione.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: il punto di applicazione della risultante di due forze parallele.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: due persone portano un carico appeso a un bastone, non a metà.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulle due condizioni di equilibrio.</p>
+
+  <h2 id="leve">Le leve</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle leve: fulcro, forza motrice e forza resistente; la condizione di equilibrio F₁ b₁ = F₂ b₂.</p>
+</div>
+
+<!-- S8: seesaw -->
+<figure class="exp">
+  <div class="fig drag" id="fig-seesaw" style="--h:clamp(280px,42vw,380px)" data-label="Un'altalena a bilico con due persone da trascinare lungo l'asse"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di A <output for="r-ssA"></output></span><input type="range" id="r-ssA" min="20" max="80" step="5" value="60"></label>
+    <label class="rng"><span>Massa di B <output for="r-ssB"></output></span><input type="range" id="r-ssB" min="20" max="80" step="5" value="40"></label>
+    <button id="b-seesaw" class="go">Lasciala andare</button>
+  </div>
+  <p class="ro" id="ro-seesaw"></p>
+  <figcaption>Trascina le due persone. Prima di lasciare andare l'altalena, prova a prevedere da che parte penderà: basta confrontare i prodotti massa × distanza.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle leve vantaggiose, svantaggiose e indifferenti.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dei tre generi di leve.</p>
+</div>
+
+<!-- S9: three classes of levers -->
+<figure class="exp">
+  <div class="fig drag" id="fig-lever" style="--h:500px" data-label="Una leva con fulcro, carico e mano da trascinare; sotto, un oggetto reale che funziona nello stesso modo"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Esempi">
+      <button data-lever="crowbar" aria-pressed="false">Piede di porco</button>
+      <button data-lever="wheelbarrow" aria-pressed="false">Carriola</button>
+      <button data-lever="tweezers" aria-pressed="false">Pinzette</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-lever"></p>
+  <figcaption>Trascina il fulcro, il carico e la mano. La leva è lunga 1 m e la forza resistente è sempre 100 N. I pulsanti mostrano tre leve reali, una per genere; le proporzioni sono indicative.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle leve nel corpo umano, per esempio l'avambraccio.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sui tre generi di leve.</p>
+
+  <h2 id="baricentro">Il baricentro e la stabilità</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del baricentro come punto di applicazione del peso; corpi simmetrici e omogenei; baricentro di due masse; il baricentro può trovarsi anche fuori dal corpo.</p>
+</div>
+
+<!-- S10: plumb line -->
+<figure class="exp">
+  <div class="fig drag" id="fig-plumb" style="--h:420px" data-label="Una sagoma di cartone appesa a un chiodo, con un filo a piombo che segna la verticale"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Sagoma">
+      <button data-shape="fish" aria-pressed="true">Pesce</button>
+      <button data-shape="corner" aria-pressed="false">Squadra</button>
+      <button data-shape="moon" aria-pressed="false">Mezzaluna</button>
+    </div>
+    <button id="b-plumb-g">Mostra il baricentro</button>
+    <button id="b-plumb-clear">Cancella le linee</button>
+  </div>
+  <p class="ro" id="ro-plumb"></p>
+  <figcaption>Tocca un punto della sagoma per appenderla da lì. Quando si ferma, il filo a piombo lascia un segno sul cartone.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'equilibrio di un corpo appeso: il baricentro si porta sulla verticale del punto di sospensione.</p>
+</div>
+
+<!-- S11: the plank again, with forces and moments -->
+<figure class="exp">
+  <div class="fig drag" id="fig-limit" style="--h:clamp(400px,62vw,520px)" data-label="La scena iniziale con le forze disegnate, il baricentro dell'asse e i momenti rispetto al bordo del terrazzo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa della cassa <output for="r-lmM"></output></span><input type="range" id="r-lmM" min="10" max="60" step="5" value="40"></label>
+    <label class="rng"><span>Massa dell'asse <output for="r-lmP"></output></span><input type="range" id="r-lmP" min="10" max="40" step="5" value="20"></label>
+    <label class="rng"><span>Sporgenza dell'asse <output for="r-lmS"></output></span><input type="range" id="r-lmS" min="1" max="2.2" step="0.1" value="1.5"></label>
+    <label class="rng"><span>La tua previsione: distanza dal bordo <output for="r-lmX"></output></span><input type="range" id="r-lmX" min="0" max="1.9" step="0.01" value="1"></label>
+    <button id="b-limit" class="go">Porta la cassa alla bandierina</button>
+    <button id="b-limit-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-limit"></p>
+  <figcaption>Calcola il punto più lontano in cui la cassa può stare, segnalo con la bandierina e verifica. Puoi anche trascinare la cassa. L'asse è lunga 5 m; il polo è il bordo del terrazzo e N è la spinta del terrazzo sull'asse.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risposta alla domanda iniziale: il punto limite è quello in cui i momenti dei due pesi rispetto al bordo si compensano.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'equilibrio di un corpo appoggiato e della base di appoggio.</p>
+</div>
+
+<!-- S12: crate on a tilting board -->
+<figure class="exp">
+  <div class="fig" id="fig-tip" style="--h:440px" data-label="Una cassa su un piano che si inclina, con il baricentro, la verticale e la base di appoggio"></div>
+  <div class="ctl">
+    <label class="rng"><span>Inclinazione del piano <output for="r-tpA"></output></span><input type="range" id="r-tpA" min="0" max="45" step="1" value="12"></label>
+    <label class="rng"><span>Larghezza della cassa <output for="r-tpW"></output></span><input type="range" id="r-tpW" min="0.4" max="1" step="0.1" value="0.6"></label>
+    <label class="rng"><span>Altezza del carico <output for="r-tpH"></output></span><input type="range" id="r-tpH" min="0.2" max="1.3" step="0.1" value="1"></label>
+    <button id="b-tip">Rimetti in piano</button>
+  </div>
+  <p class="ro" id="ro-tip"></p>
+  <figcaption>La cassa è alta 1,5 m e ha massa 10 kg; il carico è di 40 kg. Il segmento colorato è la base di appoggio. L'attrito è abbastanza grande da non farla scivolare.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'equilibrio stabile, instabile e indifferente: che cosa succede all'altezza del baricentro dopo un piccolo spostamento.</p>
+</div>
+
+<!-- S13: roly-poly toy -->
+<figure class="exp">
+  <div class="fig drag" id="fig-roly" style="--h:500px" data-label="Un misirizzi con la base semisferica e una zavorra regolabile; accanto, l'altezza del baricentro in funzione dell'inclinazione"></div>
+  <div class="ctl">
+    <label class="rng"><span>Zavorra <output for="r-ryB"></output></span><input type="range" id="r-ryB" min="-6" max="6" step="1" value="-4"></label>
+  </div>
+  <p class="ro" id="ro-roly"></p>
+  <figcaption>Trascina il pupazzo per la testa e lascialo andare. La semisfera ha raggio 10 cm; la zavorra pesa molto più del resto, quindi il baricentro coincide con la sua posizione.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di un caso che usa tutto il capitolo, attrito compreso: la scala appoggiata a un muro liscio.</p>
+</div>
+
+<!-- S14: ladder against the wall -->
+<figure class="exp">
+  <div class="fig" id="fig-ladder" style="--h:500px" data-label="Una persona su una scala appoggiata a un muro liscio, con tutte le forze che agiscono sulla scala"></div>
+  <div class="ctl">
+    <label class="rng"><span>Posizione della persona <output for="r-ldS"></output></span><input type="range" id="r-ldS" min="0" max="2.6" step="0.1" value="1"></label>
+    <label class="rng"><span>Inclinazione della scala <output for="r-ldA"></output></span><input type="range" id="r-ldA" min="55" max="78" step="1" value="62"></label>
+    <label class="rng"><span>Coefficiente di attrito <output for="r-ldM"></output></span><input type="range" id="r-ldM" min="0.1" max="0.8" step="0.05" value="0.3"></label>
+    <button id="b-ladder">Riporta la persona in fondo</button>
+  </div>
+  <p class="ro" id="ro-ladder"></p>
+  <figcaption>Scala lunga 4 m, di massa 12 kg; persona di 70 kg. La posizione si misura lungo la scala. Il muro è liscio, quindi spinge solo in orizzontale. Lo scivolamento è solo accennato.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: il baricentro di un oggetto formato da due parti.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda su base di appoggio e stabilità.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: momento di una forza; momento di una coppia; condizioni di equilibrio; leve; baricentro di due masse; criteri di stabilità.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 2: l'equilibrio del corpo rigido</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=10"></script>
+<script src="js/drawings.js?v=22"></script>
+<script src="js/people.js?v=13"></script>
+<script src="js/math.js?v=1"></script>
+<script src="js/rigid-body.js?v=1"></script>
+</body>
+</html>
