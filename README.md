@@ -12,6 +12,7 @@ La pagina principale mostra i capitoli completi; quelli ancora in lavorazione so
 anche se è ancora in bozza come gli altri.
 
 - **Forze ed equilibrio del punto materiale** (in bozza: ci sono le simulazioni, i testi sono da scrivere): forze come vettori, somma e componenti, massa e peso, condizione di equilibrio, legge di Hooke, forze vincolari e tensione, attrito statico, piano inclinato.
+- **Impulso, quantità di moto e urti** (in bozza: ci sono le simulazioni, i testi sono da scrivere): quantità di moto, teorema dell'impulso, conservazione della quantità di moto, propulsione a reazione, urti elastici e anelastici lungo una retta e nel piano, centro di massa.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **I moti nel piano** (in bozza: ci sono le simulazioni, i testi sono da scrivere): vettori spostamento, velocità e accelerazione, accelerazione in curva, composizione dei moti, moto parabolico e gittata, moto circolare uniforme, radianti, accelerazione centripeta, moto armonico.
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
@@ -40,6 +41,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `riferimento.html`: capitolo 8, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 9, applicazioni dei principi della dinamica
 - `energia.html`: capitolo 10, il lavoro e l'energia meccanica
+- `quantita-di-moto.html`: capitolo 11, impulso, quantità di moto e urti
 - `fluidodinamica.html`: capitolo 12, i fluidi in movimento
 - `termologia.html`: capitolo 13, la temperatura e il calore
 - `ottica.html`: capitolo 14, l'ottica geometrica
@@ -50,7 +52,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/math.js`: le formule. Si scrivono in una notazione breve (per esempio `v = sqrt(2 g d)`) dentro `<span class="m">`, e lo script le trasforma in MathML, che il browser disegna da sé (radici, frazioni, pedici)
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, candele, lenti...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, candele, lenti, razzi...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
 - `js/forces.js`: le simulazioni del capitolo 1
@@ -60,11 +62,12 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/reference-frames.js`: le simulazioni del capitolo 8
 - `js/applications.js`: le simulazioni del capitolo 9
 - `js/energy.js`: le simulazioni del capitolo 10
+- `js/momentum.js`: le simulazioni del capitolo 11
 - `js/fluid-dynamics.js`: le simulazioni del capitolo 12
 - `js/thermology.js`: le simulazioni del capitolo 13
 - `js/optics.js`: le simulazioni del capitolo 14
 
-In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni. I raggi di luce sono color ambra.
+In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni, **verde petrolio** per la quantità di moto e l'impulso. I raggi di luce sono color ambra.
 
 ## Scelte tecniche
 
