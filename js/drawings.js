@@ -610,6 +610,7 @@ window.Drawings = (() => {
       for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4; c.moveTo(hx, hy); c.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r); }
       c.stroke();
       P.strand('rubber', () => circle(c, hx, hy, r * 0.94), 1.15);
+      P.strand('metal', () => circle(c, hx, hy, r * 0.84), 0.5);
     }
     const foot = k => [crank[0] + 0.085 * Math.cos(ped) * k, crank[1] - 0.085 * Math.sin(ped) * k];
     lines('metal', 0.8, [crank, foot(-1)]);

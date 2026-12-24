@@ -144,6 +144,18 @@
       c.fillStyle = alpha(KD.water, 0.8); c.beginPath(); c.ellipse(290, 228, 30, 4, 0, 0, Math.PI * 2); c.fill();
       Drawings.iceCube(c, 290, 214, 26, 0.15);
     },
+    // Velocity: a person walks along a street leaving a silhouette every second; above, the position-time line drawn by the same walk
+    velocity(c) {
+      const KD = Drawings.colours(), y = 244, x = i => 80 + 35 * i, look = { pose: 'walking', ph: 0.9, head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' };
+      floor(c, y);
+      c.strokeStyle = C.obj; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(76, 20); c.lineTo(76, 126); c.lineTo(336, 126); c.stroke();   // axes
+      const P = [[0, 118], [1, 94], [2, 70], [3, 70], [4, 48], [5, 26]].map(([i, v]) => [76 + 48 * i, v]);
+      c.strokeStyle = KD.fabric; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); P.forEach(p => c.lineTo(...p)); c.stroke();
+      for (const p of P) { c.fillStyle = KD.fabric; c.beginPath(); c.arc(p[0], p[1], 7, 0, Math.PI * 2); c.fill(); }
+      for (let i = 0; i < 5; i++) People.faded(c, x(i), y, 96, look, 0.15 + 0.1 * i);
+      People.draw(c, x(5), y, 96, look);
+      arrow(c, x(5) + 26, y - 46, x(5) + 80, y - 46, C.v, { width: 6 });
+    },
     // Chapter 14: a candle, a converging lens and the upside-down image on a screen, with the three principal rays.
     // The image is where the rays really meet: 1/p + 1/q = 1/f, with p = 130 and f = 66 units
     14(c) {
