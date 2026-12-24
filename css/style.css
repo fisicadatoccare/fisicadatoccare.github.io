@@ -1,7 +1,7 @@
 /* Stylesheet shared by every page of the site.
    Visual idea: a lab notebook. Text and experiments share one column, at most 700 px wide (--col).
    Colours: dark blue band, white page; vectors have fixed colours across the whole site:
-   force = red (--F), velocity = blue (--v), acceleration = purple (--a).
+   force = red (--F), velocity = blue (--v), acceleration = purple (--a), momentum and impulse = petrol green (--p).
    Fonts: Red Hat Display (headings) and Atkinson Hyperlegible Next (text, formulas, controls, simulation labels),
    a typeface designed for high legibility: similar letters such as I l 1, O 0, b d p q are clearly distinct.
    Both are hosted on the site (fonts/ folder, SIL OFL 1.1 licence): no requests to external services.
@@ -27,6 +27,7 @@
 --F:#d1263b;
 --v:#1b5fd9;
 --a:#7a3ff2;
+--p:#00707c;
 --obj:#38405f;
 --objhi:#7c87b0;
 --ok:#0d7a4a;
@@ -49,6 +50,7 @@
 --F:#ff5d70;
 --v:#62a0ff;
 --a:#b896ff;
+--p:#35d0d6;
 --obj:#c3cbe3;
 --objhi:#ffffff;
 --ok:#4fd49b;
@@ -66,6 +68,7 @@
 --F:#ff5d70;
 --v:#62a0ff;
 --a:#b896ff;
+--p:#35d0d6;
 --obj:#c3cbe3;
 --objhi:#ffffff;
 --ok:#4fd49b;
@@ -152,6 +155,7 @@ p{margin:0 0 1em}
 .hero .exp .ctl,.hero .exp figcaption,.hero .exp .ro{color:var(--bandink)}
 .hero .exp figcaption{opacity:.9}
 .hero .exp .fig{border-color:transparent}
+.hero .exp .seg{background:var(--bg)}
 
 /* table of contents of the sections (fixed at the top on wide screens) */
 .toc{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -189,6 +193,7 @@ math :is(msub,msup,msubsup)>:not(:first-child){font-size:calc(.7em + 0px)}
 var{font-style:italic}
 .cF{color:var(--F);font-weight:600}
 .cv{color:var(--v);font-weight:600}
+.cp{color:var(--p);font-weight:600}
 .ca{color:var(--a);font-weight:600}
 
 /* boxes with the statements of the principles */

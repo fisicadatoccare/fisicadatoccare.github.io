@@ -7,7 +7,7 @@
 window.Lab = (() => {
   // The CSS colour variables are read through hidden <span>s: getComputedStyle returns
   // the resolved colour (rgb), even when the CSS writes it with light-dark().
-  const names = ['bg','ink','muted','line','paper','grid','panel','F','v','a','obj','objhi','ok'];
+  const names = ['bg','ink','muted','line','paper','grid','panel','F','v','a','p','obj','objhi','ok'];
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
   probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
@@ -210,8 +210,8 @@ window.Lab = (() => {
     return () => parseFloat(el.value);
   }
 
-  // number with d decimals and Italian decimal comma; avoids printing "-0,00"
-  const num = (x, d = 2) => x.toFixed(d).replace('.', ',').replace(/^-(0,0*)$/, '$1');
+  // number with d decimals and Italian decimal comma; avoids printing "-0" and "-0,00"
+  const num = (x, d = 2) => x.toFixed(d).replace('.', ',').replace(/^-(0(,0*)?)$/, '$1');
 
   return { C, create, arrow, vlabel, text, grid, rrect, ball, alpha, range, num };
 })();
