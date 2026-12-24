@@ -200,6 +200,198 @@ function reveal(fig) {
   });
 }
 
+/* ---------- 2b. Aristotle's everyday experience: pushing a crate ----------
+   While «Spingi» is held down a person pushes a crate at constant velocity; when it is released the crate stops almost at once.
+   «Dai uno spintone» gives it a shove: the crate leaves their hands, slides a short way and stops. It looks as if motion
+   needed a force; friction is deliberately neither drawn nor mentioned here, because the text introduces it right after the figure.
+   Model: crate of mass M on a floor with kinetic friction μ·M·g, so M·a = F − μ·M·g while it moves.
+   - Steady push: F = μ·M·g (a little more during the first instants, to get it moving).
+   - Shove: constant force F (slider) while the hands stay on the crate, over the distance REACH; then F = 0. By the work-energy
+     theorem the crate then slides by REACH·(F / (μ·M·g) − 1).
+   st.x = left side of the crate (m), where the hands are; st.hip = abscissa of the person's hip (m).
+   Phases (st.ph): 'idle' (waiting for a command), 'approach' (walking up to the crate), 'grip' (placing hands and feet to push),
+   'push', 'release' (hands still on the crate, which stops), 'windUp' (bending the elbows), 'shove', 'slide'. */
+{
+  const M = 20, MU = 0.4, G = 9.8, DEC = MU * G;    // mass (kg), friction coefficient, g (m/s²), braking deceleration (m/s²)
+  const V = 0.8, ACC = 2, REACH = 0.35;             // pushing speed (m/s), initial acceleration (m/s²), distance covered by the shove (m)
+  const SIDE = 1, HP = 1.7;                         // side of the crate, height of the person (m)
+  const WALK = 1.4, STEP = 4.5;                     // walking speed (m/s), step phase per metre walked (rad/m)
+  const PALM = 0.044 * HP;                          // from the wrist to the palm (m)
+  const LEFT = -1.35;                               // abscissa of the left edge of the figure at the start (m)
+  const LOOK = { head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
+  const handX = People.hand(HP, { pose: 'pushing' }).x;   // from the hip to the palms while pushing (m)
+
+  /* A "stance" is {xh, J}: abscissa of the hip (m) and joints of the person (People.joints, in fractions of the height).
+     front = index of the front foot (0 = nearer the viewer). */
+  const stepping = (pose, xh, phase) => ({ xh, J: People.joints({ pose, ph: phase }) });
+  const frontOf = s => s.J.feet[0].x > s.J.feet[1].x ? 0 : 1;
+  const strideStart = front => front ? 1.5 * Math.PI : 0.5 * Math.PI;   // step phase with that foot forward and on the ground
+  /* Stance with both feet on the ground. foot = abscissa of the front ankle (m); the back one is 0.35 m behind it.
+     hip = distance of the hip from the front ankle (m), height = height of the hip (m), heel = how much the back heel is raised (m),
+     wrist = wrist {x, y} (m, x absolute), or null if the arms hang down. */
+  function planted(foot, front, { hip, height, lean, heel = 0, wrist = null }) {
+    const xh = foot + hip, up = 18 / 430 * HP;      // up = height of the ankle when the shoe is flat
+    const w = wrist ? { x: wrist.x - xh, y: wrist.y } : { x: 0.06, y: height - 0.07 };
+    const f = v => v / HP;
+    const feet = [{ x: f(-hip), y: f(up), tilt: 0 }, { x: f(-hip - 0.35), y: f(up + heel), tilt: -heel * 5 }];
+    if (front) feet.reverse();
+    const hand = { x: f(w.x), y: f(w.y) };
+    return { xh, J: { lean, hip: f(height), palm: wrist ? 1 : 0, feet, hands: [hand, hand] } };
+  }
+  const upright = (foot, front) => planted(foot, front, { hip: -0.17, height: 0.86, lean: 0 });
+  // shove: k = 0 elbows bent and weight back, k = 1 arms stretched and body forward; the hands always stay on the crate
+  const shoving = k => planted(st.foot, st.front, {
+    hip: -0.02 + 0.1 * k, height: 0.8, lean: 0.12 + 0.26 * k, heel: 0.07 * k, wrist: { x: st.x - PALM, y: 0.85 }
+  });
+  // upright stance reached from s without moving the foot that s rests on: the other foot lands ahead of it or behind it
+  function straightened(s) {
+    const [a, b] = s.J.feet, down = a.y < b.y ? 0 : 1, front = frontOf(s);
+    const x = s.xh + s.J.feet[down].x * HP;
+    return upright(front === down ? x : x + 0.35, front);
+  }
+  const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  // from stance A to stance B (t from 0 to 1); a foot that has to move is lifted a little, first one foot and then the other
+  function between(A, B, t) {
+    const k = ease(t), xh = A.xh + (B.xh - A.xh) * k, J = People.mixJoints(A.J, B.J, k), front = frontOf(B);
+    J.feet = J.feet.map((foot, i) => {
+      const q = ease(i === front ? t * 2 : t * 2 - 1), a = A.J.feet[i], b = B.J.feet[i];
+      const xa = A.xh / HP + a.x, xb = B.xh / HP + b.x;               // absolute positions, so a foot at rest does not slide
+      const lift = Math.min(0.03, Math.abs(xb - xa) * 0.3) * 4 * q * (1 - q);
+      return { x: xa + (xb - xa) * q - xh / HP, y: a.y + (b.y - a.y) * q + lift, tilt: a.tilt + (b.tilt - a.tilt) * q };
+    });
+    return { xh, J };
+  }
+
+  const force = Lab.range('r-shove', v => num(v, 0) + ' N (' + (v < 210 ? 'debole' : v < 290 ? 'medio' : 'forte') + ')');
+  const ro = $('ro-aristotle');
+  let held = false;                                 // «Spingi» is being held down
+  let st;
+  /* from, to: stances the person is moving between, in dur seconds; x0 = where the crate was when the current shove or slide began;
+     want = a shove has been asked for; msg = what the readout says. */
+  function reset() {
+    const s = stepping('pushing', -handX, strideStart(0));
+    st = { ph: 'idle', t: 0, x: 0, v: 0, F: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
+           want: false, msg: 'La cassa è ferma.' };
+  }
+  reset();
+  const enter = ph => { st.ph = ph; st.t = 0; };
+  const moveTo = (ph, to, dur) => { st.from = person(); st.to = to; st.dur = dur; enter(ph); };
+
+  // the person now
+  function person() {
+    if (st.ph === 'push' || st.ph === 'release') return stepping('pushing', st.hip, st.phase);
+    if (st.ph === 'approach') {                     // the first steps start from the previous stance
+      const s = stepping('walking', st.hip, st.phase), k = ease(st.t / 0.25);
+      return { xh: st.hip, J: People.mixJoints(st.from.J, s.J, k) };
+    }
+    if (st.ph === 'shove') return shoving((st.x - st.x0) / REACH);
+    return between(st.from, st.to, st.t / st.dur);
+  }
+  // starts the push or the shove that has been asked for: if the crate is far away the person first walks up to it
+  function obey() {
+    const s = person();
+    if (st.x - s.xh > 1) {
+      st.phase = strideStart(frontOf(s)); st.hip = s.xh; st.from = s; enter('approach');
+    } else if (st.want) {
+      st.front = frontOf(s); st.foot = st.x - 0.33;
+      moveTo('windUp', shoving(0), 0.5);
+    } else {
+      st.phase = strideStart(frontOf(s));
+      moveTo('grip', stepping('pushing', st.x - handX, st.phase), 0.3);
+    }
+  }
+  // crate sliding on its own: exact braking, stopping at v = 0
+  function brake(dt) {
+    const t = Math.min(dt, st.v / DEC);
+    st.x += st.v * t - DEC * t * t / 2;
+    st.v = t < dt ? 0 : st.v - DEC * t;
+  }
+  // the hands stay on the crate and the legs follow it
+  function follow() { const d = st.x - handX - st.hip; st.hip += d; st.phase += STEP * d; }
+
+  function advance(dt) {
+    st.t += dt;
+    if (st.ph === 'idle') {
+      if (held || st.want) obey();
+    } else if (st.ph === 'approach') {
+      if (!held && !st.want) { moveTo('idle', straightened(person()), 0.45); return; }
+      const d = Math.min(WALK * ease(st.t / 0.25) * dt, st.x - 0.7 - st.hip);   // up to 0.7 m from the crate
+      st.hip += d; st.phase += STEP * d;
+      if (st.x - st.hip < 0.701) obey();
+    } else if (st.ph === 'grip') {
+      if (st.t >= st.dur) { st.hip = st.x - handX; enter(held ? 'push' : 'release'); }
+    } else if (st.ph === 'push') {
+      if (!held) { st.F = 0; st.msg = 'La persona smette di spingere: la cassa si ferma.'; enter('release'); return; }
+      const a = st.v < V ? ACC : 0;
+      st.F = M * (DEC + a);
+      st.v = Math.min(V, st.v + a * dt);
+      st.x += st.v * dt;
+      follow();
+      st.msg = 'La persona spinge: la cassa si muove a velocità costante.';
+    } else if (st.ph === 'release') {
+      brake(dt); follow();
+      if (held) enter('push');
+      else if (st.v === 0 && st.want) obey();
+      else if (st.t > 0.4) moveTo('idle', straightened(person()), 0.6);
+    } else if (st.ph === 'windUp') {
+      if (st.t >= st.dur + 0.1) { st.x0 = st.x; st.F = force(); st.want = false; st.msg = 'La persona dà uno spintone alla cassa.'; enter('shove'); }
+    } else if (st.ph === 'shove') {
+      // uniformly accelerated from rest: v² = 2·a·(distance), so the speed at release is right at any frame rate
+      const a = st.F / M - DEC;
+      st.x = Math.min(st.x0 + REACH, st.x0 + a * st.t * st.t / 2);
+      st.v = Math.sqrt(2 * a * (st.x - st.x0));
+      if (st.x >= st.x0 + REACH) {
+        st.F = 0; st.x0 = st.x;
+        st.msg = 'Nessuno la spinge più: la cassa scivola ancora un po\'…';
+        moveTo('slide', upright(st.foot, st.front), 0.8);
+      }
+    } else if (st.ph === 'slide') {
+      brake(dt);
+      if (st.v === 0) st.msg = 'Dopo lo spintone la cassa è scivolata per ' + num(st.x - st.x0, 1) + ' m, poi si è fermata.';
+      if (st.v === 0 && st.t >= st.dur) st.ph = 'idle';   // same stances as before, already completed
+    }
+  }
+  const report = () => { if (ro.textContent !== st.msg) ro.textContent = st.msg; };
+  const sim = Lab.create($('fig-aristotle'), {
+    step(S, dt) { advance(dt); report(); },
+    draw(S, c) {
+      const { W, H } = S;
+      // ppm = pixels per metre; the camera (cam = abscissa of the left edge, m) follows the crate once it is past the middle
+      const ppm = Math.max(62, W / 7.2), cam = Math.max(LEFT, st.x - 0.5 * W / ppm);
+      const X = x => (x - cam) * ppm, gy = H - 34;
+      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
+      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+      for (let m = Math.max(0, Math.ceil(cam - 1)); X(m) < W + 20; m++) {   // a mark every metre
+        c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(X(m), gy); c.lineTo(X(m), gy + 8); c.stroke();
+        text(c, m + ' m', X(m), gy + 21, { align: 'center', color: C.muted });
+      }
+      const side = SIDE * ppm, bx = X(st.x), p = person();
+      Drawings.crate(c, bx + side / 2, gy, side, side);
+      People.draw(c, X(p.xh), gy, HP * ppm, { ...LOOK, pose: p.J });
+      // force: from the hands into the crate (0.0045 m per newton); velocity: above the crate (0.5 m per m/s)
+      if (st.F > 0) { const y = gy - 0.68 * ppm; arrow(c, bx + 3, y, bx + 3 + st.F * 0.0045 * ppm, y, C.F, { width: 4, label: ['F'] }); }
+      if (st.v > 0) { const y = gy - side - 16, x = bx + side / 2; arrow(c, x, y, x + st.v * 0.5 * ppm, y, C.v, { width: 4, label: ['v'] }); }
+    }
+  });
+  report();
+  // «Spingi» works while it is held down, with the pointer or with the space bar or Enter
+  const push = $('b-push-hold');
+  const hold = on => { held = on; push.classList.toggle('held', on); };
+  push.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    try { push.setPointerCapture(e.pointerId); } catch (err) {}
+    hold(true);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) push.addEventListener(type, () => hold(false));
+  push.addEventListener('contextmenu', e => e.preventDefault());      // a long press on a touch screen would open a menu
+  const isKey = e => e.key === ' ' || e.key === 'Enter';
+  push.addEventListener('keydown', e => { if (isKey(e)) { e.preventDefault(); hold(true); } });
+  push.addEventListener('keyup', e => { if (isKey(e)) { e.preventDefault(); hold(false); } });
+  window.addEventListener('blur', () => hold(false));
+  $('b-shove').addEventListener('click', () => { if (st.ph !== 'windUp' && st.ph !== 'shove') st.want = true; });
+  $('b-aristotle-reset').addEventListener('click', () => { reset(); report(); sim.render(); });
+}
+
 /* ---------- 3. Block slowed down by friction ----------
    Block launched at v0 on a horizontal plane. Kinetic friction: F = μ·m·g, hence deceleration a = μ·g
    (independent of mass). With μ = 0 the block keeps going at constant velocity: the law of inertia.

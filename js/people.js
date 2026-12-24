@@ -13,11 +13,18 @@
      ('fabric', 'fabric2', 'paint', 'wood', 'metal', 'wall', 'rubber', 'hair': see js/drawings.js) or a '#rrggbb' colour;
    - pose: 'standing' (standing still), 'walking' (walking), 'pushing' (pushing: torso leaning, arms against an object),
            'armsUp' (arms raised), 'reaching' (arms stretched forward, upright), 'throwing' (elbow forward and hand up, to throw);
+           or an object with the positions of the joints, for movements the named poses do not cover (see People.joints);
    - lift: only for 'throwing', raises (+) or lowers (−) the front hand by this many px along a vertical line, bending the arm to follow;
    - ph: step phase (radians) for 'walking' and 'pushing'; dir: +1 faces right, −1 faces left;
    - skates: true adds skate blades under the shoes.
    People.faded(c, x, y, h, o, a): the same person, transparent with opacity a (for the silhouettes left behind).
    People.hand(h, o): position of the frontmost hand relative to the feet, to rest it on an object.
+   People.joints(o): the joints of a named pose as an object that can be modified and passed back as "pose":
+     {lean, hip, feet: [{x, y, tilt}, ...], hands: [{x, y}, ...], palm}. Lengths are fractions of the height h, x forwards
+     from the hip, y upwards from the ground (hip is a height too); feet = ankles, hands = wrists; [0] = limb nearer the viewer;
+     tilt = rotation of the shoe (rad, 0 = flat, negative = heel raised); palm = 1 hand open against an object, 0 relaxed.
+     Knees and elbows are found from these positions.
+   People.mixJoints(A, B, t): joints between A (t = 0) and B (t = 1), to move smoothly from one pose to another.
    People.drawHand(c, x, y, ang, h, skin): a hand on its own (wrist at (x, y), fingers towards ang), sized as for a person h tall.
 
    Units: u = h/430 pixels per unit; 430 units is the height of a full figure in the collection, so the
@@ -99,6 +106,7 @@ window.People = (() => {
      for each arm the shoulder, elbow and wrist (sp, gom, man), the torso tilt and the foot radius rp.
      Index 0 = limb nearer the viewer, 1 = far limb. */
   function geometry(h, o) {
+    if (typeof o.pose === 'object') return fromJoints(h, o.pose);
     const pose = o.pose || 'standing', p = o.ph || 0;
     const stepping = pose === 'walking' || pose === 'pushing';
     const lean = pose === 'pushing' ? 0.32 : 0;                    // torso leaning forward (rad)
@@ -148,6 +156,48 @@ window.People = (() => {
       return { sp, elbow, wrist };
     });
     return { ay, G, B, lean, rp };
+  }
+  const ANKLE = 18 / 430, FOOT = 0.024;  // height of the ankle above the sole, and foot radius rp (fractions of h)
+  /* Angles of a limb made of two segments l1 and l2 whose end must reach (x, y) from its root (y downwards), by the law of cosines:
+     a = angle of the first segment from the downward vertical, b = bend of the joint (≥ 0). Out of reach, the limb stays straight.
+     s = +1: the joint bends the end forwards (elbow); s = −1: backwards (knee). */
+  function twoSegments(x, y, l1, l2, s) {
+    const r = Math.min(Math.hypot(x, y), l1 + l2);
+    const b = Math.acos(Math.max(-1, Math.min(1, (r * r - l1 * l1 - l2 * l2) / (2 * l1 * l2))));
+    return { a: Math.atan2(x, y) - s * Math.atan2(l2 * Math.sin(b), l1 + l2 * Math.cos(b)), b };
+  }
+  // same result as geometry(), starting from the positions of the joints (format described at the top of the file)
+  function fromJoints(h, J) {
+    const L1 = 0.245 * h, L2 = 0.235 * h, ls = 0.177 * h, la = 0.165 * h;
+    const G = J.feet.map(f => {
+      const { a, b } = twoSegments(f.x * h, (J.hip - f.y) * h, L1, L2, -1);
+      const knee = { x: L1 * Math.sin(a), y: L1 * Math.cos(a) };
+      return { knee, ankle: { x: knee.x + L2 * Math.sin(a - b), y: knee.y + L2 * Math.cos(a - b) }, sh: f.tilt };
+    });
+    const ci = Math.cos(J.lean), si = Math.sin(J.lean), sp = { x: 0, y: -0.295 * h };
+    const B = J.hands.map(m => {
+      const x = m.x * h, y = (J.hip - m.y) * h;                       // wrist from the hip, then in the frame of the tilted torso
+      const { a, b } = twoSegments(x * ci + y * si, -x * si + y * ci - sp.y, ls, la, 1);
+      const elbow = { x: ls * Math.sin(a), y: sp.y + ls * Math.cos(a) };
+      return { sp, elbow, wrist: { x: elbow.x + la * Math.sin(a + b), y: elbow.y + la * Math.cos(a + b) } };
+    });
+    return { ay: -(J.hip - ANKLE + FOOT) * h, G, B, lean: J.lean, rp: FOOT * h };
+  }
+  // the inverse: positions of the joints of a named pose, for a person of height 1
+  function joints(o) {
+    const g = geometry(1, o), hip = -g.ay + ANKLE - FOOT, ci = Math.cos(g.lean), si = Math.sin(g.lean);
+    return {
+      lean: g.lean, hip,
+      feet: g.G.map(L => ({ x: L.ankle.x, y: hip - L.ankle.y, tilt: L.sh })),
+      hands: g.B.map(A => ({ x: A.wrist.x * ci - A.wrist.y * si, y: hip - A.wrist.x * si - A.wrist.y * ci })),
+      palm: o.pose === 'pushing' || o.pose === 'reaching' ? 1 : 0
+    };
+  }
+  // every number of A moved towards the matching number of B by the fraction t
+  function mixJoints(A, B, t) {
+    if (typeof A === 'number') return A + (B - A) * t;
+    if (Array.isArray(A)) return A.map((v, i) => mixJoints(v, B[i], t));
+    return Object.fromEntries(Object.keys(A).map(k => [k, mixJoints(A[k], B[k], t)]));
   }
   // head 35 % larger than the body units, as in the collection's full figures
   const TS = 1.35;
@@ -322,7 +372,8 @@ window.People = (() => {
       const m = far ? dark(sleeve) : sleeve;
       const dx = A.wrist.x - A.elbow.x, dy = A.wrist.y - A.elbow.y, L = Math.hypot(dx, dy) || 1;
       // when pushing (or stretching the arms) the palm rests on the object: the hand turns up instead of continuing the forearm
-      const am = o.pose === 'pushing' ? -1.35 - g.lean : o.pose === 'reaching' ? -1.25 : Math.atan2(dy, dx);
+      const along = Math.atan2(dy, dx), palm = typeof o.pose === 'object' ? o.pose.palm : 0;
+      const am = o.pose === 'pushing' ? -1.35 - g.lean : o.pose === 'reaching' ? -1.25 : along + (-1.35 - g.lean - along) * palm;
       hand(c, A.wrist.x - dx / L * 2 * u, A.wrist.y - dy / L * 2 * u, am, u, far ? dark(skin) : skin);
       bentLimb(c, A.sp, A.elbow, A.wrist, 28 * u, 22 * u, 20 * u, 28 * u, m);
     };
@@ -374,5 +425,5 @@ window.People = (() => {
   }
   // a hand on its own: wrist at (x, y), fingers in direction ang (radians), h/430 pixels per unit as in a person h tall
   const drawHand = (c, x, y, ang, h, skin = '#b28b67') => hand(c, x, y, ang, h / 430, skin);
-  return { draw, faded, hand: handPoint, drawHand, HEADS, TORSOS };
+  return { draw, faded, hand: handPoint, joints, mixJoints, drawHand, HEADS, TORSOS };
 })();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I principi della dinamica</title>
 <meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui tre principi della dinamica: inerzia, F = ma, azione e reazione. Il testo si alterna a simulazioni che si muovono con le mani: un disco su ghiaccio da spingere, piani inclinati di Galileo, un carrello con grafico velocità-tempo, cadute nel vuoto e nell'aria, pattinatori che si spingono. Pagina bianca con fascia blu scura e vettori colorati, in stile spiegazione interattiva; chiude con un riepilogo e un quiz.">
-<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=22">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -93,8 +93,23 @@
   <p>È possibile scegliere le forze agenti in modo tale che <button type="button" class="try" id="b-balance" aria-controls="fig-sum">la risultante sia nulla</button>. In questo caso diciamo che le forze <b>si bilanciano</b>: per quanto riguarda il moto, è come se sulla scatola non agisse nessuna forza, perché <span class="m">vec(R) = 0</span>. Questo caso è importante perché, come vedremo tra poco, il <em>primo principio della dinamica</em> parla proprio di cosa succede quando la risultante è nulla.</p>
 
   <h2 id="primo">Primo principio: senza forze, la velocità non cambia</h2>
-  <p>Per quasi duemila anni si è pensato, seguendo Aristotele, che per tenere in movimento un corpo servisse una causa che agisse continuamente. Smetti di spingere un carrello e il carrello si ferma; smetti di pedalare e la bicicletta rallenta. L'esperienza sembra dare ragione ad Aristotele.</p>
-  <p>Ma perché il carrello si ferma? Non perché «finisce la spinta», bensì perché qualcosa lo frena: l'<b>attrito</b> con il pavimento e la resistenza dell'aria. Proviamo a togliere un po' alla volta questo freno. La cassa qui sotto viene lanciata sempre alla stessa velocità, 4 m/s, su superfici sempre più lisce.</p>
+  <p>Per quasi duemila anni si è pensato, seguendo Aristotele, che per tenere in movimento un corpo servisse una causa che agisse continuamente. Smetti di spingere un carrello e il carrello si ferma; smetti di pedalare e la bicicletta rallenta. L'esperienza sembra dare ragione ad Aristotele. Guarda, per esempio, che cosa succede a una cassa quando qualcuno la spinge, e che cosa succede quando smette.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-aristotle" style="--h:clamp(165px,34vw,235px)" data-label="Una persona spinge una cassa a velocità costante; quando smette, la cassa si ferma. Con uno spintone la cassa scivola per un breve tratto e poi si ferma"></div>
+  <div class="ctl">
+    <button class="go hold" id="b-push-hold">Spingi (tieni premuto)</button>
+    <button id="b-shove">Dai uno spintone</button>
+    <button id="b-aristotle-reset">Ricomincia</button>
+    <label class="rng"><span>Forza dello spintone <output for="r-shove"></output></span><input type="range" id="r-shove" min="150" max="350" step="10" value="250"></label>
+  </div>
+  <p class="ro" id="ro-aristotle"></p>
+  <figcaption>La freccia rossa è la forza esercitata dalla persona, quella blu è la velocità della cassa. Tieni premuto «Spingi» e poi lascialo; poi prova a dare spintoni più o meno forti.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Ma perché la cassa si ferma? Non perché «finisce la spinta», bensì perché qualcosa la frena: l'<b>attrito</b> con il pavimento e la resistenza dell'aria. Proviamo a togliere un po' alla volta questo freno. La cassa qui sotto viene lanciata sempre alla stessa velocità, 4 m/s, su superfici sempre più lisce.</p>
 </div>
 
 <figure class="exp">
@@ -375,7 +390,7 @@
 <script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=9"></script>
 <script src="js/drawings.js?v=10"></script>
-<script src="js/people.js?v=10"></script>
-<script src="js/dynamics.js?v=15"></script>
+<script src="js/people.js?v=11"></script>
+<script src="js/dynamics.js?v=16"></script>
 </body>
 </html>
