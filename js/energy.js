@@ -52,16 +52,11 @@ function readout(id) {
 // Descriptive label in grey, with a halo in the background colour
 const lab = (c, s, x, y, align = 'left', col = C.muted, font = UIF) => text(c, s, x, y, { align, color: col, font });
 
-// Horizontal floor at height y; if ppm is given it draws ticks every metre that slide with the displacement x (m)
-function floor(c, W, H, y, ppm, x = 0) {
+// Plain floor at height y, for the scenes that are mostly a graph
+function floor(c, W, H, y) {
   c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, y, W, H - y);
   c.strokeStyle = C.obj; c.lineWidth = 2;
   c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
-  if (!ppm) return;
-  c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 1.5;
-  c.beginPath();
-  for (let px = -((x * ppm) % ppm + ppm) % ppm; px < W + ppm; px += ppm) { c.moveTo(px, y + 2); c.lineTo(px - 10, y + 12); }
-  c.stroke();
 }
 
 // Dashed line, for levels and references
@@ -206,9 +201,9 @@ function trackSim(o) {
     draw(S, c) {
       const { W, H } = S, G = geo = scene(S), i = info(), KD = Drawings.colours();
       const path = () => { for (let k = 0; k <= 150; k++) { const x = k / 150 * LEN; c.lineTo(G.x(x), G.y(at(x).h)); } };
-      // hill under the track, then the ground
-      c.fillStyle = KD.hill; c.beginPath(); c.moveTo(G.x(0), G.y(0)); path(); c.lineTo(G.x(LEN), G.y(0)); c.closePath(); c.fill();
-      floor(c, W, H, G.y(0));
+      // landscape, then the earth under the track
+      Drawings.landscape(c, W, H, G.y(0), 0, 80, { ground: 'lawn' });
+      c.fillStyle = KD.soil; c.beginPath(); c.moveTo(G.x(0), G.y(0)); path(); c.lineTo(G.x(LEN), G.y(0)); c.closePath(); c.fill();
       // level of the total energy: with friction it goes down together with the mechanical energy
       const hE = (st.e0 - st.q) / g, yE = G.y(i.h0);
       dashed(c, G.x(0), yE, G.x(LEN), yE);
@@ -298,7 +293,7 @@ function trackSim(o) {
     },
     draw(S, c) {
       const { W, H } = S, yf = Math.min(H * 0.5, 230), bw = 92, bh = 76, a = A() * DEG, ppm = 70, cx = W / 2;
-      floor(c, W, yf + 16, yf, ppm, s - D);
+      Drawings.landscape(c, W, yf + 16, yf, s - D, ppm);
       const top = yf - bh, fromBehind = A() > 90;
       // the rope is tied to a ring on top of the crate; the hand holds its other end
       const Lr = 92, hx = cx + Lr * Math.cos(a), hy = top - 6 - Lr * Math.sin(a);
@@ -486,16 +481,18 @@ function trackSim(o) {
     },
     draw(S, c) {
       const { W, H } = S, L = Math.min(74, W * 0.18), x0 = L + 12, k = (W - x0 - 16) / DMAX, KD = Drawings.colours();
-      [0, 1].forEach(i => {
-        const q = car(i), y = 58 + i * 62;
-        c.fillStyle = alpha(mu < 0.5 ? KD.water : C.obj, mu < 0.5 ? 0.6 : 0.16); c.fillRect(0, y, W, 9);
+      [0, 1].forEach(i => {                                          // one strip of road for each car; when wet, a film of water on it
+        const q = car(i), y = 58 + i * 68;
+        c.save(); c.translate(0, y - 58); c.beginPath(); c.rect(0, 0, W, 67); c.clip();
+        Drawings.landscape(c, W, 67, 58, i * 5, 80, { ground: 'road' }); c.restore();
+        if (mu < 0.5) { c.fillStyle = KD.water; c.fillRect(0, y, W, 5); }
         c.fillStyle = C.ink; c.fillRect(x0, y + 1, q.s * k, 4);       // skid mark, as long as the braking distance
         Drawings.car(c, x0 + q.s * k, y, L, i ? 'paint' : 'fabric', q.s);
         lab(c, 'AB'[i], x0 + q.s * k - L * 0.5, y - L * 0.17, 'center', C.ink);
         if (q.v > 0.1) arrow(c, x0 + q.s * k + 5, y - 14, x0 + q.s * k + 5 + q.v * 1.6, y - 14, C.v, { width: 4 });
         if (t > 0 && q.v <= 0) lab(c, num(q.s, 1) + ' m', x0 + q.s * k + 8, y - 14, q.s * k + x0 > W - 70 ? 'right' : 'left', C.ink);
       });
-      dashed(c, x0, 14, x0, 130);
+      dashed(c, x0, 8, x0, 130);
       const { X, Y } = axes(c, 46, 172, W - 66, H - 172 - 42, { xmax: VMAX + 10, ymax: DMAX, xl: 'velocità (km/h)', yl: 'spazio di frenata (m)' });
       for (const q of trials) {
         c.beginPath(); c.arc(X(q.v), Y(q.d), 6, 0, Math.PI * 2);
@@ -556,7 +553,7 @@ function trackSim(o) {
     draw(S, c) {
       const { W, H } = S, KD = Drawings.colours(), h = Hh(), yf = H * 0.56, k = Math.min((W - 10) / 8.2, (yf - 26) / 5);
       const ox = (W - 8.2 * k) / 2 + 0.5 * k, X = x => ox + x * k, Y = y => yf - y * k;
-      floor(c, W, yf + 14, yf);
+      Drawings.landscape(c, W, yf + 14, yf, 0, 80);
       const faint = w => { c.globalAlpha = w === way ? 1 : 0.22; };
       // ramp
       faint('ramp'); c.fillStyle = KD.wood; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(XE), Y(h)); c.lineTo(X(XE), Y(0)); c.closePath(); c.fill();
@@ -575,7 +572,7 @@ function trackSim(o) {
       c.globalAlpha = 1;
       // terrace, with a person waiting for the crate
       c.fillStyle = KD.wall; c.fillRect(X(XE), Y(h), W, h * k);
-      c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(X(XE), Y(h), W, 5);
+      c.fillStyle = KD.stone; c.fillRect(X(XE), Y(h), W, 8);
       People.draw(c, X(7.55), Y(h), Math.min(1.5 * k, yf), { pose: 'standing', dir: -1, head: 'chongo', torso: 'turtleneck', shirt: 'paint', skin: '#8d5b3e', shoe: 'tennis' });
       // height h
       dashed(c, X(-0.3), Y(h), X(XE), Y(h));
@@ -628,7 +625,7 @@ function trackSim(o) {
     draw(S, c) {
       const { W, H } = S, KD = Drawings.colours(), yf = H - 40, k = (yf - 66) / 6, Y = y => yf - y * k;
       geo = { yf, k, Y };
-      floor(c, W, H, yf);
+      Drawings.landscape(c, W, H, yf, 0, 80);
       // house: wall, flat roof, door, windows and balcony
       const xh = W * 0.07, wh = Math.min(W * 0.34, 230);
       c.fillStyle = KD.wall; c.fillRect(xh, Y(6), wh, 6 * k);
@@ -680,7 +677,7 @@ function trackSim(o) {
       const { W, H } = S, KD = Drawings.colours(), yf = 116, wall = 22, bw = 44;
       const x0 = W * 0.48, ppm = Math.min(W * 0.27, 170) / XM, xe = x0 + X() * ppm;    // x0 = free end of the spring at rest
       geo = { x0, ppm, xe, yf };
-      floor(c, W, yf + 12, yf);
+      Drawings.room(c, W, yf + 12, yf);
       c.fillStyle = KD.wall; c.fillRect(0, 34, wall, yf - 34);
       Drawings.spring(c, wall, yf - 24, xe, yf - 24, 13, 10);
       Drawings.block(c, xe + bw / 2, yf, bw, 44, 'wood');
@@ -750,6 +747,7 @@ function trackSim(o) {
     draw(S, c) {
       const { W, H } = S, k = Math.min((H - 130) / 1.12, (W - 60) / 2.1), x0 = W / 2, y0 = 82, KD = Drawings.colours();
       geo = { x0, y0, k, px: p => [x0 + p.x * k, y0 + p.y * k] };
+      Drawings.room(c, W, H, H - 18);
       c.fillStyle = KD.wood; c.fillRect(x0 - 70, y0 - 10, 140, 10);                       // support
       const yS = y0 + (L - h0()) * k;                                                      // starting height
       dashed(c, 14, yS, W - 14, yS); lab(c, 'quota di partenza', W - 14, yS - 12, 'right');
@@ -822,7 +820,7 @@ function trackSim(o) {
       const { W, H } = S, KD = Drawings.colours(), yf = H - 16, spring = 0.13, k = (yf - 84) / (YM + spring * ZOOM), yr = yf - spring * ZOOM * k;
       const Y = q => q < 0 ? yr - q * ZOOM * k : yr - q * k, xc = W * 0.36, xa = W * 0.56;
       geo = { Y, yr, k, xa };
-      floor(c, W, H, yf);
+      Drawings.landscape(c, W, H, yf, 0, 80, { ground: 'lawn' });
       // axis of the heights
       c.strokeStyle = C.obj; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xa, Y(0)); c.lineTo(xa, Y(YM)); c.stroke();
       for (let q = 0; q <= 4; q++) { c.beginPath(); c.moveTo(xa - 5, Y(q)); c.lineTo(xa + 5, Y(q)); c.stroke(); lab(c, q + ' m', xa + 11, Y(q)); }
@@ -979,6 +977,7 @@ function trackSim(o) {
     },
     draw(S, c) {
       const { W, H } = S, KD = Drawings.colours(), yf = H - 118, w = W / 2, sw = w * 0.62, hs = Math.min(yf - 110, sw * 1.15), N = Math.round(hs / 12);   // steps about 12 px tall, in proportion to the people
+      Drawings.landscape(c, W, yf + 12, yf, 0, 80);
       [0, 1].forEach(i => {
         // one staircase in each half: N steps, then the landing
         const x0 = i * w + w * 0.2, f = Math.min(1, t / T[i]()), h = Math.min(92, w * 0.5);
@@ -990,7 +989,6 @@ function trackSim(o) {
         lab(c, 'AB'[i] + ' · ' + num(Math.min(t, T[i]()), 1) + ' s', i * w + 14, 18, 'left', C.ink);
         lab(c, num(power(i), 0) + ' W', i * w + 14, 38, 'left', C.ink, '700 20px "Atkinson Hyperlegible Next", system-ui, sans-serif');
       });
-      floor(c, W, yf + 8, yf);
       c.strokeStyle = C.line; c.beginPath(); c.moveTo(w, 10); c.lineTo(w, yf); c.stroke();
       // logarithmic scale from 1 W to 100 kW
       const xa = 24, wa = W - 48, ya = H - 50, X = P => xa + Math.log10(P) / 5 * wa;

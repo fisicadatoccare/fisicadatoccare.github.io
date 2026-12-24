@@ -45,13 +45,6 @@ const sigFigs = (x, sig = 3) => {
 const K = () => Drawings.colours();
 const water = () => K().water || K().glass;
 
-// Floor or table top at height y, spanning from x0 to x1
-function floor(c, x0, x1, y, H) {
-  c.fillStyle = alpha(C.obj, 0.1); c.fillRect(x0, y, x1 - x0, H - y);
-  c.strokeStyle = C.obj; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke();
-}
-
 /* ---------- Duct: a pipe described by its centre line ----------
    points = [[x, y, r], ...] closely spaced along the centre line (pixels), r = inner radius of the pipe at that point.
    The pipe has a circular cross-section: the area is proportional to r², so by the continuity equation the velocity
@@ -206,13 +199,13 @@ function throat(t, k) {
     },
     draw(S, c) {
       const KD = K(), bx = hand.x + 0.03 * ppm, by = hand.y;
-      floor(c, 0, S.W, yT, S.H);
+      Drawings.landscape(c, S.W, S.H, yT, 0, ppm, { ground: 'lawn' });
       // ticks every metre on the lawn, measured from the nozzle
       c.strokeStyle = alpha(C.muted, 0.7); c.lineWidth = 1.5;
       for (let m = 1; bx + m * ppm < S.W - 10; m++) {
         const x = bx + m * ppm;
         c.beginPath(); c.moveTo(x, yT); c.lineTo(x, yT + 8); c.stroke();
-        lab(c, m + ' m', x, yT + 16, 'center');
+        text(c, m + ' m', x, yT + 17, { align: 'center', halo: KD.soil, font: UIF });
       }
       // the jet: first the thin theoretical trajectory, then the drops
       const v = vOut(), tv = Math.sqrt(2 * HB / g);
@@ -733,13 +726,13 @@ function throat(t, k) {
     },
     draw(S, c) {
       const KD = K(), w = DB * ppm, xr = xb + w;
-      floor(c, 0, S.W, yT, S.H);
+      Drawings.room(c, S.W, S.H, yT, 0, 80, [[S.W * 0.68, yT * 0.12, Math.min(130, S.W * 0.2), yT * 0.36]]);
       // ticks every 5 cm on the table, measured from the wall of the bottle
       c.strokeStyle = alpha(C.muted, 0.7); c.lineWidth = 1.5;
       for (let cm = 5; xr + cm / 100 * ppm < S.W - 8; cm += 5) {
         const x = xr + cm / 100 * ppm;
         c.beginPath(); c.moveTo(x, yT); c.lineTo(x, yT + 7); c.stroke();
-        if (cm % 10 === 0) lab(c, cm + ' cm', x, yT + 16, 'center');
+        if (cm % 10 === 0) text(c, cm + ' cm', x, yT + 17, { align: 'center', halo: KD.parquet, font: UIF });
       }
       // jets: thick parabolas from the hole down to the table, and the blue exit-velocity arrow (40 px per m/s)
       YH.forEach((y, i) => {
@@ -1067,8 +1060,10 @@ function throat(t, k) {
       const sw = narrow ? S.W : S.W * 0.42, sh = narrow ? S.H * 0.55 : S.H;
       // sky with clouds (inside the scene box)
       c.save(); c.beginPath(); c.rect(0, 0, sw, sh); c.clip();
-      c.fillStyle = alpha(KD.glass, 0.35); c.fillRect(0, 0, sw, sh);
-      c.fillStyle = alpha(KD.light, 0.9);
+      const sky = c.createLinearGradient(0, 0, 0, sh);
+      sky.addColorStop(0, KD.sky); sky.addColorStop(1, KD.horizon);
+      c.fillStyle = sky; c.fillRect(0, 0, sw, sh);
+      c.fillStyle = KD.cloud;
       for (const n of st.clouds) {
         const x = n.x * sw, y = n.y * sh, r = 16 * n.s;
         c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.arc(x + r, y + 4, r * 0.8, 0, Math.PI * 2); c.arc(x - r, y + 5, r * 0.7, 0, Math.PI * 2); c.fill();

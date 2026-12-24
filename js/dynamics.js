@@ -30,11 +30,11 @@ function reveal(fig) {
   }
 }
 
-// Outdoor scene shared by the two crate simulations and by Galileo's planes: landscape and stone pavement whose surface is at y, with the distance (m)
+// Outdoor scene shared by the crate simulations, Galileo's planes and the cart: landscape and stone pavement whose surface is at y, with the distance (m)
 // written under the joint at every metre. cam = abscissa of the left edge (m), ppm = pixels per metre,
-// landmark = optional function that draws something standing on a plain, which replaces the hills (see Drawings.landscape)
-function outdoors(c, W, H, y, cam, ppm, landmark) {
-  Drawings.landscape(c, W, H, y, cam, ppm, landmark);
+// o = optional settings of the landscape (see Drawings.landscape)
+function outdoors(c, W, H, y, cam, ppm, o) {
+  Drawings.landscape(c, W, H, y, cam, ppm, o);
   const soil = Drawings.colours().soil;
   for (let m = Math.max(0, Math.ceil(cam - 1)); (m - cam) * ppm < W + 20; m++) text(c, m + ' m', (m - cam) * ppm, y + 23, { align: 'center', halo: soil });
 }
@@ -576,7 +576,7 @@ function outdoors(c, W, H, y, cam, ppm, landmark) {
       const floor = oy + r;
       // plain with the leaning tower of Pisa; the distances on the pavement are horizontal, from the lowest point of the path.
       // They show the motion when the view follows the sphere
-      outdoors(c, W, H, floor, -ox / ppm, ppm, (dx, yb) => Drawings.tower(c, W * 0.74 - dx, yb, floor * 0.68));
+      outdoors(c, W, H, floor, -ox / ppm, ppm, { landmark: (dx, yb) => Drawings.tower(c, W * 0.74 - dx, yb, floor * 0.68) });
       // starting height
       const [, hy] = P(0, h0);
       c.save(); c.setLineDash([6, 6]); c.lineDashOffset = cam; c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, hy); c.lineTo(W, hy); c.stroke(); c.restore();
@@ -657,13 +657,12 @@ function outdoors(c, W, H, y, cam, ppm, landmark) {
       const cam = view === 0 ? -1 : st.xc - (vw - Lc) / 2;
       const vcam = view === 0 ? 0 : st.vc, acam = view === 0 ? 0 : accC;
       const X = x => (x - cam) * ppm, gy = H - 44;
-      // platform and poles
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+      // landscape, railway and poles
+      Drawings.landscape(c, W, H, gy, cam, ppm, { ground: 'rails' });
       for (let m = Math.ceil(cam / 2) * 2; m < cam + vw + 2; m += 2) {
         const x = X(m);
         c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 2; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy - Math.min(3.4 * ppm, H * 0.5)); c.stroke();
-        if (m % 4 === 0) text(c, m + ' m', x, gy + 20, { align: 'center', color: C.muted, font: UIF });
+        if (m % 4 === 0) text(c, m + ' m', x, gy + 22, { align: 'center', halo: Drawings.colours().soil, font: UIF });
       }
       // coach
       // coach: a carriage with large windows, through which the ball on the floor is visible (fy = floor height)
@@ -730,18 +729,12 @@ function outdoors(c, W, H, y, cam, ppm, landmark) {
       // track (upper part)
       const th = Math.round(H * 0.4), gy = th - 30;
       const ppm = Math.max(40, Math.min(90, W / 11)), vw = W / ppm;
-      const cam = Math.max(0, st.x - vw * 0.4) - 0.3;
+      const cam = Math.max(0, st.x - vw * 0.4) - 0.3; // vw = visible metres, cam = abscissa of the left edge (m)
       const X = x => (x - cam) * ppm;
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
-      const every = ppm < 60 ? 2 : 1;
-      for (let k = Math.ceil(cam / every) * every; k < cam + vw + 1; k += every) {
-        const x = X(k);
-        c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy + 8); c.stroke();
-        if (k % (every * 2) === 0) text(c, k + ' m', x, gy + 20, { align: 'center', color: C.muted, font: UIF });
-      }
+      outdoors(c, W, th, gy, cam, ppm);
       // lab cart: the body is taller when the mass is larger (chh in px)
       const cw = 1.2 * ppm, chh = 18 + m * 5, wr = Math.min(0.1 * cw, 12), by = gy - 1.3 * wr - chh;  // by = top of the body
-      for (const gx of st.ghosts) { c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 1.5; rrect(c, X(gx), by, cw, chh, 4); c.stroke(); }
+      for (const gx of st.ghosts) { c.strokeStyle = alpha(Drawings.colours().light, 0.95); c.lineWidth = 1.5; rrect(c, X(gx), by, cw, chh, 4); c.stroke(); }
       const bx = X(st.x);
       Drawings.cart(c, bx + cw / 2, gy, cw, chh, st.x * ppm / wr);
       text(c, num(m, 1) + ' kg', bx + cw / 2, by + chh / 2, { align: 'center', color: C.ink, halo: alpha(C.paper, 0.6), font: '700 13px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
@@ -812,11 +805,10 @@ function outdoors(c, W, H, y, cam, ppm, landmark) {
     draw(S, c) {
       const { W, H } = S;
       const top = 34, bot = H - 30, ppm = (bot - top) / h;
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, bot, W, H - bot);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, bot); c.lineTo(W, bot); c.stroke();
+      Drawings.landscape(c, W, H, bot, 0, ppm, { clouds: air });   // in vacuum there are no clouds
       for (let y = 0; y <= h; y += 5) {
         const yy = bot - y * ppm;
-        c.strokeStyle = C.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(44, yy); c.lineTo(W, yy); c.stroke();
+        c.strokeStyle = alpha(C.muted, 0.35); c.lineWidth = 1; c.beginPath(); c.moveTo(44, yy); c.lineTo(W, yy); c.stroke();
         text(c, y + ' m', 36, yy, { align: 'right', color: C.muted, font: UIF });
       }
       const fs = Math.min(1.3, (H * 0.28) / 98);
@@ -926,14 +918,13 @@ function outdoors(c, W, H, y, cam, ppm, landmark) {
       // ppm = pixels per metre (16 m visible), gy = ice line
       const ppm = Math.min(W / 16, (H - 70) / 2.6), gy = H - 40;
       const X = x => W / 2 + x * ppm;
-      c.fillStyle = alpha(C.v, 0.1); c.fillRect(0, gy, W, H - gy);
-      c.strokeStyle = alpha(C.v, 0.5); c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+      Drawings.landscape(c, W, H, gy, 0, ppm, { ground: 'ice' });
       // fig: a skater with the hip at x (m), facing the other one (dir)
       const fig = (x, m, name, dir, o) => {
         const h = heightOf(m), hh = h * ppm, cx = X(x);
         People.draw(c, cx, gy, hh, { pose: pose(h), dir, skates: true, ...o });
         // labels on the outside (A on the left, B on the right), so they do not overlap when the two are close
-        text(c, name + ' · ' + m + ' kg', dir > 0 ? Math.min(cx + 10, W / 2 - 5) : Math.max(cx - 10, W / 2 + 5), gy + 18, { align: dir > 0 ? 'right' : 'left', color: C.muted, font: UIF });
+        text(c, name + ' · ' + m + ' kg', dir > 0 ? Math.min(cx + 10, W / 2 - 5) : Math.max(cx - 10, W / 2 + 5), gy + 18, { align: dir > 0 ? 'right' : 'left', halo: Drawings.colours().ice, font: UIF });
         return { cx, hh };
       };
       const a = fig(st.xA, st.mA, 'A', 1, { head: 'pony', torso: 'hoodie', shirt: 'paint', skin: '#d4a181', shoe: 'tennis' });
