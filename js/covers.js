@@ -21,10 +21,11 @@
 
   const SCENE = {
     // Chapter 1: the person who pushes the crate in the simulation on Aristotle, in the same landscape and with the same proportions
-    // (person 1.7 m tall, crate 1 m wide); the force of the hands (red) and the velocity of the crate (blue) are added
+    // (person 1.7 m tall, crate 1 m wide); the force of the hands (red) and the velocity of the crate (blue) are added.
+    // Step phase: just after the front foot has landed, when it lies flat and clear of the crate
     1(c) {
       const ppm = 104, y = 240, h = 1.7 * ppm, xc = 212;             // pixels per metre, ground, height of the person, left side of the crate
-      const o = { pose: 'pushing', ph: 1.5 * Math.PI, head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
+      const o = { pose: 'pushing', ph: 1.5 * Math.PI + 0.4, head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
       Drawings.landscape(c, 400, 280, y, 16 - xc / ppm, ppm);        // crate at a joint between two slabs; at 16 m no cloud is right above the head
       const hand = People.hand(h, o);
       Drawings.crate(c, xc + ppm / 2, y, ppm, ppm);

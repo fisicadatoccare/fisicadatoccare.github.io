@@ -251,7 +251,7 @@ function outdoors(c, W, H, y, cam, ppm, o) {
     const hand = { x: f(w.x), y: f(w.y) };
     return { xh, J: { lean, hip: f(height), palm: wrist ? 1 : 0, feet, hands: [hand, hand] } };
   }
-  const upright = (foot, front) => planted(foot, front, { hip: -0.17, height: 0.86, lean: 0 });
+  const upright = (foot, front) => planted(foot, front, { hip: -0.17, height: 0.866, lean: 0 });
   // shove: k = 0 elbows bent and weight back, k = 1 arms stretched and body forward; the hands always stay on the crate
   const shoving = k => planted(st.foot, st.front, {
     hip: -0.02 + 0.1 * k, height: 0.8, lean: 0.12 + 0.26 * k, heel: 0.07 * k, wrist: { x: st.x - PALM, y: 0.85 }
@@ -263,14 +263,14 @@ function outdoors(c, W, H, y, cam, ppm, o) {
     return upright(front === down ? x : x + 0.35, front);
   }
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-  // from stance A to stance B (t from 0 to 1); a foot that has to move is lifted a little, first one foot and then the other
+  // from stance A to stance B (t from 0 to 1); a foot that has to move is lifted a little, heel first, first one foot and then the other
   function between(A, B, t) {
     const k = ease(t), xh = A.xh + (B.xh - A.xh) * k, J = People.mixJoints(A.J, B.J, k), front = frontOf(B);
     J.feet = J.feet.map((foot, i) => {
       const q = ease(i === front ? t * 2 : t * 2 - 1), a = A.J.feet[i], b = B.J.feet[i];
       const xa = A.xh / HP + a.x, xb = B.xh / HP + b.x;               // absolute positions, so a foot at rest does not slide
       const lift = Math.min(0.03, Math.abs(xb - xa) * 0.3) * 4 * q * (1 - q);
-      return { x: xa + (xb - xa) * q - xh / HP, y: a.y + (b.y - a.y) * q + lift, tilt: a.tilt + (b.tilt - a.tilt) * q };
+      return { x: xa + (xb - xa) * q - xh / HP, y: a.y + (b.y - a.y) * q + lift, tilt: a.tilt + (b.tilt - a.tilt) * q - 8 * lift * (1 - q) };
     });
     return { xh, J };
   }
