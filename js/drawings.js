@@ -1134,7 +1134,85 @@ window.Drawings = (() => {
     for (let i = 0; i * 74 < W; i++) { const x = 30 + i * 74, w = mars ? 4 + i % 3 * 2 : 9 + i % 3 * 5; c.moveTo(x + w, y + 9 + i % 2 * 6); c.ellipse(x, y + 9 + i % 2 * 6, w, 3, 0, 0, Math.PI * 2); }
     c.fill();
   }
-  return { colours, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+
+  // ---- ROLLING BODY seen from the front, centred at (x, y), radius r, turned by rot (radians, clockwise on screen).
+  //      kind = 'sphere' (full ball), 'disc' (full disc) or 'ring' (thin metal hoop); each has marks that show the rotation ----
+  function roller(c, x, y, r, rot = 0, kind = 'disc') {
+    if (kind === 'sphere') return ball(c, x, y, r, rot, 'hot');
+    const P = pen(c, baseWidth(4 * r));
+    c.save(); c.translate(x, y); c.rotate(rot);
+    if (kind === 'ring') {
+      P.shape('metal', () => { circle(c, 0, 0, r); c.moveTo(0.82 * r, 0); c.arc(0, 0, 0.82 * r, 0, Math.PI * 2, true); });
+      for (let i = 0; i < 4; i++) P.dot(0.91 * r * Math.cos(i * Math.PI / 2), 0.91 * r * Math.sin(i * Math.PI / 2), Math.max(1.2, 0.055 * r), 'rubber');
+    } else {
+      P.shape('fabric', () => circle(c, 0, 0, r));
+      P.detail(() => { circle(c, 0, 0, 0.66 * r); circle(c, 0, 0, 0.33 * r); });
+      P.detail(() => { c.moveTo(0, 0); c.lineTo(0.9 * r, 0); }, 1.4);
+      P.dot(0, 0, Math.max(1.5, 0.08 * r), 'rubber');
+    }
+    c.restore();
+  }
+
+  // ---- FLYWHEEL seen from the front, centred at (x, y), radius R, with a heavy rim (fraction rim of R), five spokes
+  //      and an axle of radius ra around which a rope can wind ----
+  function flywheel(c, x, y, R, rot = 0, ra = 0.15 * R, rim = 0.2) {
+    const P = pen(c, Math.max(3, 0.075 * R)), ri = R * (1 - rim);
+    c.save(); c.translate(x, y); c.rotate(rot);
+    P.strand('metal', () => { for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4; c.moveTo(0, 0); c.lineTo(ri * Math.cos(a), ri * Math.sin(a)); } });
+    P.shape('fabric2', () => { circle(c, 0, 0, R); c.moveTo(ri, 0); c.arc(0, 0, ri, 0, Math.PI * 2, true); });
+    P.dot((R + ri) / 2, 0, Math.max(2, 0.28 * (R - ri)), 'light');    // mark that shows the rotation
+    P.dot(0, 0, ra, 'wood'); P.dot(0, 0, 0.35 * ra, 'rubber');
+    c.restore();
+  }
+
+  // ---- MERRY-GO-ROUND (or turning platform) seen from above: radius R, eight sectors in two tones, turned by rot ----
+  function merryGoRound(c, x, y, R, rot = 0) {
+    const P = pen(c, 2);
+    c.save(); c.translate(x, y); c.rotate(rot);
+    P.dot(0, 0, R, 'metal');
+    for (let i = 0; i < 8; i++) P.shape(i % 2 ? 'wall' : 'glass', () => { c.moveTo(0, 0); c.arc(0, 0, 0.95 * R, i * Math.PI / 4, (i + 1) * Math.PI / 4); c.closePath(); });
+    P.dot(0, 0, Math.max(3, 0.06 * R), 'rubber');
+    c.restore();
+  }
+
+  // ---- turning PLATFORM seen from the side, base centred at (x, y), w wide; returns the height of its upper face ----
+  function swivel(c, x, y, w) {
+    const P = pen(c, 2), h = 0.13 * w;
+    P.shape('rubber', () => rr(c, x - 0.32 * w, y - 0.35 * h, 0.64 * w, 0.35 * h, 2));
+    P.shape('metal', () => c.rect(x - 0.1 * w, y - 0.65 * h, 0.2 * w, 0.4 * h));
+    P.shape('fabric2', () => rr(c, x - w / 2, y - h, w, 0.4 * h, 3));
+    return y - h;
+  }
+
+  /* ---- PERSON seen from above, centred at (x, y), s wide at the shoulders, facing the angle ang (radians, y downwards).
+     o.hands = [[forward, right], ...] positions of the hands in units of s, left hand first; o.ph = phase of the step (null: feet hidden);
+     o.shirt, o.hair = roles, o.skin = colour ---- */
+  function personTop(c, x, y, s, ang, { hands = [[0.12, -0.6], [0.12, 0.6]], ph = null, shirt = 'paint', hair = 'hair', skin = '#b28b67' } = {}) {
+    const P = pen(c, 0.2 * s);
+    c.save(); c.translate(x, y); c.rotate(ang);
+    if (ph !== null) for (const k of [-1, 1]) P.shape('rubber', () => rr(c, (0.32 * k * Math.sin(ph) - 0.16) * s, (0.17 * k - 0.09) * s, 0.4 * s, 0.18 * s, 0.09 * s));
+    hands.forEach(([f, r], i) => {
+      const k = i ? 1 : -1;
+      c.fillStyle = skin; c.beginPath(); c.arc(f * s, r * s, 0.1 * s, 0, Math.PI * 2); c.fill();
+      P.strand(shirt, () => { c.moveTo(0, 0.38 * k * s); c.lineTo(f * 0.88 * s, (0.38 * k + (r - 0.38 * k) * 0.88) * s); });
+    });
+    P.shape(shirt, () => c.ellipse(0, 0, 0.21 * s, 0.5 * s, 0, 0, Math.PI * 2));
+    c.fillStyle = skin; c.beginPath(); c.ellipse(0.07 * s, 0, 0.2 * s, 0.17 * s, 0, 0, Math.PI * 2); c.fill();   // face, under the hair
+    P.shape(hair, () => c.ellipse(-0.02 * s, 0, 0.19 * s, 0.19 * s, 0, 0, Math.PI * 2));
+    c.restore();
+  }
+
+  /* ---- thick DISC lying flat, seen from slightly above: centre of the upper face at (x, y), radius R, th thick, turned by rot.
+     The circle is squashed into an ellipse (ratio 0.28); the two-tone sectors show the rotation ---- */
+  function flatDisc(c, x, y, R, th, rot = 0, role = 'paint') {
+    const P = pen(c, 2), q = 0.28;
+    P.shape(role, () => { c.ellipse(x, y, R, q * R, 0, Math.PI, 0, true); c.lineTo(x + R, y + th); c.ellipse(x, y + th, R, q * R, 0, 0, Math.PI); c.closePath(); }, true);
+    P.shape(role, () => c.ellipse(x, y, R, q * R, 0, 0, Math.PI * 2));
+    c.save(); c.translate(x, y); c.scale(1, q); c.rotate(rot); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath();
+    for (let i = 0; i < 3; i++) { c.moveTo(0, 0); c.arc(0, 0, 0.92 * R, i * Math.PI * 2 / 3, i * Math.PI * 2 / 3 + 0.6); c.closePath(); }
+    c.fill(); c.restore();
+  }
+  return { colours, roller, flywheel, merryGoRound, swivel, personTop, flatDisc, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            earth, rockyGlobe, sun, cannon, satellite, dish, apple, ship,
