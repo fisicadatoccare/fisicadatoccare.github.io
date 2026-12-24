@@ -1034,15 +1034,98 @@ window.Drawings = (() => {
     for (const a of [0.14, 0.24, 0.7, 0.8]) wheel(c, x0 + a * L, y - r, r, rot, P);
   }
 
+  /* ---- EARTH: disc centred at (x, y) with radius r; rot (rad, counterclockwise) turns the continents around the centre, as seen from above
+     the North Pole. The continents are simple blobs, [distance from the centre, angle, size] in fractions of r ---- */
+  function earth(c, x, y, r, rot = 0) {
+    const K = colours();
+    c.save(); c.beginPath(); circle(c, x, y, r); c.clip();
+    c.fillStyle = K.water; c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    c.translate(x, y); c.rotate(-rot);
+    c.fillStyle = K.meadow; c.beginPath();
+    for (const [d, a, s] of [[0.62, 0.3, 0.3], [0.78, 0.75, 0.24], [0.45, 0.85, 0.2], [0.72, 2.3, 0.28], [0.95, 2.75, 0.24], [0.8, 4, 0.2], [0.6, 4.5, 0.26], [0.9, 5.1, 0.24]]) circle(c, d * r * Math.cos(a), d * r * Math.sin(a), s * r);
+    c.fill();
+    c.fillStyle = K.light; c.beginPath(); circle(c, 0, 0, 0.14 * r); c.fill();     // polar ice
+    c.restore();
+  }
+
+  // ---- MOON (or another rocky globe): disc centred at (x, y) with radius r and a few craters; role = its colour ----
+  function rockyGlobe(c, x, y, r, role = 'light') {
+    const P = pen(c, 1);
+    P.shape(role, () => circle(c, x, y, r));
+    if (r < 5) return;
+    c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath();
+    for (const [dx, dy, s] of [[-0.35, -0.3, 0.22], [0.3, -0.45, 0.13], [0.38, 0.2, 0.2], [-0.2, 0.42, 0.16], [-0.65, 0.2, 0.1]]) circle(c, x + dx * r, y + dy * r, s * r);
+    c.fill();
+  }
+
+  // ---- SUN: disc centred at (x, y) with radius r and a soft halo ----
+  function sun(c, x, y, r) {
+    const P = pen(c, 1);
+    c.globalAlpha = 0.3; P.shape('flame', () => circle(c, x, y, r * 1.35)); c.globalAlpha = 1;
+    P.shape('flame', () => circle(c, x, y, r));
+  }
+
+  // ---- CANNON on its carriage, pointing right: wheel resting at (x, y), L long ----
+  function cannon(c, x, y, L) {
+    const P = pen(c, baseWidth(L)), r = 0.2 * L, ya = y - 1.25 * r;     // ya = axis of the barrel
+    P.shape('wood', () => { c.moveTo(x - 0.5 * L, y); c.lineTo(x - 0.4 * L, y); c.lineTo(x + 0.12 * L, ya + 0.1 * L); c.lineTo(x - 0.06 * L, ya); c.closePath(); });
+    P.shape('metal', () => { rr(c, x - 0.38 * L, ya - 0.15 * L, 0.3 * L, 0.3 * L, 0.12 * L); c.rect(x - 0.12 * L, ya - 0.12 * L, 0.58 * L, 0.24 * L); rr(c, x + 0.42 * L, ya - 0.15 * L, 0.08 * L, 0.3 * L, 2); });
+    wheel(c, x, y - r, r, 0.4, P);
+  }
+
+  // ---- SATELLITE centred at (x, y): body with two solar panels, 2.6 s wide, turned by the angle a ----
+  function satellite(c, x, y, s, a = 0) {
+    const P = pen(c, baseWidth(s * 2));
+    c.save(); c.translate(x, y); c.rotate(a);
+    P.shape('metal', () => c.rect(-1.3 * s, -0.05 * s, 2.6 * s, 0.1 * s));
+    P.shape('glass', () => { c.rect(-1.3 * s, -0.3 * s, 0.85 * s, 0.6 * s); c.rect(0.45 * s, -0.3 * s, 0.85 * s, 0.6 * s); });
+    P.shape('paint', () => rr(c, -0.33 * s, -0.38 * s, 0.66 * s, 0.76 * s, 0.08 * s));
+    c.restore();
+  }
+
+  // ---- dish ANTENNA with its foot at (x, y), h tall, pointing upwards; turn the canvas to tilt it ----
+  function dish(c, x, y, h) {
+    const P = pen(c, baseWidth(h * 2));
+    P.shape('wall', () => { c.moveTo(x - 0.25 * h, y); c.lineTo(x + 0.25 * h, y); c.lineTo(x + 0.06 * h, y - 0.6 * h); c.lineTo(x - 0.06 * h, y - 0.6 * h); c.closePath(); });
+    P.strand('metal', () => { c.moveTo(x, y - 0.6 * h); c.lineTo(x, y - h); }, 0.8);
+    P.shape('light', () => { c.moveTo(x - 0.5 * h, y - 0.85 * h); c.quadraticCurveTo(x, y - 0.25 * h, x + 0.5 * h, y - 0.85 * h); c.closePath(); });
+    P.dot(x, y - h, 0.08 * h, 'hot');
+  }
+
+  // ---- APPLE centred at (x, y), radius r ----
+  function apple(c, x, y, r) {
+    const P = pen(c, Math.max(1.5, r * 0.18));
+    P.shape('hot', () => {                                            // two lobes with a hollow at the stalk, narrower at the bottom
+      c.moveTo(x, y - 0.62 * r);
+      for (const s of [1, -1]) {
+        if (s < 0) c.moveTo(x, y - 0.62 * r);
+        c.bezierCurveTo(x + s * 0.45 * r, y - 1.05 * r, x + s * 1.1 * r, y - 0.65 * r, x + s * 0.95 * r, y + 0.05 * r);
+        c.bezierCurveTo(x + s * 0.85 * r, y + 0.7 * r, x + s * 0.45 * r, y + 1.1 * r, x, y + 0.88 * r); c.closePath();
+      }
+    });
+    P.strand('wood', () => { c.moveTo(x, y - 0.5 * r); c.lineTo(x + 0.12 * r, y - 1.15 * r); }, 1);
+    P.shape('meadow', () => { c.moveTo(x + 0.1 * r, y - 0.8 * r); c.quadraticCurveTo(x + 0.45 * r, y - 1.35 * r, x + 0.95 * r, y - 1.05 * r); c.quadraticCurveTo(x + 0.6 * r, y - 0.65 * r, x + 0.1 * r, y - 0.8 * r); c.closePath(); });
+  }
+
+  // ---- cargo SHIP seen from the side, floating with its waterline at y: centre at x, L long; dir = side of the bow ----
+  function ship(c, x, y, L, dir = 1) {
+    const P = pen(c, baseWidth(L));
+    c.save(); c.translate(x, y); c.scale(dir, 1);
+    P.shape('light', () => { c.rect(-0.42 * L, -0.36 * L, 0.17 * L, 0.24 * L); c.rect(-0.37 * L, -0.43 * L, 0.07 * L, 0.08 * L); });
+    ['paint', 'fabric', 'wood', 'cold'].forEach((role, i) => P.shape(role, () => c.rect((-0.2 + i * 0.14) * L, (-0.12 - (i % 2 ? 0.1 : 0.16)) * L, 0.13 * L, (i % 2 ? 0.1 : 0.16) * L)));
+    P.shape('fabric2', () => { c.moveTo(-0.5 * L, -0.12 * L); c.lineTo(0.5 * L, -0.12 * L); c.lineTo(0.42 * L, 0.05 * L); c.lineTo(-0.46 * L, 0.05 * L); c.closePath(); });
+    c.restore();
+  }
+
   /* ---- ground and sky of another world, filling a W × H scene with the ground at height y.
-     world = 'moon' (no air: plain sky, craters) or 'mars' (dusty sky, reddish ground) ---- */
+     world = 'moon' (no air: plain sky, craters), 'mars' (dusty sky, reddish ground) or 'invented' (like the Moon, teal ground) ---- */
   function planet(c, W, H, y, world) {
     const K = colours(), P = pen(c, 2), mars = world === 'mars';
     const sky = c.createLinearGradient(0, 0, 0, y);
     sky.addColorStop(0, mars ? K.backdrop : K.wall); sky.addColorStop(1, K.backdrop);
     c.fillStyle = sky; c.fillRect(0, 0, W, y);
     if (mars) { c.globalAlpha = 0.28; c.fillStyle = K.hot; c.fillRect(0, 0, W, y); c.globalAlpha = 1; }
-    const role = mars ? 'hot' : 'metal';
+    const role = { mars: 'hot', moon: 'metal' }[world] || 'cold';
     c.globalAlpha = 0.55;
     P.shape(role, () => { c.moveTo(0, y); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y - 16 - 9 * Math.sin(x * 0.021) - 5 * Math.sin(x * 0.053 + 1)); c.lineTo(W + 8, y); c.closePath(); });
     c.globalAlpha = 1;
@@ -1054,5 +1137,6 @@ window.Drawings = (() => {
   return { colours, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
+           earth, rockyGlobe, sun, cannon, satellite, dish, apple, ship,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();

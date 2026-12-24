@@ -213,6 +213,25 @@
       Drawings.ball(c, bx, by, 8, 0.5, 'hot');
       arrow(c, bx, by, bx + (nx - bx) / L * 60, by + (ny - by) / L * 60, C.v, { width: 6 });
     },
+    // Chapter "La gravitazione" (key "gravity", so that it does not depend on the numbering): the cannon on the mountain,
+    // a shot that falls, one that goes into orbit, and the Moon. The sky is dark in both themes, like space in the simulations
+    gravity(c) {
+      const KD = Drawings.colours(), x = 200, y = 172, r = 84, top = 1.12 * r;
+      c.fillStyle = '#0a1330'; c.fillRect(-400, -400, 1200, 1200);
+      c.fillStyle = '#f3efd9';
+      for (let i = 1; i < 60; i++) { c.globalAlpha = 0.3 + 0.15 * (i % 4); c.beginPath(); c.arc((i * 0.7549) % 1 * 400, (i * 0.5698) % 1 * 280, 0.8 + 0.3 * (i % 3), 0, Math.PI * 2); c.fill(); }
+      c.globalAlpha = 1;
+      c.strokeStyle = 'rgba(98,160,255,.55)'; c.lineWidth = 3; c.setLineDash([7, 7]);
+      c.beginPath(); c.arc(x, y, top, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(x, y - top); c.quadraticCurveTo(x + 52, y - top, x + 66, y - 52); c.stroke(); c.setLineDash([]);
+      c.fillStyle = KD.stone; c.beginPath(); c.moveTo(x - 17, y - r + 3); c.lineTo(x - 5, y - top + 4); c.lineTo(x + 5, y - top + 4); c.lineTo(x + 17, y - r + 3); c.closePath(); c.fill();
+      Drawings.earth(c, x, y, r, 0.6);
+      Drawings.cannon(c, x - 3, y - top + 5, 30);
+      const a = 0.95, bx = x + top * Math.sin(a), by = y - top * Math.cos(a);   // ball in orbit, with its velocity tangent to the circle
+      arrow(c, bx, by, bx + 62 * Math.cos(a), by + 62 * Math.sin(a), '#62a0ff', { width: 6 });
+      c.fillStyle = KD.hot; c.beginPath(); c.arc(bx, by, 7, 0, Math.PI * 2); c.fill();
+      Drawings.rockyGlobe(c, 338, 58, 23);
+    },
     // Chapter 13: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
     13(c) {
       const KD = Drawings.colours();

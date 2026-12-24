@@ -22,6 +22,7 @@ anche se è ancora in bozza come gli altri.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 - **Il lavoro e l'energia meccanica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza.
 - **Impulso, quantità di moto e urti** (in bozza: ci sono le simulazioni, i testi sono da scrivere): quantità di moto, teorema dell'impulso, conservazione della quantità di moto, propulsione a reazione, urti elastici e anelastici lungo una retta e nel piano, centro di massa.
+- **La gravitazione** (in bozza: ci sono le simulazioni, i testi sono da scrivere): modelli geocentrico ed eliocentrico, leggi di Keplero, gravitazione universale, misura di G, campo gravitazionale, satelliti, energia potenziale gravitazionale e velocità di fuga.
 - **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
 - **La temperatura e il calore**: termometro e scale di temperatura, equilibrio termico, agitazione termica, dilatazione lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento, con esercizi svolti e quiz.
 - **L'ottica geometrica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): raggi di luce, ombre ed eclissi, camera oscura, riflessione e specchio piano, specchi sferici, rifrazione e legge di Snell, riflessione totale e fibre ottiche, lenti, occhio e cannocchiale.
@@ -48,6 +49,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `applicazioni.html`: capitolo 9, applicazioni dei principi della dinamica
 - `energia.html`: capitolo 10, il lavoro e l'energia meccanica
 - `quantita-di-moto.html`: capitolo 11, impulso, quantità di moto e urti
+- `gravitazione.html`: capitolo 13, la gravitazione
 - `fluidodinamica.html`: capitolo 12, i fluidi in movimento
 - `termologia.html`: capitolo 13, la temperatura e il calore
 - `ottica.html`: capitolo 14, l'ottica geometrica
@@ -59,7 +61,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/graphs.js`: i grafici del moto (assi con tacche e nomi, curve, aree, punti da trascinare, triangolo della pendenza)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, tram, biciclette, tachimetri, candele, lenti, razzi, leve, scale a pioli...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, tram, biciclette, tachimetri, candele, lenti, razzi, leve, scale a pioli, corpi celesti, satelliti...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
 - `js/forces.js`: le simulazioni del capitolo 1
@@ -73,11 +75,12 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/applications.js`: le simulazioni del capitolo 9
 - `js/energy.js`: le simulazioni del capitolo 10
 - `js/momentum.js`: le simulazioni del capitolo 11
+- `js/gravitation.js`: le simulazioni del capitolo 13
 - `js/fluid-dynamics.js`: le simulazioni del capitolo 12
 - `js/thermology.js`: le simulazioni del capitolo 13
 - `js/optics.js`: le simulazioni del capitolo 14
 
-In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni, **verde petrolio** per la quantità di moto e l'impulso. I raggi di luce sono color ambra.
+In tutto il sito i vettori hanno colori fissi: **rosso** per le forze, **blu** per le velocità, **viola** per le accelerazioni e il campo gravitazionale, **verde petrolio** per la quantità di moto e l'impulso. I raggi di luce sono color ambra.
 
 ## Scelte tecniche
 
