@@ -32,7 +32,7 @@ function reveal(fig) {
 
 // Outdoor scene shared by the two crate simulations and by Galileo's planes: landscape and stone pavement whose surface is at y, with the distance (m)
 // written under the joint at every metre. cam = abscissa of the left edge (m), ppm = pixels per metre,
-// landmark = optional function that draws something among the hills (see Drawings.landscape)
+// landmark = optional function that draws something standing on a plain, which replaces the hills (see Drawings.landscape)
 function outdoors(c, W, H, y, cam, ppm, landmark) {
   Drawings.landscape(c, W, H, y, cam, ppm, landmark);
   const soil = Drawings.colours().soil;
@@ -574,7 +574,7 @@ function outdoors(c, W, H, y, cam, ppm, landmark) {
       // point of the surface under the sphere: one radius away from its centre, perpendicular to the path
       const under = s => { const p = pos(s), [x, y] = P(p.x, p.y); return [x + Math.sin(p.f) * r, y + Math.cos(p.f) * r]; };
       const floor = oy + r;
-      // landscape with the leaning tower of Pisa; the distances on the pavement are horizontal, from the lowest point of the path.
+      // plain with the leaning tower of Pisa; the distances on the pavement are horizontal, from the lowest point of the path.
       // They show the motion when the view follows the sphere
       outdoors(c, W, H, floor, -ox / ppm, ppm, (dx, yb) => Drawings.tower(c, W * 0.74 - dx, yb, floor * 0.68));
       // starting height

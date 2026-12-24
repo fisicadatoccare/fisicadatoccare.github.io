@@ -414,8 +414,8 @@ window.Drawings = (() => {
   /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds (and stars, in the dark theme), two rows of hills, a stone pavement whose surface is at y, soil below.
      cam = abscissa (m) of the left edge, ppm = pixels per metre: when the camera moves, the farther things are the less they shift.
      The slabs are 1 m long, with their joints at whole metres.
-     landmark(dx, yb), optional, draws something standing between the two rows of hills: dx = how far it has shifted to the left (px),
-     yb = height of its base, hidden by the nearer hills ---- */
+     landmark(dx, yb), optional, changes the setting: a plain with low hills on the horizon, and on the plain whatever the function draws;
+     dx = how far it has shifted to the left (px), yb = height of its base ---- */
   function landscape(c, W, H, y, cam, ppm, landmark) {
     const K = colours(), P = pen(c, 2);
     const sky = c.createLinearGradient(0, 0, 0, y);
@@ -448,10 +448,16 @@ window.Drawings = (() => {
       }
       c.lineTo(W + 8, y); c.closePath();
     });
-    const FAR = 0.15;                                                 // shift of the farther hills, and of the landmark standing on them
-    hills('hill', 0.24, FAR, 0);
-    if (landmark) landmark(cam * ppm * FAR, y * 0.94);
-    hills('meadow', 0.11, 0.35, 4);
+    if (landmark) {
+      const yb = y * 0.94;
+      hills('hill', 0.17, 0.06, 0);
+      c.fillStyle = K.meadow; c.fillRect(0, y * 0.9, W, y * 0.1);     // the plain, up to the horizon
+      landmark(cam * ppm * 0.15, yb + 3);
+      c.fillStyle = K.meadow; c.fillRect(0, yb, W, y - yb);           // the nearer part covers the foot of the landmark: it rests on the ground
+    } else {
+      hills('hill', 0.24, 0.15, 0);
+      hills('meadow', 0.11, 0.35, 4);
+    }
     // soil and pavement
     const slab = 10, first = Math.floor(cam);
     c.fillStyle = K.soil; c.fillRect(0, y, W, H - y);
