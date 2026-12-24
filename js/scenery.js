@@ -314,7 +314,7 @@ window.Scenery = (() => {
     B.seam(() => { for (const [x, y] of [[-28, -20], [-22, -10], [24, -22], [28, -8], [-53, -26], [42, -18]]) { c.moveTo(x, y); c.lineTo(x + 5, y); } }, 1);
   });
 
-  // ---- OLD BUILDINGS, as in an Italian town between the 15th and the 17th century: small windows without large panes, stone, brick and tiles ----
+  // ---- OLD BUILDINGS, as in an Italian town between the 15th and the 17th century: small windows, coloured plaster, stone, brick and tiles ----
 
   // opening with a round top (window or arch), w wide and h tall, with the middle of its sill at (x, y); it adds to the current path
   const arched = (c, x, y, w, h) => { c.moveTo(x - w / 2, y); c.lineTo(x - w / 2, y - h + w / 2); c.arc(x, y - h + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w / 2, y); c.closePath(); };
@@ -338,6 +338,34 @@ window.Scenery = (() => {
       B.line('light', () => { for (let i = 0; i < 4; i++) { c.moveTo(-36 + 24 * i, y); c.lineTo(-36 + 24 * i, y - 14); } }, 1.2);   // small central column
     }
     tiles(c, B, -89, 112, 11);
+  });
+
+  /* town house of a riverside street, meant to stand side by side with others of different colours and heights: rows of windows with
+     shutters, smaller ones under the eaves, arched doors on the ground floor. floors = storeys above the ground floor,
+     columns = windows per storey, walls and shutters = roles (ochre, sienna, sage, facade...), loggia = true adds a covered roof terrace.
+     It is 6 + 16 · columns units wide, eaves excluded */
+  const townHouse = item((c, B, { walls = 'ochre', shutters = 'pine', floors = 3, columns = 3, loggia }) => {
+    const w = 6 + 16 * columns, top = loggia ? -76 : -93, base = -24, step = (base - top - 3) / floors;   // top = height of the eaves
+    const X = i => (i - (columns - 1) / 2) * 16;                      // middle of the i-th column of windows
+    if (loggia) {
+      const xl = w * 0.12;
+      B.fill(walls, () => c.rect(xl - 13, -95, 26, 16)); B.fill('opening', () => { for (const d of [-7.5, 0, 7.5]) arched(c, xl + d, -84, 5.5, 8.5); });
+      B.fill('roof', () => polygon(c, [xl - 16, -95], [xl - 9, -100], [xl + 9, -100], [xl + 16, -95]));
+    }
+    B.fill(walls, () => c.rect(-w / 2, top, w, -top));
+    B.shade(() => c.rect(-w / 2, top, w, 3.5), 0.18);                 // shadow of the eaves
+    B.shade(() => c.rect(-w / 2, -4, w, 4), 0.14);                    // worn foot of the wall
+    B.fill('light', () => c.rect(-w / 2, base, w, 1.6));
+    for (let f = 0; f < floors; f++) {
+      const attic = floors > 1 && f === floors - 1, wh = step * (attic ? 0.42 : 0.62), sill = base - f * step - step * 0.2;
+      B.fill('opening', () => { for (let i = 0; i < columns; i++) c.rect(X(i) - 2.6, sill - wh, 5.2, wh); });
+      if (!attic) B.fill(shutters, () => { for (let i = 0; i < columns; i++) for (const d of [-5.9, 2.8]) c.rect(X(i) + d, sill - wh, 3.1, wh); });
+      B.fill('light', () => { for (let i = 0; i < columns; i++) c.rect(X(i) - 3.8, sill, 7.6, 1.4); });
+    }
+    B.fill('light', () => { for (let i = 0; i < columns; i++) arched(c, X(i), 0, 11, 18.5); });   // stone surrounds of the doors
+    B.fill('bark', () => { for (let i = 0; i < columns; i++) arched(c, X(i), 0, 8, 16.5); });
+    B.fill('roof', () => polygon(c, [-w / 2 - 3, top], [-w / 2 + 5, top - 7], [w / 2 - 5, top - 7], [w / 2 + 3, top]));
+    B.shade(() => c.rect(-w / 2 - 3, top - 1.3, w + 6, 1.3), 0.2);
   });
 
   // medieval tower house: tall and narrow, brick between stone pillars, with a wooden balcony
@@ -569,7 +597,7 @@ window.Scenery = (() => {
     tree, oak, birch, cypress, fir, umbrellaPine, palm, bareTree,
     bush, hedge, grass, flowers, reeds, rock, stump,
     house, cottage, flats, barn, windmill, lighthouse, castle,
-    palace, towerHouse, oldHouse, townWall,
+    palace, townHouse, towerHouse, oldHouse, townWall,
     streetLamp, bench, fence, signpost, well, fountain, haystack, windTurbine, sheep, sailingBoat,
     mountain, balloon, birds,
     bookcase, plant, picture, wallClock, floorLamp, blackboard

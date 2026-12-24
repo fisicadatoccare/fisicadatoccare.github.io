@@ -8,7 +8,7 @@
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
   const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble', 'asphalt', 'plaster', 'parquet', 'ray',
-    'leaf', 'pine', 'bark', 'rock', 'peak', 'facade', 'roof', 'brick', 'pane', 'glow', 'slate', 'snow', 'opening'];                       // these are for js/scenery.js
+    'leaf', 'pine', 'bark', 'rock', 'peak', 'facade', 'roof', 'brick', 'pane', 'glow', 'slate', 'snow', 'opening', 'ochre', 'sienna', 'sage'];                       // these are for js/scenery.js
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -494,6 +494,28 @@ window.Drawings = (() => {
     // side in the shade
     c.fillStyle = 'rgba(20,30,70,.13)';
     c.fillRect(w * 0.2, -0.86 * h, w * 0.27, 0.86 * h); c.fillRect(w * 0.15, -h, w * 0.21, 0.14 * h);
+    c.restore();
+  }
+
+  /* ---- GUELPH TOWER of Pisa (15th century), h tall, base centred at (x, y): square brick shaft with stone corners and small windows,
+     a wider crown with battlements resting on small arches, and a turret on top. Drawn 100 units tall, y downwards ---- */
+  function guelphTower(c, x, y, h) {
+    const P = pen(c, 0.7);
+    // battlements: n square merlons as wide as the gaps between them, from x0 to x1, resting on the height y0
+    const merlons = (x0, x1, y0, n, tall) => { const m = (x1 - x0) / (2 * n - 1); for (let i = 0; i < n; i++) c.rect(x0 + 2 * i * m, y0 - tall, m, tall + 0.3); };
+    // openings with a round top: [middle, sill, width, height]
+    const openings = (role, list) => P.shape(role, () => { for (const [a, b, w, t] of list) { c.moveTo(a - w / 2, b); c.lineTo(a - w / 2, b - t + w / 2); c.arc(a, b - t + w / 2, w / 2, Math.PI, 0); c.lineTo(a + w / 2, b); c.closePath(); } });
+    c.save(); c.translate(x, y); c.scale(h / 100, h / 100);
+    P.shape('brick', () => { c.rect(-6, -96, 12, 20); merlons(-6.8, 6.8, -96, 4, 4); c.rect(-6.8, -96.5, 13.6, 1.8); });   // turret
+    P.shape('brick', () => { c.moveTo(-13, 0); c.lineTo(-11, -12); c.lineTo(-11, -72); c.lineTo(11, -72); c.lineTo(11, -12); c.lineTo(13, 0); c.closePath(); });   // shaft, wider at the foot
+    P.detail(() => { for (let i = 0; i < 26; i++) { const a = -8 + (i * 0.618 % 1) * 12, b = -4 - i * 2.6; c.moveTo(a, b); c.lineTo(a + 3.5, b); } });
+    P.shape('stone', () => { for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const w = i % 2 ? 2.4 : 4, b = -14 - i * 4.8; c.rect(s > 0 ? 11 - w : -11, b, w, 3.4); } });   // corner stones
+    P.shape('brick', () => { c.rect(-14, -81, 28, 9); merlons(-14, 14, -81, 6, 5); });                        // crown
+    openings('rubber', [-11.2, -5.6, 0, 5.6, 11.2].map(a => [a, -71.8, 3.6, 4.2]));                           // arches that carry it
+    P.shape('stone', () => c.rect(-14.4, -77.4, 28.8, 1.2));
+    openings('opening', [[0, -56, 4, 8], [0, -36, 4, 8], [0, -86, 3.4, 6]]);
+    openings('bark', [[0, 0, 7, 12]]);
+    c.fillStyle = 'rgba(20,30,70,.13)'; c.fillRect(6, -72, 5, 72); c.fillRect(8, -81, 6, 9); c.fillRect(3, -96, 3, 15);   // side in the shade
     c.restore();
   }
 
@@ -1213,7 +1235,7 @@ window.Drawings = (() => {
     for (let i = 0; i < 3; i++) { c.moveTo(0, 0); c.arc(0, 0, 0.92 * R, i * Math.PI * 2 / 3, i * Math.PI * 2 / 3 + 0.6); c.closePath(); }
     c.fill(); c.restore();
   }
-  return { colours, roller, flywheel, merryGoRound, swivel, personTop, flatDisc, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  return { colours, roller, flywheel, merryGoRound, swivel, personTop, flatDisc, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, guelphTower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            earth, rockyGlobe, sun, cannon, satellite, dish, apple, ship,
