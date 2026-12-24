@@ -83,6 +83,20 @@
       People.draw(c, x(5), y, 96, look);
       arrow(c, x(5) + 26, y - 46, x(5) + 80, y - 46, C.v, { width: 6 });
     },
+    // Chapter 5: a car that starts from rest; the marks left at equal time intervals are farther and farther apart (1, 3, 5),
+    // the velocity arrows above them grow by the same amount each time, and the acceleration of the car stays the same
+    5(c) {
+      const y = 226, x0 = 52, d = 25;
+      Drawings.landscape(c, 400, 280, y, 2, 80, { ground: 'road' });
+      for (let i = 0; i <= 3; i++) {
+        const x = x0 + d * i * i;
+        c.fillStyle = C.ink; c.beginPath(); c.arc(x, y + 20, 6, 0, Math.PI * 2); c.fill();
+        if (i) arrow(c, x, y - 80 - i * 24, x + 30 * i, y - 80 - i * 24, i < 3 ? alpha(C.v, 0.6) : C.v, { width: 6 });
+      }
+      const x = x0 + 9 * d;
+      Drawings.car(c, x + 62, y, 138, 'fabric', 0.6);
+      arrow(c, x, y - 66, x + 62, y - 66, C.a, { width: 6 });
+    },
     // Chapter 7: the person who pushes the crate in the simulation on Aristotle, in the same landscape and with the same proportions
     // (person 1.7 m tall, crate 1 m wide); the force of the hands (red) and the velocity of the crate (blue) are added.
     // Step phase: just after the front foot has landed, when it lies flat and clear of the crate

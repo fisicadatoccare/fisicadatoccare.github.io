@@ -1018,7 +1018,40 @@ window.Drawings = (() => {
     P.strand('rope', () => { for (const f of [0.27, 0.73]) { c.moveTo(x0 + f * w, y0 + 1); c.lineTo(x0 + f * w, y - 1); } });
   }
 
-  return { colours, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  // ---- TRAM seen from the side, facing right: front at x, wheels on the rails at y, L long; rot = wheel rotation ----
+  function tram(c, x, y, L, rot = 0) {
+    const P = pen(c, baseWidth(L)), x0 = x - L, r = 0.04 * L, h = 0.3 * L, yb = y - 1.2 * r;   // yb = bottom of the body, h = its height
+    P.strand('metal', () => { const xm = x0 + 0.42 * L; c.moveTo(xm, yb - h); c.lineTo(xm + 0.06 * L, yb - h - 0.05 * L); c.lineTo(xm, yb - h - 0.1 * L); });   // pantograph
+    P.shape('paint', () => {                                          // body, with a slanted front
+      c.moveTo(x0 + 0.03 * L, yb); c.lineTo(x0, yb - 0.1 * h); c.lineTo(x0 + 0.02 * L, yb - h); c.lineTo(x - 0.07 * L, yb - h); c.lineTo(x, yb - 0.35 * h); c.lineTo(x, yb); c.closePath();
+    });
+    P.shape('light', () => c.rect(x0 + 0.008 * L, yb - 0.4 * h, L * 0.99, 0.08 * h));
+    P.shape('glass', () => {                                          // windows, door, windscreen
+      for (const a of [0.05, 0.19, 0.47, 0.61]) rr(c, x0 + a * L, yb - 0.86 * h, 0.12 * L, 0.38 * h, 2);
+      rr(c, x0 + 0.34 * L, yb - 0.86 * h, 0.1 * L, 0.8 * h, 2);
+      c.moveTo(x - 0.22 * L, yb - 0.86 * h); c.lineTo(x - 0.08 * L, yb - 0.86 * h); c.lineTo(x - 0.022 * L, yb - 0.48 * h); c.lineTo(x - 0.22 * L, yb - 0.48 * h); c.closePath();
+    });
+    for (const a of [0.14, 0.24, 0.7, 0.8]) wheel(c, x0 + a * L, y - r, r, rot, P);
+  }
+
+  /* ---- ground and sky of another world, filling a W × H scene with the ground at height y.
+     world = 'moon' (no air: plain sky, craters) or 'mars' (dusty sky, reddish ground) ---- */
+  function planet(c, W, H, y, world) {
+    const K = colours(), P = pen(c, 2), mars = world === 'mars';
+    const sky = c.createLinearGradient(0, 0, 0, y);
+    sky.addColorStop(0, mars ? K.backdrop : K.wall); sky.addColorStop(1, K.backdrop);
+    c.fillStyle = sky; c.fillRect(0, 0, W, y);
+    if (mars) { c.globalAlpha = 0.28; c.fillStyle = K.hot; c.fillRect(0, 0, W, y); c.globalAlpha = 1; }
+    const role = mars ? 'hot' : 'metal';
+    c.globalAlpha = 0.55;
+    P.shape(role, () => { c.moveTo(0, y); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y - 16 - 9 * Math.sin(x * 0.021) - 5 * Math.sin(x * 0.053 + 1)); c.lineTo(W + 8, y); c.closePath(); });
+    c.globalAlpha = 1;
+    P.shape(role, () => c.rect(0, y, W, H - y));
+    c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath();                   // craters (or stones, on Mars)
+    for (let i = 0; i * 74 < W; i++) { const x = 30 + i * 74, w = mars ? 4 + i % 3 * 2 : 9 + i % 3 * 5; c.moveTo(x + w, y + 9 + i % 2 * 6); c.ellipse(x, y + 9 + i % 2 * 6, w, 3, 0, 0, Math.PI * 2); }
+    c.fill();
+  }
+  return { colours, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };

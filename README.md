@@ -15,6 +15,7 @@ anche se è ancora in bozza come gli altri.
 - **L'equilibrio del corpo rigido** (in bozza: ci sono le simulazioni, i testi sono da scrivere): retta d'azione e momento di una forza, coppie di forze, condizioni di equilibrio, leve, baricentro, base di appoggio e stabilità.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **La velocità e il moto rettilineo uniforme** (in bozza: ci sono le simulazioni, i testi sono da scrivere): punto materiale e traiettoria, posizione e spostamento, velocità media, grafico spazio-tempo, velocità istantanea, legge oraria, incontri e inseguimenti.
+- **L'accelerazione** (in bozza: ci sono le simulazioni, i testi sono da scrivere): accelerazione media e istantanea, segno dell'accelerazione, grafico velocità-tempo, moto rettilineo uniformemente accelerato, spazio di arresto, caduta libera e lancio verso l'alto.
 - **I moti nel piano** (in bozza: ci sono le simulazioni, i testi sono da scrivere): vettori spostamento, velocità e accelerazione, accelerazione in curva, composizione dei moti, moto parabolico e gittata, moto circolare uniforme, radianti, accelerazione centripeta, moto armonico.
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
@@ -40,6 +41,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `corporigido.html`: capitolo 2, l'equilibrio del corpo rigido
 - `fluidostatica.html`: capitolo 3, la statica dei fluidi
 - `velocita.html`: capitolo 4, la velocità e il moto rettilineo uniforme
+- `accelerazione.html`: capitolo 5, l'accelerazione
 - `moti-nel-piano.html`: capitolo 6, i moti nel piano
 - `dinamica.html`: capitolo 7, i principi della dinamica
 - `riferimento.html`: capitolo 8, sistemi di riferimento e relatività galileiana
@@ -57,13 +59,14 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
 - `js/graphs.js`: i grafici del moto (assi con tacche e nomi, curve, aree, punti da trascinare, triangolo della pendenza)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, biciclette, tachimetri, candele, lenti, razzi, leve, scale a pioli...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, dinamometri, bilance, automobili, tram, biciclette, tachimetri, candele, lenti, razzi, leve, scale a pioli...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
 - `js/forces.js`: le simulazioni del capitolo 1
 - `js/rigid-body.js`: le simulazioni del capitolo 2
 - `js/fluid-statics.js`: le simulazioni del capitolo 3
 - `js/velocity.js`: le simulazioni del capitolo 4
+- `js/acceleration.js`: le simulazioni del capitolo 5
 - `js/plane-motion.js`: le simulazioni del capitolo 6
 - `js/dynamics.js`: le simulazioni del capitolo 7
 - `js/reference-frames.js`: le simulazioni del capitolo 8

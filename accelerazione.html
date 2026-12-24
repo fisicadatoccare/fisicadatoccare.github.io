@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'accelerazione</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sull'accelerazione e il moto rettilineo uniformemente accelerato: accelerazione media e istantanea, segno dell'accelerazione, grafico velocità-tempo, legge della velocità e legge oraria, spazio di arresto, caduta libera, lancio verso l'alto. Pagina in bozza: ci sono le simulazioni (auto da fermare sulla linea, gara di scatto, viaggio da disegnare, biglia di Galileo, bici e tram, righello da afferrare), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=30">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: stop on the line -->
+<header class="hero band">
+  <div class="in">
+    <h1>L'accelerazione</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo, con l'invito a fermare l'auto sulla linea usando solo acceleratore e freno.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-stop" style="--h:300px" data-label="Un'auto in moto da fermare su una linea, usando solo l'acceleratore e il freno"></div>
+      <div class="ctl">
+        <button id="b-stop" class="go">Parti</button>
+        <button id="b-gas" aria-pressed="false" style="touch-action:none;user-select:none;-webkit-user-select:none">Accelera</button>
+        <button id="b-brake" aria-pressed="false" style="touch-action:none;user-select:none;-webkit-user-select:none">Frena</button>
+      </div>
+      <p class="ro" id="ro-stop"></p>
+      <figcaption>Tieni premuti i pedali per usarli. Senza pedali l'auto mantiene la sua velocità: attrito e aria sono trascurati. Le frecce mostrano la velocità (blu) e l'accelerazione (viola).</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#media">Accelerazione media</a>
+    <a href="#segno">Segno</a>
+    <a href="#grafico">Grafico velocità-tempo</a>
+    <a href="#da-fermo">Partenza da fermo</a>
+    <a href="#velocita-iniziale">Velocità iniziale</a>
+    <a href="#caduta">Caduta e lancio</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché serve una grandezza nuova: i pedali non decidono la velocità, ma quanto in fretta cambia.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cv"><i></i> velocità</span>
+    <span class="ca"><i></i> accelerazione</span>
+  </div>
+
+  <h2 id="media">L'accelerazione media</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'accelerazione media, a = Δv / Δt; il significato di 1 m/s²; il passaggio da km/h a m/s.</p>
+</div>
+
+<!-- S2: who has the best sprint -->
+<figure class="exp">
+  <div class="fig" id="fig-sprint" style="--h:380px" data-label="Due auto partono da ferme e raggiungono velocità diverse in tempi diversi, ciascuna con il suo tachimetro"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità finale di A <output for="r-vA"></output></span><input type="range" id="r-vA" min="20" max="200" step="10" value="100"></label>
+    <label class="rng"><span>Tempo di A <output for="r-dA"></output></span><input type="range" id="r-dA" min="2" max="15" step="0.5" value="5"></label>
+    <label class="rng"><span>Velocità finale di B <output for="r-vB"></output></span><input type="range" id="r-vB" min="20" max="200" step="10" value="160"></label>
+    <label class="rng"><span>Tempo di B <output for="r-dB"></output></span><input type="range" id="r-dB" min="2" max="15" step="0.5" value="12"></label>
+    <button id="b-sprint" class="go">Via!</button>
+    <button id="b-sprint-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-sprint"></p>
+  <figcaption>Raggiunta la velocità scelta, ogni auto la mantiene. I tachimetri segnano km/h. Le auto sono disegnate più grandi della strada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di alcuni valori tipici di accelerazione, dalla metropolitana all'auto sportiva; le formule inverse per Δv e Δt.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla differenza tra una velocità grande e un'accelerazione grande.</p>
+
+  <h2 id="segno">Il segno dell'accelerazione</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del segno di velocità e accelerazione, una volta scelto un verso positivo.</p>
+</div>
+
+<!-- S3: two arrows -->
+<figure class="exp">
+  <div class="fig drag" id="fig-signs" style="--h:300px" data-label="Un carrello su un binario con le frecce della velocità e dell'accelerazione, da trascinare"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità iniziale <output for="r-sv"></output></span><input type="range" id="r-sv" min="-6" max="6" step="0.5" value="5"></label>
+    <label class="rng"><span>Accelerazione <output for="r-sa"></output></span><input type="range" id="r-sa" min="-3" max="3" step="0.1" value="-1.5"></label>
+    <button id="b-signs" class="go">Via!</button>
+    <button id="b-signs-reset">Riporta al centro</button>
+  </div>
+  <p class="ro" id="ro-signs"></p>
+  <figcaption>Prima di partire trascina le punte delle due frecce. I puntini sotto il binario segnano la posizione ogni mezzo secondo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché un'accelerazione negativa non vuol dire sempre «rallentare»: conta il confronto con il segno della velocità.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sui quattro casi possibili per i segni di velocità e accelerazione.</p>
+
+  <h2 id="grafico">Il grafico velocità-tempo</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si legge il grafico velocità-tempo; la pendenza è l'accelerazione.</p>
+</div>
+
+<!-- S4: draw the trip -->
+<figure class="exp">
+  <div class="fig drag" id="fig-trip" style="--h:620px" data-label="Grafico velocità-tempo da modificare trascinando sei punti; sopra, un'auto esegue il moto; sotto, il grafico accelerazione-tempo"></div>
+  <div class="ctl">
+    <button id="b-trip" class="go">Fai partire l'auto</button>
+    <button id="b-trip-reset">Ripristina il grafico</button>
+  </div>
+  <p class="ro" id="ro-trip"></p>
+  <figcaption>Trascina i punti per cambiare la velocità. Se scendi sotto lo zero, l'auto va in retromarcia.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'accelerazione istantanea: se il grafico è curvo, l'accelerazione cambia a ogni istante.</p>
+</div>
+
+<!-- S5: a smaller and smaller interval -->
+<figure class="exp">
+  <div class="fig drag" id="fig-tangent" style="--h:500px" data-label="Un grafico velocità-tempo curvo con la retta per due punti, che diventa la tangente quando l'intervallo si riduce; sotto, l'intervallo ingrandito"></div>
+  <div class="ctl">
+    <label class="rng"><span>Istante t <output for="r-tt"></output></span><input type="range" id="r-tt" min="0.5" max="8" step="0.1" value="1.5"></label>
+    <label class="rng"><span>Intervallo Δt <output for="r-td"></output></span><input type="range" id="r-td" min="0" max="100" step="1" value="0"></label>
+  </div>
+  <p class="ro" id="ro-tangent"></p>
+  <figcaption>Trascina il punto o usa i cursori. La retta scura passa per i due punti; quella viola tratteggiata è la tangente. Nell'ingrandimento la curva diventa sempre più simile a una retta.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: il tragitto di un monopattino letto dal grafico velocità-tempo.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla lettura di un grafico velocità-tempo.</p>
+
+  <h2 id="da-fermo">Il moto uniformemente accelerato con partenza da fermo</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del moto con accelerazione costante e della legge v = a t.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché per lo spostamento non basta moltiplicare velocità e tempo, e dell'idea di dividere il moto in tanti tratti brevi.</p>
+</div>
+
+<!-- S6: the displacement is an area -->
+<figure class="exp">
+  <div class="fig" id="fig-sum" style="--h:520px" data-label="Due auto, una con velocità che cresce con continuità e una a scatti; sotto, il grafico velocità-tempo diviso in rettangoli"></div>
+  <div class="ctl">
+    <label class="rng"><span>Accelerazione <output for="r-qa"></output></span><input type="range" id="r-qa" min="0.5" max="3" step="0.1" value="2"></label>
+    <label class="rng"><span>Numero di intervalli <output for="r-qn"></output></span><input type="range" id="r-qn" min="2" max="40" step="1" value="4"></label>
+    <button id="b-sum" class="go">Fai partire le auto</button>
+  </div>
+  <p class="ro" id="ro-sum"></p>
+  <figcaption>L'auto A accelera in modo continuo. L'auto B cambia velocità solo all'inizio di ogni intervallo e poi la mantiene: la strada che percorre è la somma dei rettangoli. Le auto sono disegnate più grandi della strada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge oraria s = ½ a t²: in un tempo doppio lo spazio percorso è quadruplo.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: s = ½ a t² dall'area del triangolo sotto il grafico velocità-tempo.</p>
+</div>
+
+<!-- S7: Galileo's ball -->
+<figure class="exp">
+  <div class="fig" id="fig-ramp" style="--h:340px" data-label="Una biglia scende lungo un piano inclinato e lascia un segno a ogni secondo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Inclinazione <output for="r-ang"></output></span><input type="range" id="r-ang" min="2" max="8" step="0.5" value="4"></label>
+    <button id="b-ramp" class="go">Lascia andare</button>
+    <button id="b-ramp-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-ramp"></p>
+  <figcaption>Il piano è lungo 8 m e la biglia rotola senza strisciare. I numeri sotto il piano dicono quante volte ogni tratto contiene il primo.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché Galileo usò un piano inclinato e non una caduta.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: la pista necessaria a un aereo per decollare.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla proporzionalità tra spazio e quadrato del tempo.</p>
+
+  <h2 id="velocita-iniziale">Il moto uniformemente accelerato con velocità iniziale</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle leggi v = v₀ + a t e s = s₀ + v₀ t + ½ a t²; l'area ora è un rettangolo più un triangolo.</p>
+</div>
+
+<!-- S8: three graphs, one motion -->
+<figure class="exp">
+  <div class="fig drag" id="fig-three" style="--h:720px" data-label="I grafici di posizione, velocità e accelerazione dello stesso moto, allineati sullo stesso asse dei tempi; sopra, il carrello"></div>
+  <div class="ctl">
+    <label class="rng"><span>Posizione iniziale s₀ <output for="r-hs"></output></span><input type="range" id="r-hs" min="-10" max="10" step="1" value="-10"></label>
+    <label class="rng"><span>Velocità iniziale v₀ <output for="r-hv"></output></span><input type="range" id="r-hv" min="-6" max="6" step="0.5" value="6"></label>
+    <label class="rng"><span>Accelerazione a <output for="r-ha"></output></span><input type="range" id="r-ha" min="-1.5" max="1.5" step="0.1" value="-1"></label>
+    <button id="b-three" class="go">Fai partire il tempo</button>
+  </div>
+  <p class="ro" id="ro-three"></p>
+  <figcaption>Trascina l'istante su uno qualsiasi dei grafici. Le due aree colorate sotto la velocità sono v₀ t e ½ a t² (se a è negativa, la seconda si sottrae). Il tratteggio blu nel primo grafico è la tangente: la sua pendenza è la velocità.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della condizione di incontro tra due corpi: le loro posizioni sono uguali nello stesso istante.</p>
+</div>
+
+<!-- S9: the bike and the tram -->
+<figure class="exp">
+  <div class="fig drag" id="fig-tram" style="--h:500px" data-label="Una bici a velocità costante supera un tram fermo che sta partendo; sotto, il grafico spazio-tempo dei due moti"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità della bici <output for="r-bv"></output></span><input type="range" id="r-bv" min="3" max="7" step="0.5" value="5"></label>
+    <label class="rng"><span>Accelerazione del tram <output for="r-ba"></output></span><input type="range" id="r-ba" min="0.6" max="1.5" step="0.1" value="1"></label>
+    <button id="b-tram" class="go">Via!</button>
+    <button id="b-tram-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-tram"></p>
+  <figcaption>Trascina la bandierina per fare la tua previsione. Si confrontano le parti anteriori dei due veicoli, disegnati più grandi della strada. Se l'inseguimento è lungo, l'animazione va più veloce.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della relazione senza il tempo, v² = v₀² + 2 a Δs.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: v² = v₀² + 2 a Δs eliminando il tempo dalle due leggi del moto.</p>
+</div>
+
+<!-- S10: stopping distance -->
+<figure class="exp">
+  <div class="fig" id="fig-halt" style="--h:490px" data-label="Un'auto si avvicina a un pedone: lo spazio di arresto è diviso in spazio di reazione e spazio di frenata, che nel grafico velocità-tempo sono un rettangolo e un triangolo"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità <output for="r-hk"></output></span><input type="range" id="r-hk" min="30" max="110" step="5" value="50"></label>
+    <label class="rng"><span>Tempo di reazione <output for="r-hr"></output></span><input type="range" id="r-hr" min="0.2" max="2" step="0.01" value="1"></label>
+    <label class="rng"><span>Decelerazione <output for="r-hd"></output></span><input type="range" id="r-hd" min="4" max="9" step="0.5" value="7"></label>
+    <label class="rng"><span>Distanza delle strisce <output for="r-hz"></output></span><input type="range" id="r-hz" min="20" max="150" step="5" value="40"></label>
+    <button id="b-halt" class="go">Vai</button>
+    <button id="b-halt-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-halt"></p>
+  <figcaption>Il pedone compare all'istante zero. La decelerazione è circa 7 m/s² sull'asciutto e 4 m/s² sul bagnato (valori indicativi). L'auto e il pedone sono disegnati più grandi della strada.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Risposta alla domanda iniziale: a quale distanza dalla linea bisogna cominciare a frenare.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sullo spazio di arresto a velocità doppia.</p>
+
+  <h2 id="caduta">La caduta libera e il lancio verso l'alto</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della caduta libera: senza aria tutti i corpi cadono con la stessa accelerazione, g = 9,8 m/s²; per il perché si rimanda al capitolo I principi della dinamica.</p>
+</div>
+
+<!-- S11: the photographed fall -->
+<figure class="exp">
+  <div class="fig" id="fig-fall" style="--h:460px" data-label="Una palla cade accanto a un'asta graduata e viene fotografata a intervalli uguali; a destra, il grafico velocità-tempo"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Luogo">
+      <button data-world="earth" aria-pressed="true">Terra</button>
+      <button data-world="moon" aria-pressed="false">Luna</button>
+      <button data-world="mars" aria-pressed="false">Marte</button>
+    </div>
+    <label class="rng"><span>Altezza <output for="r-fh"></output></span><input type="range" id="r-fh" min="2" max="20" step="1" value="20"></label>
+    <button id="b-fall" class="go">Lascia cadere</button>
+  </div>
+  <p class="ro" id="ro-fall"></p>
+  <figcaption>Una fotografia ogni 0,25 s, senza aria. Prova la stessa altezza nei tre luoghi: le rette restano nel grafico e puoi confrontarne la pendenza.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come misurare il proprio tempo di reazione con un righello che cade: dalla distanza percorsa si ricava il tempo.</p>
+</div>
+
+<!-- S12: catch the ruler -->
+<figure class="exp">
+  <div class="fig" id="fig-ruler" style="--h:420px" data-label="Un righello lungo un metro appeso accanto a una mano: cade all'improvviso e bisogna fermarlo"></div>
+  <div class="ctl">
+    <button id="b-ruler" class="go">Preparati</button>
+    <button id="b-ruler-use" hidden>Usa questo tempo nello spazio di arresto</button>
+  </div>
+  <p class="ro" id="ro-ruler"></p>
+  <figcaption>Ferma il righello con il pulsante o toccando la figura. Schermo, mouse e dita aggiungono qualche centesimo di secondo alla misura.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del lancio verso l'alto: l'accelerazione è sempre la stessa, in salita, in discesa e anche nel punto più alto.</p>
+</div>
+
+<!-- S13: up and down -->
+<figure class="exp">
+  <div class="fig" id="fig-up" style="--h:480px" data-label="Una palla lanciata in verticale con le frecce di velocità e accelerazione; a destra, i grafici di altezza e velocità"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità di lancio <output for="r-uv"></output></span><input type="range" id="r-uv" min="4" max="19" step="0.5" value="15"></label>
+    <label class="chk"><input type="checkbox" id="c-top" checked> Fermati nel punto più alto</label>
+    <button id="b-up" class="go">Lancia</button>
+    <button id="b-up-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-up"></p>
+  <figcaption>Asse verso l'alto, senza aria. Nel punto più alto la freccia blu si annulla, quella viola no.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del tempo di salita e dell'altezza massima; la simmetria tra salita e discesa.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: la profondità di un pozzo dal tempo di caduta di un sasso.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sull'accelerazione nel punto più alto.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: accelerazione media; legge della velocità; legge oraria; relazione senza il tempo; caduta libera e lancio verso l'alto.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 5: l'accelerazione</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=10"></script>
+<script src="js/drawings.js?v=24"></script>
+<script src="js/people.js?v=13"></script>
+<script src="js/graphs.js?v=1"></script>
+<script src="js/acceleration.js?v=1"></script>
+</body>
+</html>
