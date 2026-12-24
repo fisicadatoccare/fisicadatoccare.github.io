@@ -37,7 +37,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/math.js`: le formule. Si scrivono in una notazione breve (per esempio `v = sqrt(2 g d)`) dentro `<span class="m">`, e lo script le trasforma in MathML, che il browser disegna da sé (radici, frazioni, pedici)
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, automobili...) in stile piatto
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, automobili...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli della pagina principale
 - `js/dynamics.js`: le simulazioni del capitolo 1

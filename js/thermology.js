@@ -246,8 +246,7 @@ function steam(c, x, y, w, t, a = 0.5, n = 3) {
     draw(S, c) {
       const { W, H } = S, yb = H - 16, bw = Math.min(W * 0.17, 110), bh = Math.min(H * 0.34, 140), ys = yb - bh * 0.72;
       if (x === null) x = W * [0.4, 0.62, 0.84, 0.14][place];
-      // table
-      c.fillStyle = alpha(C.obj, 0.12); c.fillRect(0, yb, W, H - yb);
+      Drawings.room(c, W, H, yb);
       // ice bath: water with floating ice cubes
       const xi = W * 0.4, xb = W * 0.62, xm = W * 0.84;
       Drawings.beaker(c, xi, yb, bw, bh, ys, tempColour(0, 0, 100));
@@ -689,7 +688,7 @@ function steam(c, x, y, w, t, a = 0.5, n = 3) {
     },
     draw(S, c) {
       const { W, H } = S, K = Drawings.colours(), yf = H - 16;
-      c.fillStyle = alpha(C.obj, 0.12); c.fillRect(0, yf, W, H - yf);
+      Drawings.room(c, W, H, yf);
       const hp = Math.min(H * 0.62, 250), hand = People.hand(hp, PERSON);
       const vx = W * 0.5, vw = Math.min(W * 0.22, 150), vh = Math.min(H * 0.3, 130);
       const cal = Drawings.calorimeter(c, vx, yf, vw, vh, yf - vh * 0.75, tempColour(Tw, 18, 26));
@@ -841,7 +840,7 @@ function steam(c, x, y, w, t, a = 0.5, n = 3) {
     },
     draw(S, c) {
       const { W, H } = S, K = Drawings.colours(), yf = H - 16, narrow = W < 560;
-      c.fillStyle = alpha(C.obj, 0.12); c.fillRect(0, yf, W, H - yf);
+      Drawings.room(c, W, H, yf);
       const sx = narrow ? W * 0.3 : W * 0.24, cw = Math.min(170, W * 0.32), ch = Math.min(H * 0.42, 190);
       const water = kind === 0, poured = phase !== 'ready' && !(phase === 'pour' && ph < 0.5);
       const level1 = m1() + (water && poured ? m2() : 0), lvlY = yf - 16 - level1 / 1000 * (ch * 0.8);

@@ -103,6 +103,10 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         const X = x => (x - cam) * ppm, Y = h => gy - h * ppm;   // h = height above the ground (m)
         c.save();
         c.beginPath(); c.rect(0, top, W, half); c.clip();
+        // landscape and railway: like the ground, they are still in the upper panel and slide in the lower one
+        c.save(); c.translate(0, top);
+        Drawings.landscape(c, W, half, half - 22, pan === 0 ? 0 : st.xu - st.vw / 2, ppm, { ground: 'rails' });
+        c.restore();
         // poles along the railway, every 3 m: still in the ground panel, sliding in the flatcar panel
         const off = pan === 0 ? 0 : st.xu - st.xw;               // in the flatcar panel the "unwrapped" position is used
         const p0 = Math.floor((cam + off) / 3) * 3;
@@ -111,8 +115,6 @@ function bracket(c, x1, x2, y, label, col, up = true) {
           c.strokeStyle = alpha(C.muted, 0.45); c.lineWidth = 2;
           c.beginPath(); c.moveTo(x, gy); c.lineTo(x, Y(3.2)); c.stroke();
         }
-        c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, top + half - gy);
-        c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
         // flatcar: railway flatcar (the wheels turn with the distance travelled), girl in the middle, her arm following the throw
         const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2);
         Drawings.platform(c, x0, x1, gy, Y(deck), st.xu / 0.3);
@@ -134,7 +136,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         // velocity of the flatcar (from the ground) or of the ground (from the flatcar)
         if (V > 0) {
           if (pan === 0) arrow(c, x1 + 8, Y(deck) + 4, x1 + 8 + V * k, Y(deck) + 4, C.v, { width: 3, label: ['V'] });
-          else text(c, '← il terreno scorre all\'indietro a ' + num(V, 1) + ' m/s', 12, gy + 12, { color: C.muted, font: UIF });
+          else text(c, '← il terreno scorre all\'indietro a ' + num(V, 1) + ' m/s', 12, gy + 14, { halo: Drawings.colours().soil, font: UIF });
         }
         text(c, pan === 0 ? 'Visto da terra' : 'Visto dal vagone', 12, top + 18, { font: BIG });
         c.restore();
@@ -278,12 +280,15 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       // the metre labels that would land on it (between xV0 and xV1, in pixels) are not written
       const kV = clamp(ppm * 0.95, 26, 60);
       const xV0 = X(xa) - 10, xV1 = view === 0 && V > 0.01 ? X(xa) + 12 + V * kV + 34 : xV0;
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, fy, W, H - fy);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, fy); c.lineTo(W, fy); c.stroke();
+      // hall with a window every 4 m: like the floor, it slides when seen from the walkway
+      const windows = [];
+      for (let m = Math.floor((cam0 + sh) / 4) * 4; m < cam0 + sh + vw; m += 4) windows.push([X(m + 0.8), fy * 0.1, 2.4 * ppm, fy * 0.3]);
+      Drawings.room(c, W, H, fy, cam0 + sh, ppm, windows);
+      const parquet = Drawings.colours().parquet;
       for (let m = Math.floor(cam0 + sh); m < cam0 + sh + vw + 1; m++) {
         const x = X(m);
         c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x, fy); c.lineTo(x, fy + 7); c.stroke();
-        if (m % (ppm < 30 ? 4 : 2) === 0 && (x + 18 < xV0 || x - 18 > xV1)) text(c, m + ' m', x, fy + 20, { align: 'center', color: C.muted, font: UIF });
+        if (m % (ppm < 30 ? 4 : 2) === 0 && (x + 18 < xV0 || x - 18 > xV1)) text(c, m + ' m', x, fy + 22, { align: 'center', halo: parquet, font: UIF });
       }
       // walkway: body and stripes that move with it (stripe position = k·0.5 m + V t)
       const ta = X(xa), tb = X(xb);
@@ -556,12 +561,12 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       const ppm = view === 0 ? Math.max(9, W / 31) : Math.min(W / 13, (H - 60) / (Hb + 1.2));
       const cam = view === 0 ? 0 : st.xb - (W / ppm - Lb) / 2;
       const X = x => (x - cam) * ppm, gy = H - 34, Y = y => gy - y * ppm;
-      // road with the dashed line and numbers every 5 m
-      c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, gy, W, H - gy);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+      // landscape, road with the dashed line and numbers every 5 m
+      Drawings.landscape(c, W, H, gy, cam, ppm, { ground: 'road' });
+      const { asphalt, light } = Drawings.colours();
       for (let m = Math.floor(cam); m < cam + W / ppm + 1; m++) {
-        if (m % 2 === 0) { c.fillStyle = alpha(C.muted, 0.6); c.fillRect(X(m), gy + 12, ppm * 0.9, 3); }
-        if (m % 5 === 0) text(c, m + ' m', X(m), gy + 26, { align: 'center', color: C.muted, font: UIF });
+        if (m % 2 === 0) { c.fillStyle = light; c.fillRect(X(m), gy + 10, ppm * 0.9, 3); }
+        if (m % 5 === 0) text(c, m + ' m', X(m), gy + 25, { align: 'center', halo: asphalt, font: UIF });
       }
       // bus
       const x0 = X(st.xb), x1 = X(st.xb + Lb), top = Y(Hb), flo = Y(0.55) + 4;

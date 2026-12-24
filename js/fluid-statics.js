@@ -151,8 +151,10 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const xp = W * 0.42, yf = ys + d * ppm;                                 // xp = feet of the person
       const hp = 1.72 * ppm;
       const o = { pose: 'standing', head: 'curly', torso: 'hoodie', shirt: 'fabric', trousers: 'fabric2', skin: '#c58c68', shoe: 'tennis' };
-      // invisible sky: only the snow; behind, the farther snow slightly darker
-      c.fillStyle = alpha(C.obj, 0.06); c.fillRect(0, ys - 14, W, 14);
+      // landscape; behind the snow in front, the farther snow slightly darker
+      Drawings.landscape(c, W, H, ys, 0, 80, { ground: 'ice' });
+      c.fillStyle = KD.light; c.fillRect(0, ys - 14, W, H);
+      c.fillStyle = alpha(C.obj, 0.12); c.fillRect(0, ys - 14, W, 14);
       People.draw(c, xp, yf - (support === SUPPORTS[0] ? 0 : 5), hp, o);
       // snowshoes or skis under the shoes, centred under the sole of the foot
       const xc = xp + 0.04 * ppm, Lp = support.L * ppm;
@@ -305,8 +307,7 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const ppm = (yp - 150) / 0.9;                                        // cylinders 0.5 m tall, with 0.4 m of room for the car above
       const wB = Math.min(W * 0.3, 190), wS = Math.max(8, wB / Math.sqrt(r)); // widths proportional to the square root of the areas
       const xS = Math.max(W * 0.2, 96), xB = W * 0.6, ytop = yp - 0.5 * ppm;
-      // floor
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, yf); c.lineTo(W, yf); c.stroke();
+      Drawings.room(c, W, H, yf);
       // reservoir to the left of the small cylinder
       const xr = xS - wS / 2 - 70;
       Drawings.tank(c, xr, yp - 60, xr + 44, yp, yp - 40, 'oil', 4);
@@ -483,6 +484,9 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const ys = 64, yb = H - 26, ppm = (yb - ys) / HMAX;                  // ppm: pixels per metre of depth
       const xl = 52, xr = Math.max(xl + 90, W * 0.42);                   // the lake goes from xl to xr
       const h = depth();
+      // sky above the lake only, not above the graph
+      c.save(); c.beginPath(); c.rect(xl - 20, 0, xr - xl + 34, ys); c.clip(); c.translate(xl - 20, 0);
+      Drawings.landscape(c, xr - xl + 34, ys, ys, 0, 80); c.restore();
       // lake: bed sloping at the sides, liquid up to the surface
       const backdrop = () => { c.moveTo(xl, ys); c.lineTo(xl + 30, yb); c.lineTo(xr - 30, yb); c.lineTo(xr, ys); c.closePath(); };
       Drawings.liquid(c, backdrop, ys, liquid.col, 0.8);
@@ -860,6 +864,7 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const ppm = Math.min(700, (H - 60) / 0.58), xc = W * 0.4;
       // stand: base, vertical rod and arm
       const yf = H - 14;
+      Drawings.room(c, W, H, yf);
       c.fillStyle = KD.rubber; c.fillRect(xc - 150, yf - 8, 100, 8); c.fillRect(xc - 108, 10, 8, yf - 18); c.fillRect(xc - 108, 10, 120, 8);
       // spring scale: body with the 0 to 20 N scale
       const y0 = 30, hb = 0.2 * ppm, kd = 4;                                 // kd: px of stretch per newton

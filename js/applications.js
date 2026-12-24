@@ -39,19 +39,6 @@ function box(c, cx, cy, w, h, ang = 0, a = 1, metal = false) {
   c.restore();
 }
 
-// Horizontal floor at height y; if ppm is given it draws ticks every metre that slide with the displacement x (m)
-function floor(c, W, H, y, ppm, x = 0) {
-  c.fillStyle = alpha(C.obj, 0.1); c.fillRect(0, y, W, H - y);
-  c.strokeStyle = C.obj; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
-  if (!ppm) return;
-  c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 1.5;
-  const step = ppm, off = ((x * ppm) % step + step) % step;
-  c.beginPath();
-  for (let px = -off; px < W + step; px += step) { c.moveTo(px, y + 2); c.lineTo(px - 10, y + 12); }
-  c.stroke();
-}
-
 // Cart: painted body of width w and height h with its bottom at height y, centred at cx;
 // below, two wheels of radius r ≤ 9 px that touch the ground at y + 2r and turn by rot radians
 function cart(c, cx, y, w, h, rot = 0) {
@@ -153,7 +140,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const x0 = (W - L * ppm) / 2, y0 = H - 34; // hinge at the bottom left
       const ux = Math.cos(tilt), uy = -Math.sin(tilt); // direction of the board, upwards, on screen
       const x1 = x0 + ux * L * ppm, y1 = y0 + uy * L * ppm;
-      floor(c, W, H, y0 + 8, 0);
+      Drawings.room(c, W, H, y0 + 8, 0, 80, [[W * 0.1, H * 0.14, Math.min(110, W * 0.2), H * 0.32]]);
       // vertical support (metal rod) lifting the right end
       const KD = Drawings.colours();
       c.strokeStyle = KD.metal; c.lineWidth = 6; c.lineCap = 'round';
@@ -215,7 +202,8 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       // --- scene, in the left half ---
       const fy = H * 0.62, bw = Math.min(110, W * 0.16), bh = bw * 0.75;
       const cx = W * 0.22, cy = fy - bh / 2;
-      floor(c, W / 2 - 10, H, fy, 0);
+      c.save(); c.beginPath(); c.rect(0, 0, W / 2 - 10, H); c.clip();
+      Drawings.landscape(c, W / 2 - 10, H, fy, 0, 80); c.restore();
       box(c, cx, cy, bw, bh);
       // rope towards the hand, at the top right
       // the rope leaves from the right side of the crate, where the tension is applied, and has the same direction (30°)
@@ -315,7 +303,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const fyl = cy0 + bh / 2; // floor
       const cx = W * 0.3, cy = cy0 - (lift ? 18 : 0); // if it lifts off, the crate rises a little
       geo = { cx, cy, k };
-      floor(c, W, H, fyl, 0);
+      Drawings.landscape(c, W, H, fyl, 0, 80);
       box(c, cx, cy, bw, bh, 0, 0.45); // semi-transparent crate: the arrows from the centre stay visible
       // rope: from the centre of the crate past the arrow tip
       const ux = Math.cos(a), uy = -Math.sin(a), Lr = Math.max(f * k, 40) + 40;
@@ -339,7 +327,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
         c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, 34, -a, 0); c.stroke();
         lab(c, 'α', cx + 44 * Math.cos(a / 2), cy - 44 * Math.sin(a / 2), 'left', C.ink);
       }
-      if (lift) lab(c, 'la cassa si stacca dal pavimento', cx, fyl + 22, 'center', C.ink);
+      if (lift) text(c, 'la cassa si stacca dal pavimento', cx, fyl + 26, { align: 'center', halo: Drawings.colours().soil, font: UIF });
     }
   });
   report();
@@ -403,7 +391,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const cam = Math.max(0, st.x - 2);
       const bw = Math.min(90, W * 0.18), bh = bw * 0.75;
       const cx = W * 0.4 + (st.x - cam) * ppm, cy = fy - bh / 2;
-      floor(c, W, sh, fy, ppm, cam);
+      Drawings.landscape(c, W, sh, fy, cam, ppm);
       // a person pushes the crate with their hands on its left side; they walk only if the crate moves
       const hp = Math.min(1.7 * ppm, fy - 22), o = { pose: 'pushing', ph: st.x * 4.5, head: 'short-beard', torso: 'jacket', shirt: 'fabric', skin: '#915b3c' };
       if (f > 0) { const mn = People.hand(hp, o); People.draw(c, cx - bw / 2 - mn.x, fy, hp, o); }
@@ -579,10 +567,10 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const ax = W * 0.1, ay = H - 28;
       const ux = ca, uy = -sa, nx = -sa, ny = -ca; // u: along the plane upwards; n: outward normal
       // plane (triangle) and stops at both ends
-      c.fillStyle = alpha(C.obj, 0.12);
+      Drawings.landscape(c, W, H, ay, 0, 80);
+      c.fillStyle = Drawings.colours().soil;
       c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + lp * ca, ay); c.lineTo(ax + lp * ca, ay - lp * sa); c.closePath(); c.fill();
       c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + ux * lp, ay + uy * lp); c.stroke();
-      c.lineWidth = 1.5; c.beginPath(); c.moveTo(ax - 20, ay); c.lineTo(W - 10, ay); c.stroke();
       c.lineWidth = 5; c.lineCap = 'round';
       for (const d of [0, lp]) { c.beginPath(); c.moveTo(ax + ux * d, ay + uy * d); c.lineTo(ax + ux * d + nx * 14, ay + uy * d + ny * 14); c.stroke(); }
       if (tilt > 0.02) {
@@ -659,7 +647,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const k = Math.min(W * 0.2, 150) / 30; // pixels per newton (30 N = maximum push)
       const size = mm => (48 + 11 * mm) * sc;
       const fy = H * 0.5;
-      floor(c, W, fy + 30, fy, 80, st.x);
+      Drawings.landscape(c, W, fy + 30, fy, st.x, 80);
       const wR = size(q.back.m), wF = size(q.front.m), hR = wR * 0.7, hF = wF * 0.7;
       const x0 = W * 0.55 - (wR + wF) / 2; // left edge of the rear block
       const xi = x0 + wR;                   // contact surface
@@ -732,7 +720,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const q = vals();
       const fy = H * 0.66, cw = Math.min(W * 0.17, 130), gap = Math.min(W * 0.14, 120), ch = cw * 0.5;
       const k = (gap / 2 - 5) / 30; // pixels per newton: with 30 N the two arrows of a rope meet in the middle
-      floor(c, W, H, fy + 18, 80, st.x);
+      Drawings.landscape(c, W, H, fy + 18, st.x, 80);
       // from the left: cart 3, cart 2, cart 1, then the room for the force F
       const x0 = (W - (3 * cw + 3 * gap)) / 2;
       const left = i => x0 + (3 - i) * (cw + gap); // left edge of cart i (1, 2, 3)
@@ -740,7 +728,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       chord(c, [[left(3) + cw, ry], [left(2), ry]]); chord(c, [[left(2) + cw, ry], [left(1), ry]]);
       for (const i of [1, 2, 3]) {
         cart(c, left(i) + cw / 2, fy, cw, ch, st.x * 80 / 9);       // 9 px wheels; 80 px per metre like the floor
-        lab(c, 'carrello ' + i, left(i) + cw / 2, fy + 44, 'center');
+        text(c, 'carrello ' + i, left(i) + cw / 2, fy + 46, { align: 'center', halo: Drawings.colours().soil, font: UIF });
       }
       if (loaded.checked) { box(c, left(3) + cw * 0.3, fy - ch - 16, cw * 0.32, 32, 0, 1, true); box(c, left(3) + cw * 0.68, fy - ch - 16, cw * 0.32, 32, 0, 1, true); }
       // tensions: in each rope, one arrow forwards on the rear cart and one backwards on the front cart
@@ -821,9 +809,9 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const ry = tY - bh / 2;                 // height of the horizontal stretch of rope
       const pcx = xe + 6, pcy = ry + R;       // centre of the pulley
       const ppm = Math.min(170, (xe - W * 0.04 - 20 - bw) / (D0 + 0.05), (H - 30 - pcy - 30 - s2) / (D0 + 0.05));
-      // table with legs and floor
+      // room and table
+      Drawings.room(c, W, H, H - 30);
       Drawings.table(c, W * 0.03, xe, tY, H - 30);
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H - 30); c.lineTo(W, H - 30); c.stroke();
       // pulley, fixed to the edge of the table with a metal bracket; it turns with the rope (angle = distance / radius)
       c.strokeStyle = Drawings.colours().metal; c.lineWidth = 4; c.beginPath(); c.moveTo(xe - 4, tY + 4); c.lineTo(pcx, pcy); c.stroke();
       Drawings.pulley(c, pcx, pcy, R, st.d * ppm / R);
@@ -921,8 +909,8 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
         if (dir > 0) { top2 = hi; top1 = lo; } else { top1 = hi; top2 = lo; }
       }
       const xl = pcx - R, xr = pcx + R;
-      // floor, support and pulley
-      c.strokeStyle = C.obj; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H - 30); c.lineTo(W, H - 30); c.stroke();
+      // room, support and pulley
+      Drawings.room(c, W, H, H - 30);
       // pulley hanging from the ceiling (y = 6), a little larger than the rope radius R, so the rope runs in the groove;
       // it turns with the rope: angle = distance travelled / radius
       const rot = dir * q.d * ppm / R;
