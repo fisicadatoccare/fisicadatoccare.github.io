@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinamica dei corpi in rotazione</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulla dinamica dei corpi in rotazione: accelerazione angolare, momento d'inerzia, M = I α, energia cinetica di rotazione, rotolamento, momento angolare e sua conservazione. Pagina in bozza: ci sono le simulazioni (gara di corpi che rotolano in discesa, giostra, asta con due masse, carrucola con massa, volano, ruota che rotola, persona sulla pedana girevole, salto sulla giostra, ruota capovolta), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=30">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: the race down the slope -->
+<header class="hero band">
+  <div class="in">
+    <h1>Dinamica dei corpi in rotazione</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo: una sfera, un disco e un anello rotolano giù dalla stessa discesa. Invito a prevedere chi arriva primo, e se contano la massa e il raggio.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-race" style="--h:clamp(270px,56vw,400px)" data-label="Una sfera, un disco e un anello pronti a rotolare giù dalla stessa discesa, su tre corsie"></div>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="Previsione">
+          <button data-guess="0" aria-pressed="true">Vince la sfera</button>
+          <button data-guess="1" aria-pressed="false">Vince il disco</button>
+          <button data-guess="2" aria-pressed="false">Vince l'anello</button>
+          <button data-guess="3" aria-pressed="false">Arrivano insieme</button>
+        </div>
+        <label class="rng"><span>Inclinazione della discesa <output for="r-race-a"></output></span><input type="range" id="r-race-a" min="5" max="20" step="1" value="10"></label>
+        <div class="seg" role="group" aria-label="Corpo da modificare">
+          <button data-edit="0" aria-pressed="true">Cambia la sfera</button>
+          <button data-edit="1" aria-pressed="false">Cambia il disco</button>
+          <button data-edit="2" aria-pressed="false">Cambia l'anello</button>
+        </div>
+        <label class="rng"><span>Massa del corpo scelto <output for="r-race-m"></output></span><input type="range" id="r-race-m" min="0.5" max="5" step="0.5" value="1"></label>
+        <label class="rng"><span>Raggio del corpo scelto <output for="r-race-r"></output></span><input type="range" id="r-race-r" min="5" max="14" step="1" value="10"></label>
+        <button id="b-race" class="go">Via!</button>
+        <button id="b-race-reset">Ricomincia</button>
+      </div>
+      <p class="ro" id="ro-race"></p>
+      <figcaption>Fai la tua previsione, poi dai il via. La discesa è lunga 2 m; i corpi partono da fermi e rotolano senza strisciare. La sfera e il disco sono pieni, l'anello ha tutta la massa sul bordo.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#accelerazione-angolare">Accelerazione angolare</a>
+    <a href="#momento-inerzia">Momento d'inerzia</a>
+    <a href="#energia">Energia</a>
+    <a href="#rotolamento">Rotolamento</a>
+    <a href="#momento-angolare">Momento angolare</a>
+    <a href="#vettore">Un vettore</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché serve una dinamica delle rotazioni: finora un corpo che scende da un piano inclinato era un punto materiale, e la sua forma non contava.</p>
+  <div class="key" aria-label="Legenda dei colori">
+    <span class="cF"><i></i> forza e momento di una forza</span>
+    <span class="cv"><i></i> velocità e velocità angolare</span>
+    <span class="ca"><i></i> accelerazione e accelerazione angolare</span>
+    <span class="cp"><i></i> momento angolare</span>
+  </div>
+
+  <h2 id="accelerazione-angolare">Quando la rotazione accelera</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Richiamo della velocità angolare e dei radianti, spiegati nel capitolo I moti nel piano.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'accelerazione angolare α = Δω / Δt, in rad/s²; il segno: positiva se la velocità angolare aumenta in verso antiorario.</p>
+</div>
+
+<!-- S2: the merry-go-round that starts and stops -->
+<figure class="exp">
+  <div class="fig" id="fig-carousel" style="--h:max(330px,calc(1010px - 116vw))" data-label="Una giostra vista dall'alto con due sedili a distanze diverse dal centro; accanto, il grafico della velocità angolare in funzione del tempo"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Accelerazione angolare">
+      <button data-car="1" aria-pressed="true">Accelera</button>
+      <button data-car="0" aria-pressed="false">Velocità costante</button>
+      <button data-car="-1" aria-pressed="false">Frena</button>
+    </div>
+    <label class="rng"><span>Valore di α <output for="r-car"></output></span><input type="range" id="r-car" min="0.1" max="0.5" step="0.05" value="0.2"></label>
+    <button id="b-car" class="go">Fai partire</button>
+    <button id="b-car-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-carousel"></p>
+  <figcaption>Cambia comando mentre la giostra gira. A è a 1,2 m dal centro, B a 2,6 m; la velocità angolare resta tra 0 e 2 rad/s. Le frecce viola sono solo la parte tangenziale dell'accelerazione: quella centripeta non è disegnata.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle leggi del moto con α costante, accostate a quelle del moto rettilineo uniformemente accelerato: ω = ω₀ + α t; θ = ω₀ t + ½ α t².</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'accelerazione tangenziale a = α r: la stessa α dà accelerazioni diverse a distanze diverse dal centro.</p>
+  <p class="todo">QUIZ DA SCRIVERE: i due sedili della giostra hanno la stessa accelerazione angolare; hanno anche la stessa accelerazione?</p>
+
+  <h2 id="momento-inerzia">Il momento d'inerzia</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Richiamo del momento di una forza, spiegato nel capitolo L'equilibrio del corpo rigido: se il momento totale non è nullo, la velocità angolare cambia.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'inerzia nelle rotazioni: conta quanta massa c'è e anche a che distanza dall'asse si trova.</p>
+</div>
+
+<!-- S3: the rod with two masses -->
+<figure class="exp">
+  <div class="fig drag" id="fig-rod" style="--h:max(410px,calc(1080px - 116vw))" data-label="Un'asta con due masse scorrevoli messa in rotazione da un peso che scende appeso a un filo; accanto, il grafico del momento d'inerzia in funzione della distanza delle masse dall'asse"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di ciascun blocco <output for="r-rod"></output></span><input type="range" id="r-rod" min="0.2" max="1" step="0.1" value="0.5"></label>
+    <button id="b-rod" class="go">Lascia cadere il peso</button>
+    <button id="b-rod-reset">Cancella i lanci</button>
+  </div>
+  <p class="ro" id="ro-rod"></p>
+  <figcaption>Trascina i blocchi lungo l'asta e confronta i lanci: che cosa succede a distanza doppia? Il peso, di 0,5 kg, scende di 80 cm e srotola il filo da un rocchetto di raggio 3 cm. La massa dell'asta è trascurabile. Dopo tre lanci compare la curva I = 2 m d².</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del momento d'inerzia I = Σ m r², in kg·m².</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge M = I α: è l'equivalente di F = m a, con il momento al posto della forza e il momento d'inerzia al posto della massa.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: M = I α per una massa all'estremità di un'asta leggera, a partire da F = m a.</p>
+</div>
+
+<!-- S4: same mass, different shapes -->
+<figure class="exp">
+  <div class="fig" id="fig-shapes" style="--h:max(300px,calc(960px - 116vw))" data-label="Un anello, un disco, una sfera e una sbarra della stessa massa, messi in rotazione dallo stesso momento; sotto ciascuno, il suo momento d'inerzia"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Asse della sbarra">
+      <button data-axis="mid" aria-pressed="true">Sbarra: asse al centro</button>
+      <button data-axis="end" aria-pressed="false">Sbarra: asse a un estremo</button>
+    </div>
+    <label class="rng"><span>Massa di ciascun corpo <output for="r-sh-m"></output></span><input type="range" id="r-sh-m" min="1" max="3" step="0.5" value="1"></label>
+    <label class="rng"><span>Momento <output for="r-sh-M"></output></span><input type="range" id="r-sh-M" min="0.05" max="0.2" step="0.05" value="0.1"></label>
+    <button id="b-shapes" class="go">Falli girare</button>
+    <button id="b-shapes-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-shapes"></p>
+  <figcaption>Lo stesso momento agisce su tutti per 2 s. Anello, disco e sfera hanno raggio 20 cm; la sbarra è lunga 40 cm (con l'asse a un estremo è disegnata più piccola). I raggi dell'anello hanno massa trascurabile.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">TABELLA DA SCRIVERE: momento d'inerzia di anello, disco, sfera e sbarra; lo stesso corpo ha momenti d'inerzia diversi rispetto ad assi diversi.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della carrucola reale: ha una massa, quindi per farla girare serve un momento e le tensioni ai due lati della fune sono diverse.</p>
+</div>
+
+<!-- S5: the pulley with a mass -->
+<figure class="exp">
+  <div class="fig" id="fig-pulley" style="--h:470px" data-label="Due masse appese ai lati di una carrucola che ha una massa, con le frecce dei pesi e delle due tensioni"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa m₁ <output for="r-pu1"></output></span><input type="range" id="r-pu1" min="0.5" max="4" step="0.5" value="2"></label>
+    <label class="rng"><span>Massa m₂ <output for="r-pu2"></output></span><input type="range" id="r-pu2" min="0.5" max="4" step="0.5" value="3"></label>
+    <label class="rng"><span>Massa della carrucola <output for="r-pum"></output></span><input type="range" id="r-pum" min="0" max="4" step="0.5" value="2"></label>
+    <button id="b-pulley" class="go">Lascia andare</button>
+    <button id="b-pulley-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-pulley"></p>
+  <figcaption>Porta a zero la massa della carrucola: ritrovi la macchina di Atwood del capitolo <a href="applicazioni.html#carrucola">Applicazioni dei principi della dinamica</a>. La carrucola è un disco pieno, più scuro se ha più massa; la fune non slitta. Il moto si ferma dopo 1 m.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: un secchio che scende srotolando la fune da un verricello.</p>
+  <p class="todo">QUIZ DA SCRIVERE: a parità di massa e raggio, quale corpo si mette in rotazione più facilmente?</p>
+
+  <h2 id="energia">L'energia di rotazione</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'energia cinetica di rotazione K = ½ I ω²; il lavoro di un momento W = M θ.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: K = ½ I ω² sommando le energie cinetiche dei singoli pezzetti del corpo.</p>
+</div>
+
+<!-- S6: the flywheel -->
+<figure class="exp">
+  <div class="fig" id="fig-fly" style="--h:max(420px,calc(1080px - 116vw))" data-label="Un peso appeso a una fune avvolta sull'asse di un volano; accanto, quattro colonne mostrano come si divide l'energia"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa del peso <output for="r-fl-m"></output></span><input type="range" id="r-fl-m" min="0.5" max="2" step="0.5" value="1"></label>
+    <label class="rng"><span>Massa del volano <output for="r-fl-M"></output></span><input type="range" id="r-fl-M" min="1" max="5" step="0.5" value="2"></label>
+    <label class="chk"><input type="checkbox" id="c-fly"> Attrito</label>
+    <button id="b-fly" class="go">Lascia andare</button>
+    <button id="b-fly-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-fly"></p>
+  <figcaption>Arrivata in fondo, la fune si riavvolge dall'altra parte e il peso risale. La massa del volano è tutta sul bordo, a 20 cm dall'asse; la fune è avvolta su un raggio di 4 cm.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dello scambio tra energia potenziale ed energia di rotazione; quasi tutta l'energia va al volano, per questo il peso scende piano.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della potenza di un momento, P = M ω, e dei volani usati per accumulare energia.</p>
+  <p class="todo">QUIZ DA SCRIVERE: che cosa succede all'energia di rotazione se la velocità angolare raddoppia?</p>
+
+  <h2 id="rotolamento">Il rotolamento</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del rotolamento senza strisciamento: è una traslazione unita a una rotazione, con v = ω r.</p>
+</div>
+
+<!-- S7: the rolling wheel -->
+<figure class="exp">
+  <div class="fig drag" id="fig-roll" style="--h:clamp(280px,52vw,360px)" data-label="Una ruota che rotola su una strada, con le frecce delle velocità in alto, al centro, nel punto di contatto e in un punto scelto; una linea ne segna la traiettoria"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Moto della ruota">
+      <button data-roll="tra" aria-pressed="false">Solo traslazione</button>
+      <button data-roll="rot" aria-pressed="false">Solo rotazione</button>
+      <button data-roll="both" aria-pressed="true">Insieme</button>
+    </div>
+    <label class="rng"><span>Velocità del centro <output for="r-roll"></output></span><input type="range" id="r-roll" min="0.3" max="1.5" step="0.1" value="1"></label>
+    <button id="b-roll">Pausa</button>
+  </div>
+  <p class="ro" id="ro-roll"></p>
+  <figcaption>Trascina il punto arancione sulla ruota: la sua velocità è la somma delle due frecce tratteggiate, una per la traslazione e una per la rotazione. Che velocità ha quando tocca terra? La ruota ha raggio 35 cm.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del punto di contatto: è fermo rispetto al suolo, quindi l'attrito è statico e non compie lavoro; il punto più in alto va a velocità 2v.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'energia cinetica di un corpo che rotola: K = ½ m v² + ½ I ω².</p>
+</div>
+
+<!-- S8: the race again, with the energies -->
+<figure class="exp">
+  <div class="fig" id="fig-energy" style="--h:clamp(470px,72vw,540px)" data-label="La stessa discesa con quattro corsie: un blocco che scivola senza attrito, una sfera, un disco e un anello; sotto, una barra per ciascuno mostra come si divide l'energia"></div>
+  <div class="ctl">
+    <label class="rng"><span>Inclinazione della discesa <output for="r-en-a"></output></span><input type="range" id="r-en-a" min="5" max="30" step="1" value="15"></label>
+    <label class="rng"><span>Coefficiente d'attrito statico e dinamico <output for="r-en-mu"></output></span><input type="range" id="r-en-mu" min="0" max="0.6" step="0.02" value="0.4"></label>
+    <button id="b-energy" class="go">Via!</button>
+    <button id="b-energy-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-energy"></p>
+  <figcaption>Quattro corpi della stessa massa; il blocco scivola sempre senza attrito. Riduci il coefficiente d'attrito finché qualcuno comincia a slittare. E se l'attrito è nullo per tutti? Per semplicità l'attrito statico massimo e quello dinamico hanno lo stesso coefficiente.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risposta alla domanda iniziale: a parità di energia totale, l'anello ne mette di più nella rotazione e quindi scende più piano; massa e raggio non contano.</p>
+  <p class="todo">RIQUADRO «COME SI RICAVA» DA SCRIVERE: velocità in fondo alla discesa dalla conservazione dell'energia; massa e raggio si semplificano.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: la velocità di una botte in fondo a una rampa.</p>
+  <p class="todo">QUIZ DA SCRIVERE: scende prima una lattina piena d'acqua o una vuota?</p>
+
+  <h2 id="momento-angolare">Il momento angolare e la sua conservazione</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del momento angolare L = I ω, in kg·m²/s; ΔL = M Δt è l'equivalente del teorema dell'impulso.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della conservazione: se il momento totale delle forze esterne è nullo, il momento angolare non cambia.</p>
+</div>
+
+<!-- S9: the person who spins -->
+<figure class="exp">
+  <div class="fig" id="fig-spin" style="--h:max(360px,calc(930px - 116vw))" data-label="Una persona su una pedana girevole con un manubrio in ogni mano, vista dall'alto e di lato; accanto, le barre di momento d'inerzia, velocità angolare, momento angolare ed energia cinetica"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa di ciascun manubrio <output for="r-sp-m"></output></span><input type="range" id="r-sp-m" min="0" max="5" step="0.5" value="3"></label>
+    <label class="rng"><span>Velocità angolare a braccia aperte <output for="r-sp-w"></output></span><input type="range" id="r-sp-w" min="0.5" max="2" step="0.1" value="1.2"></label>
+    <button id="b-sp-close" class="go">Chiudi le braccia</button>
+    <button id="b-sp-open">Apri le braccia</button>
+  </div>
+  <p class="ro" id="ro-spin"></p>
+  <figcaption>La pedana gira senza attrito. L'arco verde è il momento angolare, quello blu la velocità angolare. La figura di lato mostra la posizione delle braccia. Prova anche senza manubri. Il momento d'inerzia della persona è una stima.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'energia: chiudendo le braccia K aumenta, perché i muscoli compiono lavoro tirando i manubri verso l'asse.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Esempi di conservazione del momento angolare: i tuffi, il pattinaggio, le stelle che si contraggono.</p>
+</div>
+
+<!-- S10: a disc that falls onto another -->
+<figure class="exp">
+  <div class="fig" id="fig-drop" style="--h:clamp(430px,68vw,490px)" data-label="Un disco che cade su un altro disco in rotazione sullo stesso asse; sotto, i momenti angolari dei due dischi e la barra dell'energia cinetica"></div>
+  <div class="ctl">
+    <label class="rng"><span>Massa del disco 1 (sotto) <output for="r-dr1"></output></span><input type="range" id="r-dr1" min="1" max="5" step="0.5" value="3"></label>
+    <label class="rng"><span>Massa del disco 2 (sopra) <output for="r-dr2"></output></span><input type="range" id="r-dr2" min="1" max="5" step="0.5" value="2"></label>
+    <label class="rng"><span>Velocità angolare del disco 1 <output for="r-drw1"></output></span><input type="range" id="r-drw1" min="0" max="10" step="1" value="8"></label>
+    <label class="rng"><span>Velocità angolare del disco 2 <output for="r-drw2"></output></span><input type="range" id="r-drw2" min="-10" max="10" step="1" value="0"></label>
+    <button id="b-drop" class="go">Lascia cadere</button>
+    <button id="b-drop-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-drop"></p>
+  <figcaption>Dischi di raggio 20 cm su un asse senza attrito. I valori positivi sono in verso antiorario visto dall'alto. Riesci a fermarli tutti e due? Confronta con gli urti completamente anelastici del capitolo <a href="quantita-di-moto.html#urti">Impulso, quantità di moto e urti</a>.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'equivalente rotazionale dell'urto completamente anelastico: L si conserva, l'energia cinetica no.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del momento angolare di un punto materiale rispetto a un punto O: L = m v b, con b il braccio; è lo stesso che L = r m v, contando solo la componente di v perpendicolare a r. Anche un corpo che va dritto ha un momento angolare.</p>
+</div>
+
+<!-- S11: jumping on the merry-go-round -->
+<figure class="exp">
+  <div class="fig" id="fig-jump" style="--h:clamp(370px,66vw,460px)" data-label="Una persona vista dall'alto corre verso una giostra ferma e ci salta sopra; sotto, i momenti angolari della persona e della giostra"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità della corsa <output for="r-ju-v"></output></span><input type="range" id="r-ju-v" min="1" max="5" step="0.5" value="4"></label>
+    <label class="rng"><span>Distanza b della linea di corsa dal centro <output for="r-ju-b"></output></span><input type="range" id="r-ju-b" min="-1.8" max="1.8" step="0.1" value="1.5"></label>
+    <button id="b-jump" class="go">Corri e salta</button>
+    <button id="b-jump-reset">Ricomincia</button>
+    <label class="rng"><span>Dopo il salto: distanza dal centro <output for="r-ju-r"></output></span><input type="range" id="r-ju-r" min="0.3" max="2" step="0.1" value="2"></label>
+  </div>
+  <p class="ro" id="ro-jump"></p>
+  <figcaption>Dopo il salto, sposta la persona verso il centro o verso il bordo. Giostra di raggio 2 m e massa 100 kg, senza attrito sul perno; persona di 60 kg. Con b negativo la persona corre dall'altra parte del centro e il momento angolare è orario.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: una giostra che gira con una persona sul bordo, che si sposta verso il centro.</p>
+  <p class="todo">QUIZ DA SCRIVERE: che cosa si conserva quando la persona sulla pedana chiude le braccia?</p>
+
+  <h2 id="vettore">Il momento angolare è un vettore</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità angolare e del momento angolare come vettori: direzione lungo l'asse di rotazione, verso dato dalla regola della mano destra.</p>
+</div>
+
+<!-- S12: the wheel turned upside down -->
+<figure class="exp">
+  <div class="fig" id="fig-flip" style="--h:max(360px,calc(1030px - 116vw))" data-label="Una persona ferma su una pedana girevole tiene una ruota che gira, vista dall'alto; accanto, le frecce verticali dei momenti angolari della ruota, della persona e del totale"></div>
+  <div class="ctl">
+    <label class="rng"><span>Velocità angolare della ruota <output for="r-fw"></output></span><input type="range" id="r-fw" min="5" max="20" step="1" value="15"></label>
+    <label class="rng"><span>Inclinazione dell'asse della ruota <output for="r-ft"></output></span><input type="range" id="r-ft" min="0" max="180" step="1" value="0"></label>
+    <button id="b-flip" class="go">Capovolgi la ruota</button>
+  </div>
+  <p class="ro" id="ro-flip"></p>
+  <figcaption>All'inizio l'asse della ruota è verticale e la persona è ferma. La pedana non può opporsi alle rotazioni attorno alla verticale: per questo si conserva solo la parte verticale del momento angolare. La ruota ha il cerchio appesantito.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa succede capovolgendo la ruota: il suo momento angolare cambia verso, e la persona comincia a girare in modo che il totale resti uguale.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché un corpo che ruota veloce mantiene il suo asse: trottole, giroscopi, palloni lanciati con effetto. Accenno alla precessione.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Rimando al capitolo sulla gravitazione: la conservazione del momento angolare spiega perché un pianeta è più veloce quando è più vicino al Sole.</p>
+  <p class="todo">QUIZ DA SCRIVERE: direzione e verso del momento angolare di una ruota che gira.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: tabella con le grandezze della traslazione e della rotazione una accanto all'altra: posizione e angolo, velocità, accelerazione, massa e momento d'inerzia, forza e momento, quantità di moto e momento angolare, energia cinetica, lavoro.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 12: dinamica dei corpi in rotazione</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=10"></script>
+<script src="js/drawings.js?v=25"></script>
+<script src="js/people.js?v=13"></script>
+<script src="js/graphs.js?v=1"></script>
+<script src="js/rotation.js?v=1"></script>
+</body>
+</html>
