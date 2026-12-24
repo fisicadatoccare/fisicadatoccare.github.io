@@ -20,6 +20,19 @@
   }
 
   const SCENE = {
+    // Equilibrium of a rigid body: the plank that sticks out of the terrace with the crate, and the two weights that would turn it opposite ways
+    // around the edge. This scene has a name instead of a number, so it does not depend on the numbering of the chapters
+    'rigid-body'(c) {
+      const KD = Drawings.colours(), k = 74, x0 = 214, y0 = 138;      // pixels per metre; edge of the terrace
+      Drawings.landscape(c, 400, 280, 244, 0, k, { ground: 'lawn' });
+      c.fillStyle = KD.wall; c.fillRect(0, y0, x0 - 8, 244 - y0);
+      c.fillStyle = KD.stone; c.fillRect(0, y0, x0, 12);
+      Drawings.plank(c, x0 - 3.2 * k, y0 - 9, x0 + 1.8 * k, y0 - 9, 9);
+      Drawings.crate(c, x0 + 1.05 * k, y0 - 9, 60, 60);
+      arrow(c, x0 - 0.7 * k, y0 - 4, x0 - 0.7 * k, y0 + 66, C.F, { width: 6 });
+      arrow(c, x0 + 1.05 * k, y0 - 39, x0 + 1.05 * k, y0 + 66, C.F, { width: 6 });
+      c.beginPath(); c.arc(x0, y0, 7, 0, Math.PI * 2); c.fillStyle = C.paper; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 3; c.stroke();
+    },
     // Chapter 1: the person who pushes the crate in the simulation on Aristotle, in the same landscape and with the same proportions
     // (person 1.7 m tall, crate 1 m wide); the force of the hands (red) and the velocity of the crate (blue) are added.
     // Step phase: just after the front foot has landed, when it lies flat and clear of the crate

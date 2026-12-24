@@ -245,6 +245,91 @@ window.Drawings = (() => {
     c.restore();
   }
 
+  // ---- MATTRESS lying on the ground: from x0 to x1, base at y, h thick ----
+  function mattress(c, x0, x1, y, h) {
+    const P = pen(c, 2), L = x1 - x0;
+    P.shape('fabric', () => rr(c, x0, y - h, L, h, h * 0.35));
+    P.shape('light', () => rr(c, x0, y - h * 0.62, L, h * 0.24, 0));
+    P.detail(() => { for (let x = x0 + 18; x < x1 - 8; x += 22) { c.moveTo(x, y - h * 0.88); c.lineTo(x, y - h * 0.7); } }, 0.6);
+  }
+
+  // ---- hexagonal BOLT head seen from above, centred at (x, y), radius r, turned by rot ----
+  function bolt(c, x, y, r, rot = 0) {
+    const P = pen(c, 2);
+    P.shape('rubber', () => { for (let i = 0; i < 6; i++) { const a = rot + i * Math.PI / 3; c[i ? 'lineTo' : 'moveTo'](x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); });
+    P.dot(x, y, r * 0.35, 'metal');
+  }
+
+  // ---- WRENCH around a bolt at (x, y): L = distance from the bolt to the end of the handle, r = radius of the bolt.
+  //      It lies along the x axis: rotate the canvas to tilt it ----
+  function wrench(c, x, y, L, r) {
+    const P = pen(c, 2.4), t = r * 0.72;                             // t = half width of the handle
+    P.shape('metal', () => rr(c, x + r, y - t, L - r, 2 * t, t));
+    // open jaw: a disc with a slot as wide as the bolt, open on the side opposite to the handle
+    P.shape('metal', () => {
+      const R = 2.1 * r, a = Math.asin(0.87 * r / R);
+      c.moveTo(x + 0.75 * r, y - 0.87 * r); c.lineTo(x - R * Math.cos(a), y - 0.87 * r);
+      c.arc(x, y, R, Math.PI + a, Math.PI - a + 2 * Math.PI); c.lineTo(x + 0.75 * r, y + 0.87 * r); c.closePath();
+    });
+    P.detail(() => { c.moveTo(x + 3 * r, y); c.lineTo(x + L - 1.5 * r, y); }, 1.2);
+  }
+
+  // ---- STEERING WHEEL centred at (x, y), radius R, turned by rot ----
+  function steeringWheel(c, x, y, R, rot = 0) {
+    const P = pen(c, 0.13 * R);
+    P.strand('metal', () => { for (const a of [0, Math.PI, Math.PI / 2]) { c.moveTo(x, y); c.lineTo(x + 0.94 * R * Math.cos(a + rot), y + 0.94 * R * Math.sin(a + rot)); } }, 0.9);
+    P.strand('rubber', () => circle(c, x, y, R), 1.1);
+    P.shape('rubber', () => circle(c, x, y, 0.24 * R));
+    P.dot(x, y, 0.1 * R, 'metal');
+  }
+
+  // ---- LADDER from (x1, y1) to (x2, y2), seen almost from the side: two rails w apart and rungs every gap px ----
+  function ladder(c, x1, y1, x2, y2, w, gap) {
+    const L = Math.hypot(x2 - x1, y2 - y1), P = pen(c, Math.max(2.5, w * 0.35));
+    c.save(); c.translate(x1, y1); c.rotate(Math.atan2(y2 - y1, x2 - x1));
+    P.strand('rope', () => { for (let s = gap; s < L - gap * 0.4; s += gap) { c.moveTo(s, 0); c.lineTo(s, -w); } }, 0.9);
+    P.strand('wood', () => { c.moveTo(0, 0); c.lineTo(L, 0); c.moveTo(0, -w); c.lineTo(L, -w); });
+    c.restore();
+  }
+
+  /* ---- three everyday levers, drawn along the segment from x (left end) to x + L, at height y ----
+     crowbar: the bent tip is at the left end; wheelbarrow: the axle of the wheel is at (x, y), the handles at the right end;
+     tweezers: the two arms are joined at the left end, the lower one runs along y at its right end. */
+  function crowbar(c, x, y, L) {
+    const P = pen(c, 9);
+    P.strand('fabric2', () => { c.moveTo(x, y); c.lineTo(x + 0.03 * L, y + 7); c.lineTo(x + 0.1 * L, y + 2); c.lineTo(x + L, y); });
+  }
+  function wheelbarrow(c, x, y, L) {
+    const P = pen(c, 6), r = Math.min(30, 0.085 * L), t = Math.min(64, 0.2 * L);   // t = depth of the tray
+    P.strand('metal', () => { c.moveTo(x + 0.58 * L, y - 2); c.lineTo(x + 0.63 * L, y + r); c.lineTo(x + 0.7 * L, y + r); }, 0.8);   // leg
+    P.shape('fabric', () => { c.moveTo(x + 0.08 * L, y - t); c.lineTo(x + 0.68 * L, y - 0.85 * t); c.lineTo(x + 0.56 * L, y - 3); c.lineTo(x + 0.2 * L, y - 3); c.closePath(); });
+    P.shape('soil', () => { c.moveTo(x + 0.1 * L, y - t); c.quadraticCurveTo(x + 0.36 * L, y - 1.65 * t, x + 0.66 * L, y - 0.86 * t); c.closePath(); }, true);
+    P.strand('wood', () => { c.moveTo(x, y); c.lineTo(x + L, y); });
+    wheel(c, x, y, r);
+  }
+  function tweezers(c, x, y, L) {
+    const P = pen(c, 6), g = 0.1 * L;                               // g = opening at the tips
+    P.strand('metal', () => { c.moveTo(x, y - g / 2); c.quadraticCurveTo(x + 0.5 * L, y - 1.35 * g, x + L, y - g); }, 1);
+    P.strand('metal', () => { c.moveTo(x, y - g / 2); c.quadraticCurveTo(x + 0.5 * L, y + 0.35 * g, x + L, y); }, 1);
+    P.dot(x, y - g / 2, 6, 'metal');
+  }
+
+  /* ---- ROLY-POLY toy: hemisphere of radius R whose centre is at (x, y), with a puppet on top, tilted by rot;
+     the ballast is a small disc at the distance b above the centre (negative = below) ---- */
+  function rolyPoly(c, x, y, R, rot, b) {
+    const P = pen(c, 2);
+    c.save(); c.translate(x, y); c.rotate(rot);
+    P.shape('fabric', () => { c.moveTo(-0.62 * R, 0); c.bezierCurveTo(-0.6 * R, -0.75 * R, -0.36 * R, -1.02 * R, 0, -1.02 * R); c.bezierCurveTo(0.36 * R, -1.02 * R, 0.6 * R, -0.75 * R, 0.62 * R, 0); c.closePath(); });
+    P.shape('paint', () => { c.moveTo(-R, 0); c.arc(0, 0, R, Math.PI, 0, true); c.closePath(); });
+    c.beginPath(); c.arc(0, -1.36 * R, 0.4 * R, 0, Math.PI * 2); c.fillStyle = '#d4a181'; c.fill();                  // head
+    P.shape('fabric2', () => { c.moveTo(-0.42 * R, -1.5 * R); c.lineTo(0, -2.2 * R); c.lineTo(0.42 * R, -1.5 * R); c.closePath(); });   // hat
+    P.dot(0, -2.2 * R, 0.09 * R, 'paint');
+    P.dot(-0.14 * R, -1.34 * R, 0.045 * R, 'rubber'); P.dot(0.14 * R, -1.34 * R, 0.045 * R, 'rubber');
+    P.detail(() => c.arc(0, -1.27 * R, 0.14 * R, 0.3, Math.PI - 0.3), 1);
+    P.dot(0, -b, 0.17 * R, 'rubber');
+    c.restore();
+  }
+
   /* ---- LIQUID inside any container: trace() builds the inner outline of the container,
      the liquid fills it from height y (free surface, px) downwards. role = colour of the liquid
      ('water', 'oil', 'metal' for mercury...) or an 'rgb(...)'/'#rrggbb' colour; a = opacity.
@@ -599,5 +684,6 @@ window.Drawings = (() => {
 
   return { colours, candle, laser, eye, lens, spring, car, vase, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
+           mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();

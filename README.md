@@ -12,6 +12,7 @@ La pagina principale mostra i capitoli completi; quelli ancora in lavorazione so
 anche se è ancora in bozza come gli altri.
 
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
+- **L'equilibrio del corpo rigido** (in bozza: ci sono le simulazioni, i testi sono da scrivere): retta d'azione e momento di una forza, coppie di forze, condizioni di equilibrio, leve, baricentro, base di appoggio e stabilità.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 - **Il lavoro e l'energia meccanica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza.
@@ -30,6 +31,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `index.html`: pagina principale, con i capitoli completi
 - `bozze.html`: i capitoli ancora in bozza
 - `dinamica.html`: capitolo 1, i principi della dinamica
+- `corporigido.html`: capitolo 2, l'equilibrio del corpo rigido
 - `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
 - `energia.html`: capitolo 4, il lavoro e l'energia meccanica
@@ -44,10 +46,11 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/math.js`: le formule. Si scrivono in una notazione breve (per esempio `v = sqrt(2 g d)`) dentro `<span class="m">`, e lo script le trasforma in MathML, che il browser disegna da sé (radici, frazioni, pedici)
 - `js/theme.js`: tema light (sfondo chiaro) e dark (sfondo scuro), con il pulsante nella barra in alto
 - `js/lab.js`: piccola libreria comune per le simulazioni (tela che si adatta allo schermo, animazione solo quando visibile, trascinamento, frecce dei vettori)
-- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, automobili, candele, lenti...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
+- `js/drawings.js`: gli oggetti delle simulazioni (casse, carrelli, carrucole, veicoli, vasche, liquidi, manometri, termometri, fornelli, pentole, calorimetri, molle, automobili, candele, lenti, leve, scale a pioli...) in stile piatto, e gli sfondi: il paesaggio all'aperto (`landscape`, con pavimento di pietra, prato, strada, binari o ghiaccio) e la stanza per gli esperimenti al chiuso (`room`)
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
 - `js/dynamics.js`: le simulazioni del capitolo 1
+- `js/rigid-body.js`: le simulazioni dell'equilibrio del corpo rigido (capitolo 2)
 - `js/reference-frames.js`: le simulazioni del capitolo 2
 - `js/applications.js`: le simulazioni del capitolo 3
 - `js/energy.js`: le simulazioni del capitolo 4
