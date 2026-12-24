@@ -15,6 +15,7 @@ anche se è ancora in bozza come gli altri.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
 - **Applicazioni dei principi della dinamica**: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, funi e tensione, carrucola e macchina di Atwood, con esercizi svolti e quiz.
 - **Il lavoro e l'energia meccanica** (in bozza: ci sono le simulazioni, i testi sono da scrivere): lavoro di una forza, energia cinetica, energia potenziale gravitazionale ed elastica, conservazione dell'energia meccanica, attrito ed energia termica, potenza.
+- **L'accelerazione** (in bozza: ci sono le simulazioni, i testi sono da scrivere): accelerazione media e istantanea, segno dell'accelerazione, grafico velocità-tempo, moto rettilineo uniformemente accelerato, spazio di arresto, caduta libera e lancio verso l'alto.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **I fluidi in movimento**: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli ed effetto Venturi, legge di Torricelli, portanza di un'ala, viscosità, legge di Stokes e velocità limite, resistenza dell'aria, con esercizi svolti e quiz.
 - **La temperatura e il calore**: termometro e scale di temperatura, equilibrio termico, agitazione termica, dilatazione lineare e volumica, comportamento anomalo dell'acqua, calore e lavoro, esperimento di Joule, calore specifico, calorimetro e temperatura di equilibrio, passaggi di stato e calore latente, conduzione, convezione e irraggiamento, con esercizi svolti e quiz.
@@ -33,6 +34,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `riferimento.html`: capitolo 2, sistemi di riferimento e relatività galileiana
 - `applicazioni.html`: capitolo 3, applicazioni dei principi della dinamica
 - `energia.html`: capitolo 4, il lavoro e l'energia meccanica
+- `accelerazione.html`: capitolo 5, l'accelerazione
 - `fluidostatica.html`: capitolo 5, la statica dei fluidi
 - `fluidodinamica.html`: capitolo 6, i fluidi in movimento
 - `termologia.html`: capitolo 7, la temperatura e il calore
@@ -51,6 +53,7 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/reference-frames.js`: le simulazioni del capitolo 2
 - `js/applications.js`: le simulazioni del capitolo 3
 - `js/energy.js`: le simulazioni del capitolo 4
+- `js/acceleration.js`: le simulazioni del capitolo 5, l'accelerazione
 - `js/fluid-statics.js`: le simulazioni del capitolo 5
 - `js/fluid-dynamics.js`: le simulazioni del capitolo 6
 - `js/thermology.js`: le simulazioni del capitolo 7

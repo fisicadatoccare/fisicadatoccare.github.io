@@ -2,7 +2,7 @@
    objects (js/drawings.js) and the same people (js/people.js) as the simulations.
    Each scene is designed in a 400 × 280 unit box that is scaled up to cover the figure,
    like an image with object-fit: cover; the parts beyond the edges are cropped.
-   Arrows follow the site colours: red for forces, blue for velocities. */
+   Arrows follow the site colours: red for forces, blue for velocities, purple for accelerations. */
 {
   const { C, arrow, alpha } = Lab;
 
@@ -88,6 +88,20 @@
       const slope = Math.atan((y(xc + 1) - y(xc - 1)) / 2);
       c.save(); c.translate(xc, yc - 3); c.rotate(slope); Drawings.cart(c, 0, 0, 58, 20, 0.5); c.restore();
       arrow(c, xc + 38 * Math.cos(slope), yc - 20 + 38 * Math.sin(slope), xc + 100 * Math.cos(slope), yc - 20 + 100 * Math.sin(slope), C.v, { width: 6 });
+    },
+    // Acceleration: a car that starts from rest; the marks left at equal time intervals are farther and farther apart (1, 3, 5),
+    // the velocity arrows above them grow by the same amount each time, and the acceleration of the car stays the same
+    acceleration(c) {
+      const y = 226, x0 = 52, d = 25;
+      Drawings.landscape(c, 400, 280, y, 2, 80, { ground: 'road' });
+      for (let i = 0; i <= 3; i++) {
+        const x = x0 + d * i * i;
+        c.fillStyle = C.ink; c.beginPath(); c.arc(x, y + 20, 6, 0, Math.PI * 2); c.fill();
+        if (i) arrow(c, x, y - 80 - i * 24, x + 30 * i, y - 80 - i * 24, i < 3 ? alpha(C.v, 0.6) : C.v, { width: 6 });
+      }
+      const x = x0 + 9 * d;
+      Drawings.car(c, x + 62, y, 138, 'fabric', 0.6);
+      arrow(c, x, y - 66, x + 62, y - 66, C.a, { width: 6 });
     },
     // Chapter 5: a water tank; a wooden cube floats (weight and buoyant force equal and opposite),
     // a submerged cube gets forces from the water on every face, larger at the bottom
