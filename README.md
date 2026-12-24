@@ -90,7 +90,7 @@ mentre si scorre la pagina e, arrivati alla fine, si ferma subito sopra il piè 
 Per farla comparire basta aggiungere questa riga subito prima di `<footer>`; per toglierla, cancellarla:
 
 ```html
-<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero cambiare o contenere errori.</p>
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
 ```
 
 Il testo si può adattare pagina per pagina; lo stile (classe `.draft` in `css/style.css`) segue il tema light/dark.
