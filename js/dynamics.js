@@ -514,7 +514,7 @@ function reveal(fig) {
 }
 
 /* ---------- 4. Galileo's two inclined planes ----------
-   Frictionless sphere on two planes: the first tilted at 45°, the second with adjustable slope th,
+   Frictionless sphere on two planes: the first tilted at 60°, the second with adjustable slope th,
    joined by a circular arc of radius R tangent to both, so the path has no corner.
    What is tracked is the centre of the sphere: it starts h0 = 1 m above its lowest point.
    A single coordinate s along the path is used: s = 0 at the lowest point, s < 0 towards the first plane, s > 0 towards the second.
@@ -522,7 +522,7 @@ function reveal(fig) {
    By energy the sphere always climbs back to h0; with th = 0 it never climbs and goes on forever.
    (Simplified model: a sliding point mass, the rotation of the sphere is neglected.) */
 {
-  const g = 9.8, h0 = 1, t1 = Math.PI / 4, R = 0.5;
+  const g = 9.8, h0 = 1, t1 = Math.PI / 3, R = 0.5;
   const TOP = 0.15; // how far the planes extend above the starting height (m)
   // climb(t, y): path length from the lowest point up to height y, along the arc and then a plane of slope t
   const climb = (t, y) => R * t + (y - R * (1 - Math.cos(t))) / Math.sin(t);
