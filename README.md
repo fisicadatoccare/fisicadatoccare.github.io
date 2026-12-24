@@ -13,7 +13,6 @@ anche se è ancora in bozza come gli altri.
 
 - **Forze ed equilibrio del punto materiale** (in bozza: ci sono le simulazioni, i testi sono da scrivere): forze come vettori, somma e componenti, massa e peso, condizione di equilibrio, legge di Hooke, forze vincolari e tensione, attrito statico, piano inclinato.
 - **L'equilibrio del corpo rigido** (in bozza: ci sono le simulazioni, i testi sono da scrivere): retta d'azione e momento di una forza, coppie di forze, condizioni di equilibrio, leve, baricentro, base di appoggio e stabilità.
-- **L'equilibrio del corpo rigido** (in bozza: ci sono le simulazioni, i testi sono da scrivere): retta d'azione e momento di una forza, coppie di forze, condizioni di equilibrio, leve, baricentro, base di appoggio e stabilità.
 - **La statica dei fluidi**: densità e pressione, pressione nei fluidi, principio di Pascal e torchio idraulico, legge di Stevino e paradosso idrostatico, vasi comunicanti, pressione atmosferica ed esperimento di Torricelli, spinta di Archimede, galleggiamento, con esercizi svolti e quiz.
 - **I principi della dinamica**: forze come vettori, inerzia, F = m a, peso e caduta libera, azione e reazione, con un quiz finale.
 - **Sistemi di riferimento e relatività galileiana**: coordinate, moto relativo e composizione delle velocità, trasformazioni di Galileo, principio di relatività, sistemi non inerziali e forze apparenti, la Terra come sistema quasi inerziale, i limiti della relatività galileiana, con esercizi svolti e quiz.
@@ -36,7 +35,6 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `bozze.html`: i capitoli ancora in bozza
 - `forze.html`: capitolo 1, forze ed equilibrio del punto materiale
 - `corporigido.html`: capitolo 2, l'equilibrio del corpo rigido
-- `corporigido.html`: capitolo 2, l'equilibrio del corpo rigido
 - `fluidostatica.html`: capitolo 3, la statica dei fluidi
 - `dinamica.html`: capitolo 7, i principi della dinamica
 - `riferimento.html`: capitolo 8, sistemi di riferimento e relatività galileiana
@@ -56,7 +54,6 @@ In alternativa, dalla cartella del sito: `python3 -m http.server`, poi visitare 
 - `js/people.js`: le persone delle simulazioni, composte da testa, busto, braccia, gambe, mani e scarpe, animabili
 - `js/covers.js`: le scene disegnate nelle schede dei capitoli (pagina principale e capitoli in bozza)
 - `js/forces.js`: le simulazioni del capitolo 1
-- `js/rigid-body.js`: le simulazioni del capitolo 2
 - `js/rigid-body.js`: le simulazioni del capitolo 2
 - `js/fluid-statics.js`: le simulazioni del capitolo 3
 - `js/dynamics.js`: le simulazioni del capitolo 7
