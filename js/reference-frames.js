@@ -306,7 +306,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       // traveller: the step phase depends on the distance covered relative to the walkway
       const xr = st.x - st.x0 - V * st.t, px = X(st.x);
       // one full step (phase 2π) every 1.4 m or so
-      People.draw(c, px, by, h, Object.assign({ pose: Math.abs(vp) > 0.01 ? 'walking' : 'standing', ph: xr * 4.5 }, walker));
+      People.draw(c, px, by, h, Object.assign({ pose: Math.abs(vp) > 0.01 ? 'walking' : 'standing', ph: xr * walker.dir * 4.5 }, walker));
       // velocity arrows (k = pixels per m/s)
       const k = clamp(ppm * 0.95, 26, 60), ay = by - h - 18;
       if (view === 0) {

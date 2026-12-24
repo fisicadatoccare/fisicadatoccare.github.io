@@ -263,14 +263,14 @@ function outdoors(c, W, H, y, cam, ppm, landmark) {
     return upright(front === down ? x : x + 0.35, front);
   }
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-  // from stance A to stance B (t from 0 to 1); a foot that has to move is lifted a little, first one foot and then the other
+  // from stance A to stance B (t from 0 to 1); a foot that has to move is lifted a little, heel first, first one foot and then the other
   function between(A, B, t) {
     const k = ease(t), xh = A.xh + (B.xh - A.xh) * k, J = People.mixJoints(A.J, B.J, k), front = frontOf(B);
     J.feet = J.feet.map((foot, i) => {
       const q = ease(i === front ? t * 2 : t * 2 - 1), a = A.J.feet[i], b = B.J.feet[i];
       const xa = A.xh / HP + a.x, xb = B.xh / HP + b.x;               // absolute positions, so a foot at rest does not slide
       const lift = Math.min(0.03, Math.abs(xb - xa) * 0.3) * 4 * q * (1 - q);
-      return { x: xa + (xb - xa) * q - xh / HP, y: a.y + (b.y - a.y) * q + lift, tilt: a.tilt + (b.tilt - a.tilt) * q };
+      return { x: xa + (xb - xa) * q - xh / HP, y: a.y + (b.y - a.y) * q + lift, tilt: a.tilt + (b.tilt - a.tilt) * q - 8 * lift * (1 - q) };
     });
     return { xh, J };
   }

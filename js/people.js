@@ -102,7 +102,7 @@ window.People = (() => {
 
   /* ---- Joints ----
      In the person's coordinates: origin between the feet, x forwards, y downwards; h = height (px).
-     Returns the hip (0, ay), for each leg the knee and ankle (gin, cav, sh = shin tilt),
+     Returns the hip (0, ay), for each leg the knee and ankle (knee, ankle) and the tilt of the shoe (tilt),
      for each arm the shoulder, elbow and wrist (sp, gom, man), the torso tilt and the foot radius rp.
      Index 0 = limb nearer the viewer, 1 = far limb. */
   function geometry(h, o) {
@@ -110,22 +110,12 @@ window.People = (() => {
     const pose = o.pose || 'standing', p = o.ph || 0;
     const stepping = pose === 'walking' || pose === 'pushing';
     const lean = pose === 'pushing' ? 0.32 : 0;                    // torso leaning forward (rad)
-    const L1 = 0.245 * h, L2 = 0.235 * h, rp = 0.024 * h;            // thigh, shin, foot radius
-    // leg: thigh angle from the vertical (positive = forwards) and knee bend
-    const leg = q => {
-      if (!stepping) return { th: 0.05 * q, k: 0 };                      // standing: q = ±1, legs slightly apart
-      const th = 0.38 * Math.sin(q) - (pose === 'pushing' ? 0.22 : 0);
-      const k = 0.75 * Math.max(0, Math.cos(q));                     // the knee bends while the leg moves forward
-      return { th, k };
-    };
-    const G = [stepping ? p : 1, stepping ? p + Math.PI : -1].map(q => {
-      const { th, k } = leg(q);
-      const knee = { x: L1 * Math.sin(th), y: L1 * Math.cos(th) };
-      const ankle = { x: knee.x + L2 * Math.sin(th - k), y: knee.y + L2 * Math.cos(th - k) };
-      return { knee, ankle, sh: th - k };
-    });
-    // the hip rises or drops so that the lower foot touches the ground
-    const ay = -(Math.max(G[0].ankle.y, G[1].ankle.y) + rp);
+    const rp = FOOT * h;
+    // height of the hip: when walking it is lowest with the feet far apart and highest when they pass each other
+    const hip = pose === 'walking' ? 0.503 + 0.016 * Math.cos(2 * p) : pose === 'pushing' ? 0.487 + 0.005 * Math.cos(2 * p) : 0.521;
+    const G = [0, 1].map(i => legTo(h, hip, stepping ? step(p + i * Math.PI, pose === 'pushing')
+      : { x: i ? -0.024 : 0.024, y: ANKLE, tilt: 0 }));               // standing: feet flat, slightly apart
+    const ay = -(hip - ANKLE + FOOT) * h;
     // arms: angle from the downward vertical (positive = forwards) and elbow bend
     const arm = (i, q) => {
       if (pose === 'pushing') return { a: 1.0 - lean, e: 0.15 };   // stretched forward and slightly down, against the object
@@ -166,14 +156,40 @@ window.People = (() => {
     const b = Math.acos(Math.max(-1, Math.min(1, (r * r - l1 * l1 - l2 * l2) / (2 * l1 * l2))));
     return { a: Math.atan2(x, y) - s * Math.atan2(l2 * Math.sin(b), l1 + l2 * Math.cos(b)), b };
   }
+  // leg of a person h tall with the hip at height hip and the foot f = {x, y, tilt} (in the format of People.joints)
+  function legTo(h, hip, f) {
+    const L1 = 0.245 * h, L2 = 0.235 * h;                             // thigh, shin
+    const { a, b } = twoSegments(f.x * h, (hip - f.y) * h, L1, L2, -1);
+    const knee = { x: L1 * Math.sin(a), y: L1 * Math.cos(a) };
+    return { knee, ankle: { x: knee.x + L2 * Math.sin(a - b), y: knee.y + L2 * Math.cos(a - b) }, tilt: f.tilt };
+  }
+  /* The foot during a step, as {x, y, tilt} (format of People.joints); q = phase of this leg (rad).
+     For half a turn (q from π/2 to 3π/2) the foot is on the ground: it lands on the heel, lies flat, then the heel rises and
+     the foot rolls on its toe. In the other half it swings forward, toe down at first and toe up before landing.
+     On the ground the foot goes back by STRIDE while q grows by π, so it does not slide if the phase
+     grows by π / STRIDE (about 7.65 rad) for each height h covered: 4.5 rad per metre for a person 1.7 m tall.
+     When pushing, the feet stay behind the hip, land almost flat and push more with the toe. */
+  const STRIDE = 0.41, HEEL = -11 / 430, TOE = 45 / 430;               // HEEL, TOE = ends of the sole, from the ankle
+  function step(q, pushing) {
+    const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    const land = pushing ? 0.08 : 0.28, leave = pushing ? -0.55 : -0.45, mid = pushing ? -0.11 : 0;   // tilt on landing and on leaving the ground; centre of the step
+    // height of the ankle when the lowest end of the sole touches the ground
+    const height = t => ANKLE * Math.cos(t) - Math.min(HEEL * Math.sin(t), TOE * Math.sin(t));
+    // foot on the ground, at the fraction u of its contact: it turns around the heel (toe up) or the toe (heel up), which stay still
+    const ground = u => {
+      const tilt = land * (1 - smooth(u / 0.25)) + leave * smooth((u - 0.45) / 0.55), end = tilt > 0 ? HEEL : TOE;
+      return { x: mid + STRIDE * (0.5 - u) + end * (1 - Math.cos(tilt)) - ANKLE * Math.sin(tilt), y: height(tilt), tilt };
+    };
+    const u = (((q / Math.PI - 0.5) % 2) + 2) % 2;                     // 0–1 on the ground, 1–2 in the air
+    if (u <= 1) return ground(u);
+    const v = u - 1, A = ground(1), B = ground(0);
+    const tilt = leave + (land - leave) * smooth(v / 0.85);
+    return { x: A.x + (B.x - A.x) * smooth(v), y: height(tilt) + 0.025 * Math.sin(Math.PI * v), tilt };
+  }
   // same result as geometry(), starting from the positions of the joints (format described at the top of the file)
   function fromJoints(h, J) {
-    const L1 = 0.245 * h, L2 = 0.235 * h, ls = 0.177 * h, la = 0.165 * h;
-    const G = J.feet.map(f => {
-      const { a, b } = twoSegments(f.x * h, (J.hip - f.y) * h, L1, L2, -1);
-      const knee = { x: L1 * Math.sin(a), y: L1 * Math.cos(a) };
-      return { knee, ankle: { x: knee.x + L2 * Math.sin(a - b), y: knee.y + L2 * Math.cos(a - b) }, sh: f.tilt };
-    });
+    const ls = 0.177 * h, la = 0.165 * h;
+    const G = J.feet.map(f => legTo(h, J.hip, f));
     const ci = Math.cos(J.lean), si = Math.sin(J.lean), sp = { x: 0, y: -0.295 * h };
     const B = J.hands.map(m => {
       const x = m.x * h, y = (J.hip - m.y) * h;                       // wrist from the hip, then in the frame of the tilted torso
@@ -188,7 +204,7 @@ window.People = (() => {
     const g = geometry(1, o), hip = -g.ay + ANKLE - FOOT, ci = Math.cos(g.lean), si = Math.sin(g.lean);
     return {
       lean: g.lean, hip,
-      feet: g.G.map(L => ({ x: L.ankle.x, y: hip - L.ankle.y, tilt: L.sh })),
+      feet: g.G.map(L => ({ x: L.ankle.x, y: hip - L.ankle.y, tilt: L.tilt })),
       hands: g.B.map(A => ({ x: A.wrist.x * ci - A.wrist.y * si, y: hip - A.wrist.x * si - A.wrist.y * ci })),
       palm: o.pose === 'pushing' || o.pose === 'reaching' ? 1 : 0
     };
@@ -355,10 +371,10 @@ window.People = (() => {
     // the sole is 18 units below the ankle (28 with skates): the figure is raised so it rests on the ground
     c.translate(x, y - ((o.skates ? 28 : 18) * u - g.rp)); c.scale(o.dir || 1, 1);
     const ay = g.ay;
-    // one leg: shoe (rotated with the shin), then thigh and shin in a single outline
+    // one leg: shoe (it turns around the ankle, independently of the shin), then thigh and shin in a single outline
     const leg = (L, far) => {
       const p = far ? dark(trousers) : trousers, cx = L.ankle.x, cy = ay + L.ankle.y;
-      c.save(); c.translate(cx, cy); c.rotate(-L.sh); c.scale(u, u); c.translate(-11, -22);
+      c.save(); c.translate(cx, cy); c.rotate(-L.tilt); c.scale(u, u); c.translate(-11, -22);
       if (o.skates) { c.fillStyle = far ? dark(hex(K.metal)) : hex(K.metal); c.fill(BLADE); }
       c.fillStyle = far ? dark(shoes) : shoes;
       c.fill(o.shoe === 'tennis' ? TENNIS : SHOE);

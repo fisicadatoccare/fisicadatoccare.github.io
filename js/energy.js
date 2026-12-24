@@ -304,7 +304,7 @@ function trackSim(o) {
       const Lr = 92, hx = cx + Lr * Math.cos(a), hy = top - 6 - Lr * Math.sin(a);
       const h = 168, reach = 0.13 + 0.08 * Math.sin(a), side = fromBehind ? -1 : 1, px = hx + side * h * reach;   // the lower the hand, the closer the person
       // the arms of a standing pose are moved so that both hands hold the rope; hands and feet are fractions of h (see People.joints)
-      const pose = People.joints({ pose: 'walking', ph: s * 2.6 * (fromBehind ? 1 : -1) });
+      const pose = People.joints({ pose: 'walking', ph: s * 3.2 * (fromBehind ? 1 : -1) });   // step phase per metre: the feet do not slide on the floor
       pose.hands = [0, 1].map(() => ({ x: reach, y: (yf - hy) / h })); pose.palm = 0; pose.lean = 0;
       People.draw(c, px, yf, h, { pose, dir: -side, head: 'short-beard', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' });
       Drawings.crate(c, cx, yf, bw, bh);
