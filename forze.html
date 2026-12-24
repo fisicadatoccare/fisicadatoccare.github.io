@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forze ed equilibrio del punto materiale</title>
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulle forze e l'equilibrio del punto materiale: forze come vettori, somma e scomposizione, forza peso e massa, condizione di equilibrio, forza elastica e legge di Hooke, forze vincolari e tensione, attrito statico, piano inclinato. Pagina in bozza: ci sono le simulazioni (filo del bucato, due funi, assi che ruotano, zaino su altri mondi, anello con tre pesi, molla, tavolo, lampada, cassa e dinamometro, rampa), i testi sono da scrivere.">
+<link rel="stylesheet" href="css/style.css?v=29">
+<!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
+     and for Android (manifest). The files are in the root and in the icons/ folder. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<script src="js/theme.js?v=11"></script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sito">
+  <a class="logo" href="index.html">Fisica <span>da toccare</span></a>
+  <a href="bozze.html">Capitoli in bozza</a>
+  <a href="chi-sono.html">Chi sono</a>
+  <button class="theme" id="b-theme" type="button">
+    <!-- icons: the moon shows in the light theme, the sun in the dark theme (see .theme in style.css) -->
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<!-- S1: the clothes line -->
+<header class="hero band">
+  <div class="in">
+    <h1>Forze ed equilibrio del punto materiale</h1>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo, con l'invito a prevedere se, tirando abbastanza forte, il filo del bucato diventa perfettamente dritto.</p>
+    <figure class="exp">
+      <div class="fig" id="fig-line" style="--h:clamp(250px,48vw,340px)" data-label="Un filo del bucato teso tra due pali, con una maglietta appesa al centro; due persone ne tirano le estremità"></div>
+      <div class="ctl">
+        <label class="rng"><span>Forza di ogni persona <output for="r-lineT"></output></span><input type="range" id="r-lineT" min="0" max="100" step="1" value="8"></label>
+      </div>
+      <p class="ro" id="ro-line"></p>
+      <figcaption>Riesci a rendere il filo perfettamente dritto? I pali sono a 6 m l'uno dall'altro; la linea tratteggiata è orizzontale. Quando l'abbassamento è troppo piccolo per vederlo, la lente lo ingrandisce 10 volte.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <div class="scroll">
+    <a href="#vettori">Vettori</a>
+    <a href="#peso">Peso</a>
+    <a href="#equilibrio">Equilibrio</a>
+    <a href="#elastica">Forza elastica</a>
+    <a href="#vincoli">Forze vincolari</a>
+    <a href="#attrito">Attrito</a>
+    <a href="#piano">Piano inclinato</a>
+    <a href="#riepilogo">Riepilogo</a>
+    <a href="#quiz">Mettiti alla prova</a>
+  </div>
+</nav>
+
+<!-- The paragraphs marked with class "todo" are placeholders: each one says what the missing text has to explain -->
+<main>
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché, per rispondere alla domanda sul filo, bisogna sapere come si sommano le forze e quando si bilanciano.</p>
+
+  <h2 id="vettori">Le forze sono vettori</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cos'è una forza; forze di contatto e forze a distanza; il newton e il dinamometro.</p>
+  <div class="beside">
+    <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di intensità, direzione e verso: perché una forza si rappresenta con un vettore.</p>
+    <div class="fig" id="fig-vector" data-label="Una forza disegnata come una freccia rossa: la lunghezza della freccia è l'intensità, la retta tratteggiata su cui giace è la direzione, la punta indica il verso"></div>
+  </div>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della somma di due forze: la risultante, la regola del parallelogramma e il metodo punta-coda.</p>
+</div>
+
+<!-- S2: adding two forces -->
+<figure class="exp">
+  <div class="fig drag" id="fig-two" style="--h:clamp(300px,60vw,410px)" data-label="Una cassa vista dall'alto tirata da due funi, con le due forze e la loro risultante; le punte delle frecce si possono trascinare"></div>
+  <div class="ctl">
+    <label class="rng"><span>Forza F₁ <output for="r-two1"></output></span><input type="range" id="r-two1" min="10" max="50" step="5" value="30"></label>
+    <label class="rng"><span>Forza F₂ <output for="r-two2"></output></span><input type="range" id="r-two2" min="10" max="50" step="5" value="40"></label>
+    <label class="rng"><span>Angolo tra le funi <output for="r-twoA"></output></span><input type="range" id="r-twoA" min="0" max="180" step="5" value="60"></label>
+  </div>
+  <div class="ctl" style="margin-top:4px">
+    <div class="seg" role="group" aria-label="Metodo">
+      <button id="b-two-par" aria-pressed="true">Parallelogramma</button>
+      <button id="b-two-tip" aria-pressed="false">Punta-coda</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-two"></p>
+  <figcaption>Cassa vista dall'alto; ogni quadretto vale 10 N. Con 30 N e 40 N, quale angolo dà una risultante di 50 N? La fascia in basso mostra tutti i valori che la risultante può assumere.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del percorso inverso: sostituire una forza con due componenti perpendicolari, che insieme hanno lo stesso effetto.</p>
+</div>
+
+<!-- S3: components of a force along two axes that can be turned -->
+<figure class="exp">
+  <div class="fig drag" id="fig-comp" style="--h:400px" data-label="Una forza e le sue componenti lungo due assi perpendicolari che si possono ruotare; la punta della forza si può trascinare"></div>
+  <div class="ctl">
+    <label class="rng"><span>Rotazione degli assi <output for="r-axes"></output></span><input type="range" id="r-axes" min="-90" max="90" step="1" value="0"></label>
+    <button id="b-axes-align">Allinea un asse alla forza</button>
+  </div>
+  <p class="ro" id="ro-comp"></p>
+  <figcaption>Ogni quadretto vale 1 N. Trascina la punta della forza o ruota gli assi: cambiano le componenti, non la forza.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla somma di forze.</p>
+
+  <h2 id="peso">La forza peso</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della differenza tra massa e peso; la formula P = m g, con g = 9,8 N/kg sulla Terra.</p>
+</div>
+
+<!-- S4: the same backpack on other worlds -->
+<figure class="exp">
+  <div class="fig" id="fig-worlds" style="--h:380px" data-label="Uno zaino su una bilancia a due piatti e lo stesso zaino appeso a un dinamometro, su mondi diversi"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Mondo">
+      <button data-world="earth" aria-pressed="true">Terra</button>
+      <button data-world="moon" aria-pressed="false">Luna</button>
+      <button data-world="mars" aria-pressed="false">Marte</button>
+      <button data-world="jupiter" aria-pressed="false">Giove</button>
+    </div>
+    <label class="rng"><span>Massa dello zaino <output for="r-worldM"></output></span><input type="range" id="r-worldM" min="1" max="5" step="1" value="5"></label>
+  </div>
+  <p class="ro" id="ro-worlds"></p>
+  <figcaption>Valori di g: Terra 9,8 N/kg, Luna 1,6 N/kg, Marte 3,7 N/kg, Giove 24,8 N/kg. Giove è fatto di gas e non ha un suolo: immagina una piattaforma alla quota delle nuvole.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">QUIZ DA SCRIVERE: domanda su massa e peso.</p>
+
+  <h2 id="equilibrio">L'equilibrio del punto materiale</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cos'è un punto materiale: un corpo di cui si possono trascurare le dimensioni, con tutte le forze applicate nello stesso punto; quando il modello va bene e quando no (se il corpo può ruotare serve il modello del corpo rigido, nel capitolo successivo).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della condizione di equilibrio: un corpo fermo resta fermo se la risultante delle forze è nulla.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'equilibrio di due forze (uguali e opposte) e di tre forze, che messe in fila formano un triangolo chiuso.</p>
+</div>
+
+<!-- S5: the ring and the three weights -->
+<figure class="exp">
+  <div class="fig drag" id="fig-ring" style="--h:clamp(400px,calc(860px - 60vw),620px)" data-label="Un tavolo visto dall'alto con un anello tirato da tre funi, che passano su tre carrucole e reggono tre pesi; accanto, le tre forze in fila. Le carrucole si possono trascinare"></div>
+  <div class="ctl">
+    <label class="rng"><span>Peso 1 <output for="r-ring1"></output></span><input type="range" id="r-ring1" min="1" max="12" step="1" value="3"></label>
+    <label class="rng"><span>Peso 2 <output for="r-ring2"></output></span><input type="range" id="r-ring2" min="1" max="12" step="1" value="4"></label>
+    <label class="rng"><span>Peso 3 <output for="r-ring3"></output></span><input type="range" id="r-ring3" min="1" max="12" step="1" value="5"></label>
+  </div>
+  <div class="ctl" style="margin-top:4px">
+    <button id="b-ring-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-ring"></p>
+  <figcaption>Tavolo visto dall'alto: i pesi (in newton) pendono fuori dal bordo. Trascina le carrucole gialle lungo il bordo e cambia i pesi. Con 3 N, 4 N e 5 N, che cosa resta uguale quando sposti le carrucole?</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del metodo per i problemi di equilibrio: isolare il corpo, disegnare tutte le forze che agiscono su di esso, scegliere gli assi e imporre che le componenti si annullino lungo ciascun asse.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: trovare la forza che equilibra due forze perpendicolari.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sull'equilibrio di tre forze.</p>
+
+  <h2 id="elastica">La forza elastica</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della forza elastica, che si oppone all'allungamento e alla compressione; quando un peso appeso è fermo, la forza elastica è uguale al peso, ed è così che la misuriamo.</p>
+</div>
+
+<!-- S6: weights hanging from a spring, Hooke's law -->
+<figure class="exp">
+  <div class="fig" id="fig-hooke" style="--h:430px" data-label="Una molla a cui si appendono dei pesetti e il grafico del peso in funzione dell'allungamento"></div>
+  <div class="ctl">
+    <button id="b-hooke-add" class="go">Aggiungi un pesetto</button>
+    <button id="b-hooke-remove">Togli un pesetto</button>
+    <div class="seg" role="group" aria-label="Molla">
+      <button id="b-hooke-soft" aria-pressed="true">Morbida</button>
+      <button id="b-hooke-stiff" aria-pressed="false">Rigida</button>
+    </div>
+  </div>
+  <div class="ctl" style="margin-top:4px">
+    <button id="b-hooke-mystery" aria-pressed="false">Oggetto misterioso</button>
+    <button id="b-hooke-check">Controlla il peso</button>
+    <button id="b-hooke-new">Molle nuove</button>
+  </div>
+  <p class="ro" id="ro-hooke"></p>
+  <figcaption>Ogni pesetto pesa 1 N. Quando la molla si ferma, la misura diventa un punto del grafico. Che cosa succede alla molla morbida se esageri con i pesi? «Molle nuove» cancella le misure.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge di Hooke, F = k x, e del significato della costante elastica k; il dinamometro è una molla con la scala già tarata; il limite di elasticità.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: dalla costante elastica all'allungamento di una molla.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla legge di Hooke.</p>
+
+  <h2 id="vincoli">Le forze vincolari: superfici e funi</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cos'è un vincolo; la forza normale di una superficie; come fa un tavolo a «sapere» quanto deve spingere.</p>
+</div>
+
+<!-- S7: the table is a very stiff spring -->
+<figure class="exp">
+  <div class="fig" id="fig-table" style="--h:400px" data-label="Un libro su un tavolo, premuto o tirato da una mano, con le forze che agiscono sul libro; una lente mostra il piano del tavolo che si incurva come una molla"></div>
+  <div class="ctl">
+    <label class="rng"><span>Forza della mano <output for="r-tableF"></output></span><input type="range" id="r-tableF" min="-15" max="15" step="1" value="0"></label>
+  </div>
+  <p class="ro" id="ro-table"></p>
+  <figcaption>Il libro pesa 10 N. Sposta il cursore a sinistra per premere, a destra per tirare. Le frecce sono le forze sul libro. Nella lente la deformazione del piano è molto esagerata: quella vera è di circa un decimo di millimetro.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della tensione di una fune ideale, che ha la stessa intensità alle due estremità; la carrucola fissa cambia la direzione della forza, non l'intensità.</p>
+</div>
+
+<!-- S8: the lamp hanging from two wires -->
+<figure class="exp">
+  <div class="fig drag" id="fig-lamp" style="--h:clamp(400px,112vw,480px)" data-label="Una lampada appesa al soffitto con due fili; si possono trascinare i punti di attacco e la lampada. Sotto, il triangolo formato dal peso e dalle due tensioni"></div>
+  <div class="ctl">
+    <button id="b-lamp-flat">Fili quasi orizzontali</button>
+    <button id="b-lamp-reset">Ricomincia</button>
+  </div>
+  <p class="ro" id="ro-lamp"></p>
+  <figcaption>Trascina i due punti di attacco lungo il soffitto, oppure la lampada. La lampada pesa sempre 20 N: quando le tensioni superano il suo peso?</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risposta alla domanda iniziale: un filo orizzontale non ha componente verticale, quindi non può reggere nessun peso, nemmeno piccolissimo; più il filo è vicino all'orizzontale, più la tensione deve essere grande.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: un quadro appeso a due fili inclinati allo stesso modo.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sulla forza normale e sulla tensione.</p>
+
+  <h2 id="attrito">L'attrito statico</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa succede quando si spinge un armadio che non si muove: l'attrito statico bilancia la spinta, fino a un valore massimo.</p>
+</div>
+
+<!-- S9: how far does static friction hold? -->
+<figure class="exp">
+  <div class="fig" id="fig-slip" style="--h:500px" data-label="Una persona tira una cassa con un dinamometro sempre più forte, finché la cassa si stacca; sotto, il grafico dell'attrito statico massimo in funzione della forza normale"></div>
+  <div class="ctl">
+    <button id="b-slip-go" class="go">Tira sempre più forte</button>
+    <button id="b-slip-more">Aggiungi 5 kg</button>
+    <button id="b-slip-less">Togli 5 kg</button>
+  </div>
+  <div class="ctl" style="margin-top:4px">
+    <div class="seg" role="group" aria-label="Pavimento">
+      <button data-floor="wood" aria-pressed="true">Legno</button>
+      <button data-floor="wet" aria-pressed="false">Piastrelle bagnate</button>
+      <button data-floor="rubber" aria-pressed="false">Gomma</button>
+    </div>
+    <button id="b-slip-clear">Cancella le prove</button>
+  </div>
+  <p class="ro" id="ro-slip"></p>
+  <figcaption>La cassa vuota ha massa 5 kg. Ogni prova diventa un punto del grafico: ripetila con più carico e su pavimenti diversi. I coefficienti d'attrito sono indicativi.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'attrito statico massimo, proporzionale alla forza normale (F = μ<sub>s</sub> N); il coefficiente di attrito; quando l'attrito è utile. Definizione dell'attrito dinamico, con rimando al capitolo Applicazioni dei principi della dinamica.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sull'attrito statico.</p>
+
+  <h2 id="piano">L'equilibrio sul piano inclinato</h2>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della scomposizione del peso in una componente parallela e una perpendicolare al piano: P<sub>∥</sub> = P h / l con i triangoli simili, poi la forma con seno e coseno.</p>
+</div>
+
+<!-- S10: how much must the rope hold on a ramp? -->
+<figure class="exp">
+  <div class="fig" id="fig-ramp" style="--h:clamp(350px,95vw,460px)" data-label="Un carrello o una cassa fermi su una rampa, trattenuti da una fune con un dinamometro, con le forze e le componenti del peso"></div>
+  <div class="ctl">
+    <label class="rng"><span>Altezza della rampa h <output for="r-rampH"></output></span><input type="range" id="r-rampH" min="0" max="1.8" step="0.1" value="1"></label>
+    <label class="rng"><span>Lunghezza della rampa l <output for="r-rampL"></output></span><input type="range" id="r-rampL" min="2" max="4" step="0.1" value="2"></label>
+  </div>
+  <div class="ctl" style="margin-top:4px">
+    <div class="seg" role="group" aria-label="Corpo sulla rampa">
+      <button id="b-ramp-cart" aria-pressed="true">Carrello, senza attrito</button>
+      <button id="b-ramp-crate" aria-pressed="false">Cassa su rampa ruvida</button>
+    </div>
+  </div>
+  <p class="ro" id="ro-ramp"></p>
+  <figcaption>Il carrello e la cassa pesano 100 N. Le frecce più chiare sono le componenti del peso. Per la cassa μ<sub>s</sub> = 0,30, e il dinamometro indica la forza più piccola che basta a tenerla ferma.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della pendenza di una strada in percentuale, e del perché un'auto parcheggiata in salita resta ferma.</p>
+  <p class="todo">ESERCIZIO SVOLTO DA SCRIVERE: una cassa ferma su una rampa ruvida.</p>
+  <p class="todo">QUIZ DA SCRIVERE: domanda sul piano inclinato.</p>
+
+  <h2 id="riepilogo">Riepilogo</h2>
+  <p class="todo">RIEPILOGO DA SCRIVERE: somma di forze e componenti; peso; condizione di equilibrio; legge di Hooke; forze vincolari; attrito statico massimo; piano inclinato.</p>
+
+  <h2 id="quiz">Mettiti alla prova</h2>
+  <p class="todo">QUIZ DA SCRIVERE: 8 domande finali che mescolano tutte le sezioni.</p>
+</div>
+</main>
+
+<!-- "draft page" banner: delete this line once the page has been reviewed -->
+<p class="draft" role="note"><b>Pagina in bozza</b> Questa pagina è ancora in lavorazione: testi e simulazioni potrebbero essere incompleti o contenere errori.</p>
+
+<footer class="band">
+  <div class="in">
+    <span>Fisica da toccare · Capitolo 1: forze ed equilibrio del punto materiale</span>
+    <a href="bozze.html">Torna ai capitoli in bozza</a>
+    <a href="chi-sono.html">Chi sono</a>
+    <small class="lic">Testi e figure: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a> · Codice: <a href="https://github.com/fisicadatoccare/fisicadatoccare.github.io/blob/main/LICENSE">licenza MIT</a> · Illustrazioni dei personaggi: basate su <a href="https://www.humaaans.com">Humaaans</a> di Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it">CC0 1.0</a></small>
+  </div>
+</footer>
+
+<script src="js/lab.js?v=9"></script>
+<script src="js/drawings.js?v=20"></script>
+<script src="js/people.js?v=12"></script>
+<script src="js/math.js?v=1"></script>
+<script src="js/forces.js?v=1"></script>
+</body>
+</html>

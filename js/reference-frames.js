@@ -1,6 +1,6 @@
 /* Simulations of the chapter "Sistemi di riferimento e relatività galileiana" (reference frames and Galilean relativity).
    Each { } block is an independent simulation, bound to a <div class="fig"> in riferimento.html.
-   Shared conventions (the same as in chapter 1):
+   Shared conventions (the same as in js/dynamics.js):
    - physical quantities are in SI units (m, s, m/s); conversion to pixels happens only when drawing;
    - on screen y grows downwards, in the physical world upwards: hence the minus signs;
    - ppm = pixels per metre; a "camera" (cam) is the abscissa in metres of the left edge of the figure:
