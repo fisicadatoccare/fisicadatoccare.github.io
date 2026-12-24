@@ -20,10 +20,60 @@
   }
 
   const SCENE = {
-    // Chapter 1: the person who pushes the crate in the simulation on Aristotle, in the same landscape and with the same proportions
+    // Chapter 1: a T-shirt on a clothes line between two pulleys; the two tensions balance its weight.
+    // The arrows are in scale: tension T = P / (2 sin θ), with θ = slope of the line
+    1(c) {
+      const KD = Drawings.colours(), yp = 84, half = 160, sag = 40, y = 236;       // height of the pulleys, half span, sag, ground
+      Drawings.landscape(c, 400, 280, y, 0, 60, { ground: 'lawn' });
+      for (const s of [-1, 1]) {
+        c.fillStyle = KD.metal; c.fillRect(200 + s * half - 4, yp, 8, y - yp);
+        Drawings.rope(c, [[200 + s * half, yp - 11], [200 + s * 400, yp + 90]], 4);
+        Drawings.pulley(c, 200 + s * half, yp, 11);
+      }
+      const y0 = yp - 11, ym = y0 + sag, P = 52, L = Math.hypot(half, sag), T = P / (2 * sag / L);
+      Drawings.rope(c, [[200 - half, y0], [200, ym], [200 + half, y0]], 4);
+      Drawings.laundry(c, 200, ym, 100);
+      for (const s of [-1, 1]) arrow(c, 200, ym, 200 + s * T * half / L, ym - T * sag / L, C.F, { width: 6 });
+      arrow(c, 200, ym + 62, 200, ym + 62 + P, C.F, { width: 6 });
+    },
+    // Chapter 3: a water tank; a wooden cube floats (weight and buoyant force equal and opposite),
+    // a submerged cube gets forces from the water on every face, larger at the bottom
+    3(c) {
+      const KD = Drawings.colours(), ys = 110, yb = 250;
+      Drawings.tank(c, 40, 70, 360, yb, ys);
+      // floating cube, half submerged
+      c.fillStyle = KD.wood; c.beginPath(); Drawings.rr(c, 90, ys - 30, 60, 60, 4); c.fill();
+      // submerged cube, then a film of water over the submerged parts
+      const x0 = 230, y0 = 160, s = 50;
+      c.fillStyle = KD.paint; c.beginPath(); Drawings.rr(c, x0, y0, s, s, 4); c.fill();
+      Drawings.liquid(c, () => c.rect(40, 70, 320, yb - 70), ys, 'water', 0.3);
+      // weight and buoyant force of the floating cube; water forces on the faces of the submerged cube
+      arrow(c, 112, ys, 112, ys + 62, C.F, { width: 5 });
+      arrow(c, 128, ys, 128, ys - 62, C.F, { width: 5 });
+      for (const t of [0.25, 0.75]) {
+        const xx = x0 + t * s, yy = y0 + t * s, L = 14 + 18 * t;
+        arrow(c, xx, y0 - 22, xx, y0 - 2, C.F, { width: 3 });
+        arrow(c, xx, y0 + s + 38, xx, y0 + s + 2, C.F, { width: 3 });
+        arrow(c, x0 - L - 2, yy, x0 - 2, yy, C.F, { width: 3 });
+        arrow(c, x0 + s + L + 2, yy, x0 + s + 2, yy, C.F, { width: 3 });
+      }
+    },
+    // Chapter 4: a person walks along a street leaving a silhouette every second; above, the position-time line drawn by the same walk
+    4(c) {
+      const KD = Drawings.colours(), y = 244, x = i => 80 + 35 * i, look = { pose: 'walking', ph: 0.9, head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' };
+      floor(c, y);
+      c.strokeStyle = C.obj; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(76, 20); c.lineTo(76, 126); c.lineTo(336, 126); c.stroke();   // axes
+      const P = [[0, 118], [1, 94], [2, 70], [3, 70], [4, 48], [5, 26]].map(([i, v]) => [76 + 48 * i, v]);
+      c.strokeStyle = KD.fabric; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); P.forEach(p => c.lineTo(...p)); c.stroke();
+      for (const p of P) { c.fillStyle = KD.fabric; c.beginPath(); c.arc(p[0], p[1], 7, 0, Math.PI * 2); c.fill(); }
+      for (let i = 0; i < 5; i++) People.faded(c, x(i), y, 96, look, 0.15 + 0.1 * i);
+      People.draw(c, x(5), y, 96, look);
+      arrow(c, x(5) + 26, y - 46, x(5) + 80, y - 46, C.v, { width: 6 });
+    },
+    // Chapter 7: the person who pushes the crate in the simulation on Aristotle, in the same landscape and with the same proportions
     // (person 1.7 m tall, crate 1 m wide); the force of the hands (red) and the velocity of the crate (blue) are added.
     // Step phase: just after the front foot has landed, when it lies flat and clear of the crate
-    1(c) {
+    7(c) {
       const ppm = 104, y = 240, h = 1.7 * ppm, xc = 212;             // pixels per metre, ground, height of the person, left side of the crate
       const o = { pose: 'pushing', ph: 1.5 * Math.PI + 0.4, head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
       Drawings.landscape(c, 400, 280, y, 16 - xc / ppm, ppm);        // crate at a joint between two slabs; at 16 m no cloud is right above the head
@@ -33,8 +83,8 @@
       arrow(c, xc + 4, y + hand.y, xc + 74, y + hand.y, C.F, { width: 6 });
       arrow(c, xc + 17, y - ppm - 22, xc + 87, y - ppm - 22, C.v, { width: 6 });
     },
-    // Chapter 2: the girl on the moving cart throws the ball straight up; seen from the ground the ball traces a parabola
-    2(c) {
+    // Chapter 8: the girl on the moving cart throws the ball straight up; seen from the ground the ball traces a parabola
+    8(c) {
       c.strokeStyle = alpha(C.muted, 0.45); c.lineWidth = 3; c.beginPath();
       for (let x = 40; x < 400; x += 80) { c.moveTo(x, 236); c.lineTo(x, 150); }          // poles along the railway
       c.stroke();
@@ -51,8 +101,8 @@
       Drawings.ball(c, x0 + 110 * 0.85, y0 - 4 * 70 * 0.85 * 0.15 - 4, 9, 0.6);
       arrow(c, 300, 176, 350, 176, C.v, { width: 6 });
     },
-    // Chapter 3: a crate on an inclined plane with its weight and the weight's components; at the top, a pulley with a hanging mass
-    3(c) {
+    // Chapter 9: a crate on an inclined plane with its weight and the weight's components; at the top, a pulley with a hanging mass
+    9(c) {
       const KD = Drawings.colours();
       c.fillStyle = KD.wall; c.beginPath(); c.moveTo(40, 240); c.lineTo(300, 240); c.lineTo(300, 90); c.closePath(); c.fill();
       c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 240); c.lineTo(400, 240); c.stroke();
@@ -73,9 +123,9 @@
       arrow(c, cx, cy, cx - Math.cos(a) * pp, cy + Math.sin(a) * pp, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
       arrow(c, cx, cy, cx + Math.sin(a) * pn, cy + Math.cos(a) * pn, alpha(C.F, 0.75), { width: 4, dash: [8, 6] });
     },
-    // Chapter 4: a cart on a track with two hills; the dashed line is the starting height, and at the cart the column splits it
+    // Chapter 10: a cart on a track with two hills; the dashed line is the starting height, and at the cart the column splits it
     // into potential energy (up to the track) and kinetic energy (from the track to the line), with the colours of the chapter
-    4(c) {
+    10(c) {
       const KD = Drawings.colours(), y0 = 236, y = x => 158 - 56 * Math.cos((x - 40) / 38) * (1 - (x - 40) / 900) + (x - 40) * 0.05;
       const track = () => { for (let x = -40; x <= 440; x += 4) c.lineTo(x, y(x)); };
       c.fillStyle = KD.hill; c.beginPath(); c.moveTo(-40, y0); track(); c.lineTo(440, y0); c.closePath(); c.fill();
@@ -89,31 +139,9 @@
       c.save(); c.translate(xc, yc - 3); c.rotate(slope); Drawings.cart(c, 0, 0, 58, 20, 0.5); c.restore();
       arrow(c, xc + 38 * Math.cos(slope), yc - 20 + 38 * Math.sin(slope), xc + 100 * Math.cos(slope), yc - 20 + 100 * Math.sin(slope), C.v, { width: 6 });
     },
-    // Chapter 5: a water tank; a wooden cube floats (weight and buoyant force equal and opposite),
-    // a submerged cube gets forces from the water on every face, larger at the bottom
-    5(c) {
-      const KD = Drawings.colours(), ys = 110, yb = 250;
-      Drawings.tank(c, 40, 70, 360, yb, ys);
-      // floating cube, half submerged
-      c.fillStyle = KD.wood; c.beginPath(); Drawings.rr(c, 90, ys - 30, 60, 60, 4); c.fill();
-      // submerged cube, then a film of water over the submerged parts
-      const x0 = 230, y0 = 160, s = 50;
-      c.fillStyle = KD.paint; c.beginPath(); Drawings.rr(c, x0, y0, s, s, 4); c.fill();
-      Drawings.liquid(c, () => c.rect(40, 70, 320, yb - 70), ys, 'water', 0.3);
-      // weight and buoyant force of the floating cube; water forces on the faces of the submerged cube
-      arrow(c, 112, ys, 112, ys + 62, C.F, { width: 5 });
-      arrow(c, 128, ys, 128, ys - 62, C.F, { width: 5 });
-      for (const t of [0.25, 0.75]) {
-        const xx = x0 + t * s, yy = y0 + t * s, L = 14 + 18 * t;
-        arrow(c, xx, y0 - 22, xx, y0 - 2, C.F, { width: 3 });
-        arrow(c, xx, y0 + s + 38, xx, y0 + s + 2, C.F, { width: 3 });
-        arrow(c, x0 - L - 2, yy, x0 - 2, yy, C.F, { width: 3 });
-        arrow(c, x0 + s + L + 2, yy, x0 + s + 2, yy, C.F, { width: 3 });
-      }
-    },
-    // Chapter 6: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
+    // Chapter 12: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
     // and land on the table at distance 2√(d · y), with d = depth below the free surface and y = height of the hole
-    6(c) {
+    12(c) {
       const KD = Drawings.colours(), water = KD.water || KD.glass;
       const yT = 236, x0 = 100, w = 56, level = 156;                   // table, bottle, water level
       c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-400, yT); c.lineTo(800, yT); c.stroke();
@@ -129,8 +157,8 @@
       c.fillStyle = water; c.fillRect(x0 + 3, yT - level, w - 6, level - 3);
       c.strokeStyle = KD.metal; c.lineWidth = 3; c.beginPath(); Drawings.rr(c, x0, yT - 176, w, 176, 8); c.stroke();
     },
-    // Chapter 7: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
-    7(c) {
+    // Chapter 13: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
+    13(c) {
       const KD = Drawings.colours();
       floor(c, 236);
       const yg = Drawings.burner(c, 175, 236, 120, 0.9, 0.4);
@@ -143,18 +171,6 @@
       c.fillStyle = KD.light; c.beginPath(); c.ellipse(290, 232, 40, 5, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = alpha(KD.water, 0.8); c.beginPath(); c.ellipse(290, 228, 30, 4, 0, 0, Math.PI * 2); c.fill();
       Drawings.iceCube(c, 290, 214, 26, 0.15);
-    },
-    // Velocity: a person walks along a street leaving a silhouette every second; above, the position-time line drawn by the same walk
-    velocity(c) {
-      const KD = Drawings.colours(), y = 244, x = i => 80 + 35 * i, look = { pose: 'walking', ph: 0.9, head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' };
-      floor(c, y);
-      c.strokeStyle = C.obj; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(76, 20); c.lineTo(76, 126); c.lineTo(336, 126); c.stroke();   // axes
-      const P = [[0, 118], [1, 94], [2, 70], [3, 70], [4, 48], [5, 26]].map(([i, v]) => [76 + 48 * i, v]);
-      c.strokeStyle = KD.fabric; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); P.forEach(p => c.lineTo(...p)); c.stroke();
-      for (const p of P) { c.fillStyle = KD.fabric; c.beginPath(); c.arc(p[0], p[1], 7, 0, Math.PI * 2); c.fill(); }
-      for (let i = 0; i < 5; i++) People.faded(c, x(i), y, 96, look, 0.15 + 0.1 * i);
-      People.draw(c, x(5), y, 96, look);
-      arrow(c, x(5) + 26, y - 46, x(5) + 80, y - 46, C.v, { width: 6 });
     },
     // Chapter 14: a candle, a converging lens and the upside-down image on a screen, with the three principal rays.
     // The image is where the rays really meet: 1/p + 1/q = 1/f, with p = 130 and f = 66 units

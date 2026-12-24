@@ -663,7 +663,105 @@ window.Drawings = (() => {
     P.dot(x - 0.36 * h, y - 0.865 * h, 0.035 * h, 'glass');
   }
 
-  return { colours, bicycle, bicycleTop, speedometer, gantry, candle, laser, eye, lens, spring, car, vase, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  /* ---- DYNAMOMETER (spring balance): its fixed ring at (x, y), the body L long towards ang (radians, y downwards).
+     The hook rod comes out of the other end by 0.45·L at full scale; frac (0–1) = reading / full scale.
+     Returns the position of the hook {x, y}, where the rope or the object is attached ---- */
+  function dynamometer(c, x, y, ang, L, frac) {
+    const P = pen(c, baseWidth(L * 1.4)), w = Math.max(11, 0.2 * L), f = Math.max(0, Math.min(1, frac)), out = 0.45 * L * f, end = L + 12 + out;
+    c.save(); c.translate(x, y); c.rotate(ang);
+    P.strand('metal', () => { c.moveTo(0, 0); c.lineTo(6, 0); c.moveTo(L, 0); c.lineTo(end, 0); }, 1.3);
+    P.shape('fabric2', () => rr(c, 5, -w / 2, L - 5, w, w * 0.25));
+    P.shape('light', () => rr(c, 0.18 * L, -w * 0.3, 0.7 * L, w * 0.6, 2));                 // window with the scale
+    P.detail(() => { for (let i = 0; i <= 10; i++) { const t = (0.25 + 0.056 * i) * L; c.moveTo(t, -w * 0.3); c.lineTo(t, i % 5 ? -w * 0.05 : w * 0.12); } }, 0.45);
+    P.shape('hot', () => c.rect((0.25 + 0.56 * f) * L - 1.5, -w * 0.3, 3, w * 0.6));        // pointer
+    c.restore();
+    return { x: x + end * Math.cos(ang), y: y + end * Math.sin(ang) };
+  }
+
+  /* ---- two-pan BALANCE standing on the ground at y, centred at x, w wide (between the two pans) and h tall.
+     tilt = angle of the beam (radians, positive = right pan lower). Returns the resting points on the two pans [{x, y}, {x, y}] ---- */
+  function balance(c, x, y, w, h, tilt = 0) {
+    const P = pen(c, baseWidth(w)), yb = y - h, pan = 0.36 * w, drop = 0.62 * h, a = w / 2;
+    P.shape('fabric2', () => rr(c, x - 0.2 * w, y - 8, 0.4 * w, 8, 3));                       // foot
+    P.shape('metal', () => c.rect(x - 3, yb, 6, h - 6));
+    const pans = [-1, 1].map(s => {
+      const ex = x + s * a * Math.cos(tilt), ey = yb + s * a * Math.sin(tilt), py = ey + drop;
+      P.strand('rope', () => { c.moveTo(ex - pan / 2, py); c.lineTo(ex, ey); c.lineTo(ex + pan / 2, py); }, 0.7);
+      P.shape('metal', () => { c.moveTo(ex - pan / 2 - 3, py); c.lineTo(ex + pan / 2 + 3, py); c.quadraticCurveTo(ex, py + 16, ex - pan / 2 - 3, py); });
+      return { x: ex, y: py };
+    });
+    P.strand('paint', () => { c.moveTo(x - a * Math.cos(tilt), yb - a * Math.sin(tilt)); c.lineTo(x + a * Math.cos(tilt), yb + a * Math.sin(tilt)); }, 2.4);
+    P.dot(x, yb, 5, 'metal');
+    return pans;
+  }
+
+  // ---- BACKPACK: base centred at (x, y), h tall including the loop on top (at y − h), from which it can hang ----
+  function backpack(c, x, y, h) {
+    const P = pen(c, 2), w = 0.72 * h, hb = 0.86 * h;
+    P.strand('fabric2', () => { c.moveTo(x - 0.1 * h, y - hb + 2); c.quadraticCurveTo(x - 0.1 * h, y - h, x, y - h); c.quadraticCurveTo(x + 0.1 * h, y - h, x + 0.1 * h, y - hb + 2); }, 1.3);
+    P.shape('fabric', () => rr(c, x - w / 2, y - hb, w, hb, 0.24 * h));
+    P.shape('fabric2', () => rr(c, x - 0.36 * w, y - 0.42 * h, 0.72 * w, 0.34 * h, 0.07 * h));  // pocket
+    P.detail(() => { c.moveTo(x - 0.4 * w, y - 0.55 * h); c.lineTo(x + 0.4 * w, y - 0.55 * h); c.moveTo(x - 0.28 * w, y - 0.33 * h); c.lineTo(x + 0.28 * w, y - 0.33 * h); }, 0.6);
+  }
+
+  // ---- T-SHIRT on a hanger whose hook is at (x, y); w = width between the ends of the sleeves ----
+  function laundry(c, x, y, w, role = 'fabric') {
+    const P = pen(c, 2), ys = y + 0.17 * w, s = f => x + f * w;
+    P.strand('metal', () => { c.moveTo(x, y); c.lineTo(x, ys); }, 0.9);
+    P.shape(role, () => {
+      c.moveTo(s(-0.13), ys); c.quadraticCurveTo(x, ys + 0.12 * w, s(0.13), ys);                 // neckline
+      c.lineTo(s(0.5), ys + 0.2 * w); c.lineTo(s(0.41), ys + 0.38 * w); c.lineTo(s(0.27), ys + 0.3 * w);
+      c.lineTo(s(0.27), ys + 0.95 * w); c.lineTo(s(-0.27), ys + 0.95 * w); c.lineTo(s(-0.27), ys + 0.3 * w);
+      c.lineTo(s(-0.41), ys + 0.38 * w); c.lineTo(s(-0.5), ys + 0.2 * w); c.closePath();
+    });
+    P.detail(() => { c.moveTo(s(-0.27), ys + 0.3 * w); c.lineTo(s(-0.25), ys + 0.18 * w); c.moveTo(s(0.27), ys + 0.3 * w); c.lineTo(s(0.25), ys + 0.18 * w); }, 0.6);
+  }
+
+  // ---- ceiling LAMP: attached at (x, y), shade w wide, with the bulb showing below ----
+  function lamp(c, x, y, w) {
+    const P = pen(c, 2);
+    c.save(); c.globalAlpha *= 0.22; P.shape('flame', () => circle(c, x, y + 0.62 * w, 0.62 * w)); c.restore();   // glow
+    P.dot(x, y + 0.6 * w, 0.15 * w, 'light');
+    P.shape('metal', () => rr(c, x - 0.07 * w, y, 0.14 * w, 0.16 * w, 2));
+    P.shape('paint', () => { c.moveTo(x - 0.17 * w, y + 0.14 * w); c.lineTo(x + 0.17 * w, y + 0.14 * w); c.lineTo(x + 0.5 * w, y + 0.6 * w); c.lineTo(x - 0.5 * w, y + 0.6 * w); c.closePath(); });
+  }
+
+  /* ---- the parts of a VECTOR, a still figure that fills a W × H canvas: a force F drawn as an arrow, with its magnitude
+     (dimension line as long as the arrow), its direction (dashed line the arrow lies on) and its sense (the tip). No physical scale.
+     Everything is drawn in a frame rotated along the arrow: origin at the centre of the figure, x towards the tip ---- */
+  function vectorParts(c, W, H) {
+    const { C, arrow, text, vlabel } = Lab;
+    const TILT = 38 * Math.PI / 180; // angle of the arrow above the horizontal
+    const TAIL = -52, TIP = 88;      // ends of the arrow along the rotated x axis (px)
+    const DIM = 26;                  // distance of the dimension line from the arrow (px)
+    c.translate(W / 2, H / 2);
+    c.rotate(-TILT);
+    // direction: dashed line across the whole figure
+    c.strokeStyle = C.muted; c.lineWidth = 1.5; c.setLineDash([6, 5]);
+    c.beginPath(); c.moveTo(-W, 0); c.lineTo(W, 0); c.stroke();
+    c.setLineDash([]);
+    text(c, 'direzione', TAIL - 14, -14, { align: 'right' });
+    // magnitude: dimension line parallel to the arrow, with a tick at each end
+    c.strokeStyle = C.ink;
+    c.beginPath();
+    c.moveTo(TAIL, DIM); c.lineTo(TIP, DIM);
+    for (const x of [TAIL, TIP]) { c.moveTo(x, DIM - 6); c.lineTo(x, DIM + 6); }
+    c.stroke();
+    text(c, 'intensità', (TAIL + TIP) / 2, DIM + 16, { align: 'center' });
+    // the force
+    arrow(c, TAIL, 0, TIP, 0, C.F, { width: 5 });
+    // upright labels, back in the unrotated frame: the name above the middle of the arrow,
+    // the sense to the left of the tip, joined to it by a thin leader line
+    const mid = (TAIL + TIP) / 2 - 8, up = 24;
+    c.rotate(TILT);
+    vlabel(c, 'F', mid * Math.cos(TILT) - up * Math.sin(TILT), -mid * Math.sin(TILT) - up * Math.cos(TILT), C.F);
+    const tx = TIP * Math.cos(TILT), ty = -TIP * Math.sin(TILT); // screen position of the tip
+    c.strokeStyle = C.muted; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(tx - 30, ty - 25); c.lineTo(tx - 3, ty - 4); c.stroke();
+    text(c, 'verso', tx - 34, ty - 28, { align: 'right' });
+  }
+
+  return { colours, bicycle, bicycleTop, speedometer, gantry, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();
