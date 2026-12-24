@@ -7,7 +7,7 @@
    To draw a tilted object (on a slope, on a board) just rotate the canvas before calling it. */
 window.Drawings = (() => {
   // ---- colours: the CSS variables --d-* read through hidden <span>s, as Lab does for the site colours ----
-  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star'];
+  const ROLES = ['wood', 'fabric', 'fabric2', 'hair', 'metal', 'rubber', 'paint', 'glass', 'backdrop', 'wall', 'rope', 'light', 'water', 'oil', 'hot', 'cold', 'flame', 'ice', 'sky', 'horizon', 'cloud', 'hill', 'meadow', 'stone', 'soil', 'star', 'marble'];
   const K = {};
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
@@ -384,10 +384,39 @@ window.Drawings = (() => {
     }
   }
 
+  /* ---- leaning TOWER of Pisa, h tall, base centred at (x, y): ground storey with blind arches, six galleries, narrower belfry.
+     The lean is a little more than the real one (about 4°), so that it shows at a small size ---- */
+  function tower(c, x, y, h) {
+    const P = pen(c, 1), w = 0.27 * h, ring = 0.018 * h;
+    c.save(); c.translate(x, y); c.rotate(5.5 * Math.PI / 180);
+    // storey from height a to height b (fractions of h), sw wide, with n arches: seen on a cylinder, they get narrower towards the sides
+    const storey = (a, b, sw, n, tall) => {
+      const y0 = -a * h, y1 = -b * h, room = y0 - y1 - ring;
+      P.shape('marble', () => c.rect(-sw / 2, y1, sw, y0 - y1));
+      c.beginPath();
+      for (let i = 0; i < n; i++) {
+        const edge = k => Math.sin((k / n - 0.5) * 2.6) / Math.sin(1.3) * sw * 0.47;
+        const l = edge(i + 0.17), r = edge(i + 0.83), rad = (r - l) / 2, top = y0 - room * tall + rad;
+        c.moveTo(l, y0); c.lineTo(l, top); c.arc((l + r) / 2, top, rad, Math.PI, 0); c.lineTo(r, y0); c.closePath();
+      }
+      c.fillStyle = 'rgba(20,30,70,.3)'; c.fill();
+      P.shape('marble', () => c.rect(-sw / 2 - ring * 0.6, y1, sw + ring * 1.2, ring));   // cornice
+    };
+    storey(0, 0.2, w, 5, 0.8);
+    for (let i = 0; i < 6; i++) storey(0.2 + i * 0.11, 0.31 + i * 0.11, w * 0.94, 7, 0.82);
+    storey(0.86, 1, w * 0.72, 4, 0.75);
+    // side in the shade
+    c.fillStyle = 'rgba(20,30,70,.13)';
+    c.fillRect(w * 0.2, -0.86 * h, w * 0.27, 0.86 * h); c.fillRect(w * 0.15, -h, w * 0.21, 0.14 * h);
+    c.restore();
+  }
+
   /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds (and stars, in the dark theme), two rows of hills, a stone pavement whose surface is at y, soil below.
      cam = abscissa (m) of the left edge, ppm = pixels per metre: when the camera moves, the farther things are the less they shift.
-     The slabs are 1 m long, with their joints at whole metres ---- */
-  function landscape(c, W, H, y, cam, ppm) {
+     The slabs are 1 m long, with their joints at whole metres.
+     landmark(dx, yb), optional, draws something standing between the two rows of hills: dx = how far it has shifted to the left (px),
+     yb = height of its base, hidden by the nearer hills ---- */
+  function landscape(c, W, H, y, cam, ppm, landmark) {
     const K = colours(), P = pen(c, 2);
     const sky = c.createLinearGradient(0, 0, 0, y);
     sky.addColorStop(0, K.sky); sky.addColorStop(1, K.horizon);
@@ -419,7 +448,9 @@ window.Drawings = (() => {
       }
       c.lineTo(W + 8, y); c.closePath();
     });
-    hills('hill', 0.24, 0.15, 0);
+    const FAR = 0.15;                                                 // shift of the farther hills, and of the landmark standing on them
+    hills('hill', 0.24, FAR, 0);
+    if (landmark) landmark(cam * ppm * FAR, y * 0.94);
     hills('meadow', 0.11, 0.35, 4);
     // soil and pavement
     const slab = 10, first = Math.floor(cam);
@@ -429,7 +460,7 @@ window.Drawings = (() => {
     c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(0, y + slab, W, 2);   // shadow under the slabs
   }
 
-  return { colours, landscape, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
+  return { colours, landscape, tower, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();
