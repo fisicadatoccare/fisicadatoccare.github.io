@@ -178,9 +178,9 @@
       arrow(c, xb - 22, yb, xb - 98, yb, C.p, { width: 7 });
       arrow(c, x + 26, yb, x + 102, yb, C.p, { width: 7 });
     },
-    // Chapter 12: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
+    // Chapter 14: a bottle with holes at three heights; the jets follow Torricelli's law (v ∝ √depth)
     // and land on the table at distance 2√(d · y), with d = depth below the free surface and y = height of the hole
-    12(c) {
+    14(c) {
       const KD = Drawings.colours(), water = KD.water || KD.glass;
       const yT = 236, x0 = 100, w = 56, level = 156;                   // table, bottle, water level
       c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-400, yT); c.lineTo(800, yT); c.stroke();
@@ -195,6 +195,20 @@
       c.fillStyle = alpha(KD.glass, 0.5); c.beginPath(); Drawings.rr(c, x0, yT - 176, w, 176, 8); c.fill();
       c.fillStyle = water; c.fillRect(x0 + 3, yT - level, w - 6, level - 3);
       c.strokeStyle = KD.metal; c.lineWidth = 3; c.beginPath(); Drawings.rr(c, x0, yT - 176, w, 176, 8); c.stroke();
+    },
+    // Chapter "Dinamica dei corpi in rotazione" (key "rotation"): ball, disc and ring rolling down a slope, where they are
+    // after the same time: the distances from the start are proportional to 1/(1 + β), with I = β m r²
+    rotation(c) {
+      const KD = Drawings.colours(), th = 0.3, cs = Math.cos(th), sn = Math.sin(th), x0 = 58, y0 = 118, r = 27, y = 258;
+      Drawings.room(c, 400, 280, y, 0, 60);
+      const at = (s, up) => [x0 + s * cs + up * sn, y0 + s * sn - up * cs];
+      c.fillStyle = KD.wood; c.beginPath(); c.moveTo(...at(-90, 0)); c.lineTo(...at(400, 0)); c.lineTo(at(400, 0)[0], 400); c.lineTo(at(-90, 0)[0], 400); c.closePath(); c.fill();
+      for (const [kind, beta] of [['ring', 1], ['disc', 0.5], ['sphere', 0.4]]) {
+        const s = 330 / (1 + beta) + (kind === 'sphere' ? 38 : 0) - 110, [x, yb] = at(s, r);   // the ball is moved a little ahead, so as not to cover the disc
+        Drawings.roller(c, x, yb, r, s / r, kind);
+        const [xa, ya] = at(s, 2 * r + 13), L = 72 / (1 + beta);
+        arrow(c, xa - 14 * cs, ya - 14 * sn, xa + (L - 14) * cs, ya + (L - 14) * sn, C.v, { width: 6 });
+      }
     },
     // Chapter "I moti nel piano" (key "plane", so that it does not depend on the numbering): a free throw, with the ball
     // drawn at equal time intervals along its parabola and the velocity tangent to the path
@@ -213,8 +227,8 @@
       Drawings.ball(c, bx, by, 8, 0.5, 'hot');
       arrow(c, bx, by, bx + (nx - bx) / L * 60, by + (ny - by) / L * 60, C.v, { width: 6 });
     },
-    // Chapter 13: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
-    13(c) {
+    // Chapter 15: a pot of water boiling on a burner, with a thermometer, and an ice cube melting on a saucer
+    15(c) {
       const KD = Drawings.colours();
       floor(c, 236);
       const yg = Drawings.burner(c, 175, 236, 120, 0.9, 0.4);
@@ -228,9 +242,9 @@
       c.fillStyle = alpha(KD.water, 0.8); c.beginPath(); c.ellipse(290, 228, 30, 4, 0, 0, Math.PI * 2); c.fill();
       Drawings.iceCube(c, 290, 214, 26, 0.15);
     },
-    // Chapter 14: a candle, a converging lens and the upside-down image on a screen, with the three principal rays.
+    // Chapter 16: a candle, a converging lens and the upside-down image on a screen, with the three principal rays.
     // The image is where the rays really meet: 1/p + 1/q = 1/f, with p = 130 and f = 66 units
-    14(c) {
+    16(c) {
       const KD = Drawings.colours(), y0 = 142, x0 = 196, p = 130, f = 66, q = p * f / (p - f), h = 92, hi = h * q / p;
       c.strokeStyle = C.muted; c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(-400, y0); c.lineTo(800, y0); c.stroke(); c.setLineDash([]);
       c.fillStyle = KD.wall; c.fillRect(x0 + q, y0 - 110, 9, 226);     // screen
