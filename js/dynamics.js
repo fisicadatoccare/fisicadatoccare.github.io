@@ -653,7 +653,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const fy = Drawings.carriage(c, x0, x1, gy, ch, st.xc * ppm / wr, sp * ppm);
       // cart: its wheels roll on the floor, so they turn by (displacement relative to the coach) / radius
       const cw = 2 * hw * ppm - 8, bxp = X(st.xb);                    // body length: the bumpers add 4 px on each side
-      const top = Drawings.cart(c, bxp, fy, cw, Math.max(8, 0.4 * ppm), (st.xb - st.xc) * ppm / Math.min(0.1 * cw, 12)); // wheel radius, as in Drawings.cart
+      const cr = Math.max(2, 0.065 * cw);                             // small wheels: their mass is negligible
+      const top = Drawings.cart(c, bxp, fy, cw, Math.max(8, 0.4 * ppm), (st.xb - st.xc) * ppm / cr, cr);
       // arrows (velocity and acceleration relative to the observer)
       const vC = st.vc - vcam, vB = st.vb - vcam, aC = accC - acam, aB = (st.stuck ? accC : 0) - acam;
       const ay = gy - Math.min(0.12 * (x1 - x0), 0.28 * ch) - ch - 16;
