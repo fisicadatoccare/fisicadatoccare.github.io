@@ -408,7 +408,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
    if the ship accelerates, every object also feels a fictitious acceleration −A (towards the stern).
    - lamp: damped pendulum, L θ'' = −g sinθ − A cosθ (θ > 0 towards the bow); at steady state tanθ = −A/g;
    - drops: fall from rest, y = h − g t²/2, x = x_tap − A t²/2;
-   - ball on the smooth floor: acceleration −A, bounces off the walls with coefficient 0.5.
+   - ball (solid sphere) rolling on the floor without slipping: static friction turns it and pushes it towards the bow,
+     so its acceleration is −5/7 A instead of −A; it bounces off the walls with coefficient 0.5.
    With A = 0 the formulas do not contain the ship's velocity: at rest and uniform motion give the SAME scene.
    Only the porthole, opened after the answer, shows the sea sliding by. */
 {
@@ -442,8 +443,8 @@ function bracket(c, x1, x2, y, label, col, up = true) {
         if (Math.abs(x - xf) > gw) st.puddle = Math.min(0.45, st.puddle + 0.02); // drop outside the glass
         return false;
       });
-      // ball on the floor
-      st.bv += -st.A * dt; st.bx += st.bv * dt;
+      // ball rolling on the floor
+      st.bv += -5 / 7 * st.A * dt; st.bx += st.bv * dt;
       const r = 0.15;
       if (st.bx < r) { st.bx = r; st.bv = Math.abs(st.bv) * 0.5; }
       if (st.bx > Wc - r) { st.bx = Wc - r; st.bv = -Math.abs(st.bv) * 0.5; }

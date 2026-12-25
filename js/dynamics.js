@@ -595,24 +595,26 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
 }
 
 /* ---------- 5. The accelerating train: inertial and non-inertial frames ----------
-   The coach accelerates with A = 1 m/s² for Tacc seconds; the ball on the floor feels no horizontal force,
-   so relative to the ground it stays still until it touches the rear wall (then it is dragged along with the coach).
+   The coach accelerates with A = 1 m/s² for Tacc seconds; the cart on the floor has ideal wheels (negligible mass,
+   no friction on the axles), so it feels no horizontal force: the wheels turn as the floor moves under them, but
+   relative to the ground the cart stays still until it touches the rear wall (then it is pushed along with the coach).
    The same scene is drawn from two observers: the velocities and accelerations shown are RELATIVE
-   to the observer (v − v_observer, a − a_observer). From the train the ball accelerates with no force: non-inertial frame. */
+   to the observer (v − v_observer, a − a_observer). From the train the cart accelerates with no force: non-inertial frame. */
 {
-  const A = 1, Lc = 6, rb = 0.3, Tacc = 5, Tend = 9; // acceleration (m/s²), coach length (m), ball radius (m), duration of the acceleration and of the simulation (s)
-  const sp = 0.15;                                     // thickness of the coach walls (m): the ball stops against the inner face
-  let st = { t: 0, run: false, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false };
+  const A = 1, Lc = 6, hw = 0.8, Tacc = 5, Tend = 9; // acceleration (m/s²), coach length (m), half length of the cart (m), duration of the acceleration and of the simulation (s)
+  const sp = 0.15;                                     // thickness of the coach walls (m): the cart stops against the inner face
+  const xs = 3.8;                                      // starting position of the centre of the cart (m)
+  let st = { t: 0, run: false, xc: 0, vc: 0, xb: xs, vb: 0, stuck: false };
   let view = 0; // 0 = observer on the platform, 1 = observer on the train
   const ro = $('ro-train');
-  const reset = () => { st = { t: 0, run: true, xc: 0, vc: 0, xb: 3, vb: 0, stuck: false }; };
+  const reset = () => { st = { t: 0, run: true, xc: 0, vc: 0, xb: xs, vb: 0, stuck: false }; };
   function report() {
     let s;
     if (!st.run && st.t === 0) s = view === 0 ? 'Premi «Parti». Guardi dalla banchina: un sistema di riferimento inerziale.' : 'Premi «Parti». Guardi dal treno: un sistema che accelera.';
-    else if (st.stuck && st.t >= Tacc) s = 'Il treno ora viaggia a velocità costante: la pallina si muove insieme al treno, e la parete non la spinge più.';
-    else if (st.stuck) s = 'La pallina ha toccato la parete posteriore: adesso la parete la spinge in avanti, e si muove insieme al treno.';
-    else if (view === 0) s = 'Dalla banchina: sulla pallina non agisce nessuna forza orizzontale, e infatti resta ferma. Il primo principio funziona.';
-    else s = 'Dal treno: la pallina accelera all\'indietro, ma nessuna forza la spinge. Il primo principio qui non funziona.';
+    else if (st.stuck && st.t >= Tacc) s = 'Il treno ora viaggia a velocità costante: il carrello si muove insieme al treno, e la parete non lo spinge più.';
+    else if (st.stuck) s = 'Il carrello ha toccato la parete posteriore: adesso la parete lo spinge in avanti, e si muove insieme al treno.';
+    else if (view === 0) s = 'Dalla banchina: sul carrello non agisce nessuna forza orizzontale, e infatti resta fermo. Il primo principio funziona.';
+    else s = 'Dal treno: il carrello accelera all\'indietro, ma nessuna forza lo spinge. Il primo principio qui non funziona.';
     ro.textContent = s;
   }
   report();
@@ -622,9 +624,9 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
         st.t += dt;
         const a = st.t < Tacc ? A : 0;
         st.vc += a * dt; st.xc += st.vc * dt;
-        // contact with the inner face of the rear wall (at st.xc + sp): from here on the ball moves together with the coach
-        if (!st.stuck && st.xb - rb <= st.xc + sp) st.stuck = true;
-        if (st.stuck) { st.xb = st.xc + sp + rb; st.vb = st.vc; }
+        // contact with the inner face of the rear wall (at st.xc + sp): from here on the cart moves together with the coach
+        if (!st.stuck && st.xb - hw <= st.xc + sp) st.stuck = true;
+        if (st.stuck) { st.xb = st.xc + sp + hw; st.vb = st.vc; }
         if (st.t > Tend) st.run = false;
         report();
       }
@@ -645,22 +647,22 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
         if (m % 4 === 0) text(c, m + ' m', x, gy + 22, { align: 'center', halo: Drawings.colours().soil, font: UIF });
       }
       // coach
-      // coach: a carriage with large windows, through which the ball on the floor is visible (fy = floor height)
+      // coach: a carriage with large windows, through which the cart on the floor is visible (fy = floor height)
       const ch = Math.min(2.6 * ppm, H * 0.42), x0 = X(st.xc), x1 = X(st.xc + Lc);
       const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // wheel radius, as in Drawings.carriage
       const fy = Drawings.carriage(c, x0, x1, gy, ch, st.xc * ppm / wr, sp * ppm);
-      // ball: it rolls on the floor, so it turns by (displacement relative to the coach) / radius
-      const br = Math.max(7, rb * ppm), bxp = X(st.xb), byp = fy - br;
-      Drawings.ball(c, bxp, byp, br, (st.xb - st.xc) / rb);
+      // cart: its wheels roll on the floor, so they turn by (displacement relative to the coach) / radius
+      const cw = 2 * hw * ppm - 8, bxp = X(st.xb);                    // body length: the bumpers add 4 px on each side
+      const top = Drawings.cart(c, bxp, fy, cw, Math.max(8, 0.4 * ppm), (st.xb - st.xc) * ppm / Math.min(0.1 * cw, 12)); // wheel radius, as in Drawings.cart
       // arrows (velocity and acceleration relative to the observer)
       const vC = st.vc - vcam, vB = st.vb - vcam, aC = accC - acam, aB = (st.stuck ? accC : 0) - acam;
       const ay = gy - Math.min(0.12 * (x1 - x0), 0.28 * ch) - ch - 16;
       const cm = (x0 + x1) / 2;
       if (Math.abs(vC) > 0.02) arrow(c, cm, ay, cm + vC * 14, ay, C.v, { width: 3.5, label: ['v'] });
       if (Math.abs(aC) > 0) arrow(c, cm, ay - 24, cm + aC * 40, ay - 24, C.a, { width: 3.5, label: ['a'] });
-      if (Math.abs(vB) > 0.02) arrow(c, bxp, byp - br - 10, bxp + vB * 14, byp - br - 10, C.v, { width: 3, label: ['v'] });
-      if (st.run && Math.abs(aB) > 0) arrow(c, bxp, byp - br - 34, bxp + aB * 40, byp - br - 34, C.a, { width: 3, label: ['a'], lside: 0 });
-      if (view === 0 && !st.stuck && st.t > 0) text(c, 'ferma', bxp, byp - br - 14, { align: 'center', color: C.muted, font: UIF });
+      if (Math.abs(vB) > 0.02) arrow(c, bxp, top - 10, bxp + vB * 14, top - 10, C.v, { width: 3, label: ['v'] });
+      if (st.run && Math.abs(aB) > 0) arrow(c, bxp, top - 34, bxp + aB * 40, top - 34, C.a, { width: 3, label: ['a'], lside: 0 });
+      if (view === 0 && !st.stuck && st.t > 0) text(c, 'fermo', bxp, top - 14, { align: 'center', color: C.muted, font: UIF });
     }
   });
   seg([$('b-obs-ground'), $('b-obs-train')], b => { view = b.id === 'b-obs-train' ? 1 : 0; report(); S.render(); });
