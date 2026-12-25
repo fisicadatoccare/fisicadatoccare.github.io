@@ -543,9 +543,10 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
 }
 
 /* ---------- 5a. The jump on the boat: one motion, two trajectories ----------
-   A boat travels at constant velocity V relative to the bank. A person on deck jumps with a horizontal velocity
-   relative to the boat as large as V: towards the stern it is −V, so relative to the bank it is −V + V = 0 for the whole flight
-   (vertical segment); towards the bow it is +V, so relative to the bank it is 2V (a parabola twice as wide as the one seen on board).
+   A boat travels at constant velocity V relative to the bank. A person on deck jumps towards the stern or the bow; the slider
+   sets w, the horizontal speed of the jump relative to the boat. On board the trajectory is always a parabola. Relative to the bank the
+   horizontal velocity is V + w towards the bow (a wider parabola) and V − w towards the stern (forwards if
+   w < V, backwards if w > V, a vertical segment if w = V).
    Model: the body is followed through its centre of mass, taken at the hip. In flight it is in free fall without air;
    while the feet are on the deck (push and landing) its acceleration is constant. The boat is so heavy that the jump does not disturb it.
    The figure has two panels: above, the frame of the bank (still camera); below, the frame of the boat
@@ -554,6 +555,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
 {
   const g = 9.8, u = 3.2;                              // gravity (m/s²), vertical velocity at take-off (m/s)
   const Lb = 7, deck = 0.6, hp = 1.7;                  // length of the boat, height of the deck above the water, height of the person (m)
+  const V = 2;                                         // velocity of the boat relative to the bank (m/s)
+  let w = 2;                                           // horizontal speed of the jump relative to the boat (m/s)
   let side = -1;                                       // direction of the jump: −1 towards the stern, +1 towards the bow
   const start = () => side < 0 ? 1.7 : -1;             // where the person stands before the jump, from the middle of the boat towards the bow (m)
   // heights of the hip as fractions of hp: standing, crouched before the push, at take-off, at touch-down, crouched after landing
@@ -576,51 +579,50 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   }
   const standing = People.joints({ pose: 'standing' });
 
-  let V = 2.5;
   // whole displacement of the jump relative to the boat (m), and duration of the walk back to the starting place (s)
-  const span = () => V * (Tp / 2 + Tf + Tl / 2), walkTime = () => span() / 1.1 + 0.3;
+  const span = () => w * (Tp / 2 + Tf + Tl / 2), walkTime = () => span() / 1.1 + 0.3;
 
   /* The person at time t from the start of a jump towards the stern, in the frame of the boat: x = displacement of the hip from the
-     starting place (m, positive towards the bow), y = height of the hip above the deck (m), vx and vy = its velocity (m/s),
+     starting place (m, positive towards the bow), y = height of the hip above the deck (m),
      dir = side they face, pose = joints. t ≤ 0 or after the walk: standing at the starting place */
   function sternwards(t) {
-    const still = (x, dir = -1) => ({ x, y: STAND * hp, vx: 0, vy: 0, dir, pose: standing });
+    const still = (x, dir = -1) => ({ x, y: STAND * hp, dir, pose: standing });
     if (t <= 0 || t >= tWalk + walkTime()) return still(0);
     if (t < Tc) {                                       // crouches, swinging the arms back
       const s = smooth(t / Tc), hip = lerp(STAND, LOW, s);
-      return { x: 0, y: hip * hp, vx: 0, vy: 0, dir: -1, pose: body(hip, 0.6 * s, [0, ANKLE], 0, lerp(0.06, -0.8, s)) };
+      return { x: 0, y: hip * hp, dir: -1, pose: body(hip, 0.6 * s, [0, ANKLE], 0, lerp(0.06, -0.8, s)) };
     }
     if (t < tOff) {                                     // pushes: the feet stay on the same spot of the deck, the heels rise
-      const q = t - Tc, s = q / Tp, x = -V * q * q / (2 * Tp), hip = LOW + u * q * q / (2 * Tp) / hp;
-      return { x, y: hip * hp, vx: -V * s, vy: u * s, dir: -1, pose: body(hip, lerp(0.6, 0.2, s), [x / hp, ANKLE + 0.07 * s * s], -0.7 * s * s, lerp(-0.8, 1.9, smooth(s))) };
+      const q = t - Tc, s = q / Tp, x = -w * q * q / (2 * Tp), hip = LOW + u * q * q / (2 * Tp) / hp;
+      return { x, y: hip * hp, dir: -1, pose: body(hip, lerp(0.6, 0.2, s), [x / hp, ANKLE + 0.07 * s * s], -0.7 * s * s, lerp(-0.8, 1.9, smooth(s))) };
     }
     if (t < tDown) {                                    // flies: the legs fold, then stretch forwards to land
-      const q = t - tOff, s = q / Tf, x = -V * (Tp / 2 + q), y = OFF * hp + u * q - g * q * q / 2, hip = y / hp;
+      const q = t - tOff, s = q / Tf, x = -w * (Tp / 2 + q), y = OFF * hp + u * q - g * q * q / 2, hip = y / hp;
       const fold = 4 * s * (1 - s);
       const drop = lerp(OFF - ANKLE - 0.07, DOWN - ANKLE, s) - 0.13 * fold;    // from the hip down to the ankles
-      const fx = lerp(-V * Tp / 2, V * Tl / 2, smooth(s)) / hp;
-      return { x, y, vx: -V, vy: u - g * q, dir: -1, pose: body(hip, lerp(0.2, 0.3, s), [fx, hip - drop], lerp(-0.7, 0, smooth(s * 1.3)), lerp(1.9, 1.3, s)) };
+      const fx = lerp(-w * Tp / 2, w * Tl / 2, smooth(s)) / hp;
+      return { x, y, dir: -1, pose: body(hip, lerp(0.2, 0.3, s), [fx, hip - drop], lerp(-0.7, 0, smooth(s * 1.3)), lerp(1.9, 1.3, s)) };
     }
     const xEnd = -span();
     if (t < tStop) {                                    // lands: the knees give until the body is still over the feet
-      const q = tStop - t, s = 1 - q / Tl, x = xEnd + V * q * q / (2 * Tl), hip = SOFT + vd * q * q / (2 * Tl) / hp;
-      return { x, y: hip * hp, vx: -V * (1 - s), vy: -vd * (1 - s), dir: -1, pose: body(hip, lerp(0.3, 0.65, s), [(x - xEnd) / hp, ANKLE], 0, lerp(1.3, 0.8, s)) };
+      const q = tStop - t, s = 1 - q / Tl, x = xEnd + w * q * q / (2 * Tl), hip = SOFT + vd * q * q / (2 * Tl) / hp;
+      return { x, y: hip * hp, dir: -1, pose: body(hip, lerp(0.3, 0.65, s), [(x - xEnd) / hp, ANKLE], 0, lerp(1.3, 0.8, s)) };
     }
     if (t < tUp) {                                      // stands up
       const s = smooth((t - tStop) / Tu), hip = lerp(SOFT, STAND, s);
-      return { x: xEnd, y: hip * hp, vx: 0, vy: 0, dir: -1, pose: body(hip, 0.65 * (1 - s), [0, ANKLE], 0, lerp(0.8, 0.06, s)) };
+      return { x: xEnd, y: hip * hp, dir: -1, pose: body(hip, 0.65 * (1 - s), [0, ANKLE], 0, lerp(0.8, 0.06, s)) };
     }
     if (t < tWalk) return still(xEnd);
     // walks back, starting and stopping gradually; 4.5 rad of step phase per metre, so the feet do not slide
     const s = (t - tWalk) / walkTime(), done = span() * smooth(s);
     const stride = Math.min(1, done / 0.3, (span() - done) / 0.3);             // 0 standing, 1 full step
     const pose = People.mixJoints(standing, People.joints({ pose: 'walking', ph: done * 4.5 }), stride);
-    return { x: xEnd + done, y: pose.hip * hp, vx: 6 * s * (1 - s) * span() / walkTime(), vy: 0, dir: 1, pose };
+    return { x: xEnd + done, y: pose.hip * hp, dir: 1, pose };
   }
   // the same for the chosen direction: the jump towards the bow is the mirror image of the other one
   function person(t) {
     const p = sternwards(t);
-    return side < 0 ? p : { ...p, x: -p.x, vx: -p.vx, dir: -p.dir };
+    return side < 0 ? p : { ...p, x: -p.x, dir: -p.dir };
   }
 
   // xb = middle of the boat in the frame of the bank (m); xu = the same without the jumps back to the left edge;
@@ -628,11 +630,11 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   const st = { xb: null, xu: 0, t: -0.5, jump: null, showTrail: true, slow: false, vw: 14, ppm: 60 };
   const depth = 36;                                     // from the waterline to the bottom of a panel (px)
   // take-off points, seen from the bank, from which the whole jump stays inside the figure (m)
-  const nearest = () => st.vw * (side < 0 ? 0.4 : 0.25), farthest = () => side < 0 ? st.vw * 0.75 : st.vw - 1 - 2 * V * Tf;
+  const nearest = () => st.vw * (side < 0 ? 0.4 : 0.25), farthest = () => side < 0 ? st.vw * 0.75 : st.vw - 1 - (V + w) * Tf;
   // the person rests at the starting place, with the boat about to reach the nearest take-off point
   const restart = () => { st.t = -0.5; st.jump = null; st.xb = nearest() - start() - V * (tOff + 0.55); };
-  // changing the velocity in mid-jump would break the trajectory: the person goes back to the starting place
-  Lab.range('r-boat-V', v => num(v, 1) + ' m/s', v => { V = v; st.t = -0.5; st.jump = null; });
+  // a new speed or direction in mid-jump would break the trajectory: the scene starts again (once the size of the figure is known)
+  Lab.range('r-boat-w', v => num(v, 1) + ' m/s', v => { w = v; if (st.xb !== null) restart(); });
   seg([$('b-boat-stern'), $('b-boat-bow')], b => { side = b.id === 'b-boat-bow' ? 1 : -1; restart(); });
   $('c-boat-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
   $('c-boat-slow').addEventListener('change', e => { st.slow = e.target.checked; });
@@ -686,12 +688,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
             c.beginPath(); c.arc(X(xq), Y(deck + q.y), 2.5, 0, Math.PI * 2); c.fill();
           }
         }
-        // velocity of the person measured by this observer: relative to the boat, plus V if seen from the bank
-        const k = Math.max(11, ppm * 0.28), vx = p.vx + (pan === 0 ? V : 0);
-        if (Math.hypot(vx, p.vy) > 0.3) arrow(c, px, py, px + vx * k, py - p.vy * k, C.v, { width: 3.5, label: ['v'], ldist: 14 });
-        // velocity of the boat (from the bank) or of the bank (from the boat)
-        if (pan === 0) arrow(c, x1 + 8, Y(deck * 0.6), x1 + 8 + V * k, Y(deck * 0.6), C.v, { width: 3, label: ['V'] });
-        else text(c, '← la riva scorre all\'indietro a ' + num(V, 1) + ' m/s', 12, top + half - 12, { halo: Drawings.colours().water, font: UIF });
+        // motion of the boat (from the bank) or of the bank (from the boat)
+        text(c, pan === 0 ? 'la barca avanza a ' + num(V, 0) + ' m/s →' : '← la riva scorre all\'indietro a ' + num(V, 0) + ' m/s', 12, top + half - 12, { halo: Drawings.colours().water, font: UIF });
         text(c, pan === 0 ? 'Visto dalla riva' : 'Visto dalla barca', 12, top + 18, { font: '600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
         c.restore();
       }
@@ -699,7 +697,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     }
   });
 
-  // things on the far bank, repeated every 16 m: [object, abscissa (m), height (m), options]; hazy, so the vectors stand out
+  // things on the far bank, repeated every 16 m: [object, abscissa (m), height (m), options]; hazy, so the trajectory stands out
   function bank(c, W, y, cam, ppm) {
     const things = [['tree', 1, 2.6], ['house', 4.2, 2.3], ['bush', 6.3, 0.6], ['streetLamp', 7.6, 2], ['bench', 8.8, 0.5], ['cypress', 10.6, 2.7], ['cypress', 11.5, 2.2], ['oak', 14, 2.4]];
     for (let m = Math.floor(cam / 16) * 16 - 16; (m - cam) * ppm < W + 3 * ppm; m += 16)
