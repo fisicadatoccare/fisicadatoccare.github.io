@@ -543,48 +543,71 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
 }
 
 /* ---------- 5. The accelerating train: inertial and non-inertial frames ----------
-   The coach accelerates with A = 1 m/s² for Tacc seconds; the cart on the floor has ideal wheels (negligible mass,
-   no friction on the axles), so it feels no horizontal force: the wheels turn as the floor moves under them, but
-   relative to the ground the cart stays still until it touches the rear wall (then it is pushed along with the coach).
+   The coach accelerates with A = 1 m/s² for Tacc seconds, then travels at constant velocity until «Frena» is pressed
+   (at any moment after the start), and brakes with deceleration B until it stops. The cart on the floor has ideal wheels
+   (negligible mass, no friction on the axles), so it feels no horizontal force: the wheels turn as the floor moves under
+   them, but relative to the ground its velocity changes only when a wall pushes it. When the coach starts, the cart stays
+   still until the rear wall reaches it; when the coach brakes, the cart goes on at constant velocity until it reaches the
+   front wall. Impacts are perfectly inelastic: the cart takes the velocity of the coach.
    The same scene is drawn from two observers: the velocities and accelerations shown are RELATIVE
    to the observer (v − v_observer, a − a_observer). From the train the cart accelerates with no force: non-inertial frame. */
 {
-  const A = 1, Lc = 6, hw = 0.8, Tacc = 5, Tend = 9; // acceleration (m/s²), coach length (m), half length of the cart (m), duration of the acceleration and of the simulation (s)
-  const sp = 0.15;                                     // thickness of the coach walls (m): the cart stops against the inner face
+  const A = 1, B = 1.5, Tacc = 4;                      // acceleration and braking deceleration (m/s²), duration of the acceleration (s)
+  const Lc = 6, hw = 0.8;                              // coach length, half length of the cart (m)
+  const sp = 0.15;                                     // thickness of the coach walls (m): the cart stops against the inner faces
   const xs = 3.8;                                      // starting position of the centre of the cart (m)
-  let st = { t: 0, run: false, xc: 0, vc: 0, xb: xs, vb: 0, stuck: false };
+  // phase: 'ready', 'start' (accelerating), 'cruise' (constant velocity), 'brake', 'stop' (the coach is at rest again)
+  // xc, vc: rear end of the coach; xb, vb: centre of the cart; wall: wall touched by the cart (-1 rear, 1 front, 0 none)
+  // cam, vcam: left edge of the platform view (m) and its velocity
+  const initial = phase => ({ phase, t: 0, xc: 0, vc: 0, xb: xs, vb: 0, wall: 0, cam: -0.5, vcam: 0 });
+  let st = initial('ready');
   let view = 0; // 0 = observer on the platform, 1 = observer on the train
-  const ro = $('ro-train');
-  const reset = () => { st = { t: 0, run: true, xc: 0, vc: 0, xb: xs, vb: 0, stuck: false }; };
+  const ro = $('ro-train'), brake = $('b-train-brake');
+  const accel = () => st.phase === 'start' ? A : st.phase === 'brake' ? -B : 0;   // acceleration of the coach
+  const pushed = () => st.wall * accel() < 0;          // the rear wall pushes while accelerating, the front wall while braking
   function report() {
+    const ground = view === 0, free = 'sul carrello non agisce nessuna forza orizzontale, e infatti ';
     let s;
-    if (!st.run && st.t === 0) s = view === 0 ? 'Premi «Parti». Guardi dalla banchina: un sistema di riferimento inerziale.' : 'Premi «Parti». Guardi dal treno: un sistema che accelera.';
-    else if (st.stuck && st.t >= Tacc) s = 'Il treno ora viaggia a velocità costante: il carrello si muove insieme al treno, e la parete non lo spinge più.';
-    else if (st.stuck) s = 'Il carrello ha toccato la parete posteriore: adesso la parete lo spinge in avanti, e si muove insieme al treno.';
-    else if (view === 0) s = 'Dalla banchina: sul carrello non agisce nessuna forza orizzontale, e infatti resta fermo. Il primo principio funziona.';
-    else s = 'Dal treno: il carrello accelera all\'indietro, ma nessuna forza lo spinge. Il primo principio qui non funziona.';
+    if (st.phase === 'ready') s = ground ? 'Premi «Parti». Guardi dalla banchina: un sistema di riferimento inerziale.' : 'Premi «Parti». Guardi dal treno: un sistema che accelera.';
+    else if (st.phase === 'start') {
+      if (st.wall) s = 'Il carrello ha toccato la parete posteriore: adesso la parete lo spinge in avanti, e si muove insieme al treno.';
+      else if (ground) s = 'Dalla banchina: ' + free + 'resta fermo. Il primo principio funziona.';
+      else s = 'Dal treno: il carrello accelera all\'indietro, ma nessuna forza lo spinge. Il primo principio qui non funziona.';
+    } else if (st.phase === 'cruise') s = 'Il treno ora viaggia a velocità costante: il carrello si muove insieme al treno, e la parete non lo spinge più. Premi «Frena».';
+    else if (st.phase === 'brake') {
+      if (st.wall > 0) s = 'Il carrello ha toccato la parete anteriore: adesso la parete lo spinge all\'indietro, e rallenta insieme al treno.';
+      else if (ground) s = 'Dalla banchina: il treno frena, ma ' + free + (st.vb > 0 ? 'continua a muoversi a velocità costante.' : 'resta fermo.') + ' Il primo principio funziona.';
+      else s = 'Dal treno: il carrello ' + (st.vb < st.vc ? 'rallenta, ma nessuna forza lo frena.' : 'accelera in avanti, ma nessuna forza lo spinge.') + ' Il primo principio qui non funziona.';
+    } else if (st.vb > 0) s = 'Il treno si è fermato, ma ' + free + 'continua a muoversi a velocità costante, finché non tocca la parete anteriore.';
+    else s = st.wall > 0 ? 'Il treno è fermo. Anche il carrello si è fermato, contro la parete anteriore.' : 'Il treno è fermo, e anche il carrello.';
     ro.textContent = s;
+    brake.disabled = st.phase !== 'start' && st.phase !== 'cruise';
   }
   report();
   const S = Lab.create($('fig-train'), {
     step(S, dt) {
-      if (st.run) {
-        st.t += dt;
-        const a = st.t < Tacc ? A : 0;
-        st.vc += a * dt; st.xc += st.vc * dt;
-        // contact with the inner face of the rear wall (at st.xc + sp): from here on the cart moves together with the coach
-        if (!st.stuck && st.xb - hw <= st.xc + sp) st.stuck = true;
-        if (st.stuck) { st.xb = st.xc + sp + hw; st.vb = st.vc; }
-        if (st.t > Tend) st.run = false;
-        report();
-      }
+      if (st.phase === 'ready' || (st.phase === 'stop' && st.vb === 0)) return;
+      st.t += dt;
+      if (st.phase === 'start' && st.t >= Tacc) st.phase = 'cruise';
+      st.vc = Math.max(0, st.vc + accel() * dt); st.xc += st.vc * dt;
+      if (st.phase === 'brake' && st.vc === 0) st.phase = 'stop';
+      // cart: constant velocity, unless it reaches the inner face of a wall; from there it moves with the coach as long as the wall pushes it
+      st.xb += st.vb * dt;
+      const rear = st.xc + sp + hw, front = st.xc + Lc - sp - hw;
+      st.wall = st.xb <= rear + 1e-6 ? -1 : st.xb >= front - 1e-6 ? 1 : 0;
+      if (st.wall) { st.xb = st.wall < 0 ? rear : front; st.vb = st.vc; }
+      // platform view: still while the coach starts and brakes. At constant velocity it slides forward until the coach
+      // is near the left edge (2 m), to leave room for the braking; its velocity changes gradually (0.3 s)
+      const target = st.phase === 'cruise' ? st.vc + 0.6 * (st.xc - st.cam - 2) : 0;
+      st.vcam += (target - st.vcam) * dt / 0.3; st.cam += st.vcam * dt;
+      report();
     },
     draw(S, c) {
       const { W, H } = S;
       const ppm = Math.max(14, W / 20), vw = W / ppm;
-      const accC = st.run && st.t < Tacc ? A : 0;
-      // from the platform the camera is still; from the train it is centred on the coach and moves with it
-      const cam = view === 0 ? -1 : st.xc - (vw - Lc) / 2;
+      const accC = accel();
+      // from the platform the camera is the one computed in step; from the train it is centred on the coach and moves with it
+      const cam = view === 0 ? st.cam : st.xc - (vw - Lc) / 2;
       const vcam = view === 0 ? 0 : st.vc, acam = view === 0 ? 0 : accC;
       const X = x => (x - cam) * ppm, gy = H - 44;
       // landscape, railway and poles
@@ -594,7 +617,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
         c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 2; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy - Math.min(3.4 * ppm, H * 0.5)); c.stroke();
         if (m % 4 === 0) text(c, m + ' m', x, gy + 22, { align: 'center', halo: Drawings.colours().soil, font: UIF });
       }
-      // coach
       // coach: a carriage with large windows, through which the cart on the floor is visible (fy = floor height)
       const ch = Math.min(2.6 * ppm, H * 0.42), x0 = X(st.xc), x1 = X(st.xc + Lc);
       const wr = Math.min(0.06 * (x1 - x0), 0.14 * ch);               // wheel radius, as in Drawings.carriage
@@ -604,18 +626,19 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const cr = Math.max(2, 0.065 * cw);                             // small wheels: their mass is negligible
       const top = Drawings.cart(c, bxp, fy, cw, Math.max(8, 0.4 * ppm), (st.xb - st.xc) * ppm / cr, cr);
       // arrows (velocity and acceleration relative to the observer)
-      const vC = st.vc - vcam, vB = st.vb - vcam, aC = accC - acam, aB = (st.stuck ? accC : 0) - acam;
+      const vC = st.vc - vcam, vB = st.vb - vcam, aC = accC - acam, aB = (pushed() ? accC : 0) - acam;
       const ay = gy - Math.min(0.12 * (x1 - x0), 0.28 * ch) - ch - 16;
       const cm = (x0 + x1) / 2;
       if (Math.abs(vC) > 0.02) arrow(c, cm, ay, cm + vC * 14, ay, C.v, { width: 3.5, label: ['v'] });
       if (Math.abs(aC) > 0) arrow(c, cm, ay - 24, cm + aC * 40, ay - 24, C.a, { width: 3.5, label: ['a'] });
       if (Math.abs(vB) > 0.02) arrow(c, bxp, top - 10, bxp + vB * 14, top - 10, C.v, { width: 3, label: ['v'] });
-      if (st.run && Math.abs(aB) > 0) arrow(c, bxp, top - 34, bxp + aB * 40, top - 34, C.a, { width: 3, label: ['a'], lside: 0 });
-      if (view === 0 && !st.stuck && st.t > 0) text(c, 'fermo', bxp, top - 14, { align: 'center', color: C.muted, font: UIF });
+      if (Math.abs(aB) > 0) arrow(c, bxp, top - 34, bxp + aB * 40, top - 34, C.a, { width: 3, label: ['a'], lside: 0 });
+      if (view === 0 && st.vb === 0 && st.t > 0) text(c, 'fermo', bxp, top - 14, { align: 'center', color: C.muted, font: UIF });
     }
   });
   seg([$('b-obs-ground'), $('b-obs-train')], b => { view = b.id === 'b-obs-train' ? 1 : 0; report(); S.render(); });
-  $('b-train').addEventListener('click', () => { reset(); $('b-train').textContent = 'Riparti'; });
+  $('b-train').addEventListener('click', () => { st = initial('start'); report(); $('b-train').textContent = 'Riparti'; });
+  brake.addEventListener('click', () => { st.phase = 'brake'; report(); });
 }
 
 /* ---------- 6. The cart: F = m a ----------
