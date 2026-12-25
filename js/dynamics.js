@@ -583,6 +583,14 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     }
   });
   $('b-galileo').addEventListener('click', reset);
+  // Clickable words in the text below the figure (button.try with data-slope): they set the slider to the given slope in degrees;
+  // the 'input' event updates the label and puts the sphere back at the start (see Lab.range above)
+  document.querySelectorAll('button.try[data-slope]').forEach(b => b.addEventListener('click', () => {
+    const r = $('r-th');
+    r.value = b.dataset.slope;
+    r.dispatchEvent(new Event('input'));
+    reveal($('fig-galileo'));
+  }));
 }
 
 /* ---------- 5. The accelerating train: inertial and non-inertial frames ----------
