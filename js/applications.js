@@ -389,11 +389,12 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       // --- scene, in the upper part ---
       const sh = H * 0.42, fy = sh - 22, ppm = Math.max(60, Math.min(110, W / 9));
       const cam = Math.max(0, st.x - 2);
-      const bw = Math.min(90, W * 0.18), bh = bw * 0.75;
+      const hp = Math.min(1.7 * ppm, fy - 22);        // height of the person who pushes
+      const bw = Math.min(90, W * 0.18), bh = 0.59 * hp;   // the top of the crate is just above the hands
       const cx = W * 0.4 + (st.x - cam) * ppm, cy = fy - bh / 2;
       Drawings.landscape(c, W, sh, fy, cam, ppm);
       // a person pushes the crate with their hands on its left side; they walk only if the crate moves
-      const hp = Math.min(1.7 * ppm, fy - 22), o = { pose: 'pushing', ph: st.x * 4.5, head: 'short-beard', torso: 'jacket', shirt: 'fabric', skin: '#915b3c' };
+      const o = { pose: 'pushing', ph: st.x * 4.5, head: 'short-beard', torso: 'jacket', shirt: 'fabric', skin: '#915b3c' };
       if (f > 0) { const mn = People.hand(hp, o); People.draw(c, cx - bw / 2 - mn.x, fy, hp, o); }
       box(c, cx, cy, bw, bh);
       const k = Math.min(1.6, W * 0.3 / 80); // pixels per newton

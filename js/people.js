@@ -110,19 +110,18 @@ window.People = (() => {
     if (typeof o.pose === 'object') return fromJoints(h, o.pose);
     const pose = o.pose || 'standing', p = o.ph || 0;
     const stepping = pose === 'walking' || pose === 'pushing';
-    const lean = pose === 'pushing' ? 0.32 : 0;                    // torso leaning forward (rad)
+    const lean = pose === 'pushing' ? PUSH.lean : 0;                    // torso leaning forward (rad)
     const rp = FOOT * h;
     /* Height of the hip: lowest with the feet far apart, just before the front one lands, so that the body is already rising
        when the leg takes the weight and the knee gives gently. In between it is as high as the leg on the ground allows,
        so that this leg is almost straight. */
     const dip = shift => Math.abs(Math.sin(p + shift)) ** 2.5;       // 1 when lowest, 0 when highest; shift = how early (rad)
-    const hip = pose === 'walking' ? 0.52 - 0.034 * dip(0.06) : pose === 'pushing' ? 0.514 - 0.018 * dip(0.25) : 0.521;
+    const hip = pose === 'walking' ? 0.52 - 0.034 * dip(0.06) : pose === 'pushing' ? 0.495 - 0.018 * dip(0.25) : 0.521;
     const G = [0, 1].map(i => legTo(h, hip, stepping ? step(p + i * Math.PI, pose === 'pushing')
       : { x: i ? -0.024 : 0.024, y: ANKLE, tilt: 0 }));               // standing: feet flat, slightly apart
     const ay = -(hip - ANKLE + FOOT) * h;
     // arms: angle from the downward vertical (positive = forwards) and elbow bend
     const arm = (i, q) => {
-      if (pose === 'pushing') return { a: 1.0 - lean, e: 0.15 };   // stretched forward and slightly down, against the object
       if (pose === 'armsUp') return { a: i ? 2.5 : 2.75, e: 0.2 };
       if (pose === 'reaching') return { a: i ? 1.35 : 1.45, e: 0.05 };  // almost horizontal, towards whoever is in front
       if (pose === 'throwing') return i ? { a: 0.06, e: 0.12 } : { a: 1.45, e: 1.35 }; // elbow forward, forearm upward
@@ -142,6 +141,7 @@ window.People = (() => {
       return { a: Math.atan2(hx, hy) - Math.atan2(lf * Math.sin(bend), ls + lf * Math.cos(bend)), e: bend };
     };
     const B = [0, 1].map(i => {
+      if (pose === 'pushing') return armTo(h, hip, lean, PUSH.wrist);   // the hands stay still on the object while the hip bobs
       let { a, e } = arm(i, stepping ? p + i * Math.PI : 0);
       if (i === 0 && pose === 'throwing' && o.lift) ({ a, e } = lifted(a, e, o.lift));
       const sp = { x: 0, y: -0.295 * h };
@@ -151,6 +151,9 @@ window.People = (() => {
     });
     return { ay, G, B, lean, rp };
   }
+  /* Pushing: tilt of the torso (rad) and position of the wrists (format of People.joints). The shoulders come down towards the
+     hands, so the arms are stretched forwards and the hands press on the side of an object about 0.6 h tall, near its top. */
+  const PUSH = { lean: 0.65, wrist: { x: 0.423, y: 0.505 } };
   const ANKLE = 18 / 430, FOOT = 0.024;  // height of the ankle above the sole, and foot radius rp (fractions of h)
   /* Angles of a limb made of two segments l1 and l2 whose end must reach (x, y) from its root (y downwards), by the law of cosines:
      a = angle of the first segment from the downward vertical, b = bend of the joint (≥ 0). Out of reach, the limb stays straight.
@@ -167,6 +170,14 @@ window.People = (() => {
     const knee = { x: L1 * Math.sin(a), y: L1 * Math.cos(a) };
     return { knee, ankle: { x: knee.x + L2 * Math.sin(a - b), y: knee.y + L2 * Math.cos(a - b) }, tilt: f.tilt };
   }
+  // arm of a person h tall with the hip at height hip and the torso tilted by lean, with the wrist at m = {x, y} (same format)
+  function armTo(h, hip, lean, m) {
+    const ls = 0.177 * h, la = 0.165 * h, ci = Math.cos(lean), si = Math.sin(lean), sp = { x: 0, y: -0.295 * h };
+    const x = m.x * h, y = (hip - m.y) * h;                           // wrist from the hip, then in the frame of the tilted torso
+    const { a, b } = twoSegments(x * ci + y * si, -x * si + y * ci - sp.y, ls, la, 1);
+    const elbow = { x: ls * Math.sin(a), y: sp.y + ls * Math.cos(a) };
+    return { sp, elbow, wrist: { x: elbow.x + la * Math.sin(a + b), y: elbow.y + la * Math.cos(a + b) } };
+  }
   /* The foot during a step, as {x, y, tilt} (format of People.joints); q = phase of this leg (rad).
      For half a turn (q from π/2 to 3π/2) the foot is on the ground: it lands on the heel, lies flat, then the heel rises and
      the foot rolls on its toe. In the other half it swings forward, toe down at first and toe up before landing.
@@ -176,7 +187,7 @@ window.People = (() => {
   const STRIDE = 0.41, HEEL = -11 / 430, TOE = 45 / 430;               // HEEL, TOE = ends of the sole, from the ankle
   function step(q, pushing) {
     const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-    const land = pushing ? 0.08 : 0.28, leave = pushing ? -0.5 : -0.3, mid = pushing ? -0.06 : 0;   // tilt on landing and on leaving the ground; centre of the step
+    const land = pushing ? 0.08 : 0.28, leave = pushing ? -0.5 : -0.3, mid = pushing ? -0.09 : 0;   // tilt on landing and on leaving the ground; centre of the step
     // height of the ankle when the lowest end of the sole touches the ground
     const height = t => ANKLE * Math.cos(t) - Math.min(HEEL * Math.sin(t), TOE * Math.sin(t));
     // foot on the ground, at the fraction u of its contact: it turns around the heel (toe up) or the toe (heel up), which stay still
@@ -192,15 +203,8 @@ window.People = (() => {
   }
   // same result as geometry(), starting from the positions of the joints (format described at the top of the file)
   function fromJoints(h, J) {
-    const ls = 0.177 * h, la = 0.165 * h;
     const G = J.feet.map(f => legTo(h, J.hip, f));
-    const ci = Math.cos(J.lean), si = Math.sin(J.lean), sp = { x: 0, y: -0.295 * h };
-    const B = J.hands.map(m => {
-      const x = m.x * h, y = (J.hip - m.y) * h;                       // wrist from the hip, then in the frame of the tilted torso
-      const { a, b } = twoSegments(x * ci + y * si, -x * si + y * ci - sp.y, ls, la, 1);
-      const elbow = { x: ls * Math.sin(a), y: sp.y + ls * Math.cos(a) };
-      return { sp, elbow, wrist: { x: elbow.x + la * Math.sin(a + b), y: elbow.y + la * Math.cos(a + b) } };
-    });
+    const B = J.hands.map(m => armTo(h, J.hip, J.lean, m));
     return { ay: -(J.hip - ANKLE + FOOT) * h, G, B, lean: J.lean, rp: FOOT * h };
   }
   // the inverse: positions of the joints of a named pose, for a person of height 1
@@ -417,15 +421,16 @@ window.People = (() => {
     c.restore();
   }
   /* Position of the frontmost hand relative to the feet (px; x in the direction the person faces).
-     When pushing or stretching the arms it is the palm (20 units ahead of the wrist), otherwise the centre of the hand,
+     When pushing or stretching the arms it is the palm (17 or 20 units ahead of the wrist), otherwise the centre of the hand,
      15 units past the wrist along the forearm. */
   function handPoint(h, o = {}) {
     const g = geometry(h, o), A = g.B[0], ci = Math.cos(g.lean), si = Math.sin(g.lean), u = h / 430;
-    let mx = A.wrist.x, my = A.wrist.y;
-    if (o.pose === 'pushing' || o.pose === 'reaching') mx += 20 * u;
+    let mx = A.wrist.x, my = A.wrist.y, palm = 0;
+    if (o.pose === 'pushing') palm = 17 * u;                         // horizontal, whatever the tilt of the torso
+    else if (o.pose === 'reaching') palm = 20 * u;
     else { const dx = A.wrist.x - A.elbow.x, dy = A.wrist.y - A.elbow.y, L = Math.hypot(dx, dy) || 1; mx += dx / L * 15 * u; my += dy / L * 15 * u; }
     // the upper part is rotated by "lean" around the hip (0, ay); the figure is raised so the shoes rest on the ground
-    return { x: -my * si + mx * ci, y: g.ay + mx * si + my * ci - ((o.skates ? 28 : 18) * u - g.rp) };
+    return { x: -my * si + mx * ci + palm, y: g.ay + mx * si + my * ci - ((o.skates ? 28 : 18) * u - g.rp) };
   }
   /* Faded person (silhouettes left behind): opacity a (0–1). With the opacity applied to each shape the overlapping
      parts would show; so the figure is drawn solid on a hidden canvas, which is then copied with transparency. */
