@@ -463,15 +463,16 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
 }
 
 /* ---------- 4. Galileo's two inclined planes ----------
-   Frictionless sphere on two planes: the first tilted at 60°, the second with adjustable slope th,
+   Solid sphere rolling without slipping on two planes, with nothing that slows it down: the first tilted at 60°, the second with adjustable slope th,
    joined by a circular arc of radius R tangent to both, so the path has no corner.
    What is tracked is the centre of the sphere: it starts h0 = 1 m above its lowest point.
    A single coordinate s along the path is used: s = 0 at the lowest point, s < 0 towards the first plane, s > 0 towards the second.
-   Acceleration along the path: a = −g·sin(φ), where φ is the slope at point s (negative going down, positive going up).
-   By energy the sphere always climbs back to h0; with th = 0 it never climbs and goes on forever.
-   (Simplified model: a sliding point mass, the rotation of the sphere is drawn but does not affect its speed.) */
+   Acceleration along the path: a = −5/7·g·sin(φ), where φ is the slope at point s (negative going down, positive going up).
+   The factor 5/7 comes from the moment of inertia of a solid sphere, 2/5·m·r²: part of the energy goes into the rotation.
+   Static friction makes the sphere roll but does no work, so energy is conserved.
+   By energy the sphere always climbs back to h0; with th = 0 it never climbs and goes on forever. */
 {
-  const g = 9.8, h0 = 1, t1 = Math.PI / 3, R = 0.5;
+  const g = 9.8, gRoll = 5 / 7 * g, h0 = 1, t1 = Math.PI / 3, R = 0.5; // gRoll: g reduced by the rolling (m/s²)
   const TOP = 0.15; // how far the planes extend above the starting height (m)
   // climb(t, y): path length from the lowest point up to height y, along the arc and then a plane of slope t
   const climb = (t, y) => R * t + (y - R * (1 - Math.cos(t))) / Math.sin(t);
@@ -508,7 +509,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   const camera = S => {
     const { ppm, r, ox } = layout(S);
     if (th > 0 && ox + pos(climb(th, h0)).x * ppm + r <= S.W) return 0;
-    const margin = Math.max(0.15 * S.W, Math.sqrt(2 * g * h0) * VSCALE * ppm + 28);
+    const margin = Math.max(0.15 * S.W, Math.sqrt(2 * gRoll * h0) * VSCALE * ppm + 28);
     return Math.max(0, ox + pos(st.s).x * ppm - (S.W - margin));
   };
   // The town on the horizon: the leaning tower of Pisa, h tall and with its base at (x, y), and around it the Guelph Tower, lower buildings and trees,
@@ -540,7 +541,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       // 20 substeps per frame: the integration stays accurate and the sphere returns to the right height
       const n = 20, h = dt / n;
       for (let i = 0; i < n && !held; i++) {
-        st.v -= g * Math.sin(slope(st.s)) * h; st.s += st.v * h;
+        st.v -= gRoll * Math.sin(slope(st.s)) * h; st.s += st.v * h;
         if (st.s < s0) { st.s = s0; st.v = 0; }
       }
     },
