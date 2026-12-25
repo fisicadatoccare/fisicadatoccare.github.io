@@ -486,7 +486,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   $('r-th').addEventListener('pointerdown', e => { if (e.button === 0) { held = true; reset(); } });
   for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, () => { held = false; });
   $('r-th').addEventListener('change', () => { held = false; });
-  const ro = $('ro-galileo');
   // slope(s): angle of the path at point s; on the arc it grows steadily from −t1 to th
   const slope = s => Math.min(Math.max(s / R, -t1), th);
   // pos(s): position (x, y in m) of the centre of the sphere and slope f of the path at point s
@@ -512,11 +511,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     const margin = Math.max(0.15 * S.W, Math.sqrt(2 * g * h0) * VSCALE * ppm + 28);
     return Math.max(0, ox + pos(st.s).x * ppm - (S.W - margin));
   };
-  function report() {
-    ro.textContent = deg() === 0
-      ? 'Piano orizzontale: la sfera non può più risalire a 1 m, quindi non si ferma mai e prosegue a velocità costante.'
-      : 'Per tornare a 1 m di altezza la sfera percorre ' + num(climb(th, h0), 2) + ' m dal punto più basso. Altezza massima raggiunta: ' + num(st.maxY, 2) + ' m.';
-  }
   // The town on the horizon: the leaning tower of Pisa, h tall and with its base at (x, y), and around it the Guelph Tower, lower buildings and trees,
   // of kinds that Galileo could have seen.
   // Each row: object of Scenery, distance from the tower and height (fractions of size), options.
@@ -540,7 +534,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     Drawings.guelphTower(c, x + 1.1 * size + gap, y, 0.62 * size, HAZE);   // the real one is about 35 m tall, against the 57 m of the leaning tower
     Drawings.tower(c, x, y, h);
   }
-  let roT = 1;
   Lab.create($('fig-galileo'), {
     step(S, dt) {
       th = deg() * Math.PI / 180;
@@ -551,7 +544,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
         if (st.s < s0) { st.s = s0; st.v = 0; }
       }
       if (st.s > 0) st.maxY = Math.max(st.maxY, pos(st.s).y);
-      roT += dt; if (roT > 0.2) { roT = 0; report(); }
     },
     draw(S, c) {
       const { W, H } = S;
@@ -584,12 +576,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       // label between the two planes, where the line is free at every slope (shorter on narrow screens);
       // when the view moves it stops at the left edge
       text(c, ppm < 80 ? 'partenza: 1 m' : 'altezza di partenza: 1 m', Math.max(10, P(pos(s0).x, 0)[0] + r + 8), hy - 12, { color: C.muted, font: UIF });
-      // maximum height reached by the centre of the sphere
-      if (th > 0 && st.maxY > 0.02) {
-        const top = pos(climb(th, Math.max(st.maxY, R * (1 - Math.cos(th)))));
-        const [mx, my] = P(top.x, st.maxY);
-        c.fillStyle = C.v; c.beginPath(); c.arc(mx, my, 4, 0, Math.PI * 2); c.fill();
-      }
       // sphere
       const p = pos(st.s), [bx, by] = P(p.x, p.y);
       Drawings.ball(c, bx, by, r, st.s * ppm / r);                // it rolls without slipping: angle = distance / radius
