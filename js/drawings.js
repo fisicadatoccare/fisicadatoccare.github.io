@@ -93,9 +93,9 @@ window.Drawings = (() => {
   }
 
   // ---- lab CART: w long, wheels resting at y, body hb tall above the wheels ----
-  //      The wheels (radius r ≤ 12 px) stick out halfway below the body. Returns the height of the top of the body.
-  function cart(c, x, y, w, hb, rot = 0) {
-    const P = pen(c, baseWidth(w)), r = Math.min(0.1 * w, 12), yb = y - 1.3 * r;     // yb = bottom of the body
+  //      The wheels (radius r, by default 0.1 w up to 12 px) stick out halfway below the body. Returns the height of the top of the body.
+  function cart(c, x, y, w, hb, rot = 0, r = Math.min(0.1 * w, 12)) {
+    const P = pen(c, baseWidth(w)), yb = y - 1.3 * r;     // yb = bottom of the body
     P.shape('metal', () => rr(c, x - w / 2 - 4, yb - hb * 0.6, 8, Math.min(hb * 0.4, 12), 2)); // bumpers
     P.shape('metal', () => rr(c, x + w / 2 - 4, yb - hb * 0.6, 8, Math.min(hb * 0.4, 12), 2));
     P.shape('paint', () => rr(c, x - w / 2, yb - hb, w, hb, Math.min(6, hb / 3)));
