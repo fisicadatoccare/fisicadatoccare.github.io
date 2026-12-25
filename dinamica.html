@@ -180,16 +180,17 @@
 </div>
 
 <figure class="exp">
-  <div class="fig" id="fig-train" style="--h:250px" data-label="Un vagone che accelera con un carrello libero sul pavimento, visto da terra o dal treno"></div>
+  <div class="fig" id="fig-train" style="--h:250px" data-label="Un vagone che parte e frena con un carrello libero sul pavimento, visto da terra o dal treno"></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Osservatore">
       <button id="b-obs-ground" aria-pressed="true">Visto dalla banchina</button>
       <button id="b-obs-train" aria-pressed="false">Visto dal treno</button>
     </div>
     <button class="go" id="b-train">Parti</button>
+    <button id="b-train-brake" disabled>Frena</button>
   </div>
   <p class="ro" id="ro-train"></p>
-  <figcaption>Il treno accelera di 1 m/s². Sul carrello non agisce nessuna forza orizzontale, finché non tocca la parete posteriore del vagone.</figcaption>
+  <figcaption>Il treno accelera di 1 m/s² alla partenza e in frenata rallenta di 1,5 m/s². Sul carrello non agisce nessuna forza orizzontale, finché non tocca una delle pareti del vagone.</figcaption>
 </figure>
 
 <div class="prose">
@@ -412,6 +413,6 @@
 <script src="js/drawings.js?v=32"></script>
 <script src="js/scenery.js?v=3"></script>
 <script src="js/people.js?v=14"></script>
-<script src="js/dynamics.js?v=40"></script>
+<script src="js/dynamics.js?v=41"></script>
 </body>
 </html>
