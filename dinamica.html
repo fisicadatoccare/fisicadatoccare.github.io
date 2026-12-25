@@ -156,6 +156,25 @@
 <div class="prose">
 
   <h3 id="riferimento">Il punto di vista conta: i sistemi di riferimento inerziali</h3>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come lo stesso moto può apparire diverso a seconda di chi lo osserva, con l'esempio di una persona che salta su una barca in moto a velocità costante.</p>
+</div>
+
+<figure class="exp">
+  <div class="fig" id="fig-boat" style="--h:clamp(360px,calc(230px + 30vw),520px)" data-label="Una persona salta su una barca che si muove a velocità costante, vista dalla riva (sopra) e dalla barca (sotto). Se salta verso poppa, dalla riva sale e scende lungo un segmento verticale, mentre dalla barca descrive una parabola; se salta verso prua, descrive una parabola per entrambi, più larga dalla riva"></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Direzione del salto">
+      <button id="b-boat-stern" aria-pressed="true">Salto verso poppa</button>
+      <button id="b-boat-bow" aria-pressed="false">Salto verso prua</button>
+    </div>
+    <label class="rng"><span>Velocità della barca <output for="r-boat-V"></output></span><input type="range" id="r-boat-V" min="1" max="3" step="0.5" value="2.5"></label>
+    <label class="chk"><input type="checkbox" id="c-boat-trail" checked> Mostra la traiettoria</label>
+    <label class="chk"><input type="checkbox" id="c-boat-slow"> Rallentatore</label>
+  </div>
+  <figcaption>Sopra, la scena vista dalla riva; sotto, la stessa scena vista dalla barca. La velocità orizzontale del salto rispetto alla barca ha lo stesso valore di quella della barca rispetto alla riva: verso poppa le due si annullano, verso prua si sommano. Le frecce blu sono le velocità misurate da ciascun osservatore. La resistenza dell'aria è trascurata.</figcaption>
+</figure>
+
+<div class="prose">
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa vedono i due osservatori (salto verso poppa: un segmento verticale dalla riva, una parabola dalla barca; salto verso prua: due parabole di apertura diversa) e del perché hanno ragione entrambi: durante il salto nessuna forza orizzontale agisce sulla persona, e per entrambi la sua velocità orizzontale resta costante.</p>
   <p>Il primo principio contiene una sottigliezza. Per dire che un corpo è fermo o si muove a velocità costante dobbiamo scegliere rispetto a che cosa: serve un <b>sistema di riferimento</b>. E il principio non vale per tutti i sistemi di riferimento.</p>
   <p>Sul pavimento di un vagone c'è un carrello, con ruote piccole e leggerissime che girano senza attrito. Il treno parte. Guarda la scena prima come la vede una persona ferma sulla banchina, poi come la vede un passeggero seduto nel vagone.</p>
 </div>
@@ -391,7 +410,7 @@
 
 <script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=10"></script>
-<script src="js/drawings.js?v=31"></script>
+<script src="js/drawings.js?v=32"></script>
 <script src="js/scenery.js?v=3"></script>
 <script src="js/people.js?v=14"></script>
 <script src="js/dynamics.js?v=41"></script>
