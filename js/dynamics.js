@@ -544,7 +544,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
 
 /* ---------- 5a. The jump on the boat: one motion, two trajectories ----------
    A boat travels at constant velocity V relative to the bank. A person on deck jumps towards the stern or the bow; the slider
-   sets w, the horizontal speed of the jump relative to the boat. On board the trajectory is always a parabola. Relative to the bank the
+   «Slancio» sets w, the horizontal speed of the jump relative to the boat (m/s). Its value is not shown on the page, because the text
+   has not yet explained how velocities add up; in the middle of the slider w = V. On board the trajectory is always a parabola. Relative to the bank the
    horizontal velocity is V + w towards the bow (a wider parabola) and V − w towards the stern (forwards if
    w < V, backwards if w > V, a vertical segment if w = V).
    Model: the body is followed through its centre of mass, taken at the hip. In flight it is in free fall without air;
@@ -634,7 +635,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   // the person rests at the starting place, with the boat about to reach the nearest take-off point
   const restart = () => { st.t = -0.5; st.jump = null; st.xb = nearest() - start() - V * (tOff + 0.55); };
   // a new speed or direction in mid-jump would break the trajectory: the scene starts again (once the size of the figure is known)
-  Lab.range('r-boat-w', v => num(v, 1) + ' m/s', v => { w = v; if (st.xb !== null) restart(); });
+  Lab.range('r-boat-w', null, v => { w = v; if (st.xb !== null) restart(); });
   seg([$('b-boat-stern'), $('b-boat-bow')], b => { side = b.id === 'b-boat-bow' ? 1 : -1; restart(); });
   $('c-boat-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
   $('c-boat-slow').addEventListener('change', e => { st.slow = e.target.checked; });
