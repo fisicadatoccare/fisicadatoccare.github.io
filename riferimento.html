@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistemi di riferimento e relatività galileiana</title>
-<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui sistemi di riferimento: coordinate, moto relativo e somma delle velocità, trasformazioni di Galileo, principio di relatività galileiana, sistemi non inerziali, forze apparenti e peso apparente, la Terra come sistema quasi inerziale, i limiti della relatività galileiana. Simulazioni: un lancio visto da terra e da un vagone, un tapis roulant, due righelli in moto relativo, la cabina di una nave senza finestre, un autobus che frena, una bilancia in ascensore, una giostra, la luce. Chiude con riepilogo, esercizi svolti e quiz.">
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sui sistemi di riferimento: coordinate, moto relativo e somma delle velocità, trasformazioni di Galileo, principio di relatività galileiana, sistemi non inerziali, forze apparenti e peso apparente, la Terra come sistema quasi inerziale, i limiti della relatività galileiana. Simulazioni: un salto su una barca visto dalla riva e dalla barca, un tapis roulant, due righelli in moto relativo, la cabina di una nave senza finestre, un autobus che frena, una bilancia in ascensore, una giostra, la luce. Chiude con riepilogo, esercizi svolti e quiz.">
 <link rel="stylesheet" href="css/style.css?v=32">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
@@ -31,14 +31,19 @@
 <header class="hero band">
   <div class="in">
     <h1>Sistemi di riferimento e relatività galileiana</h1>
-    <p class="lede">Una ragazza su un vagone scoperto lancia una palla dritta verso l'alto e la riprende. Lei vede la palla salire e scendere lungo una linea verticale; chi guarda da terra vede una curva. Chi ha ragione? Tutti e due. In questa pagina scopriamo perché, e che cosa resta uguale per tutti gli osservatori.</p>
+    <p class="lede">Una persona su una barca in movimento spicca un salto verso poppa. Chi è sulla barca la vede descrivere una curva; chi guarda dalla riva può vederla salire e scendere lungo una linea verticale. Chi ha ragione? Tutti e due. In questa pagina scopriamo perché, e che cosa resta uguale per tutti gli osservatori.</p>
     <figure class="exp">
-      <div class="fig" id="fig-throw" style="--h:clamp(380px,56vh,500px)" data-label="Un vagone scoperto in moto: una palla lanciata in verticale vista da terra (sopra) e dal vagone (sotto)"></div>
+      <div class="fig" id="fig-boat" style="--h:clamp(360px,calc(230px + 30vw),520px)" data-label="Una persona salta su una barca che si muove a velocità costante, vista dalla riva (sopra) e dalla barca (sotto). Dalla barca la traiettoria è sempre una parabola. Dalla riva è una parabola più larga se il salto è verso prua; se è verso poppa, con uno slancio medio è un segmento verticale"></div>
       <div class="ctl">
-        <label class="rng"><span>Velocità del vagone <output for="r-throw-V"></output></span><input type="range" id="r-throw-V" min="0" max="6" step="0.5" value="3"></label>
-        <label class="chk"><input type="checkbox" id="c-throw-trail" checked> Mostra la traiettoria</label>
+        <div class="seg" role="group" aria-label="Direzione del salto">
+          <button id="b-boat-stern" aria-pressed="true">Salto verso poppa</button>
+          <button id="b-boat-bow" aria-pressed="false">Salto verso prua</button>
+        </div>
+        <label class="rng"><span>Slancio</span><input type="range" id="r-boat-w" min="1" max="3" step="0.2" value="2"></label>
+        <label class="chk"><input type="checkbox" id="c-boat-trail" checked> Mostra la traiettoria</label>
+        <label class="chk"><input type="checkbox" id="c-boat-slow"> Rallentatore</label>
       </div>
-      <figcaption>Sopra, la scena vista da una persona ferma a terra; sotto, la stessa scena vista dalla ragazza sul vagone, che si muove a velocità costante. Le frecce blu sono le velocità della palla misurate da ciascun osservatore. La resistenza dell'aria è trascurata.</figcaption>
+      <figcaption>Sopra, la scena vista dalla riva; sotto, la stessa scena vista dalla barca. La barca si muove a velocità costante. I puntini blu segnano la traiettoria vista da ciascun osservatore. La resistenza dell'aria è trascurata.</figcaption>
     </figure>
   </div>
 </header>
@@ -410,7 +415,7 @@
     <p class="d">3. Due osservatori inerziali, in moto uniforme l'uno rispetto all'altro, studiano la stessa palla in caduta. Su che cosa sono d'accordo?</p>
     <div class="opts">
       <button data-fb="No: la velocità dipende dal sistema di riferimento, v′ = v − V.">Sulla velocità della palla</button>
-      <button data-fb="No: la forma della traiettoria dipende dall'osservatore, come nel lancio dal vagone.">Sulla forma della traiettoria</button>
+      <button data-fb="No: la forma della traiettoria dipende dall'osservatore, come nel salto sulla barca.">Sulla forma della traiettoria</button>
       <button data-ok data-fb="Esatto: tra sistemi inerziali a′ = a. Per questo la legge F = m a ha la stessa forma per entrambi.">Sull'accelerazione della palla</button>
     </div>
     <p class="fb" aria-live="polite"></p>
@@ -470,7 +475,8 @@
 <script src="js/math.js?v=1"></script>
 <script src="js/lab.js?v=10"></script>
 <script src="js/drawings.js?v=32"></script>
+<script src="js/scenery.js?v=3"></script>
 <script src="js/people.js?v=14"></script>
-<script src="js/reference-frames.js?v=14"></script>
+<script src="js/reference-frames.js?v=15"></script>
 </body>
 </html>
