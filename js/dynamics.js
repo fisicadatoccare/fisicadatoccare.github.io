@@ -192,8 +192,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   const SHOVE = 250, REACH = 0.35;                  // force of the shove (N) and distance over which it acts (m)
   const SIDE = 1, HP = 1.7;                         // side of the crate, height of the person (m)
   const WALK = 1.4, STEP = 4.5;                     // walking speed (m/s), step phase per metre walked (rad/m)
-  const PALM = 0.044 * HP;                          // from the wrist to the palm (m)
-  const LEFT = -1.35;                               // abscissa of the left edge of the figure at the start (m)
+  const PALM = 0.04 * HP;                           // from the wrist to the palm (m)
+  const LEFT = -1.55;                               // abscissa of the left edge of the figure at the start (m)
   const LOOK = { head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
   const THOUGHT = 'Sembra che per tenere la cassa in movimento serva una forza continua';
   const handX = People.hand(HP, { pose: 'pushing' }).x;   // from the hip to the palms while pushing (m)
@@ -218,7 +218,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   const upright = (foot, front) => planted(foot, front, { hip: -0.17, height: 0.866, lean: 0 });
   // shove: k = 0 elbows bent and weight back, k = 1 arms stretched and body forward; the hands always stay on the crate
   const shoving = k => planted(st.foot, st.front, {
-    hip: -0.02 + 0.1 * k, height: 0.8, lean: 0.12 + 0.26 * k, heel: 0.07 * k, wrist: { x: st.x - PALM, y: 0.85 }
+    hip: 0.1 + 0.04 * k, height: 0.76, lean: 0.3 + 0.25 * k, heel: 0.07 * k, wrist: { x: st.x - PALM, y: 0.86 }
   });
   // upright stance reached from s without moving the foot that s rests on: the other foot lands ahead of it or behind it
   function straightened(s) {
@@ -271,7 +271,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     if (st.x - s.xh > 1) {
       st.phase = strideStart(frontOf(s)); st.hip = s.xh; st.from = s; enter('approach');
     } else if (st.want) {
-      st.front = frontOf(s); st.foot = st.x - 0.33;
+      st.front = frontOf(s); st.foot = st.x - 0.5;
       moveTo('windUp', shoving(0), 0.5);
     } else {
       st.phase = strideStart(frontOf(s));
@@ -293,9 +293,10 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       if (held || st.want) obey();
     } else if (st.ph === 'approach') {
       if (!held && !st.want) { moveTo('idle', straightened(person()), 0.45); return; }
-      const d = Math.min(WALK * ease(st.t / 0.25) * dt, st.x - 0.7 - st.hip);   // up to 0.7 m from the crate
+      const stop = st.x - handX;                    // where the hands reach the crate
+      const d = Math.min(WALK * ease(st.t / 0.25) * dt, stop - st.hip);
       st.hip += d; st.phase += STEP * d;
-      if (st.x - st.hip < 0.701) obey();
+      if (stop - st.hip < 0.001) obey();
     } else if (st.ph === 'grip') {
       if (st.t >= st.dur) { st.hip = st.x - handX; enter(held ? 'push' : 'release'); }
     } else if (st.ph === 'push') {
