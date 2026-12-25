@@ -34,116 +34,168 @@ function bracket(c, x1, x2, y, label, col, up = true) {
   text(c, label, (x1 + x2) / 2, y + (up ? -10 : 12), { align: 'center', color: col, font: 'italic 600 15px "Atkinson Hyperlegible Next", system-ui, sans-serif' });
 }
 
-/* ---------- 1. Vertical throw from the flatcar (at the top of the page) ----------
-   A girl on an open flatcar travelling at constant velocity V throws a ball upwards with u = 6 m/s.
-   Model: free fall without air, y(t) = h0 + u t − g t²/2; horizontally the ball keeps the velocity
-   of the flatcar (law of inertia), so it always stays above the girl's hand.
-   The arm moves the hand along the same vertical line: it lowers the ball, pushes it up until it leaves at speed u,
-   then catches it at the same height, slowing it down. Ball and hand have the same velocity at release and at catch.
-   The figure has two panels: above the ground frame (still camera), below the flatcar frame
-   (camera moving with the flatcar: it is the ground that slides backwards).
-   The flatcar reappears from the left when it leaves on the right; throws start only if the ball lands inside the figure. */
+/* ---------- 1. The jump on the boat: one motion, two trajectories (at the top of the page) ----------
+   A boat travels at constant velocity V relative to the bank. A person on deck jumps towards the stern or the bow; the slider
+   «Slancio» sets w, the horizontal speed of the jump relative to the boat (m/s). Its value is not shown on the page, because the text
+   has not yet explained how velocities add up; in the middle of the slider w = V. On board the trajectory is always a parabola. Relative to the bank the
+   horizontal velocity is V + w towards the bow (a wider parabola) and V − w towards the stern (forwards if
+   w < V, backwards if w > V, a vertical segment if w = V).
+   Model: the body is followed through its centre of mass, taken at the hip. In flight it is in free fall without air;
+   while the feet are on the deck (push and landing) its acceleration is constant. The boat is so heavy that the jump does not disturb it.
+   The figure has two panels: above, the frame of the bank (still camera); below, the frame of the boat
+   (camera moving with the boat: it is the bank that slides backwards).
+   The boat reappears from the left when it leaves on the right; a jump starts only if it can be seen from the bank. */
 {
-  const g = 9.8, u = 6, Lw = 6, deck = 1.0, hp = 1.6; // m/s², m/s, flatcar length (m), deck height (m), girl's height (m)
-  // the ball starts from the girl's hand, in the throwing pose: position (m) relative to her feet, taken from the drawing
-  const handPos = People.hand(hp, { pose: 'throwing' }), hand = -handPos.y, hx = handPos.x;   // hand above the deck, ahead of the feet
-  const Tf = 2 * u / g;                                             // flight time (s)
-  /* Motion of the hand: [time from release (s), height above the release point (m), velocity (m/s)].
-     Between two rows the height is the cubic with those heights and velocities at its ends;
-     push and catch are uniformly accelerated, since they last 2·distance/u. */
-  const rest = -0.35, low = -0.6, high = 0.15, wait = -0.05;        // heights (m): at rest, lowest, arm stretched, while the ball is up
-  const push = -2 * low / u, stop = 2 * high / u;                   // duration of the push and of the follow-through (s)
-  const moves = [
-    [-push - 0.4, rest, 0], [-push, low, 0], [0, 0, u],              // lowers the ball, then pushes it up
-    [stop, high, 0], [Tf / 2, wait, 0], [Tf - stop, high, 0],        // follow-through, waits, reaches for the ball
-    [Tf, 0, -u], [Tf + push, low, 0], [Tf + push + 0.4, rest, 0]     // catches it and returns to rest
-  ];
-  const tStart = moves[0][0], tEnd = moves[moves.length - 1][0];
-  const lift = t => {                                               // height of the hand above the release point (m)
-    if (t <= tStart || t >= tEnd) return rest;
-    const i = moves.findIndex(m => t < m[0]), [ta, ya, va] = moves[i - 1], [tb, y2, v2] = moves[i];
-    const T = tb - ta, s = (t - ta) / T, q = 1 - s;
-    return q * q * ((1 + 2 * s) * ya + s * T * va) + s * s * ((3 - 2 * s) * y2 - q * T * v2);
-  };
-  // t = time from release: the ball flies for 0 ≤ t < Tf, the arm is at rest once t reaches tEnd
-  const st = { xw: 4, xu: 0, t: tEnd, pause: 0.3, trail: [], showTrail: true, vw: 20 };
-  const flying = () => st.t >= 0 && st.t < Tf;
-  let V = 3;
-  Lab.range('r-throw-V', v => num(v, 1) + ' m/s', v => { V = v; });
-  $('c-throw-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
-  // height of the ball above the deck and its vertical velocity at time t of the flight
-  const yb = t => hand + u * t - g * t * t / 2, vyb = t => u - g * t;
-  Lab.create($('fig-throw'), {
+  const g = 9.8, u = 3.2;                              // gravity (m/s²), vertical velocity at take-off (m/s)
+  const Lb = 7, deck = 0.6, hp = 1.7;                  // length of the boat, height of the deck above the water, height of the person (m)
+  const V = 2;                                         // velocity of the boat relative to the bank (m/s)
+  let w = 2;                                           // horizontal speed of the jump relative to the boat (m/s)
+  let side = -1;                                       // direction of the jump: −1 towards the stern, +1 towards the bow
+  const start = () => side < 0 ? 1.7 : -1;             // where the person stands before the jump, from the middle of the boat towards the bow (m)
+  // heights of the hip as fractions of hp: standing, crouched before the push, at take-off, at touch-down, crouched after landing
+  const STAND = 0.521, LOW = 0.36, OFF = 0.56, DOWN = 0.5, SOFT = 0.34;
+  const ANKLE = 18 / 430;                              // height of the ankle with the foot flat (fraction of hp, as in js/people.js)
+  const vd = Math.sqrt(u * u + 2 * g * (OFF - DOWN) * hp);                    // vertical speed at touch-down (m/s)
+  // durations (s): crouching, push and landing (uniformly accelerated: 2·distance/speed), flight, standing up, pause before walking back
+  const Tc = 0.45, Tp = 2 * (OFF - LOW) * hp / u, Tf = (u + vd) / g, Tl = 2 * (DOWN - SOFT) * hp / vd, Tu = 0.5, Tw = 0.4;
+  const tOff = Tc + Tp, tDown = tOff + Tf, tStop = tDown + Tl, tUp = tStop + Tu, tWalk = tUp + Tw;   // instants at which the phases end
+  const smooth = s => { s = Math.max(0, Math.min(1, s)); return s * s * (3 - 2 * s); };
+  const lerp = (a, b, s) => a + (b - a) * s;
+
+  /* Joints (format of People.joints) from: hip height, tilt of the torso, ankle = [x from the hip, height], tilt of the shoes,
+     swing of the arms (rad from the downward line of the torso, positive = forwards) */
+  function body(hip, lean, [fx, fy], tilt, swing) {
+    const reach = 0.31, a = swing - lean;               // reach = distance from shoulder to wrist, arms slightly bent
+    const sx = 0.295 * Math.sin(lean), sy = hip + 0.295 * Math.cos(lean);
+    const wrist = d => ({ x: sx + reach * Math.sin(a + d), y: sy - reach * Math.cos(a + d) });
+    return { lean, hip, feet: [{ x: fx + 0.024, y: fy, tilt }, { x: fx - 0.024, y: fy, tilt }], hands: [wrist(0), wrist(-0.12)], palm: 0 };
+  }
+  const standing = People.joints({ pose: 'standing' });
+
+  // whole displacement of the jump relative to the boat (m), and duration of the walk back to the starting place (s)
+  const span = () => w * (Tp / 2 + Tf + Tl / 2), walkTime = () => span() / 1.1 + 0.3;
+
+  /* The person at time t from the start of a jump towards the stern, in the frame of the boat: x = displacement of the hip from the
+     starting place (m, positive towards the bow), y = height of the hip above the deck (m),
+     dir = side they face, pose = joints. t ≤ 0 or after the walk: standing at the starting place */
+  function sternwards(t) {
+    const still = (x, dir = -1) => ({ x, y: STAND * hp, dir, pose: standing });
+    if (t <= 0 || t >= tWalk + walkTime()) return still(0);
+    if (t < Tc) {                                       // crouches, swinging the arms back
+      const s = smooth(t / Tc), hip = lerp(STAND, LOW, s);
+      return { x: 0, y: hip * hp, dir: -1, pose: body(hip, 0.6 * s, [0, ANKLE], 0, lerp(0.06, -0.8, s)) };
+    }
+    if (t < tOff) {                                     // pushes: the feet stay on the same spot of the deck, the heels rise
+      const q = t - Tc, s = q / Tp, x = -w * q * q / (2 * Tp), hip = LOW + u * q * q / (2 * Tp) / hp;
+      return { x, y: hip * hp, dir: -1, pose: body(hip, lerp(0.6, 0.2, s), [x / hp, ANKLE + 0.07 * s * s], -0.7 * s * s, lerp(-0.8, 1.9, smooth(s))) };
+    }
+    if (t < tDown) {                                    // flies: the legs fold, then stretch forwards to land
+      const q = t - tOff, s = q / Tf, x = -w * (Tp / 2 + q), y = OFF * hp + u * q - g * q * q / 2, hip = y / hp;
+      const fold = 4 * s * (1 - s);
+      const drop = lerp(OFF - ANKLE - 0.07, DOWN - ANKLE, s) - 0.13 * fold;    // from the hip down to the ankles
+      const fx = lerp(-w * Tp / 2, w * Tl / 2, smooth(s)) / hp;
+      return { x, y, dir: -1, pose: body(hip, lerp(0.2, 0.3, s), [fx, hip - drop], lerp(-0.7, 0, smooth(s * 1.3)), lerp(1.9, 1.3, s)) };
+    }
+    const xEnd = -span();
+    if (t < tStop) {                                    // lands: the knees give until the body is still over the feet
+      const q = tStop - t, s = 1 - q / Tl, x = xEnd + w * q * q / (2 * Tl), hip = SOFT + vd * q * q / (2 * Tl) / hp;
+      return { x, y: hip * hp, dir: -1, pose: body(hip, lerp(0.3, 0.65, s), [(x - xEnd) / hp, ANKLE], 0, lerp(1.3, 0.8, s)) };
+    }
+    if (t < tUp) {                                      // stands up
+      const s = smooth((t - tStop) / Tu), hip = lerp(SOFT, STAND, s);
+      return { x: xEnd, y: hip * hp, dir: -1, pose: body(hip, 0.65 * (1 - s), [0, ANKLE], 0, lerp(0.8, 0.06, s)) };
+    }
+    if (t < tWalk) return still(xEnd);
+    // walks back, starting and stopping gradually; 4.5 rad of step phase per metre, so the feet do not slide
+    const s = (t - tWalk) / walkTime(), done = span() * smooth(s);
+    const stride = Math.min(1, done / 0.3, (span() - done) / 0.3);             // 0 standing, 1 full step
+    const pose = People.mixJoints(standing, People.joints({ pose: 'walking', ph: done * 4.5 }), stride);
+    return { x: xEnd + done, y: pose.hip * hp, dir: 1, pose };
+  }
+  // the same for the chosen direction: the jump towards the bow is the mirror image of the other one
+  function person(t) {
+    const p = sternwards(t);
+    return side < 0 ? p : { ...p, x: -p.x, dir: -p.dir };
+  }
+
+  // xb = middle of the boat in the frame of the bank (m); xu = the same without the jumps back to the left edge;
+  // t = time from the start of the jump; jump = position of the boat when that jump started (null = no jump yet); vw = visible metres
+  const st = { xb: null, xu: 0, t: -0.5, jump: null, showTrail: true, slow: false, vw: 14, ppm: 60 };
+  const depth = 36;                                     // from the waterline to the bottom of a panel (px)
+  // take-off points, seen from the bank, from which the whole jump stays inside the figure (m)
+  const nearest = () => st.vw * (side < 0 ? 0.4 : 0.25), farthest = () => side < 0 ? st.vw * 0.75 : st.vw - 1 - (V + w) * Tf;
+  // the person rests at the starting place, with the boat about to reach the nearest take-off point
+  const restart = () => { st.t = -0.5; st.jump = null; st.xb = nearest() - start() - V * (tOff + 0.55); };
+  // a new speed or direction in mid-jump would break the trajectory: the scene starts again (once the size of the figure is known)
+  Lab.range('r-boat-w', null, v => { w = v; if (st.xb !== null) restart(); });
+  seg([$('b-boat-stern'), $('b-boat-bow')], b => { side = b.id === 'b-boat-bow' ? 1 : -1; restart(); });
+  $('c-boat-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
+  $('c-boat-slow').addEventListener('change', e => { st.slow = e.target.checked; });
+
+  Lab.create($('fig-boat'), {
     resize(S) {
-      st.ppm = Math.max(14, Math.min(S.W / 16, (S.H / 2 - 34) / (deck + hand + u * u / (2 * g) + 0.9)));
-      st.vw = S.W / st.ppm; // visible metres
+      // the highest point is the head at the top of the jump, about 3.1 m above the water; at least 10 m must be visible
+      st.ppm = Math.min(S.W / 10, (S.H / 2 - depth - 22) / 3.2);
+      st.vw = S.W / st.ppm;
+      if (st.xb === null) restart();
     },
     step(S, dt) {
-      st.xw += V * dt; st.xu += V * dt;
-      if (V === 0 && (st.xw < Lw / 2 || st.xw > st.vw - Lw / 2)) st.xw = st.vw / 2; // at rest: it must stay in view
-      if (!flying() && st.xw - Lw / 2 > st.vw) st.xw = -Lw / 2;                       // reappears from the left
-      if (st.t < tEnd) {
-        const before = st.t < 0;
-        st.t += dt; st.pause = 0;
-        if (before && st.t >= 0) st.trail = [];                       // release: a new trajectory begins
-        if (flying()) st.trail.push([st.xw + hx, st.t]);
-      } else {
-        st.pause += dt;
-        // throw only if the whole flight (displacement V·Tf, from the release point xr) stays inside the figure
-        const xr = st.xw - V * tStart;
-        if (st.pause > 0.3 && xr > Lw / 2 && xr + hx + V * Tf < st.vw - 0.5) st.t = tStart;
+      if (st.slow) dt /= 4;
+      st.xb += V * dt; st.xu += V * dt;
+      const flying = st.t > 0 && st.t < tStop;
+      if (!flying && st.xb - Lb / 2 > st.vw + 0.5) st.xb = -Lb / 2 - 0.5;      // reappears from the left
+      if (st.t > tWalk + walkTime()) st.t = -0.5;                             // back at the starting place: a short rest
+      // t < 0: resting; t = 0: ready, waiting for the take-off point (seen from the bank) to be suitable
+      if (st.t < 0) st.t = Math.min(0, st.t + dt);
+      else if (st.t > 0) st.t += dt;
+      else {
+        const xj = st.xb + start() + V * tOff;
+        if (xj > nearest() && xj < farthest()) { st.jump = st.xb - V * dt; st.t = dt; }
       }
     },
     draw(S, c) {
-      const { W, H } = S, ppm = st.ppm, half = H / 2;
-      // pan = 0: ground panel; pan = 1: flatcar panel
+      const { W, H } = S, ppm = st.ppm, half = H / 2, p = person(st.t);
+      // pan = 0: panel of the bank; pan = 1: panel of the boat
       for (let pan = 0; pan < 2; pan++) {
-        const top = pan * half, gy = top + half - 22;           // ground line
-        const cam = pan === 0 ? 0 : st.xw - st.vw / 2;           // abscissa of the left edge (m)
-        const X = x => (x - cam) * ppm, Y = h => gy - h * ppm;   // h = height above the ground (m)
+        const top = pan * half, gy = top + half - depth;          // waterline of the boat
+        const cam = pan === 0 ? 0 : st.xb - st.vw / 2;             // abscissa of the left edge (m)
+        const X = x => (x - cam) * ppm, Y = h => gy - h * ppm;     // h = height above the water (m)
         c.save();
         c.beginPath(); c.rect(0, top, W, half); c.clip();
-        // landscape and railway: like the ground, they are still in the upper panel and slide in the lower one
+        // river and far bank: still in the upper panel, sliding in the lower one (which follows the "unwrapped" position)
+        const camB = pan === 0 ? 0 : st.xu - st.vw / 2, yb = half - depth - 12;   // yb = edge of the bank
         c.save(); c.translate(0, top);
-        Drawings.landscape(c, W, half, half - 22, pan === 0 ? 0 : st.xu - st.vw / 2, ppm, { ground: 'rails' });
+        Drawings.landscape(c, W, half, yb, camB, ppm, { ground: 'water' });
+        bank(c, W, yb, camB, ppm);
         c.restore();
-        // poles along the railway, every 3 m: still in the ground panel, sliding in the flatcar panel
-        const off = pan === 0 ? 0 : st.xu - st.xw;               // in the flatcar panel the "unwrapped" position is used
-        const p0 = Math.floor((cam + off) / 3) * 3;
-        for (let m = p0; m < cam + off + st.vw + 3; m += 3) {
-          const x = X(m - off);
-          c.strokeStyle = alpha(C.muted, 0.45); c.lineWidth = 2;
-          c.beginPath(); c.moveTo(x, gy); c.lineTo(x, Y(3.2)); c.stroke();
-        }
-        // flatcar: railway flatcar (the wheels turn with the distance travelled), girl in the middle, her arm following the throw
-        const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2);
-        Drawings.platform(c, x0, x1, gy, Y(deck), st.xu / 0.3);
-        People.draw(c, X(st.xw), Y(deck), hp * ppm, { pose: 'throwing', lift: lift(st.t) * ppm, head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' });
-        // trajectory: points of the ball, each drawn where the observer of that panel saw it
-        if (st.showTrail) {
-          for (let i = 0; i < st.trail.length; i += 2) {
-            const [xa, t] = st.trail[i];
-            const x = pan === 0 ? xa : st.xw + hx;               // from the flatcar the ball always has the same abscissa
-            c.fillStyle = alpha(C.v, 0.45); c.beginPath(); c.arc(X(x), Y(deck + yb(t)), 2.5, 0, Math.PI * 2); c.fill();
+        const x0 = X(st.xb - Lb / 2), x1 = X(st.xb + Lb / 2), yd = Y(deck);
+        Drawings.boat(c, x0, x1, gy, yd, 1.75 * ppm);
+        // person: the hip is drawn at the computed position, so the feet line is hip·hp lower
+        const px = X(st.xb + start() + p.x), py = Y(deck + p.y);
+        People.draw(c, px, py + p.pose.hip * hp * ppm, hp * ppm, { pose: p.pose, dir: p.dir, head: 'short-1', torso: 'tshirt', shirt: 'paint', trousers: 'fabric', skin: '#b28b67', shoe: 'tennis' });
+        // trajectory of the hip in flight: one dot every 0.03 s, each where the observer of this panel saw it
+        if (st.showTrail && st.jump !== null) {
+          c.fillStyle = C.v;
+          for (let t = tOff; t <= Math.min(st.t, tDown); t += 0.03) {
+            const q = person(t), xq = (pan === 0 ? st.jump + V * t : st.xb) + start() + q.x;
+            c.beginPath(); c.arc(X(xq), Y(deck + q.y), 2.5, 0, Math.PI * 2); c.fill();
           }
         }
-        // ball: in flight, or in the hand
-        const fly = flying(), t = fly ? st.t : 0, bx = X(st.xw + hx), by = Y(deck + (fly ? yb(t) : hand + lift(st.t))), br = Math.max(5, 0.12 * ppm);
-        Drawings.ball(c, bx, by, br, t * 4);
-        // velocity of the ball measured by this observer: (V, vy) from the ground, (0, vy) from the flatcar
-        const k = ppm * 0.28;
-        if (fly) arrow(c, bx, by, bx + (pan === 0 ? V : 0) * k, by - vyb(t) * k, C.v, { width: 3, label: ['v'], ldist: 14 });
-        // velocity of the flatcar (from the ground) or of the ground (from the flatcar)
-        if (V > 0) {
-          if (pan === 0) arrow(c, x1 + 8, Y(deck) + 4, x1 + 8 + V * k, Y(deck) + 4, C.v, { width: 3, label: ['V'] });
-          else text(c, '← il terreno scorre all\'indietro a ' + num(V, 1) + ' m/s', 12, gy + 14, { halo: Drawings.colours().soil, font: UIF });
-        }
-        text(c, pan === 0 ? 'Visto da terra' : 'Visto dal vagone', 12, top + 18, { font: BIG });
+        // motion of the boat (from the bank) or of the bank (from the boat)
+        text(c, pan === 0 ? 'la barca avanza a ' + num(V, 0) + ' m/s →' : '← la riva scorre all\'indietro a ' + num(V, 0) + ' m/s', 12, top + half - 12, { halo: Drawings.colours().water, font: UIF });
+        text(c, pan === 0 ? 'Visto dalla riva' : 'Visto dalla barca', 12, top + 18, { font: BIG });
         c.restore();
       }
       c.strokeStyle = C.line; c.lineWidth = 1; c.beginPath(); c.moveTo(0, Math.round(half) + 0.5); c.lineTo(W, Math.round(half) + 0.5); c.stroke();
     }
   });
+
+  // things on the far bank, repeated every 16 m: [object, abscissa (m), height (m), options]; hazy, so the trajectory stands out
+  function bank(c, W, y, cam, ppm) {
+    const things = [['tree', 1, 2.6], ['house', 4.2, 2.3], ['bush', 6.3, 0.6], ['streetLamp', 7.6, 2], ['bench', 8.8, 0.5], ['cypress', 10.6, 2.7], ['cypress', 11.5, 2.2], ['oak', 14, 2.4]];
+    for (let m = Math.floor(cam / 16) * 16 - 16; (m - cam) * ppm < W + 3 * ppm; m += 16)
+      for (const [name, x, h] of things) Scenery[name](c, (m + x - cam) * ppm, y, h * ppm, { haze: 0.45 });
+  }
 }
 
 /* ---------- 2. Coordinates of two points in a movable set of axes ----------
