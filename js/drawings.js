@@ -530,7 +530,8 @@ window.Drawings = (() => {
   /* ---- outdoor LANDSCAPE filling a W × H scene: sky with clouds (and stars, in the dark theme), two rows of hills, the ground with its surface at y.
      cam = abscissa (m) of the left edge, ppm = pixels per metre: when the camera moves, the farther things are the less they shift.
      o = optional settings:
-     - ground: 'stone' (default: slabs 1 m long, with their joints at whole metres, and soil below), 'lawn', 'road', 'rails' or 'ice';
+     - ground: 'stone' (default: slabs 1 m long, with their joints at whole metres, and soil below), 'lawn', 'road', 'rails', 'ice'
+       or 'water' (a river or a lake: y is the edge of the far bank, the ripples are still relative to it);
      - clouds: false leaves them out;
      - landmark(dx, yb) changes the setting: a plain with low hills beyond it and, standing on the horizon line, whatever the function draws;
        dx = how far it has shifted to the left (px), yb = height of its base ---- */
@@ -579,14 +580,23 @@ window.Drawings = (() => {
       hills('meadow', 0.11, 0.35, 4);
     }
     // ground: what lies below the surface, then the surface layer
-    c.fillStyle = { road: K.asphalt, ice: K.ice }[ground] || K.soil; c.fillRect(0, y, W, H - y);
+    c.fillStyle = { road: K.asphalt, ice: K.ice, water: K.water }[ground] || K.soil; c.fillRect(0, y, W, H - y);
     if (ground === 'stone') paving(c, W, y, cam, ppm, 'stone');
     else if (ground === 'lawn') {
       c.fillStyle = K.meadow; c.fillRect(0, y, W, 9);
       c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(0, y, W, 9);        // darker than the meadow behind
     } else if (ground === 'road') { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, y, W, 2); }
     else if (ground === 'ice') { c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, y, W, 3); }
-    else if (ground === 'rails') {                                    // sleepers about 0.6 m apart, at least 14 px, and the rail on top of them
+    else if (ground === 'water') {                                    // strip of bare earth along the bank, then short ripples in four rows
+      P.shape('soil', () => c.rect(0, y - 2, W, 4));
+      c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
+      const gap = Math.max(1.6, 60 / ppm);                            // distance between two ripples of the same row (m)
+      for (let row = 0; row < 4; row++) for (let i = Math.floor(cam / gap) - 1; (i * gap - cam) * ppm < W; i++) {
+        const x = ((i + row * 0.37 % 1) * gap - cam) * ppm, yr = y + 8 + row * (H - y - 8) / 4;
+        c.moveTo(x, yr); c.lineTo(x + (row % 2 ? 0.2 : 0.32) * gap * ppm, yr);
+      }
+      c.stroke();
+    } else if (ground === 'rails') {                                    // sleepers about 0.6 m apart, at least 14 px, and the rail on top of them
       const gap = Math.max(0.6, 14 / ppm);
       P.shape('rope', () => { for (let i = Math.floor(cam / gap); (i * gap - cam) * ppm < W; i++) c.rect((i * gap - cam) * ppm, y + 4, gap * ppm * 0.5, 5); });
       P.shape('metal', () => c.rect(0, y, W, 4));
@@ -1148,6 +1158,30 @@ window.Drawings = (() => {
     c.restore();
   }
 
+  /* ---- small motor BOAT seen from the side, from the stern x0 to the bow x1, floating with its waterline at y: flat deck at height yd,
+     free from 0.3 to 0.85 of the length, with the wheelhouse at the stern (h tall). The bottom of the hull is under water ---- */
+  function boat(c, x0, x1, y, yd, h) {
+    const L = x1 - x0, X = k => x0 + k * L, d = y - yd, P = pen(c, baseWidth(L * 0.4));   // d = height of the deck above the water
+    // wheelhouse: walls, window, roof and mast
+    P.strand('metal', () => { c.moveTo(X(0.15), yd - h); c.lineTo(X(0.15), yd - 1.3 * h); });
+    P.shape('light', () => rr(c, X(0.07), yd - h, 0.17 * L, h, 3));
+    P.shape('glass', () => rr(c, X(0.1), yd - 0.85 * h, 0.11 * L, 0.34 * h, 3));
+    P.shape('paint', () => rr(c, X(0.05), yd - h - 0.07 * h, 0.21 * L, 0.09 * h, 3));
+    // hull, with the bow rising above the deck, then the rubbing strake and the part under water
+    const hull = () => {
+      c.moveTo(X(0), yd); c.lineTo(X(0.86), yd); c.quadraticCurveTo(X(0.95), yd - 0.05 * d, X(1), yd - 0.5 * d);
+      c.quadraticCurveTo(X(0.97), y + 0.1 * d, X(0.88), y + 0.35 * d); c.lineTo(X(0.03), y + 0.35 * d); c.closePath();
+    };
+    P.shape('fabric2', hull);
+    c.save(); c.beginPath(); hull(); c.clip();
+    P.shape('wood', () => c.rect(X(0), yd, 0.87 * L, 0.18 * d));                           // edge of the deck
+    P.shape('light', () => c.rect(X(0), y - 0.16 * d, L, 0.09 * d));
+    c.globalAlpha = 0.75; P.shape('water', () => c.rect(X(0), y, L, d)); c.globalAlpha = 1;
+    c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.lineCap = 'round';           // foam along the waterline
+    c.beginPath(); c.moveTo(X(-0.05), y); c.lineTo(X(0.97), y); c.stroke();
+  }
+
   /* ---- ground and sky of another world, filling a W × H scene with the ground at height y.
      world = 'moon' (no air: plain sky, craters), 'mars' (dusty sky, reddish ground) or 'invented' (like the Moon, teal ground) ---- */
   function planet(c, W, H, y, world) {
@@ -1246,6 +1280,6 @@ window.Drawings = (() => {
   return { colours, roller, flywheel, merryGoRound, swivel, personTop, flatDisc, tram, planet, hoop, crane, carTop, dogTop, treeTop, launcher, record, ladybird, bicycle, bicycleTop, speedometer, gantry, puck, egg, rocket, archeryArrow, bale, candle, laser, eye, lens, spring, car, vase, dynamometer, balance, backpack, laundry, lamp, vectorParts, landscape, room, tower, guelphTower, mix, pen, baseWidth, rr, wheel, crate, block, cart, weight, pulley, rope, scale, elevator, bus,
            platform, carriage, ball, table, book, suitcase, plank, liquid, tank, gauge,
            mattress, bolt, wrench, steeringWheel, ladder, crowbar, wheelbarrow, tweezers, rolyPoly,
-           earth, rockyGlobe, sun, cannon, satellite, dish, apple, ship,
+           earth, rockyGlobe, sun, cannon, satellite, dish, apple, ship, boat,
            thermometer, burner, pot, beaker, calorimeter, iceCube, heater };
 })();
