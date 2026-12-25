@@ -477,7 +477,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   const climb = (t, y) => R * t + (y - R * (1 - Math.cos(t))) / Math.sin(t);
   const s0 = -climb(t1, h0);
   let st, th = Math.PI / 3;
-  const reset = () => { st = { s: s0, v: 0, maxY: 0 }; };
+  const reset = () => { st = { s: s0, v: 0 }; };
   reset();
   const deg = Lab.range('r-th', v => v + '°', reset);
   // While the slider is pressed the sphere waits at the starting point; it sets off on release.
@@ -543,7 +543,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
         st.v -= g * Math.sin(slope(st.s)) * h; st.s += st.v * h;
         if (st.s < s0) { st.s = s0; st.v = 0; }
       }
-      if (st.s > 0) st.maxY = Math.max(st.maxY, pos(st.s).y);
     },
     draw(S, c) {
       const { W, H } = S;
