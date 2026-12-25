@@ -177,8 +177,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
    While «Spingi» is held down a person pushes a crate at constant velocity; when it is released the crate stops almost at once.
    «Dai uno spintone» gives it a shove: the crate leaves their hands, slides a short way and stops. It looks as if motion
    needed a force. No vectors are drawn: friction, which explains what happens, is introduced by the text right after the figure.
-   Once the visitor has tried both the push and the shove, each time the crate has stopped a thought cloud above the
-   person's head says what the experience suggests; it goes away as soon as a button is pressed.
    Model: crate of mass M on a floor with kinetic friction μ·M·g, so M·a = F − μ·M·g while it moves.
    - Steady push: F = μ·M·g, so the velocity stays constant (a little more during the first instants, to get it moving).
    - Shove: constant force F = SHOVE while the hands stay on the crate, over the distance REACH; then F = 0. By the work-energy
@@ -195,7 +193,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   const PALM = 0.04 * HP;                           // from the wrist to the palm (m)
   const LEFT = -1.55;                               // abscissa of the left edge of the figure at the start (m)
   const LOOK = { head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a', shoe: 'tennis' };
-  const THOUGHT = 'Sembra che per tenere la cassa in movimento serva una forza continua';
   const handX = People.hand(HP, { pose: 'pushing' }).x;   // from the hip to the palms while pushing (m)
 
   /* A "stance" is {xh, J}: abscissa of the hip (m) and joints of the person (People.joints, in fractions of the height).
@@ -242,14 +239,11 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   let held = false;                                 // «Spingi» is being held down
   let st;
   /* from, to: stances the person is moving between, in dur seconds; x0 = where the crate was when the current shove or slide began;
-     want = a shove has been asked for.
-     rest = time since the crate stopped (s), null if it has not moved yet;
-     pushed, shoved = what the visitor has already tried; cloud = how far the thought cloud is open (0 = hidden, 1 = full size). */
+     want = a shove has been asked for. */
   function reset() {
     const s = stepping('pushing', -handX, strideStart(0));
     st = { ph: 'idle', t: 0, x: 0, v: 0, hip: -handX, phase: strideStart(0), foot: 0, front: 0, from: s, to: s, dur: 1, x0: 0,
-           want: false, rest: null,
-           pushed: false, shoved: false, cloud: st ? st.cloud : 0 };   // if it is open, the cloud closes with its animation
+           want: false };
   }
   reset();
   const enter = ph => { st.ph = ph; st.t = 0; };
@@ -328,48 +322,9 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   // width of the figure in metres and abscissa of its left edge: the camera follows the crate once it is past 44% of the width
   let width = 7.2;
   const camera = () => Math.max(LEFT, st.x - 0.44 * width);
-  // remembers what the visitor has tried and how long the crate has been still, and opens or closes the thought cloud (in 0.3 s)
-  function remember(dt) {
-    if (st.ph === 'push') st.pushed = true;
-    if (st.ph === 'shove' || st.ph === 'slide') st.shoved = true;
-    if (st.v > 0 || st.ph === 'push' || st.ph === 'shove') st.rest = 0;
-    else if (st.rest !== null) st.rest += dt;
-    const waiting = !held && !st.want && (st.ph === 'idle' || st.ph === 'release' || st.ph === 'slide');   // no command being carried out
-    const open = waiting && st.pushed && st.shoved && st.rest > 0.4;
-    st.cloud = Math.max(0, Math.min(1, st.cloud + (open ? dt : -dt) / 0.3));
-  }
-  // thought cloud with its bottom at y, centred on x as far as the figure (W wide) allows; (hx, hy) = top of the thinker's head
-  function cloud(c, W, x, y, hx, hy) {
-    const LH = 17, lines = [''];
-    c.font = UIF;
-    for (const word of THOUGHT.split(' ')) {        // wrap the text at 175 px
-      const last = lines[lines.length - 1], longer = last ? last + ' ' + word : word;
-      if (last && c.measureText(longer).width > 175) lines.push(word); else lines[lines.length - 1] = longer;
-    }
-    // ellipse around the text: semi-axes A and B; the puffs are centred on its edge, so the cloud is R wider on every side
-    const R = 14, A = Math.max(...lines.map(l => c.measureText(l).width)) / 2 + 18, B = lines.length * LH / 2 + 8;
-    const x0 = Math.max(A + R + 4, Math.min(x, W - A - R - 4)), y0 = y - R - B;           // centre
-    // puffs about 25 px apart along the edge, alternately larger and smaller, plus two small ones leading to the head
-    const DA = 0.01, piece = a => DA * Math.hypot(A * Math.sin(a), B * Math.cos(a));   // length of a small piece of edge at angle a
-    let edge = 0;
-    for (let a = 0; a < 2 * Math.PI; a += DA) edge += piece(a);
-    const n = 2 * Math.round(edge / 50), puffs = [];
-    for (let a = 0, run = 0; puffs.length < n; a += DA) {
-      if (run >= puffs.length * edge / n) puffs.push([x0 + A * Math.cos(a), y0 + B * Math.sin(a), puffs.length % 2 ? R - 2 : R]);
-      run += piece(a);
-    }
-    puffs.push([hx - 2, hy - 14, 4.5], [hx + 2, hy - 5, 2.5]);
-    // the same shape twice, first slightly larger: what is left visible of the first is the outline
-    for (const [colour, extra] of [[C.muted, 1.5], [C.bg, 0]]) {
-      c.fillStyle = colour; c.beginPath(); c.ellipse(x0, y0, A, B, 0, 0, Math.PI * 2);
-      for (const [px, py, r] of puffs) { c.moveTo(px + r + extra, py); c.arc(px, py, r + extra, 0, Math.PI * 2); }
-      c.fill();
-    }
-    lines.forEach((l, i) => text(c, l, x0, y0 + LH * (i + 0.5 - lines.length / 2), { align: 'center', halo: C.bg }));
-  }
   const sim = Lab.create($('fig-aristotle'), {
     resize(S) { width = Math.max(5.8, Math.min(7.2, S.W / 58)); },   // 5.8 m keep the person in view even after the longest slide
-    step(S, dt) { advance(dt); remember(dt); },
+    step(S, dt) { advance(dt); },
     draw(S, c) {
       const { W, H } = S;
       const ppm = W / width, cam = camera();            // ppm = pixels per metre
@@ -378,14 +333,6 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const side = SIDE * ppm, bx = X(st.x), p = person();
       Drawings.crate(c, bx + side / 2, gy, side, side);
       People.draw(c, X(p.xh), gy, HP * ppm, { ...LOOK, pose: p.J });
-      if (st.cloud > 0) {                           // the cloud grows out of the head and shrinks back into it
-        // top of the hair: 0.52 heights above the hip along the torso, which may be leaning
-        const hx = X(p.xh + 0.52 * HP * Math.sin(p.J.lean)), hy = gy - (p.J.hip + 0.52 * Math.cos(p.J.lean)) * HP * ppm;
-        const k = ease(st.cloud);
-        c.save(); c.translate(hx, hy); c.scale(k, k); c.translate(-hx, -hy);
-        cloud(c, W, hx, hy - 21, hx, hy);
-        c.restore();
-      }
     }
   });
   // «Spingi» works while it is held down, with the pointer or with the space bar or Enter
