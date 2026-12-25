@@ -550,7 +550,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
    then catches it at the same height, slowing it down. Ball and hand have the same velocity at release and at catch.
    The figure has two panels: above the ground frame (still camera), below the flatcar frame
    (camera moving with the flatcar: it is the ground that slides backwards).
-   The flatcar reappears from the left when it leaves on the right; throws start only if the ball lands inside the figure. */
+   The flatcar reappears from the left when it leaves on the right; throws start only if the ball lands inside the figure.
+   Seen from the ground, the trajectories of all the throws stay until the flatcar starts again from the left; a new velocity erases them. */
 {
   const g = 9.8, u = 6, Lw = 6, deck = 1.0, hp = 1.6; // m/s², m/s, flatcar length (m), deck height (m), girl's height (m)
   // the ball starts from the girl's hand, in the throwing pose: position (m) relative to her feet, taken from the drawing
@@ -573,11 +574,15 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     const T = tb - ta, s = (t - ta) / T, q = 1 - s;
     return q * q * ((1 + 2 * s) * ya + s * T * va) + s * s * ((3 - 2 * s) * y2 - q * T * v2);
   };
-  // t = time from release: the ball flies for 0 ≤ t < Tf, the arm is at rest once t reaches tEnd
-  const st = { xw: 4, xu: 0, t: tEnd, pause: 0.3, trail: [], showTrail: true, vw: 20 };
+  // t = time from release: the ball flies for 0 ≤ t < Tf, the arm is at rest once t reaches tEnd;
+  // last = trajectory of the latest throw, as points [abscissa of the ball from the ground (m), t]; trails = those of this run of the flatcar
+  const st = { xw: 4, xu: 0, t: tEnd, pause: 0.3, last: [], trails: [], showTrail: true, vw: 20 };
   const flying = () => st.t >= 0 && st.t < Tf;
   let V = 3;
-  Lab.range('r-throw-V', v => num(v, 1) + ' m/s', v => { V = v; });
+  Lab.range('r-throw-V', v => num(v, 1) + ' m/s', v => {
+    V = v; st.trails = [];
+    st.last = null;                                                 // a throw in progress is no longer recorded: its path would have a kink
+  });
   $('c-throw-trail').addEventListener('change', e => { st.showTrail = e.target.checked; });
   // height of the ball above the deck and its vertical velocity at time t of the flight
   const yb = t => hand + u * t - g * t * t / 2, vyb = t => u - g * t;
@@ -589,12 +594,15 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     step(S, dt) {
       st.xw += V * dt; st.xu += V * dt;
       if (V === 0 && (st.xw < Lw / 2 || st.xw > st.vw - Lw / 2)) st.xw = st.vw / 2; // at rest: it must stay in view
-      if (!flying() && st.xw - Lw / 2 > st.vw) st.xw = -Lw / 2;                       // reappears from the left
+      if (!flying() && st.xw - Lw / 2 > st.vw) { st.xw = -Lw / 2; st.trails = []; }   // reappears from the left
       if (st.t < tEnd) {
         const before = st.t < 0;
         st.t += dt; st.pause = 0;
-        if (before && st.t >= 0) st.trail = [];                       // release: a new trajectory begins
-        if (flying()) st.trail.push([st.xw + hx, st.t]);
+        if (before && st.t >= 0) {                                   // release: a new trajectory begins
+          if (V === 0) st.trails = [];                               // at rest they would all overlap
+          st.trails.push(st.last = []);
+        }
+        if (flying() && st.last) st.last.push([st.xw + hx, st.t]);
       } else {
         st.pause += dt;
         // throw only if the whole flight (displacement V·Tf, from the release point xr) stays inside the figure
@@ -627,10 +635,11 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
         const x0 = X(st.xw - Lw / 2), x1 = X(st.xw + Lw / 2);
         Drawings.platform(c, x0, x1, gy, Y(deck), st.xu / 0.3);
         People.draw(c, X(st.xw), Y(deck), hp * ppm, { pose: 'throwing', lift: lift(st.t) * ppm, head: 'pony', torso: 'hoodie', shirt: 'fabric', skin: '#d4a181', shoe: 'tennis' });
-        // trajectory: points of the ball, each drawn where the observer of that panel saw it
-        if (st.showTrail) {
-          for (let i = 0; i < st.trail.length; i += 2) {
-            const [xa, t] = st.trail[i];
+        // trajectories: points of the ball, each drawn where the observer of that panel saw it; from the flatcar
+        // they all overlap, so only the latest one is drawn
+        if (st.showTrail) for (const trail of pan === 0 ? st.trails : [st.last || []]) {
+          for (let i = 0; i < trail.length; i += 2) {
+            const [xa, t] = trail[i];
             const x = pan === 0 ? xa : st.xw + hx;               // from the flatcar the ball always has the same abscissa
             c.fillStyle = alpha(C.v, 0.45); c.beginPath(); c.arc(X(x), Y(deck + yb(t)), 2.5, 0, Math.PI * 2); c.fill();
           }
