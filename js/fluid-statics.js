@@ -867,7 +867,7 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       // stand: base, vertical rod and arm
       const yf = H - 14;
       Drawings.room(c, W, H, yf);
-      Scenery.indoors(c, W, yf, [['blackboard', 0.76, 0.26, { up: 0.52, wide: true }], ['plant', 0.93, 0.18]]);
+      Scenery.indoors(c, W, yf, [['plant', 0.93, 0.18]]);
       c.fillStyle = KD.rubber; c.fillRect(xc - 150, yf - 8, 100, 8); c.fillRect(xc - 108, 10, 8, yf - 18); c.fillRect(xc - 108, 10, 120, 8);
       // spring scale: body with the 0 to 20 N scale
       const y0 = 30, hb = 0.2 * ppm, kd = 4;                                 // kd: px of stretch per newton
