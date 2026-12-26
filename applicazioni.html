@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Applicazioni dei principi della dinamica</title>
-<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulle applicazioni dei principi della dinamica: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, corpi legati da funi e tensione, carrucola e macchina di Atwood. Simulazioni: oggetti che scivolano da un'asse che si inclina, un diagramma da costruire, una cassa tirata e spinta, un piano inclinato con attrito, blocchi e carrelli legati, una massa appesa a una carrucola. Chiude con esercizi svolti, riepilogo e quiz.">
+<meta name="claude:search" content="Capitolo interattivo di fisica per il liceo sulle applicazioni dei principi della dinamica: diagramma di corpo libero, scomposizione delle forze e forza normale, attrito statico e dinamico, piano inclinato, corpi a contatto, corpi legati da funi e tensione, carrucola e macchina di Atwood. Simulazioni: oggetti che scivolano da un'asse che si inclina, un diagramma da costruire, una cassa tirata e spinta, un piano inclinato con attrito, blocchi e carrelli legati, una massa appesa a una carrucola. Pagina in bozza: ci sono le simulazioni, gli esercizi svolti e i quiz, le spiegazioni sono da scrivere.">
 <link rel="stylesheet" href="css/style.css?v=32">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
@@ -48,7 +48,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <header class="hero band">
   <div class="in">
     <h1>Applicazioni dei principi della dinamica</h1>
-    <p class="lede">Conosciamo già le tre leggi di Newton. Adesso le mettiamo al lavoro su casi concreti: una cassa da trascinare, uno scivolo, due carrelli legati da una fune, un peso appeso a una carrucola. Cominciamo da un esperimento che puoi rifare sul tuo banco.</p>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo: le tre leggi di Newton messe al lavoro su casi concreti (una cassa da trascinare, uno scivolo, due carrelli legati da una fune, un peso appeso a una carrucola), a partire da un esperimento da rifare sul banco.</p>
     <figure class="exp">
       <div class="fig" id="fig-plank" style="--h:clamp(240px,36vh,340px)" data-label="Un oggetto appoggiato su un'asse di legno che si può inclinare: a un certo angolo comincia a scivolare"></div>
       <div class="ctl">
@@ -80,19 +80,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 </nav>
 
+<!-- The paragraphs marked with class "todo" are placeholders: each one sums up what the missing text has to explain -->
 <main>
 <div class="prose">
-  <p>Ogni oggetto ha il suo angolo: finché l'asse è poco inclinata resta fermo, come incollato; poi, superato un angolo preciso, parte di colpo. E c'è di più: una volta partito, puoi riabbassare un po' l'asse e l'oggetto continua a scivolare. Perché proprio quell'angolo? E perché per fermarlo non basta tornare indietro di poco? Alla fine della sezione sul piano inclinato sapremo rispondere con precisione, numeri alla mano.</p>
-  <p>Per arrivarci useremo soltanto i tre principi della dinamica, che ripassiamo in breve.</p>
-</div>
-
-<div class="law">
-  <b class="t">I tre principi in tre righe</b>
-  <p><b>1.</b> Se la forza risultante su un corpo è nulla, la sua velocità non cambia. <b>2.</b> Se non è nulla, il corpo accelera: <span class="vec">F</span> = <var>m</var> <span class="vec">a</span>. <b>3.</b> Le forze nascono in coppia: se A spinge B, B spinge A con una forza uguale e opposta.</p>
-</div>
-
-<div class="prose">
-  <p>Se qualcosa non ti torna, li trovi spiegati passo per passo nel capitolo <a href="dinamica.html">I principi della dinamica</a>. In tutta la pagina i colori sono quelli di sempre, e useremo <var>g</var> = 9,8 m/s².</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa si osserva con l'asse: ogni oggetto parte di colpo a un angolo preciso e, una volta partito, continua a scivolare anche se si riabbassa un po' l'asse. Domande a cui si risponderà alla fine della sezione sul piano inclinato: perché proprio quell'angolo, e perché per fermarlo non basta tornare indietro di poco?</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Frase di passaggio: per rispondere bastano i tre principi della dinamica, ripassati in breve.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: I tre principi in tre righe: se la forza risultante è nulla la velocità non cambia; se non è nulla, F = m a; le forze nascono in coppia, uguali e opposte.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Rimando al capitolo <a href="dinamica.html">I principi della dinamica</a> per chi vuole ripassare; i colori delle frecce e il valore g = 9,8 m/s² usati in tutta la pagina.</p>
   <div class="key" aria-label="Legenda dei colori">
     <span class="cF"><i></i> forza</span>
     <span class="cv"><i></i> velocità</span>
@@ -100,14 +94,8 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 
   <h2 id="metodo">Il diagramma di corpo libero</h2>
-  <p>I problemi di dinamica sembrano tutti diversi, ma si risolvono quasi sempre con lo stesso metodo, in quattro passi.</p>
-  <ol>
-    <li><b>Isola il corpo.</b> Scegli il corpo di cui vuoi studiare il moto e immagina di ritagliarlo dalla scena.</li>
-    <li><b>Elenca le forze che agiscono su di lui.</b> Solo quelle che altri corpi esercitano <em>su</em> di lui, non quelle che lui esercita sugli altri. Ogni forza deve avere un «autore»: la Terra, il pavimento, una fune, una mano.</li>
-    <li><b>Scegli gli assi.</b> Di solito conviene un asse nella direzione del moto e uno perpendicolare.</li>
-    <li><b>Applica il secondo principio lungo ciascun asse.</b> Somma le forze lungo <var>x</var> e uguagliale a <var>m a<sub>x</sub></var>; poi fai lo stesso lungo <var>y</var>.</li>
-  </ol>
-  <p>Il disegno del corpo isolato, con tutte e sole le forze che agiscono su di lui, si chiama <b>diagramma di corpo libero</b>. È il passo in cui si sbaglia più spesso, quindi proviamo subito. Una persona trascina una cassa sul pavimento con una fune. Quali forze agiscono sulla cassa? Attivale dalla lista: alcune sono trappole.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del metodo in quattro passi per i problemi di dinamica: isolare il corpo; elencare solo le forze che agiscono su di lui, ognuna con il suo «autore»; scegliere gli assi; applicare il secondo principio lungo ciascun asse.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Definizione di diagramma di corpo libero; presentazione della simulazione: scegliere da una lista, che contiene alcune trappole, le forze su una cassa trascinata con una fune.</p>
 </div>
 
 <!-- S2: building the free-body diagram -->
@@ -130,20 +118,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Le forze giuste sono quattro: peso, normale, tensione e attrito. Le altre tre sono gli errori tipici, e conviene riconoscerli.</p>
-  <ul>
-    <li><b>La «forza del moto» non esiste.</b> Un corpo che si muove non ha bisogno di una forza che lo porti avanti: lo dice il primo principio. Se non riesci a indicare chi la esercita, quella forza non c'è.</li>
-    <li><b>Le forze esercitate <em>dalla</em> cassa non vanno nel suo diagramma.</b> La cassa tira la fune e preme sul pavimento, ma quelle forze agiscono sulla fune e sul pavimento. Sono le reazioni, per il terzo principio, della tensione e della normale.</li>
-    <li><b>Azione e reazione non stanno mai nello stesso diagramma</b>, proprio perché agiscono su corpi diversi.</li>
-  </ul>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della soluzione (peso, normale, tensione, attrito) e dei tre errori tipici: la «forza del moto» non esiste; le forze esercitate dalla cassa non vanno nel suo diagramma; azione e reazione non stanno mai nello stesso diagramma, perché agiscono su corpi diversi.</p>
 
   <h2 id="componenti">Scomporre una forza, e la forza normale</h2>
-  <p>Nel diagramma della cassa tre forze sono verticali o orizzontali, ma la tensione è obliqua. Per applicare il secondo principio lungo gli assi conviene sostituirla con due forze, una orizzontale e una verticale, che insieme hanno lo stesso effetto: sono le sue <b>componenti</b>. La freccia obliqua è la diagonale del rettangolo che ha per lati le due componenti.</p>
-  <p>Per calcolarle serve un po' di trigonometria. In un triangolo rettangolo, preso uno degli angoli acuti α, si definiscono tre rapporti tra i lati:</p>
-  <p class="formula"><span class="m">sin α = "cateto opposto"/"ipotenusa"</span>, &nbsp; <span class="m">cos α = "cateto adiacente"/"ipotenusa"</span>, &nbsp; <span class="m">tan α = "opposto"/"adiacente"</span></p>
-  <p>Questi rapporti dipendono solo dall'angolo, non dalla grandezza del triangolo, e la calcolatrice li conosce: per esempio sin 30° = 0,5 e cos 30° ≈ 0,87. Per una forza <var>F</var> inclinata di un angolo α sull'orizzontale, la forza è l'ipotenusa e le componenti sono i cateti:</p>
-  <p class="formula"><span class="m">F_x = F cos α</span>, &nbsp; <span class="m">F_y = F sin α</span></p>
-  <p>Proviamo con la cassa, questa volta ferma su un pavimento così liscio che possiamo ignorare l'attrito. Trascina la punta della freccia rossa, oppure usa i cursori, e guarda che cosa succede alla forza normale.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle componenti di una forza obliqua: una orizzontale e una verticale, che insieme hanno lo stesso effetto; la forza è la diagonale del rettangolo che ha per lati le componenti.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di seno, coseno e tangente come rapporti tra i lati di un triangolo rettangolo.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del fatto che i rapporti dipendono solo dall'angolo (sin 30° = 0,5; cos 30° ≈ 0,87) e delle componenti di una forza inclinata di α: F<sub>x</sub> = F cos α, F<sub>y</sub> = F sin α.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione della simulazione: una cassa ferma su un pavimento liscio, tirata da una fune obliqua; osservare che cosa succede alla forza normale.</p>
 </div>
 
 <!-- S3: slanted rope, components and normal force -->
@@ -158,12 +139,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>In verticale la cassa non si muove, quindi lungo <var>y</var> la forza risultante è zero: la normale, la componente verticale della fune e il peso si bilanciano.</p>
-  <p class="formula"><span class="m">N + F sin α - P = 0 ⟹ N = P - F sin α</span></p>
-  <p>Ecco la lezione importante: <b>la forza normale non è sempre uguale al peso</b>. Il pavimento non «sa» quanto pesa la cassa; spinge esattamente quanto serve perché la cassa non sprofondi. Se la fune alleggerisce la cassa tirandola un po' verso l'alto, il pavimento spinge di meno. Se invece qualcuno preme la cassa dall'alto, spinge di più. E quando la componente verticale della fune supera il peso, la normale arriva a zero e la cassa si stacca dal pavimento.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'equilibrio in verticale: N + F sin α − P = 0, quindi N = P − F sin α.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché la forza normale non è sempre uguale al peso: il pavimento spinge quanto serve. Di meno se la fune tira verso l'alto, di più se qualcuno preme dall'alto; quando la componente verticale supera il peso la normale si annulla e la cassa si stacca.</p>
 
   <h2 id="attrito">Attrito statico e attrito dinamico</h2>
-  <p>Nel capitolo sui principi abbiamo incontrato l'attrito di un corpo che scivola: una forza opposta al moto che lo rallenta. Ma c'è un attrito anche quando il corpo è fermo. Prova a spingere un armadio pesante: spingi piano e non si muove. Eppure gli stai applicando una forza! Per il primo principio, se resta fermo, qualcos'altro deve bilanciare la tua spinta: è il pavimento, con una forza d'attrito uguale e opposta. Vediamo come si comporta.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'attrito su un corpo fermo: un armadio spinto piano non si muove, quindi per il primo principio il pavimento bilancia la spinta. Presentazione della simulazione della cassa spinta con forza crescente.</p>
 </div>
 
 <!-- S4: pushing a crate, static and kinetic friction -->
@@ -179,20 +159,10 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Il grafico racconta tutta la storia. Finché la cassa è ferma, l'attrito si adatta: cresce insieme alla spinta e la bilancia esattamente, in ogni istante. Questa è la forza di <b>attrito statico</b>. Però non può crescere all'infinito: c'è un valore massimo, e quando la spinta lo supera la cassa parte. Da quel momento agisce l'<b>attrito dinamico</b>, che ha un valore fisso, più basso del massimo statico. Ecco perché un mobile pesante «parte di scatto»: appena si stacca, il freno diminuisce di colpo. Ed ecco perché, una volta in moto, puoi spingere un po' meno e continuare a muoverlo.</p>
-  <p>Entrambe le forze d'attrito sono proporzionali alla forza normale, cioè a quanto le due superfici sono premute l'una contro l'altra. Il fattore di proporzionalità è un numero puro che dipende dalle due superfici, il <b>coefficiente d'attrito</b>: μ<sub>s</sub> per l'attrito statico, μ<sub>d</sub> per quello dinamico.</p>
-</div>
-
-<div class="law">
-  <b class="t">Le leggi dell'attrito radente</b>
-  <p><b>Statico</b>, quando le superfici non scivolano: l'attrito si oppone al moto che ci sarebbe senza di lui, e vale quanto serve per impedirlo, fino a un massimo.</p>
-  <p class="eq"><span class="m">F_s <= μ_s N</span></p>
-  <p style="margin-top:14px"><b>Dinamico</b>, quando le superfici scivolano: l'attrito è opposto alla velocità e ha un valore fisso.</p>
-  <p class="eq"><span class="m">F_d = μ_d N</span></p>
-</div>
-
-<div class="prose">
-  <p>Di solito μ<sub>d</sub> è più piccolo di μ<sub>s</sub>. Ecco qualche valore indicativo: quelli veri dipendono molto da quanto le superfici sono pulite, lisce o umide.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del grafico: l'attrito statico cresce insieme alla spinta fino a un massimo; quando la cassa parte agisce l'attrito dinamico, fisso e più piccolo. Per questo un mobile pesante parte di scatto, e poi basta spingere un po' meno.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della proporzionalità tra attrito e forza normale; i coefficienti d'attrito μ<sub>s</sub> e μ<sub>d</sub>, numeri puri che dipendono dalle due superfici.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: Le leggi dell'attrito radente. Statico: vale quanto serve per impedire il moto, fino a un massimo, F<sub>s</sub> ≤ μ<sub>s</sub> N. Dinamico: opposto alla velocità, con valore fisso, F<sub>d</sub> = μ<sub>d</sub> N.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione della tabella dei coefficienti: di solito μ<sub>d</sub> è minore di μ<sub>s</sub>; i valori sono indicativi, perché dipendono da quanto le superfici sono pulite, lisce o umide.</p>
   <table class="coeff">
     <thead><tr><th>Superfici a contatto</th><th>μ<sub>s</sub></th><th>μ<sub>d</sub></th></tr></thead>
     <tbody>
@@ -204,11 +174,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
       <tr><td>teflon su teflon</td><td>0,04</td><td>0,04</td></tr>
     </tbody>
   </table>
-  <p>Due osservazioni che sorprendono. La prima: con buona approssimazione l'attrito <em>non dipende dall'area</em> di contatto. Un mattone scivola allo stesso modo appoggiato sulla faccia larga o su quella stretta: sulla faccia stretta la superficie è minore, ma è premuta di più. La seconda: l'attrito non è solo un fastidio. Senza attrito statico tra scarpe e pavimento non potremmo camminare, e un'auto non potrebbe né partire né frenare né curvare.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di due fatti sorprendenti: l'attrito non dipende dall'area di contatto (un mattone appoggiato sulla faccia larga o su quella stretta); l'attrito non è solo un fastidio, perché senza non si potrebbe camminare, né partire, frenare o curvare in auto.</p>
 
   <h2 id="piano">Il piano inclinato</h2>
-  <p>Torniamo all'asse inclinata dell'inizio. Su un corpo appoggiato a un piano inclinato il peso è sempre verticale, ma il moto può avvenire solo lungo il piano. Conviene quindi scegliere gli assi in modo diverso dal solito: uno parallelo al piano, uno perpendicolare. Allora la normale e l'attrito stanno già sugli assi, e l'unica forza da scomporre è il peso.</p>
-  <p>Le sue due componenti hanno un significato chiaro: la <b>componente parallela</b> <var>P</var><sub>∥</sub> tira il corpo giù lungo il piano; la <b>componente perpendicolare</b> <var>P</var><sub>⊥</sub> lo preme contro il piano. Trascina il vertice del piano per cambiarne l'inclinazione.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della scelta degli assi sul piano inclinato, uno parallelo e uno perpendicolare al piano: così l'unica forza da scomporre è il peso.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del significato delle due componenti del peso: P<sub>∥</sub> tira il corpo giù lungo il piano, P<sub>⊥</sub> lo preme contro il piano. Presentazione della simulazione con il vertice da trascinare.</p>
 </div>
 
 <!-- S5: components of the weight on the inclined plane -->
@@ -223,13 +193,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Il triangolo formato dal peso e dalle sue componenti ha gli stessi angoli del piano inclinato: i due triangoli sono simili. In particolare l'angolo tra il peso e la componente perpendicolare è proprio α. Per questo il peso, che è l'ipotenusa, si scompone così:</p>
-  <p class="formula"><span class="m">P_∥ = P sin α = P * h/l</span>, &nbsp; <span class="m">P_⊥ = P cos α</span></p>
-  <p>La seconda forma, con altezza e lunghezza del piano, non richiede la trigonometria: un piano alto 1 m e lungo 4 m riduce la spinta lungo il piano a un quarto del peso. Con α = 0 la componente parallela sparisce; con α = 90° il piano è una parete verticale e tutto il peso diventa parallelo, cioè il corpo cade.</p>
-  <p>Se non c'è attrito, l'unica forza lungo il piano è <var>P</var><sub>∥</sub>, quindi <var>m a</var> = <var>m g</var> sin α:</p>
-  <p class="formula"><span class="m">a = g sin α = g * h/l</span></p>
-  <p>Il piano inclinato «diluisce» la gravità. È per questo che Galileo lo usò per studiare la caduta dei corpi: con un piano poco inclinato il moto diventa abbastanza lento da poterlo misurare con gli strumenti dell'epoca.</p>
-  <p>Aggiungiamo l'attrito. Sul piano la forza normale bilancia la componente perpendicolare del peso, quindi <var>N</var> = <var>P</var> cos α, e da qui si ricavano gli attriti. Nel laboratorio qui sotto puoi cambiare l'inclinazione e i due coefficienti, lasciar andare il blocco dalla cima oppure lanciarlo verso l'alto dal fondo.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della scomposizione con i triangoli simili, in cui l'angolo tra il peso e la componente perpendicolare è α: P<sub>∥</sub> = P sin α = P h / l, P<sub>⊥</sub> = P cos α.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della forma con altezza e lunghezza, che non richiede la trigonometria (un piano alto 1 m e lungo 4 m riduce la forza a un quarto del peso), e dei casi limite α = 0 e α = 90°.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'accelerazione senza attrito: m a = m g sin α, quindi a = g sin α = g h / l.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del piano inclinato che «diluisce» la gravità: per questo Galileo lo usò per studiare la caduta dei corpi con gli strumenti dell'epoca.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della forza normale sul piano, N = P cos α, da cui si ricavano gli attriti; presentazione del laboratorio con inclinazione e coefficienti regolabili, in cui il blocco si lascia andare dalla cima o si lancia dal fondo.</p>
 </div>
 
 <!-- S6: inclined-plane lab with friction -->
@@ -250,16 +218,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Il blocco fermo resta fermo finché l'attrito statico riesce a bilanciare la componente parallela del peso, cioè finché <var>m g</var> sin α ≤ μ<sub>s</sub> <var>m g</var> cos α. Dividendo per <var>m g</var> cos α:</p>
-  <p class="formula">il blocco resta fermo finché <span class="m">tan α <= μ_s</span></p>
-  <p>La massa si semplifica: l'angolo a cui un corpo comincia a scivolare non dipende da quanto pesa, ma solo dalle superfici. L'angolo per cui tan α = μ<sub>s</sub> si chiama <b>angolo limite</b>, e misurarlo è il modo più semplice per ricavare μ<sub>s</sub>: basta inclinare piano piano un'asse, come all'inizio della pagina.</p>
-  <p>Quando scivola, cambia anche il verso dell'attrito, che è sempre opposto alla velocità:</p>
-  <ul>
-    <li>in <b>discesa</b> l'attrito punta verso l'alto e frena la discesa: <var>a</var> = <var>g</var> (sin α − μ<sub>d</sub> cos α), verso il basso;</li>
-    <li>in <b>salita</b> l'attrito punta verso il basso, come la componente del peso, e i due effetti si sommano: <var>a</var> = <var>g</var> (sin α + μ<sub>d</sub> cos α), verso il basso.</li>
-  </ul>
-  <p>Per questo un blocco lanciato verso l'alto rallenta in fretta, e poi riscende (se riscende) molto più piano. Se tan α sta tra μ<sub>d</sub> e μ<sub>s</sub>, una volta fermo in cima resta lì.</p>
-  <p>Adesso possiamo rispondere alle domande dell'inizio. La moneta resta ferma finché tan α ≤ μ<sub>s</sub>, e parte appena l'angolo supera l'angolo limite: ogni oggetto ha il suo, perché ha il suo μ<sub>s</sub>. Una volta in moto, però, conta μ<sub>d</sub>, che è più piccolo. Se riabbassi l'asse a un angolo con tan α compreso tra μ<sub>d</sub> e μ<sub>s</sub>, la componente del peso batte ancora l'attrito dinamico e la moneta continua ad accelerare. Per fermarla devi scendere sotto l'angolo per cui tan α = μ<sub>d</sub>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della condizione di equilibrio: da m g sin α ≤ μ<sub>s</sub> m g cos α si ottiene che il blocco resta fermo finché tan α ≤ μ<sub>s</sub>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'angolo limite, per cui tan α = μ<sub>s</sub>: non dipende dalla massa, ed è il modo più semplice per misurare μ<sub>s</sub>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del verso dell'attrito durante il moto. In discesa: a = g (sin α − μ<sub>d</sub> cos α); in salita gli effetti si sommano: a = g (sin α + μ<sub>d</sub> cos α), in entrambi i casi verso il basso.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del blocco lanciato verso l'alto: rallenta in fretta e riscende più piano; se tan α è compresa tra μ<sub>d</sub> e μ<sub>s</sub>, una volta fermo in cima resta lì.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della risposta alle domande iniziali: l'oggetto parte quando tan α supera μ<sub>s</sub>; una volta in moto conta μ<sub>d</sub>, più piccolo, e per fermarlo bisogna scendere sotto l'angolo per cui tan α = μ<sub>d</sub>.</p>
 </div>
 
 <div class="quiz">
@@ -276,9 +239,8 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <h2 id="contatto">Corpi a contatto</h2>
-  <p>Finora abbiamo studiato un corpo alla volta. Spesso però i corpi sono due o più, e si toccano o sono legati. Pensa a due scatoloni affiancati sul pavimento, spinti da una mano che preme solo sul primo. Il metodo resta lo stesso, con una libertà in più: possiamo scegliere quale corpo isolare. Se isoliamo il <em>sistema</em> formato dai due scatoloni, le forze che si scambiano tra loro sono interne: per il terzo principio sono uguali e opposte e, nella somma, si cancellano. Resta solo la spinta esterna, quindi</p>
-  <p class="formula"><span class="m">a = F/(m_A + m_B)</span></p>
-  <p>Per trovare la forza di contatto, invece, bisogna isolare uno scatolone. Su quello davanti agisce soltanto la spinta di quello dietro, che deve dargli tutta la sua accelerazione: <var>F</var><sub>contatto</sub> = <var>m</var><sub>davanti</sub> · <var>a</var>. Prova a scambiare l'ordine dei due blocchi.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del metodo per due corpi a contatto (due scatoloni spinti da una mano): si può isolare l'intero sistema; le forze interne si cancellano per il terzo principio e resta a = F / (m<sub>A</sub> + m<sub>B</sub>).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della forza di contatto, che si trova isolando il corpo davanti: F<sub>contatto</sub> = m<sub>davanti</sub> · a. Invito a scambiare l'ordine dei blocchi nella simulazione.</p>
 </div>
 
 <!-- S7: two blocks pushed together -->
@@ -295,11 +257,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>L'accelerazione non cambia scambiando i blocchi: dipende solo dalla massa totale. La forza di contatto invece sì. Se davanti c'è il blocco leggero, gli basta una piccola spinta; se davanti c'è quello pesante, la forza di contatto si avvicina alla spinta della mano. In ogni caso le due frecce della forza di contatto sono uguali e opposte, come vuole il terzo principio, e agiscono su blocchi diversi.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del risultato: scambiando i blocchi l'accelerazione resta uguale, mentre la forza di contatto è piccola se davanti c'è il blocco leggero e grande se c'è quello pesante. Le due forze di contatto sono uguali e opposte e agiscono su blocchi diversi.</p>
 
   <h2 id="funi">Corpi legati da funi: la tensione</h2>
-  <p>Una fune tesa tira i corpi a cui è legata. La forza con cui tira si chiama <b>tensione</b>. Nei problemi si usa quasi sempre una <b>fune ideale</b>: inestensibile, così i corpi legati si muovono insieme con la stessa accelerazione, e di massa trascurabile, così la tensione è la stessa in tutti i punti e la fune tira con la stessa forza i due corpi alle sue estremità. Una fune può solo tirare, mai spingere: se si allenta, la tensione è zero.</p>
-  <p>Ecco un trenino di tre carrelli legati da due funi. La forza tira il primo carrello; gli altri vengono trascinati dalle funi.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della tensione e della fune ideale: inestensibile (i corpi legati hanno la stessa accelerazione) e di massa trascurabile (la tensione è la stessa in tutti i punti). Una fune può solo tirare, mai spingere.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione della simulazione: tre carrelli legati da due funi, con la forza applicata al primo.</p>
 </div>
 
 <!-- S8: train of carts -->
@@ -315,7 +277,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Le tensioni crescono andando verso la testa del treno. Il motivo si vede isolando i pezzi giusti. La fune tra il secondo e il terzo carrello deve accelerare solo il terzo: <var>T</var><sub>2</sub> = <var>m</var><sub>3</sub> <var>a</var>. Quella tra il primo e il secondo deve accelerare il secondo <em>e</em> il terzo: <var>T</var><sub>1</sub> = (<var>m</var><sub>2</sub> + <var>m</var><sub>3</sub>) <var>a</var>. Ogni fune tira tutto quello che c'è dietro di lei. È lo stesso motivo per cui, in un treno vero, il gancio più sollecitato è quello subito dietro la locomotiva.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché le tensioni crescono verso la testa del treno: ogni fune accelera tutto ciò che ha dietro, T<sub>2</sub> = m<sub>3</sub> a e T<sub>1</sub> = (m<sub>2</sub> + m<sub>3</sub>) a. Esempio: il gancio più sollecitato è quello subito dietro la locomotiva.</p>
 </div>
 
 <div class="quiz">
@@ -332,8 +294,8 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <h2 id="carrucola">La carrucola e la macchina di Atwood</h2>
-  <p>Una fune può anche cambiare direzione passando su una <b>carrucola</b>, una ruota che gira libera attorno al suo asse. Se la carrucola è ideale, cioè leggera e senza attriti, la tensione è la stessa ai due lati: la carrucola cambia la direzione della forza, non la sua intensità.</p>
-  <p>Ecco un caso classico: un blocco su un tavolo, legato con una fune che passa su una carrucola sul bordo e regge una massa appesa. La massa appesa tira giù, la fune trasmette la trazione al blocco. Ma chi vince? Con il tavolo ruvido, cerca la massa appesa più piccola che riesce a far partire il blocco.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della carrucola ideale, leggera e senza attriti: cambia la direzione della forza, non la sua intensità.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione della simulazione: un blocco su un tavolo legato a una massa appesa; con il tavolo ruvido, cercare la massa appesa più piccola che fa partire il blocco.</p>
 </div>
 
 <!-- S9: block on the table and hanging mass -->
@@ -353,11 +315,10 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Sul tavolo ruvido il blocco parte solo se il peso della massa appesa supera l'attrito statico massimo: <var>m</var><sub>2</sub> <var>g</var> &gt; μ<sub>s</sub> <var>m</var><sub>1</sub> <var>g</var>, cioè <var>m</var><sub>2</sub> &gt; μ<sub>s</sub> <var>m</var><sub>1</sub>. Con un blocco di 2 kg servono più di 0,8 kg.</p>
-  <p>E quando il sistema si muove, quanto vale la tensione? Viene spontaneo pensare che sia uguale al peso della massa appesa, ma non può essere: se lo fosse, sulla massa appesa le forze si bilancerebbero e non accelererebbe. Mentre scende, la tensione è <em>minore</em> del suo peso. Solo quando tutto è fermo le due forze sono uguali.</p>
-  <p>Mettiamo ora due masse appese ai due lati della stessa carrucola. Questo dispositivo fu inventato nel 1784 dall'inglese George Atwood proprio per misurare l'accelerazione di gravità. Applicando il secondo principio al sistema, la forza che lo mette in moto è la differenza dei due pesi, mentre la massa da accelerare è la somma delle due masse:</p>
-  <p class="formula"><span class="m">a = g * (m_2 - m_1)/(m_1 + m_2)</span></p>
-  <p>L'idea di Atwood è proprio questa: con due masse quasi uguali l'accelerazione diventa piccola a piacere, e il moto, lento, si misura facilmente con un righello e un orologio. Dall'accelerazione misurata si risale a <var>g</var>. Prova tu: scegli le masse, lascia andare e leggi in quanto tempo la massa più pesante scende di 1 m.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della condizione perché il blocco parta: m<sub>2</sub> &gt; μ<sub>s</sub> m<sub>1</sub>; con un blocco di 2 kg servono più di 0,8 kg.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché, mentre la massa appesa scende, la tensione è minore del suo peso; le due forze sono uguali solo quando tutto è fermo.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della macchina di Atwood (George Atwood, 1784): la differenza dei pesi mette in moto la somma delle masse, a = g (m<sub>2</sub> − m<sub>1</sub>) / (m<sub>1</sub> + m<sub>2</sub>).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'idea di Atwood: con masse quasi uguali il moto è lento e si misura facilmente, e dall'accelerazione si risale a g. Presentazione della simulazione: misurare il tempo per scendere di 1 m.</p>
 </div>
 
 <!-- S10: Atwood machine -->
@@ -374,9 +335,8 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Se cronometri un tempo <var>t</var> per un percorso <var>d</var> = 1,00 m partendo da fermo, il moto è uniformemente accelerato e <var>d</var> = ½ <var>a t</var>², quindi <var>a</var> = 2<var>d</var> / <var>t</var>². Poi, rovesciando la formula di Atwood, <var>g</var> = <var>a</var> · (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>) / (<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>). Con masse molto diverse il moto è rapido e un errore di un decimo di secondo pesa molto; con masse quasi uguali il tempo è lungo e la misura più precisa. Il simulatore usa <var>g</var> = 9,8 m/s², quindi è questo il valore che dovresti ritrovare.</p>
-  <p>Anche qui la tensione sta in mezzo ai due pesi: è minore del peso della massa che scende, e maggiore del peso di quella che sale. Proprio così entrambe le masse possono accelerare, una verso il basso e una verso l'alto. Isolando una delle due masse si trova</p>
-  <p class="formula"><span class="m">T = (2 g m_1 m_2)/(m_1 + m_2)</span></p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si ricava g dalla misura: a = 2d / t², poi g = a (m<sub>1</sub> + m<sub>2</sub>) / (m<sub>2</sub> − m<sub>1</sub>). Con masse molto diverse gli errori sul tempo pesano di più; il valore da ritrovare è 9,8 m/s².</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della tensione nella macchina di Atwood, compresa tra i due pesi: T = 2 g m<sub>1</sub> m<sub>2</sub> / (m<sub>1</sub> + m<sub>2</sub>).</p>
 </div>
 
 <div class="quiz">
@@ -394,42 +354,8 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <h2 id="riepilogo">Riepilogo</h2>
-</div>
+  <p class="todo">RIEPILOGO DA SCRIVERE: il metodo (isolare il corpo, ΣF<sub>x</sub> = m a<sub>x</sub>); la forza normale, che non è sempre uguale al peso; l'attrito statico (F<sub>s</sub> ≤ μ<sub>s</sub> N) e dinamico (F<sub>d</sub> = μ<sub>d</sub> N); il piano inclinato (P<sub>∥</sub> = P sin α, P<sub>⊥</sub> = P cos α, tan α ≤ μ<sub>s</sub>); i corpi legati (a = F<sub>est</sub> / m<sub>tot</sub>); funi e carrucole ideali.</p>
 
-<div class="sum">
-  <div>
-    <h3>Il metodo</h3>
-    <p class="eq"><span class="m">ΣF_x = m a_x</span></p>
-    <p>Isola il corpo, disegna solo le forze che agiscono su di lui, scegli gli assi e applica il secondo principio lungo ciascuno.</p>
-  </div>
-  <div>
-    <h3>La forza normale</h3>
-    <p class="eq"><span class="m">N = "quanto serve"</span></p>
-    <p>È la spinta di una superficie, perpendicolare a essa. Non è sempre uguale al peso: dipende dalle altre forze.</p>
-  </div>
-  <div>
-    <h3>L'attrito</h3>
-    <p class="eq"><span class="m">F_s <= μ_s N</span>, &nbsp; <span class="m">F_d = μ_d N</span></p>
-    <p>Lo statico si adatta fino a un massimo; il dinamico ha un valore fisso, di solito più basso, ed è opposto alla velocità.</p>
-  </div>
-  <div>
-    <h3>Il piano inclinato</h3>
-    <p class="eq"><span class="m">P_∥ = P sin α</span>, &nbsp; <span class="m">P_⊥ = P cos α</span></p>
-    <p>Senza attrito <var>a</var> = <var>g</var> sin α. Un corpo fermo resta fermo finché tan α ≤ μ<sub>s</sub>.</p>
-  </div>
-  <div>
-    <h3>Corpi legati</h3>
-    <p class="eq"><span class="m">a = F_est/m_tot</span></p>
-    <p>Per l'accelerazione si guarda il sistema intero; per le forze di contatto e le tensioni si isola un corpo alla volta.</p>
-  </div>
-  <div>
-    <h3>Funi e carrucole</h3>
-    <p class="eq"><var>T</var> uguale ai due capi</p>
-    <p>Una fune ideale tira con la stessa forza alle due estremità, anche se passa su una carrucola ideale. Una fune può solo tirare.</p>
-  </div>
-</div>
-
-<div class="prose">
   <h2 id="quiz">Mettiti alla prova</h2>
   <p>Sette domande per controllare di aver capito. Scegli una risposta: vedrai subito se è giusta, e perché.</p>
 </div>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I fluidi in movimento</title>
-<meta name="description" content="Capitolo interattivo di fisica per il liceo sulla dinamica dei fluidi: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli, effetto Venturi, legge di Torricelli, portanza di un'ala, attrito viscoso, legge di Stokes e velocità limite, con esercizi svolti e quiz.">
+<meta name="description" content="Capitolo interattivo di fisica per il liceo sulla dinamica dei fluidi: correnti e linee di corrente, portata, equazione di continuità, equazione di Bernoulli, effetto Venturi, legge di Torricelli, portanza di un'ala, attrito viscoso, legge di Stokes e velocità limite, con esercizi svolti e quiz. Pagina in bozza: ci sono le simulazioni, gli esercizi svolti e i quiz, le spiegazioni sono da scrivere.">
 <link rel="stylesheet" href="css/style.css?v=32">
 <!-- site logo: icon for the tab and bookmarks (favicon), for the iPhone home screen (apple-touch-icon)
      and for Android (manifest). The files are in the root and in the icons/ folder. -->
@@ -39,7 +39,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 <header class="hero band">
   <div class="in">
     <h1>I fluidi in movimento</h1>
-    <p class="lede">Chiunque abbia annaffiato un giardino conosce il trucco: se copri con il pollice una parte della bocca del tubo, l'acqua schizza molto più lontano. Eppure il rubinetto è lo stesso, e non hai aggiunto nessuna pompa. Da dove viene quella velocità in più? Provalo qui sotto: la risposta arriverà tra qualche paragrafo.</p>
+    <p class="todo">PARAGRAFO DA SCRIVERE: Introduzione al capitolo: coprendo con il pollice una parte della bocca del tubo da giardino, l'acqua schizza più lontano, anche se il rubinetto è lo stesso. Invito a chiedersi da dove viene quella velocità in più.</p>
     <figure class="exp">
       <div class="fig" id="fig-tube" style="--h:clamp(240px,38vh,340px)" data-label="Una persona annaffia con un tubo tenuto in orizzontale; coprendo la bocca con il pollice il getto arriva più lontano"></div>
       <div class="ctl">
@@ -66,18 +66,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 </nav>
 
+<!-- The paragraphs marked with class "todo" are placeholders: each one sums up what the missing text has to explain -->
 <main>
 <div class="prose">
-  <p>Nel capitolo <a href="fluidostatica.html">La statica dei fluidi</a> abbiamo studiato liquidi e gas fermi: la pressione, come cresce scendendo in profondità, perché le cose galleggiano. Adesso li mettiamo in moto. L'acqua nei tubi di casa, il sangue nelle arterie, l'aria attorno all'ala di un aereo e quella che frena un paracadutista obbediscono a poche regole, che nascono dai principi della dinamica che già conosciamo.</p>
-</div>
-
-<div class="law">
-  <b class="t">Quello che sappiamo dei fluidi fermi</b>
-  <p><b>Pressione:</b> forza perpendicolare diviso area, <var>p</var> = <var>F</var> / <var>A</var>, in pascal (1 Pa = 1 N/m²). <b>Legge di Stevino:</b> a profondità <var>h</var> sotto la superficie libera <var>p</var> = <var>p</var><sub>0</sub> + ρ<var>gh</var>. <b>Spinta di Archimede:</b> un corpo immerso riceve una spinta verso l'alto pari al peso del fluido spostato, <var>F</var><sub>A</sub> = ρ<sub>fluido</sub> <var>V g</var>.</p>
-</div>
-
-<div class="prose">
-  <p>In tutta la pagina useremo <var>g</var> = 9,8 m/s², la densità dell'acqua ρ = 1000 kg/m³ e la pressione atmosferica <var>p</var><sub>0</sub> = 1,013 · 10⁵ Pa. I colori delle frecce sono quelli di sempre.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del passaggio dai fluidi fermi, studiati nel capitolo <a href="fluidostatica.html">La statica dei fluidi</a>, ai fluidi in moto: l'acqua nei tubi, il sangue nelle arterie, l'aria attorno a un'ala o a un paracadutista seguono poche regole, che nascono dai principi della dinamica.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: Quello che sappiamo dei fluidi fermi: pressione, p = F / A; legge di Stevino, p = p<sub>0</sub> + ρ g h; spinta di Archimede, F<sub>A</sub> = ρ<sub>fluido</sub> V g.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: I valori usati in tutta la pagina: g = 9,8 m/s², densità dell'acqua 1000 kg/m³, pressione atmosferica 1,013 · 10⁵ Pa; i colori delle frecce.</p>
   <div class="key" aria-label="Legenda dei colori">
     <span class="cF"><i></i> forza</span>
     <span class="cv"><i></i> velocità</span>
@@ -85,8 +79,8 @@ table.coeff td+td,table.coeff th+th{text-align:right}
   </div>
 
   <h2 id="corrente">Fluidi che scorrono: correnti e linee di corrente</h2>
-  <p>Un sasso che cade si descrive seguendolo: dov'è, quanto va veloce. Con un fluido in movimento, che chiameremo <b>corrente</b>, seguire ogni goccia sarebbe impossibile. Si fa allora un'altra cosa: si guarda che velocità ha il fluido in ogni punto dello spazio. In un torrente, accanto a un sasso, l'acqua gira; nel mezzo corre dritta; vicino alla riva quasi si ferma.</p>
-  <p>Per vedere questa mappa delle velocità si può iniettare un po' d'inchiostro nell'acqua. Qui sotto l'acqua scorre in un canale attorno a un palo, e da sinistra entrano righe di inchiostro di due colori.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si descrive una corrente: invece di seguire ogni goccia, si guarda la velocità del fluido in ogni punto dello spazio (esempio del torrente).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione della simulazione: righe d'inchiostro nell'acqua che scorre in un canale attorno a un palo.</p>
 </div>
 
 <!-- S2: streamlines around a pole -->
@@ -102,26 +96,15 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Con la corrente lenta ogni riga di inchiostro disegna una linea che non cambia nel tempo: è una <b>linea di corrente</b>. In ogni suo punto la velocità del fluido è tangente alla linea, quindi il fluido scorre lungo le linee e non le attraversa mai. Dove le linee si stringono, come ai fianchi del palo, il fluido va più veloce; dove si allargano rallenta.</p>
-  <p>Una corrente in cui la velocità in ogni punto resta sempre la stessa si dice <b>stazionaria</b>. Attenzione: stazionaria non vuol dire che l'acqua sia ferma, né che vada ovunque alla stessa velocità. Vuol dire che, se fotografi la corrente in due istanti diversi, la mappa delle velocità è identica. Quando la corrente è veloce succede invece qualcosa di diverso: compaiono vortici che nascono, si spostano e si rimescolano, e la velocità in ogni punto cambia di continuo. È il <b>moto turbolento</b>, quello del fumo di una candela che a un certo punto si arriccia, o dell'acqua di una cascata.</p>
-  <p>Il moto turbolento è molto difficile da descrivere con le formule. Nella prima parte del capitolo ci limiteremo quindi a un modello semplice, il <b>fluido ideale</b>, che rispetta tre condizioni:</p>
-  <ul>
-    <li><b>la corrente è stazionaria</b>, senza vortici;</li>
-    <li><b>il fluido è incomprimibile</b>: la sua densità non cambia. Per i liquidi è quasi sempre vero; per l'aria va bene finché la velocità resta molto più bassa di quella del suono;</li>
-    <li><b>non c'è attrito</b>: gli strati di fluido scorrono uno sull'altro senza frenarsi. L'attrito nei fluidi, la viscosità, arriverà alla fine del capitolo.</li>
-  </ul>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle linee di corrente: la velocità è tangente alla linea e il fluido non le attraversa; dove si stringono il fluido va più veloce, dove si allargano rallenta.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Definizione di corrente stazionaria: la velocità in ogni punto non cambia nel tempo (non vuol dire acqua ferma, né velocità uguale ovunque). Confronto con il moto turbolento: vortici, il fumo di una candela, una cascata.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del modello di fluido ideale, con le sue tre condizioni: corrente stazionaria, fluido incomprimibile (vale quasi sempre per i liquidi, e per l'aria a velocità molto minori di quella del suono), nessun attrito tra gli strati.</p>
 
   <h2 id="portata">La portata: quanto fluido passa</h2>
-  <p>Per dire quanto è «grossa» una corrente non basta la velocità. Un filo d'acqua velocissimo riempie un secchio più lentamente di un fiume tranquillo. Conta quanto volume di fluido attraversa una sezione in un certo tempo, cioè la <b>portata</b>:</p>
-  <p class="formula"><span class="m">q = ΔV/Δt</span></p>
-  <p>Nel Sistema Internazionale la portata si misura in metri cubi al secondo (m³/s); per i tubi di casa si usano più spesso i litri al secondo o al minuto (1 L = 1 dm³ = 10⁻³ m³). Un rubinetto aperto del tutto dà circa 0,2 L/s; il Po, vicino alla foce, in media porta circa 1500 m³ al secondo.</p>
-  <p>Se l'acqua in un tubo ha la stessa velocità <var>v</var> in tutta la sezione, di area <var>A</var>, c'è un modo semplice per calcolare la portata. In un tempo Δ<var>t</var> ogni goccia avanza di <var>v</var>Δ<var>t</var>: attraverso la sezione passa quindi un cilindro d'acqua di base <var>A</var> e lunghezza <var>v</var>Δ<var>t</var>, di volume <var>A v</var>Δ<var>t</var>. Dividendo per Δ<var>t</var>:</p>
-</div>
-
-<div class="law">
-  <b class="t">Portata di una corrente</b>
-  <p>Se il fluido attraversa una sezione di area <var>A</var> con velocità <var>v</var> perpendicolare alla sezione, la portata è</p>
-  <p class="eq"><span class="m">q = A * v</span></p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della portata: per dire quanto è «grossa» una corrente non basta la velocità (il filo d'acqua velocissimo e il fiume tranquillo); q = ΔV / Δt.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione delle unità: m³/s e litri al secondo o al minuto. Esempi: un rubinetto circa 0,2 L/s, il Po vicino alla foce circa 1500 m³/s.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si calcola la portata: nel tempo Δt passa un cilindro di base A e lunghezza v Δt, quindi q = A v.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: Portata di una corrente che attraversa una sezione di area A con velocità v perpendicolare alla sezione: q = A · v.</p>
 </div>
 
 <!-- S3: the flow rate with the bucket -->
@@ -138,18 +121,10 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 
 <div class="prose">
   <h2 id="continuita">L'equazione di continuità</h2>
-  <p>Ora prendiamo un tubo che non è uguale dappertutto: è largo all'inizio, si stringe a metà e poi si riallarga. Che cosa fa l'acqua nel tratto stretto?</p>
-  <p>Ragioniamo sul volume. Il tubo è pieno e non ha buchi, e l'acqua non si può comprimere. Se in un secondo entrano dal fondo largo 2 litri, in quel secondo dalla strozzatura ne devono passare esattamente 2: se ne passassero di meno, l'acqua si accumulerebbe da qualche parte; se ne passassero di più, da qualche parte resterebbe un vuoto. La portata quindi è la stessa in tutte le sezioni del tubo:</p>
-</div>
-
-<div class="law">
-  <b class="t">Equazione di continuità</b>
-  <p>In una corrente stazionaria di un fluido incomprimibile la portata è la stessa attraverso ogni sezione del condotto. Per due sezioni qualsiasi:</p>
-  <p class="eq"><span class="m">A_1 v_1 = A_2 v_2</span></p>
-</div>
-
-<div class="prose">
-  <p>Velocità e area sono inversamente proporzionali: dove la sezione si dimezza, la velocità raddoppia. Stringi il tubo e guarda le fette colorate: contengono tutte lo stesso volume d'acqua, perciò nel tratto stretto diventano più lunghe.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Domanda iniziale della sezione: che cosa fa l'acqua quando un tubo si stringe e poi si riallarga?</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché la portata è la stessa in tutte le sezioni: il tubo è pieno e senza buchi e l'acqua non si comprime, quindi il volume che entra ogni secondo deve anche uscire.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: Equazione di continuità: in una corrente stazionaria di un fluido incomprimibile la portata è la stessa in ogni sezione, A<sub>1</sub> v<sub>1</sub> = A<sub>2</sub> v<sub>2</sub>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della proporzionalità inversa tra velocità e area; presentazione della simulazione: le fette colorate contengono lo stesso volume e nel tratto stretto diventano più lunghe.</p>
 </div>
 
 <!-- S4: the constriction -->
@@ -164,13 +139,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Ecco svelato il trucco del pollice. Il rubinetto continua a mandare la stessa portata, ma l'acqua deve uscire da un'apertura più piccola: per farci passare lo stesso volume ogni secondo, deve uscire più veloce. Con metà della bocca coperta la velocità raddoppia; con tre quarti coperti quadruplica. E un getto più veloce, a parità di altezza, arriva più lontano.</p>
-  <p>La stessa legge si vede in un fiume: dove il letto è largo e profondo l'acqua scorre lenta, mentre nelle strettoie diventa rapida. E si vede anche nel filo d'acqua che scende da un rubinetto socchiuso: cadendo accelera, e per l'equazione di continuità si assottiglia.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del trucco del pollice: la portata è la stessa ma l'apertura è più piccola, quindi l'acqua esce più veloce (metà bocca coperta, velocità doppia; tre quarti coperti, quadrupla) e arriva più lontano.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Altri esempi di continuità: il fiume lento dove è largo e rapido nelle strettoie, il filo d'acqua del rubinetto che cadendo si assottiglia.</p>
 
   <h2 id="bernoulli">Dove il fluido corre, la pressione scende</h2>
-  <p>Torniamo alla strozzatura. Entrando nel tratto stretto l'acqua accelera; uscendone rallenta. Ma per il secondo principio della dinamica nulla accelera senza una forza. Chi spinge l'acqua in avanti all'ingresso della strozzatura, e chi la frena all'uscita?</p>
-  <p>Su un pezzetto d'acqua agisce solo l'acqua che lo circonda, e lo fa attraverso la pressione. Il pezzetto è spinto in avanti dall'acqua che ha dietro e indietro da quella che ha davanti. Se accelera in avanti, la spinta da dietro deve vincere: la pressione dietro è più alta di quella davanti. Quindi, entrando nella strozzatura, la pressione <em>cala</em>. All'uscita succede il contrario: l'acqua rallenta, quindi la pressione davanti è più alta, e risale.</p>
-  <p>Per vederlo si mettono sopra il tubo dei tubicini verticali aperti in alto. Per la legge di Stevino l'acqua in un tubicino sale tanto più in alto quanto più alta è la pressione nel tubo sotto di lui.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Domanda di partenza: nella strozzatura l'acqua accelera e poi rallenta; per il secondo principio serve una forza. Chi la esercita?</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione con le forze della pressione su un pezzetto d'acqua: se accelera, la pressione dietro è maggiore di quella davanti. Quindi la pressione cala entrando nella strozzatura e risale all'uscita.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dei tubicini verticali: per la legge di Stevino l'acqua sale più in alto dove la pressione è maggiore. Presentazione della simulazione.</p>
 </div>
 
 <!-- S5: the Venturi tube with three small tubes -->
@@ -186,28 +161,15 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>La regola è controintuitiva ma generale: <b>a parità di quota, dove un fluido va più veloce la sua pressione è più bassa</b>. Si chiama <b>effetto Venturi</b>, da Giovanni Battista Venturi, che lo studiò alla fine del Settecento. Un tubo come quello della figura, con i tubicini, serve proprio a misurare quanto fluido scorre in una condotta: dalla differenza di altezza nei tubicini si ricava la velocità, e quindi la portata (lo vedremo in un esercizio).</p>
-  <p>Se la strozzatura è abbastanza stretta, la pressione al suo interno scende sotto quella atmosferica e il tubicino, invece di spingere su l'acqua, risucchia aria. È il principio della pompa ad acqua che si attacca al rubinetto dei laboratori per aspirare, e dei vaporizzatori: un getto veloce passa sopra un tubicino immerso in un liquido, abbassa la pressione e lo fa risalire, e il liquido viene spezzato in goccioline.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'effetto Venturi (Giovanni Battista Venturi, fine Settecento): a parità di quota, dove il fluido va più veloce la pressione è più bassa. Applicazione: misurare la portata di una condotta (rimando all'esercizio 2).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di che cosa succede se la pressione scende sotto quella atmosferica: il tubicino risucchia aria. Esempi: la pompa ad acqua dei laboratori, i vaporizzatori.</p>
 
   <h3>L'equazione di Bernoulli</h3>
-  <p>Nel 1738 Daniel Bernoulli trovò una relazione che mette insieme tutto: pressione, velocità e anche quota, per un tubo che sale o scende. L'idea è un bilancio di energia. All'energia è dedicato il capitolo <a href="energia.html">Il lavoro e l'energia meccanica</a>; qui basta l'essenziale: l'energia si misura in joule (1 J = 1 N · m) e non si crea né si distrugge, si trasforma da una forma all'altra. Prendiamo un pezzetto di fluido di volume <var>V</var> e massa <var>m</var> = ρ<var>V</var>, e contiamo tre forme di energia, divise per il volume.</p>
-  <ul>
-    <li><b>Energia di movimento</b> (cinetica). Un corpo di massa <var>m</var> che si muove con velocità <var>v</var> ha energia ½<var>mv</var>²; per unità di volume diventa <b>½ρ<var>v</var>²</b>.</li>
-    <li><b>Energia di quota</b> (potenziale gravitazionale). Per sollevare il pezzetto di un'altezza <var>h</var> bisogna spendere un'energia pari a peso per altezza, <var>mgh</var>; per unità di volume <b>ρ<var>gh</var></b>.</li>
-    <li><b>Il lavoro della pressione</b>. Il fluido che sta dietro spinge il pezzetto dentro il tubo, e una forza che sposta qualcosa gli trasferisce energia: per unità di volume vale proprio <b><var>p</var></b>. Infatti un pascal è un newton al metro quadrato, cioè anche un joule al metro cubo.</li>
-  </ul>
-  <p>In un fluido ideale non c'è attrito che disperda energia, quindi la somma delle tre resta la stessa lungo tutta la corrente:</p>
-</div>
-
-<div class="law">
-  <b class="t">Equazione di Bernoulli</b>
-  <p>In una corrente stazionaria di un fluido ideale, lungo una linea di corrente (per esempio lungo un tubo):</p>
-  <p class="eq"><span class="m">p + ½ρv^2 + ρgh = "costante"</span></p>
-</div>
-
-<div class="prose">
-  <p>Due casi particolari li conosciamo già. Se il fluido è fermo (<var>v</var> = 0) resta <var>p</var> + ρ<var>gh</var> = costante: scendendo di <var>h</var> la pressione cresce di ρ<var>gh</var>, che è la legge di Stevino. Se invece il tubo è orizzontale (<var>h</var> costante) resta <var>p</var> + ½ρ<var>v</var>² = costante: dove la velocità cresce, la pressione cala, che è l'effetto Venturi.</p>
-  <p>Nella figura qui sotto l'acqua entra in basso da un tubo largo e sale verso un tubo più stretto. Le colonne a destra mostrano le tre parti della somma nella sezione in basso (1) e in quella in alto (2).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'idea di Bernoulli (1738): un bilancio di energia che mette insieme pressione, velocità e quota; richiamo al capitolo <a href="energia.html">Il lavoro e l'energia meccanica</a>. Le tre forme di energia per unità di volume: di movimento (½ρv²), di quota (ρ g h), lavoro della pressione (p).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del perché la somma delle tre parti resta la stessa: in un fluido ideale non c'è attrito che disperda energia.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: Equazione di Bernoulli: in una corrente stazionaria di un fluido ideale, lungo una linea di corrente, p + ½ρv² + ρ g h = costante.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di due casi particolari: con il fluido fermo si ritrova la legge di Stevino, con il tubo orizzontale l'effetto Venturi.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Presentazione della simulazione: un tubo che sale e si stringe, con due colonne che mostrano le tre parti della somma in basso e in alto.</p>
 </div>
 
 <!-- S6: the Bernoulli balance -->
@@ -223,11 +185,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Nota quanto è piccolo, di solito, il pezzo giallo: con l'acqua a 2 m/s, ½ρ<var>v</var>² vale appena 2 kPa, mentre la pressione è di centinaia di kilopascal. Per questo la pressione nei tubi di un palazzo cambia soprattutto con l'altezza: ai piani alti l'acqua arriva con meno pressione, e nei grattacieli servono pompe intermedie.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione degli ordini di grandezza: a 2 m/s il termine ½ρv² vale appena 2 kPa, contro centinaia di kilopascal di pressione. Per questo nei palazzi conta soprattutto l'altezza, e nei grattacieli servono pompe intermedie.</p>
 
   <h2 id="torricelli">Lo zampillo di Torricelli</h2>
-  <p>Fai tre buchi, a diverse altezze, nella parete di una bottiglia piena d'acqua. Con che velocità esce l'acqua da ciascun foro?</p>
-  <p>Usiamo l'equazione di Bernoulli tra due punti: il pelo libero dell'acqua in alto (1) e un foro, a profondità <var>d</var> sotto il pelo libero (2). In entrambi i punti l'acqua è a contatto con l'aria, quindi la pressione è quella atmosferica <var>p</var><sub>0</sub>. In alto la superficie scende così piano che la sua velocità si può considerare nulla. Prendiamo la quota del foro come zero: il pelo libero è allora alla quota <var>d</var>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Domanda di partenza: con che velocità esce l'acqua da tre fori a diverse altezze in una bottiglia?</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come si applica l'equazione di Bernoulli tra il pelo libero (1) e un foro a profondità d (2): stessa pressione p<sub>0</sub> nei due punti, velocità in superficie quasi nulla, quota zero al foro.</p>
   <details class="deriv">
     <summary>Come si ricava <small>4 passaggi</small></summary>
     <ol class="steps">
@@ -242,7 +204,7 @@ table.coeff td+td,table.coeff th+th{text-align:right}
     </ol>
   </details>
   <p class="formula"><span class="m">v = sqrt(2gd)</span></p>
-  <p>È la <b>legge di Torricelli</b>, trovata da Evangelista Torricelli intorno al 1640, un secolo prima di Bernoulli. Ha una conseguenza sorprendente: l'acqua esce dal foro con la stessa velocità che avrebbe un sasso lasciato cadere da fermo da un'altezza <var>d</var>. E non dipende né dalla forma del recipiente né dal liquido.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della legge di Torricelli (intorno al 1640): l'acqua esce con la stessa velocità di un sasso caduto da fermo da un'altezza d; non dipende dalla forma del recipiente né dal liquido.</p>
 </div>
 
 <!-- S7: the bottle with holes -->
@@ -260,17 +222,11 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Il foro più basso ha più acqua sopra di sé, e dà il getto più veloce; ma è anche il più vicino al tavolo, e la sua acqua ha poco tempo per volare. Il foro più alto ha tutto il tempo di caduta che vuole, ma un getto lento. Vince quello in mezzo: facendo i conti, il getto più lungo è quello del foro che sta a metà strada tra il pelo libero e il tavolo. Mentre la bottiglia si svuota, la profondità dei fori diminuisce, i getti rallentano e si accorciano, e uno alla volta si spengono.</p>
-</div>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di quale getto arriva più lontano: il foro basso dà il getto più veloce ma con poco tempo di volo, quello alto il contrario; vince il foro a metà strada tra il pelo libero e il tavolo. Mentre la bottiglia si svuota i getti si accorciano e si spengono.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: «Prova a casa»: soffiando tra due fogli appesi uno di fronte all'altro, questi si avvicinano, perché l'aria in moto ha una pressione più bassa di quella ferma all'esterno. Altro esempio: la tenda della doccia.</p>
 
-<div class="law">
-  <b class="t">Prova a casa</b>
-  <p>Tieni due fogli di carta appesi uno di fronte all'altro, a qualche centimetro di distanza, e soffia forte nello spazio tra loro. Ti aspetteresti di allontanarli; invece si avvicinano. L'aria che corre tra i fogli ha una pressione più bassa di quella ferma all'esterno, e l'aria esterna li spinge uno verso l'altro. Per lo stesso motivo, quando apri la doccia, la tenda tende a gonfiarsi verso l'interno.</p>
-</div>
-
-<div class="prose">
   <h2 id="ala">Perché un aereo vola</h2>
-  <p>L'ala di un aereo ha un profilo particolare, arrotondato davanti, sottile e appuntito dietro, ed è un po' inclinata rispetto all'aria che arriva: l'angolo tra l'ala e la direzione dell'aria si chiama <b>angolo d'attacco</b>. Nella figura l'aria arriva da sinistra; i colori di fondo mostrano dove la pressione è più bassa o più alta di quella dell'aria lontana, e la freccia rossa è la forza verso l'alto che l'aria esercita sull'ala, la <b>portanza</b>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del profilo dell'ala, dell'angolo d'attacco e della portanza; presentazione della simulazione, in cui i colori mostrano dove la pressione è più bassa o più alta.</p>
 </div>
 
 <!-- S8: the wing -->
@@ -285,13 +241,13 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Sopra l'ala le linee di corrente si stringono e l'aria accelera: lì la pressione è più bassa di quella dell'aria lontana. Sotto l'ala l'aria rallenta un po' e la pressione è più alta. La differenza di pressione tra sotto e sopra, moltiplicata per la superficie dell'ala, dà la portanza. Non serve molto: una differenza di appena 1 kPa, un centesimo della pressione atmosferica, su un'ala di 1 m² regge un peso di 1000 N, quello di un oggetto di circa 100 kg.</p>
-  <p>C'è anche un altro modo, del tutto equivalente, di vedere le cose. Guarda le linee di corrente dietro l'ala: l'aria se ne va un po' piegata verso il basso. L'ala, quindi, spinge l'aria verso il basso, e per il terzo principio della dinamica l'aria spinge l'ala verso l'alto. Le due spiegazioni non sono in concorrenza: la differenza di pressione è proprio il modo in cui l'aria e l'ala si scambiano questa forza.</p>
-  <p>Hai visto anche che i puntini di sopra arrivano dietro l'ala ben prima di quelli di sotto. Su molti libri e siti si legge che l'aria di sopra «deve» andare più veloce per ricongiungersi con quella di sotto nello stesso momento: non è vero, e la figura lo mostra. L'aria di sopra va più veloce perché la forma e l'inclinazione dell'ala la fanno curvare, non per un appuntamento.</p>
-  <p>Due cose si notano subito muovendo i cursori. La portanza cresce con l'angolo d'attacco: per questo un aereo in decollo alza il muso. E cresce con il quadrato della velocità: a velocità doppia la portanza quadruplica. Per questo un aereo deve correre sulla pista prima di staccarsi da terra. Oltre un certo angolo, nelle ali vere intorno ai 15°, l'aria non riesce più a seguire il dorso dell'ala, si stacca formando vortici e la portanza crolla: è lo <b>stallo</b>, che il nostro modello senza attrito non sa descrivere.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della portanza con la pressione: sopra l'ala l'aria accelera e la pressione è più bassa, sotto è più alta. Esempio: 1 kPa di differenza su 1 m² regge 1000 N, il peso di circa 100 kg.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione equivalente con il terzo principio: l'ala devia l'aria verso il basso e l'aria spinge l'ala verso l'alto. Le due spiegazioni non sono in concorrenza.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di un errore diffuso: non è vero che l'aria di sopra deve ricongiungersi con quella di sotto. Nella simulazione arriva prima; va più veloce per la forma e l'inclinazione dell'ala.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di come cambia la portanza: cresce con l'angolo d'attacco (il decollo a muso alto) e con il quadrato della velocità (la corsa sulla pista). Oltre i 15° circa c'è lo stallo, che il modello non descrive.</p>
 
   <h2 id="attrito">L'attrito nei fluidi</h2>
-  <p>Finora abbiamo immaginato fluidi senza attrito. Ma prova a mescolare un barattolo di miele e uno d'acqua: il miele oppone una resistenza molto maggiore. Quando un fluido scorre, i suoi strati scivolano uno sull'altro, e ogni strato frena quelli vicini, un po' come le pagine di un libro che strisciano tra loro. Questo attrito interno si chiama <b>viscosità</b> e si misura con un numero, il coefficiente di viscosità η (si legge «eta»), che nel Sistema Internazionale si esprime in pascal per secondo (Pa · s).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della viscosità, l'attrito interno tra gli strati di un fluido (il miele e l'acqua, le pagine di un libro); il coefficiente η, in Pa · s. Presentazione della tabella.</p>
   <table class="coeff">
     <thead><tr><th>Fluido (a 20 °C)</th><th>η (Pa · s)</th></tr></thead>
     <tbody>
@@ -303,19 +259,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
       <tr><td>Miele</td><td>tra 2 e 10</td></tr>
     </tbody>
   </table>
-  <p>Nei liquidi la viscosità diminuisce molto quando la temperatura sale: il miele scaldato cola facilmente, e l'olio del motore di un'auto è più denso a freddo. Per un fluido viscoso che scorre in un tubo l'equazione di Bernoulli non vale più esattamente: un po' di energia si perde in attrito, e lungo un tubo orizzontale di sezione costante la pressione cala man mano. Per questo gli acquedotti hanno bisogno di pompe che rimettano pressione lungo il percorso.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della viscosità che nei liquidi diminuisce con la temperatura (miele, olio del motore) e della pressione che cala lungo un tubo per l'attrito: Bernoulli non vale più esattamente, e gli acquedotti hanno bisogno di pompe.</p>
 
   <h3>Un corpo che si muove in un fluido</h3>
-  <p>La viscosità frena anche un corpo che si muove dentro un fluido: è l'<b>attrito viscoso</b>, una forza sempre opposta alla velocità del corpo rispetto al fluido. A differenza dell'attrito tra due superfici solide, cresce con la velocità: un corpo fermo non ne subisce affatto. Per una sfera di raggio <var>r</var> che si muove lentamente in un fluido di viscosità η, George Stokes ricavò nel 1851 una formula precisa:</p>
-</div>
-
-<div class="law">
-  <b class="t">Legge di Stokes (sfera, velocità basse)</b>
-  <p class="eq"><span class="m">F_v = 6πηrv</span></p>
-</div>
-
-<div class="prose">
-  <p>Che cosa succede a una biglia lasciata cadere in un liquido? Su di lei agiscono tre forze: il peso verso il basso, la spinta di Archimede verso l'alto e l'attrito viscoso, anche lui verso l'alto perché la biglia scende. All'inizio la biglia è ferma, l'attrito è nullo e la biglia accelera. Più va veloce, più l'attrito cresce, finché spinta e attrito insieme pareggiano il peso. Da quel momento la forza risultante è zero e, per il primo principio, la biglia prosegue a velocità costante: la <b>velocità limite</b>.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dell'attrito viscoso su un corpo che si muove in un fluido: è opposto alla velocità e cresce con essa, a differenza dell'attrito tra solidi. Introduzione alla formula di George Stokes (1851) per una sfera di raggio r.</p>
+  <p class="todo">RIQUADRO DA SCRIVERE: Legge di Stokes, per una sfera a velocità basse: F<sub>v</sub> = 6π η r v.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della velocità limite di una biglia che cade in un liquido: agiscono peso, spinta di Archimede e attrito viscoso, che cresce finché la forza risultante si annulla; poi la velocità resta costante.</p>
 </div>
 
 <!-- S9: marbles in three liquids -->
@@ -330,14 +279,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>Uguagliando il peso alla somma della spinta e dell'attrito di Stokes si ottiene la velocità limite di una sfera di densità ρ<sub>s</sub> in un fluido di densità ρ<sub>f</sub>:</p>
-  <p class="formula"><span class="m">v_lim = (2 (ρ_s - ρ_f) g r^2)/(9η)</span></p>
-  <p>Nella glicerina la formula funziona benissimo: la biglia scende piano e i conti tornano. Misurando quanto tempo impiega una biglia a percorrere un tratto noto si può anzi ricavare la viscosità del liquido; così funzionano i viscosimetri «a caduta di sfera». Nell'acqua, invece, la formula di Stokes prevede velocità di decine di metri al secondo, del tutto sbagliate. Il motivo è che la legge di Stokes vale solo per moti lenti e ordinati. Una biglia che corre nell'acqua si lascia dietro una scia di vortici, e la resistenza diventa molto più grande.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della formula della velocità limite di una sfera: v<sub>lim</sub> = 2 (ρ<sub>s</sub> − ρ<sub>f</sub>) g r² / (9η).</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione di dove vale la formula: bene nella glicerina (e così funzionano i viscosimetri a caduta di sfera), non nell'acqua, dove la biglia lascia una scia di vortici e la resistenza è molto più grande.</p>
 
   <h3>Ad alta velocità: la resistenza cresce con v²</h3>
-  <p>Per gli oggetti che si muovono veloci nell'aria o nell'acqua, come un'auto, un ciclista, un paracadutista, conta poco la viscosità e conta molto la scia turbolenta. In questi casi la resistenza è proporzionale al quadrato della velocità:</p>
-  <p class="formula"><span class="m">F = ½ C ρ A v^2</span></p>
-  <p>dove ρ è la densità del fluido, <var>A</var> l'area della sezione frontale del corpo e <var>C</var> un numero che dipende dalla forma, il <b>coefficiente di resistenza aerodinamica</b>: circa 1 per un ciclista in posizione eretta, 0,3 per un'auto moderna. A velocità doppia la resistenza quadruplica, ed è per questo che in autostrada un'auto consuma molto di più che in città.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione della resistenza ad alta velocità, dovuta alla scia turbolenta: F = ½ C ρ A v².</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione dei simboli della formula e del coefficiente di resistenza aerodinamica C (circa 1 per un ciclista in posizione eretta, 0,3 per un'auto moderna); a velocità doppia la resistenza quadruplica, e per questo in autostrada si consuma di più.</p>
 </div>
 
 <!-- S10: the skydiver -->
@@ -356,56 +303,12 @@ table.coeff td+td,table.coeff th+th{text-align:right}
 </figure>
 
 <div class="prose">
-  <p>In caduta libera a pancia in giù la velocità limite è di quasi 190 km/h, e si raggiunge in una decina di secondi. A testa in giù, con una sezione frontale tre volte più piccola, si superano i 300 km/h. Quando il paracadute si apre, l'area diventa decine di volte più grande: per qualche istante la resistenza supera di molto il peso, la forza risultante è verso l'alto e la persona rallenta bruscamente, fino a una nuova velocità limite di circa 25 km/h, adatta ad atterrare. Nota che, aprendo il paracadute, il paracadutista non «sale»: continua a scendere, ma sempre più piano.</p>
-  <p>Anche le gocce di pioggia hanno la loro velocità limite: quelle più grosse arrivano a terra a circa 30 km/h. Senza l'aria, cadendo da una nuvola alta un paio di chilometri, arriverebbero a più di 700 km/h.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Spiegazione del moto del paracadutista: velocità limite di quasi 190 km/h a pancia in giù e oltre 300 km/h a testa in giù; all'apertura del paracadute la resistenza supera il peso e la persona rallenta fino a circa 25 km/h, ma non «sale» mai.</p>
+  <p class="todo">PARAGRAFO DA SCRIVERE: Esempio delle gocce di pioggia: le più grosse arrivano a terra a circa 30 km/h; senza l'aria, da un paio di chilometri, arriverebbero a più di 700 km/h.</p>
 
   <h2 id="riepilogo">Riepilogo</h2>
-</div>
+  <p class="todo">RIEPILOGO DA SCRIVERE: corrente stazionaria e fluido ideale; portata (q = ΔV / Δt = A v); continuità (A<sub>1</sub> v<sub>1</sub> = A<sub>2</sub> v<sub>2</sub>); equazione di Bernoulli ed effetto Venturi; legge di Torricelli (v = √(2 g d)); portanza; attrito viscoso (F<sub>v</sub> = 6π η r v) e resistenza ad alta velocità (½ C ρ A v²); velocità limite.</p>
 
-<div class="sum">
-  <div>
-    <h3>Corrente stazionaria</h3>
-    <p class="eq">fluido ideale</p>
-    <p>La velocità in ogni punto non cambia nel tempo. Il fluido ideale è anche incomprimibile e senza attrito.</p>
-  </div>
-  <div>
-    <h3>Portata</h3>
-    <p class="eq"><span class="m">q = ΔV/Δt = A v</span></p>
-    <p>Il volume che attraversa una sezione ogni secondo, in m³/s.</p>
-  </div>
-  <div>
-    <h3>Continuità</h3>
-    <p class="eq"><span class="m">A_1 v_1 = A_2 v_2</span></p>
-    <p>La portata è uguale in ogni sezione: dove il tubo si stringe, il fluido accelera.</p>
-  </div>
-  <div>
-    <h3>Bernoulli</h3>
-    <p class="eq"><span class="m">p + ½ρv^2 + ρgh = "cost."</span></p>
-    <p>Bilancio di energia per unità di volume. A quota costante, dove il fluido è più veloce la pressione è più bassa (effetto Venturi).</p>
-  </div>
-  <div>
-    <h3>Torricelli</h3>
-    <p class="eq"><span class="m">v = sqrt(2gd)</span></p>
-    <p>Velocità d'uscita da un foro a profondità <var>d</var> sotto il pelo libero: la stessa di una caduta libera da <var>d</var>.</p>
-  </div>
-  <div>
-    <h3>Portanza</h3>
-    <p class="eq"><span class="m">p_sotto > p_sopra</span></p>
-    <p>L'ala devia l'aria verso il basso; sopra l'aria è più veloce e la pressione più bassa. Cresce con l'angolo d'attacco e con <var>v</var>².</p>
-  </div>
-  <div>
-    <h3>Attrito viscoso</h3>
-    <p class="eq"><span class="m">F_v = 6πηrv</span></p>
-    <p>Legge di Stokes, per una sfera lenta. Ad alta velocità la resistenza vale invece ½<var>C</var>ρ<var>Av</var>².</p>
-  </div>
-  <div>
-    <h3>Velocità limite</h3>
-    <p class="eq"><span class="m">ΣF = 0</span></p>
-    <p>Un corpo che cade in un fluido accelera finché l'attrito, con la spinta di Archimede, pareggia il peso; poi scende a velocità costante.</p>
-  </div>
-</div>
-
-<div class="prose">
   <h2 id="esercizi">Esercizi svolti</h2>
   <p>Prova a risolvere ogni esercizio da solo, poi apri la soluzione.</p>
 </div>
