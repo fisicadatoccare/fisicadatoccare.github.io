@@ -200,6 +200,7 @@ function throat(t, k) {
     draw(S, c) {
       const KD = K(), bx = hand.x + 0.03 * ppm, by = hand.y;
       Drawings.landscape(c, S.W, S.H, yT, 0, ppm, { ground: 'lawn' });
+      Scenery.outdoors(c, S.W, yT, [['tree', 0.68, 0.26], ['house', 0.87, 0.2], ['bush', 0.77, 0.08, { flowers: 'paint' }]]);
       // ticks every metre on the lawn, measured from the nozzle
       c.strokeStyle = alpha(C.muted, 0.7); c.lineWidth = 1.5;
       for (let m = 1; bx + m * ppm < S.W - 10; m++) {
@@ -727,6 +728,7 @@ function throat(t, k) {
     draw(S, c) {
       const KD = K(), w = DB * ppm, xr = xb + w;
       Drawings.room(c, S.W, S.H, yT, 0, 80, [[S.W * 0.68, yT * 0.12, Math.min(130, S.W * 0.2), yT * 0.36]]);
+      Scenery.indoors(c, S.W, yT, [['plant', 0.94, 0.22]]);
       // ticks every 5 cm on the table, measured from the wall of the bottle
       c.strokeStyle = alpha(C.muted, 0.7); c.lineWidth = 1.5;
       for (let cm = 5; xr + cm / 100 * ppm < S.W - 8; cm += 5) {

@@ -294,6 +294,7 @@ function trackSim(o) {
     draw(S, c) {
       const { W, H } = S, yf = Math.min(H * 0.5, 230), bw = 92, bh = 76, a = A() * DEG, ppm = 70, cx = W / 2;
       Drawings.landscape(c, W, yf + 16, yf, s - D, ppm);
+      Scenery.outdoors(c, W, yf, [['tree', 0.16, 0.3], ['house', 0.86, 0.24]], (s - D) * ppm);
       const top = yf - bh, fromBehind = A() > 90;
       // the rope is tied to a ring on top of the crate; the hand holds its other end
       const Lr = 92, hx = cx + Lr * Math.cos(a), hy = top - 6 - Lr * Math.sin(a);
@@ -554,6 +555,7 @@ function trackSim(o) {
       const { W, H } = S, KD = Drawings.colours(), h = Hh(), yf = H * 0.56, k = Math.min((W - 10) / 8.2, (yf - 26) / 5);
       const ox = (W - 8.2 * k) / 2 + 0.5 * k, X = x => ox + x * k, Y = y => yf - y * k;
       Drawings.landscape(c, W, yf + 14, yf, 0, 80);
+      Scenery.outdoors(c, W, yf, [['tree', 0.07, 0.27], ['bush', 0.15, 0.08]]);
       const faint = w => { c.globalAlpha = w === way ? 1 : 0.22; };
       // ramp
       faint('ramp'); c.fillStyle = KD.wood; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(XE), Y(h)); c.lineTo(X(XE), Y(0)); c.closePath(); c.fill();
@@ -626,6 +628,7 @@ function trackSim(o) {
       const { W, H } = S, KD = Drawings.colours(), yf = H - 40, k = (yf - 66) / 6, Y = y => yf - y * k;
       geo = { yf, k, Y };
       Drawings.landscape(c, W, H, yf, 0, 80);
+      Scenery.outdoors(c, W, yf, [['tree', 0.62, 0.22], ['cypress', 0.71, 0.22, { wide: true }], ['cypress', 0.75, 0.17, { wide: true }]]);
       // house: wall, flat roof, door, windows and balcony
       const xh = W * 0.07, wh = Math.min(W * 0.34, 230);
       c.fillStyle = KD.wall; c.fillRect(xh, Y(6), wh, 6 * k);
@@ -748,6 +751,7 @@ function trackSim(o) {
       const { W, H } = S, k = Math.min((H - 130) / 1.12, (W - 60) / 2.1), x0 = W / 2, y0 = 82, KD = Drawings.colours();
       geo = { x0, y0, k, px: p => [x0 + p.x * k, y0 + p.y * k] };
       Drawings.room(c, W, H, H - 18);
+      Scenery.indoors(c, W, H - 18, [['plant', 0.07, 0.18], ['bookcase', 0.92, 0.27]]);
       c.fillStyle = KD.wood; c.fillRect(x0 - 70, y0 - 10, 140, 10);                       // support
       const yS = y0 + (L - h0()) * k;                                                      // starting height
       dashed(c, 14, yS, W - 14, yS); lab(c, 'quota di partenza', W - 14, yS - 12, 'right');
@@ -821,6 +825,7 @@ function trackSim(o) {
       const Y = q => q < 0 ? yr - q * ZOOM * k : yr - q * k, xc = W * 0.36, xa = W * 0.56;
       geo = { Y, yr, k, xa };
       Drawings.landscape(c, W, H, yf, 0, 80, { ground: 'lawn' });
+      Scenery.outdoors(c, W, yf, [['tree', 0.12, 0.2], ['house', 0.84, 0.15]]);
       // axis of the heights
       c.strokeStyle = C.obj; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xa, Y(0)); c.lineTo(xa, Y(YM)); c.stroke();
       for (let q = 0; q <= 4; q++) { c.beginPath(); c.moveTo(xa - 5, Y(q)); c.lineTo(xa + 5, Y(q)); c.stroke(); lab(c, q + ' m', xa + 11, Y(q)); }

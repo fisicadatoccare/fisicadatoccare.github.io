@@ -209,6 +209,7 @@ function drawPulse(c, G, Fp, T, t, col, a, line = C.F) {
     draw(S, c) {
       const { W, H: Hc } = S, ppm = Math.min(W / (2 * half), (Hc - 90) / 2.5), gy = Hc - 34, X = x => W / 2 + x * ppm, K = Drawings.colours();
       Drawings.landscape(c, W, Hc, gy, 0, ppm, { ground: 'ice' });
+      Scenery.outdoors(c, W, gy, [['fir', 0.05, 0.28, { snow: true }], ['fir', 0.88, 0.22, { snow: true }], ['fir', 0.95, 0.3, { snow: true }]]);
       for (const s of [-1, 1]) {                                     // the two shores
         const x = s < 0 ? 0 : X(edge()), w = s < 0 ? X(-edge()) : W - x;
         c.fillStyle = K.soil; c.fillRect(x, gy, w, Hc - gy);
@@ -408,6 +409,7 @@ function drawPulse(c, G, Fp, T, t, col, a, line = C.F) {
       // scene: close-up of the foot and the ball
       c.save(); c.beginPath(); c.rect(0, 0, W, hs); c.clip();
       Drawings.landscape(c, W, hs, gy, 0, ppm, { ground: 'lawn', clouds: false });
+      Scenery.outdoors(c, W, gy, [['tree', 0.74, 0.34], ['tree', 0.87, 0.42]]);
       const tt = t === null ? -0.004 : t, F = pulse(tt, Fp, T), s = pulseArea2(tt, Fp, T) / m;
       const squash = F / 3000 * 0.07, xc = W * 0.4;                    // squash = shortening of the ball (m); xc = toe at the first contact
       // foot: it comes at 10 m/s, stays on the ball during the contact, then slows down
@@ -470,6 +472,7 @@ function drawPulse(c, G, Fp, T, t, col, a, line = C.F) {
       const yf = hs - 26, ys = yf - soft, k = (hs - 26 - 44 - 62) / 1.2, E = 34, cx = ws / 2;     // k = px per metre, E = height of the egg (px)
       c.save(); c.beginPath(); c.rect(0, 0, ws, hs); c.clip();
       Drawings.room(c, ws, hs, yf, 0, 80);
+      Scenery.indoors(c, ws, yf, [['picture', 0.66, 0.24, { up: 0.76 }]]);
       // height of the lowest point of the egg above the surface (px), negative when it sinks in
       const v = speed(), sunk = ph === 'contact' ? (v * t - pulseArea2(t, Fp, T) / m) / SURF[on].d : ph === 'done' ? 1 : 0;   // 0–1
       const dent = sunk * { floor: 0, rug: 5, foam: 20 }[on];
@@ -553,6 +556,7 @@ function drawPulse(c, G, Fp, T, t, col, a, line = C.F) {
       const { W, H } = S, hs = H - 3 * ROW - 24, gy = hs - 26, ppm = Math.min(W / (W < 480 ? 6 : 9), (hs - 80) / 2), X = x => W / 2 + x * ppm;
       c.save(); c.beginPath(); c.rect(0, 0, W, hs); c.clip();
       Drawings.landscape(c, W, hs, gy, st.cam, ppm, { ground: 'ice' });
+      Scenery.outdoors(c, W, gy, [['fir', 0.08, 0.28, { snow: true }], ['fir', 0.85, 0.22, { snow: true }], ['fir', 0.92, 0.3, { snow: true }]], st.cam * ppm);
       c.strokeStyle = alpha(C.obj, 0.3); c.lineWidth = 2; c.beginPath();                          // scratches on the ice, 1 m apart: they show the motion
       for (let m = Math.floor(st.cam - W / 2 / ppm); m < st.cam + W / 2 / ppm + 1; m++) { const x = X(m - st.cam); c.moveTo(x, gy + 12); c.lineTo(x + 0.3 * ppm, gy + 12); }
       c.stroke();
@@ -861,6 +865,7 @@ function drawPulse(c, G, Fp, T, t, col, a, line = C.F) {
     draw(S, c) {
       const { W, H } = S, K = Drawings.colours(), yf = H - 26, r = Math.min(24, W / 22), L = H - 26 - 34 - 22 - r, top = 34, x0 = W / 2 - 4 * r;
       Drawings.room(c, W, H, yf, 0, 80);
+      Scenery.indoors(c, W, yf, [['plant', 0.95, 0.24, { wide: true }]]);
       // amplitude: TH, or less if the lifted balls would leave the figure; half = half width of the frame, beyond the farthest ball
       const th0 = Math.min(TH, Math.asin(Math.min(1, (W / 2 - 5 * r - 18) / L))), a = th0 * Math.cos(OM * t), half = 5 * r + L * Math.sin(th0) + 16;
       c.fillStyle = K.wood; c.fillRect(W / 2 - half, top - 10, 2 * half, 10); c.fillRect(W / 2 - half, top - 10, 9, yf - top + 10); c.fillRect(W / 2 + half - 9, top - 10, 9, yf - top + 10);
@@ -918,6 +923,7 @@ function drawPulse(c, G, Fp, T, t, col, a, line = C.F) {
     draw(S, c) {
       const { W, H } = S, K = Drawings.colours(), y0 = 62, k = Math.min((H - y0 - 110) / (L + 0.3), W / 5.2), yf = H - 30, xh = W * 0.52;
       Drawings.landscape(c, W, H, yf, 0, 80, { ground: 'lawn' });
+      Scenery.outdoors(c, W, yf, [['barn', 0.15, 0.18], ['tree', 0.95, 0.24]]);
       const w = 0.62 * k, hb = 0.42 * k, dx = L * Math.sin(st.th) * k, dy = L * Math.cos(st.th) * k, bx = xh + dx, by = y0 + dy;   // (bx, by) = top centre of the bale
       // wooden frame
       const xl = xh - 0.75 * k, xr = xh + 1.75 * k;
@@ -1083,6 +1089,7 @@ function drawPulse(c, G, Fp, T, t, col, a, line = C.F) {
     draw(S, c) {
       const { W, H } = S, K = Drawings.colours(), gy = H - 26, k = Math.min(W / 7.4, (gy - 14) / 4.5), X = x => x * k + (W - 7.4 * k) / 2 + 0.2 * k, Y = y => gy - y * k;
       Drawings.landscape(c, W, H, gy, 0, 80, { ground: 'lawn' });
+      Scenery.outdoors(c, W, gy, [['tree', 0.5, 0.2], ['house', 0.68, 0.15]]);
       People.draw(c, X(0.35), gy, 1.7 * k, { pose: st.t === 0 ? 'throwing' : 'reaching', head: 'chongo', torso: 'hoodie', shirt: 'fabric2', trousers: 'rubber', skin: '#8d5b3e', shoe: 'tennis' });
       // expected parabola of the centre of mass (dashed), then the trails of the balls and of G
       c.save(); c.setLineDash([5, 6]); c.strokeStyle = C.ink; c.globalAlpha = 0.45; c.lineWidth = 1.5; c.beginPath();

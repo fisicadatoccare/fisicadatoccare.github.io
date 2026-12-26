@@ -616,6 +616,7 @@ function bracket(c, x1, x2, y, label, col, up = true) {
       const X = x => (x - cam) * ppm, gy = H - 34, Y = y => gy - y * ppm;
       // landscape, road with the dashed line and numbers every 5 m
       Drawings.landscape(c, W, H, gy, cam, ppm, { ground: 'road' });
+      Scenery.outdoors(c, W, gy, [['tree', 0.1, 0.22], ['flats', 0.6, 0.32], ['house', 0.74, 0.18], ['tree', 0.85, 0.24]], cam * ppm);
       const { asphalt, light } = Drawings.colours();
       for (let m = Math.floor(cam); m < cam + W / ppm + 1; m++) {
         if (m % 2 === 0) { c.fillStyle = light; c.fillRect(X(m), gy + 10, ppm * 0.9, 3); }

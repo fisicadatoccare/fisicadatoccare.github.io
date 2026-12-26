@@ -760,7 +760,10 @@ cannonScene({ fig: 'fig-cannon', ro: 'ro-cannon', slider: 'r-cannon', fire: 'b-c
     },
     draw(S, c) {
       const { W, H } = S, gy = H - 34, ppm = (gy - 16) / 6.6, x = W * 0.42, h = 1.7 * ppm, u = t === null ? -1 : t - SQUAT;   // u = time since leaving the ground
-      if (world === 'earth') Drawings.landscape(c, W, H, gy, 0, ppm, { ground: 'lawn' }); else Drawings.planet(c, W, H, gy, world);
+      if (world === 'earth') {
+        Drawings.landscape(c, W, H, gy, 0, ppm, { ground: 'lawn' });
+        Scenery.outdoors(c, W, gy, [['tree', 0.12, 0.22], ['house', 0.68, 0.17, { wide: true }]]);
+      } else Drawings.planet(c, W, H, gy, world);
       const fly = u > 0 && u < long(), y = fly ? V0 * u - g() * u * u / 2 : 0;
       // ruler of the heights reached by the feet
       const xr = W - 96;

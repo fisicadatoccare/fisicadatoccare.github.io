@@ -99,6 +99,7 @@ const STREET = 178;                                                   // height 
 function street(c, W) {
   const y = 128, x0 = 40, ppm = (W - 72) / 10, X = s => x0 + s * ppm;
   Drawings.landscape(c, W, STREET, y, -x0 / ppm, ppm);
+  Scenery.outdoors(c, W, y, [['tree', 0.17, 0.42], ['house', 0.7, 0.36], ['bush', 0.79, 0.14]]);
   ruler(c, X, y + 23, 0, 10, W < 480 ? 2 : 1);
   return { X, ppm, y };
 }
@@ -248,6 +249,7 @@ function street(c, W) {
     draw({ W, H }, c) {
       const { x0, ppm } = scale(W), X = p => x0 + p * ppm, y = 142, K = KD(), strip = 200, h = Math.max(62, 1.7 * ppm);
       Drawings.landscape(c, W, strip, y, -x0 / ppm, ppm);
+      Scenery.outdoors(c, W, y, [['tree', 0.52, 0.4], ['cottage', 0.84, 0.36]]);
       c.strokeStyle = K.rubber; c.lineWidth = 4; c.beginPath(); c.moveTo(X(0), y); c.lineTo(X(0), y - 100); c.stroke();   // lamp post
       c.fillStyle = K.paint; c.beginPath(); c.arc(X(0), y - 104, 8, 0, TAU); c.fill();
       ruler(c, X, y + 25, 0, LEN, W < 480 ? 2 : 1, 's (m)', s);
@@ -290,6 +292,7 @@ function street(c, W) {
       const d = v() / 3.6 * T(), y = 150, strip = 200, K = KD();
       const ppm = W / (Math.max(4, d) * 1.15 + CAR + 1.5), cam = -(CAR + 0.7), X = s => (s - cam) * ppm;
       Drawings.landscape(c, W, strip, y, cam, ppm, { ground: 'road' });
+      Scenery.outdoors(c, W, y, [['tree', 0.36, 0.36], ['house', 0.55, 0.3], ['cypress', 0.93, 0.36]]);
       c.fillStyle = K.paint; c.fillRect(X(0), y, d * ppm, 9);
       const end = X(0) + d * ppm, L = CAR * ppm, at = v() / 3.6 * st.t;
       ruler(c, X, y + 27, 0, Math.max(4, d), Graphs.niceStep(Math.max(4, d), W < 480 ? 4 : 7));
@@ -387,7 +390,7 @@ function street(c, W) {
       const x0 = 46, y0 = H - 52, long = Math.min(W - 80, H - 100), k = long / 8;        // street 8 m long, k px per metre
       const a = smooth(turn() / 50) * Math.PI / 2, b = smooth((turn() - 50) / 50);      // rotation of the street, slide along the times
       const kt = (W - 80) / T, sky = 1 - a / (Math.PI / 2);
-      if (sky > 0) { c.save(); c.globalAlpha = sky; Drawings.landscape(c, W, H, y0, -x0 / k, k); c.restore(); }
+      if (sky > 0) { c.save(); c.globalAlpha = sky; Drawings.landscape(c, W, H, y0, -x0 / k, k); Scenery.outdoors(c, W, y0, [['tree', 0.8, 0.2], ['house', 0.91, 0.15, { wide: true }]]); c.restore(); }
       if (b > 0) {                                                    // grid and time axis appear while the silhouettes slide
         c.save(); c.globalAlpha = clamp(b * 5 - 1, 0, 1); Graphs.axes(c, x0, y0 - long, W - 80, long, { xmax: T, ymax: 8, xs: 1, ys: 1 }); c.restore();
       }
@@ -514,6 +517,7 @@ function street(c, W) {
       let i = st.time.findIndex(q => q >= t); if (i < 1) i = 1;
       const x = st.u === 0 ? 0 : (i - 1 + (t - st.time[i - 1]) / (st.time[i] - st.time[i - 1])) * L / N;
       Drawings.landscape(c, W, strip, y, 0, 30, { ground: 'road' });
+      Scenery.outdoors(c, W, y, [['windTurbine', 0.42, 0.5], ['windTurbine', 0.5, 0.4], ['tree', 0.72, 0.3]]);
       [0, 1, 2].forEach(j => {
         c.fillStyle = [K.fabric, K.paint, K.fabric][j]; c.fillRect(X(2 * j), y + 14, X(2 * j + 2) - X(2 * j), 5);
         lab(c, 'tratto ' + (j + 1), X(2 * j + 1), y + 34, 'center', C.ink, SMALL);
@@ -643,6 +647,7 @@ function street(c, W) {
     draw({ W, H }, c) {
       const { X, ppm, x0 } = geo(W), y = 128, K = KD(), t = st.t, a = vA() * t, b = s0() + vB() * t, h = 62;
       Drawings.landscape(c, W, STREET, y, -x0 / ppm, ppm);
+      Scenery.outdoors(c, W, y, [['tree', 0.08, 0.42], ['house', 0.72, 0.36], ['tree', 0.82, 0.34]]);
       ruler(c, X, y + 23, 0, LEN, W < 480 ? 5 : 2);
       flag(c, X(st.flag), y, 92, K.hot);
       // near each other they are drawn slightly apart, so that neither hides the other

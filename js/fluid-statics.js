@@ -153,6 +153,7 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const o = { pose: 'standing', head: 'curly', torso: 'hoodie', shirt: 'fabric', trousers: 'fabric2', skin: '#c58c68', shoe: 'tennis' };
       // landscape; behind the snow in front, the farther snow slightly darker
       Drawings.landscape(c, W, H, ys, 0, 80, { ground: 'ice' });
+      Scenery.outdoors(c, W, ys, [['fir', 0.07, 0.3, { snow: true }], ['fir', 0.87, 0.24, { snow: true }], ['fir', 0.94, 0.32, { snow: true }]]);
       c.fillStyle = KD.light; c.fillRect(0, ys - 14, W, H);
       c.fillStyle = alpha(C.obj, 0.12); c.fillRect(0, ys - 14, W, 14);
       People.draw(c, xp, yf - (support === SUPPORTS[0] ? 0 : 5), hp, o);
@@ -308,6 +309,7 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const wB = Math.min(W * 0.3, 190), wS = Math.max(8, wB / Math.sqrt(r)); // widths proportional to the square root of the areas
       const xS = Math.max(W * 0.2, 96), xB = W * 0.6, ytop = yp - 0.5 * ppm;
       Drawings.room(c, W, H, yf);
+      Scenery.indoors(c, W, yf, [['wallClock', 0.37, 0.13, { up: 0.78 }]]);
       // reservoir to the left of the small cylinder
       const xr = xS - wS / 2 - 70;
       Drawings.tank(c, xr, yp - 60, xr + 44, yp, yp - 40, 'oil', 4);
@@ -486,7 +488,7 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       const h = depth();
       // sky above the lake only, not above the graph
       c.save(); c.beginPath(); c.rect(xl - 20, 0, xr - xl + 34, ys); c.clip(); c.translate(xl - 20, 0);
-      Drawings.landscape(c, xr - xl + 34, ys, ys, 0, 80); c.restore();
+      Drawings.landscape(c, xr - xl + 34, ys, ys, 0, 80); Scenery.outdoors(c, xr - xl + 34, ys, [['fir', 0.06, 0.4], ['tree', 0.92, 0.4]]); c.restore();
       // lake: bed sloping at the sides, liquid up to the surface
       const backdrop = () => { c.moveTo(xl, ys); c.lineTo(xl + 30, yb); c.lineTo(xr - 30, yb); c.lineTo(xr, ys); c.closePath(); };
       Drawings.liquid(c, backdrop, ys, liquid.col, 0.8);
@@ -865,6 +867,7 @@ function thrust(c, x, y, nx, ny, L, col = C.F, w = 2.5) {
       // stand: base, vertical rod and arm
       const yf = H - 14;
       Drawings.room(c, W, H, yf);
+      Scenery.indoors(c, W, yf, [['blackboard', 0.76, 0.26, { up: 0.52, wide: true }], ['plant', 0.93, 0.18]]);
       c.fillStyle = KD.rubber; c.fillRect(xc - 150, yf - 8, 100, 8); c.fillRect(xc - 108, 10, 8, yf - 18); c.fillRect(xc - 108, 10, 120, 8);
       // spring scale: body with the 0 to 20 N scale
       const y0 = 30, hb = 0.2 * ppm, kd = 4;                                 // kd: px of stretch per newton

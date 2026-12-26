@@ -35,6 +35,7 @@ function reveal(fig) {
 // o = optional settings of the landscape (see Drawings.landscape)
 function outdoors(c, W, H, y, cam, ppm, o) {
   Drawings.landscape(c, W, H, y, cam, ppm, o);
+  if (!o || !o.landmark) Scenery.outdoors(c, W, y, [['tree', 0.5, 0.3], ['house', 0.76, 0.24], ['bush', 0.86, 0.08]], cam * ppm);
   const soil = Drawings.colours().soil;
   for (let m = Math.max(0, Math.ceil(cam - 1)); (m - cam) * ppm < W + 20; m++) text(c, m + ' m', (m - cam) * ppm, y + 23, { align: 'center', halo: soil });
 }
@@ -622,6 +623,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
         // landscape and railway: like the ground, they are still in the upper panel and slide in the lower one
         c.save(); c.translate(0, top);
         Drawings.landscape(c, W, half, half - 22, pan === 0 ? 0 : st.xu - st.vw / 2, ppm, { ground: 'rails' });
+        Scenery.outdoors(c, W, half - 22, [['tree', 0.09, 0.26], ['house', 0.8, 0.22], ['cypress', 0.92, 0.26]], pan === 0 ? 0 : (st.xu - st.vw / 2) * ppm);
         c.restore();
         // poles along the railway, every 3 m: still in the ground panel, sliding in the flatcar panel
         const off = pan === 0 ? 0 : st.xu - st.xw;               // in the flatcar panel the "unwrapped" position is used
@@ -750,6 +752,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const XT = x => X(x - lap);                        // the same for the coach and the cart
       // landscape, railway and poles
       Drawings.landscape(c, W, H, gy, cam, ppm, { ground: 'rails' });
+      Scenery.outdoors(c, W, gy, [['tree', 0.44, 0.26], ['house', 0.66, 0.22], ['cypress', 0.86, 0.26]], cam * ppm);
       for (let m = Math.ceil(cam / 2) * 2; m < cam + vw + 2; m += 2) {
         const x = X(m);
         c.strokeStyle = alpha(C.muted, 0.6); c.lineWidth = 2; c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy - Math.min(3.4 * ppm, H * 0.5)); c.stroke();
@@ -897,7 +900,8 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
     draw(S, c) {
       const { W, H } = S;
       const top = 34, bot = H - 30, ppm = (bot - top) / h;
-      Drawings.landscape(c, W, H, bot, 0, ppm, { clouds: air });   // in vacuum there are no clouds
+      Drawings.landscape(c, W, H, bot, 0, ppm, { clouds: air });   // in vacuum there are no clouds, trees or houses
+      if (air) Scenery.outdoors(c, W, bot, [['house', 0.52, 0.16], ['tree', 0.88, 0.22], ['tree', 0.95, 0.17]]);
       for (let y = 0; y <= h; y += 5) {
         const yy = bot - y * ppm;
         c.strokeStyle = alpha(C.muted, 0.35); c.lineWidth = 1; c.beginPath(); c.moveTo(44, yy); c.lineTo(W, yy); c.stroke();
@@ -989,6 +993,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const ppm = Math.min(W / 16, (H - 70) / 2.6), gy = H - 40;
       const X = x => W / 2 + x * ppm;
       Drawings.landscape(c, W, H, gy, 0, ppm, { ground: 'ice' });
+      Scenery.outdoors(c, W, gy, [['fir', 0.07, 0.3, { snow: true }], ['fir', 0.13, 0.22, { snow: true }], ['fir', 0.92, 0.28, { snow: true }]]);
       // fig: a skater with the hip at x (m), facing the other one (dir)
       const fig = (x, m, name, dir, o) => {
         const h = heightOf(m), hh = h * ppm, cx = X(x);
