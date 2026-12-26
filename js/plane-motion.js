@@ -143,6 +143,7 @@ const court = (() => {
   function draw(c, W, H, G, b) {
     const { ppm, X, Y } = G;
     Drawings.landscape(c, W, H, G.gy, -G.x0 / ppm, ppm, { ground: 'road' });
+    Scenery.outdoors(c, W, G.gy, [['tree', 0.4, 0.19], ['house', 0.55, 0.15], ['bush', 0.63, 0.06]]);
     Drawings.hoop(c, X(rimX), Y(rimY), G.gy, ppm);
     const pose = poseAt(b ? b.t : -PUSH);
     People.draw(c, X(0), G.gy, hp * ppm, { pose, ...look });
@@ -432,6 +433,7 @@ const court = (() => {
     draw(S, c) {
       const { W, H } = S, GR = 40, k = Math.min(W / 16.6, (H - GR) / 14), gy = H - GR, x0 = (W - 16.6 * k) / 2;
       Drawings.landscape(c, W, H, gy, 0, 30, { ground: 'stone' });
+      Scenery.outdoors(c, W, gy, [['flats', 0.06, 0.26], ['flats', 0.94, 0.3]]);
       const s = 1.3 * k, X = x => x0 + (4.3 + x) * k, Y = y => gy - s / 2 - y * k;   // centre of the crate
       const p = at(st.t), px = X(p.x), py = Y(p.y), ax = X(-1.1), ay = gy + 18;      // ax, ay = where the projections are drawn
       Drawings.crane(c, x0 + 1.9 * k, gy, gy - 11.6 * k, x0 + 16.3 * k, px, py - s, Math.max(6, 0.45 * k));
@@ -488,6 +490,7 @@ const court = (() => {
     draw(S, c) {
       const { W, H } = S, GR = 26, r = Math.max(6, Math.min(11, W / 60)), k = Math.min(W / 7.1, (H - GR - 46) / 4), gy = H - GR, x0 = (W - 7.1 * k) / 2 + 0.75 * k;
       Drawings.room(c, W, H, gy, 0, 80, W > 560 ? [[W * 0.66, 40, 120, 90]] : []);
+      Scenery.indoors(c, W, gy, [['plant', 0.94, 0.2]]);
       const h = HH(), X = x => x0 + x * k, Y = y => gy - r - y * k, y = t => h - g * t * t / 2, B = t => XB + V0() * t;
       // stand with the release device
       const KD = Drawings.colours(), top = Y(h) - r - 4;
@@ -559,6 +562,7 @@ const court = (() => {
     draw(S, c) {
       const { W, H } = S, { k, X, Y, gy } = G, KD = Drawings.colours(), r = Math.max(5, 0.32 * k);
       Drawings.landscape(c, W, H, gy, -G.x0 / 30, 30, { ground: 'lawn' });
+      Scenery.outdoors(c, W, gy, [['tree', 0.68, 0.17], ['cottage', 0.82, 0.14]]);
       const wx = X(-1.3), ww = 0.55 * k;                             // the wall
       c.fillStyle = KD.wall; c.fillRect(wx - ww, Y(11.9), ww, 11.9 * k);
       const y = t => st.vy * t - g * t * t / 2, t = st.t, px = X(st.vx * t), py = Y(Math.max(0, y(t)));
@@ -635,6 +639,7 @@ const court = (() => {
       const X = x => x0 + x * k, h = HP(), L = Math.max(16, 1.3 * k);
       c.save(); c.beginPath(); c.rect(0, 0, W, Hs); c.clip();
       Drawings.landscape(c, W, Hs, gy, 0, 30, { ground: 'lawn' });
+      Scenery.outdoors(c, W, gy, [['windmill', 0.72, 0.2], ['cypress', 0.81, 0.15]]);
       const Y = y => gy - y * k;
       // marks every 5 m on the ground
       for (let m = 0; m <= XMAX; m += 5) { c.fillStyle = C.ink; c.fillRect(X(m) - 1, gy, 2, 6); if (m) lab(c, m + (m === XMAX ? ' m' : ''), X(m) + (m === XMAX ? 8 : 0), gy + 11, m === XMAX ? 'right' : 'center', C.ink, SMALL); }

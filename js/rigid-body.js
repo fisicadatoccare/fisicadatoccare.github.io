@@ -156,6 +156,7 @@ function plankSim(o) {
     draw(S, c) {
       const { W, H } = S, { k, x0, y0, ground } = geo, KD = Drawings.colours(), sp = 0.09 * k;
       Drawings.landscape(c, W, o.forces ? H - 118 : H, ground, 0, k, { ground: 'lawn' });
+      Scenery.outdoors(c, W, ground, [['umbrellaPine', 0.89, 0.36]]);
       // terrace: wall with a floor slab whose edge is the origin; the mattress is DROP below the plank's end
       c.fillStyle = KD.wall; c.fillRect(0, y0, x0 - 0.12 * k, ground - y0);
       c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 1.5; c.beginPath();
@@ -513,6 +514,7 @@ const side = x => num(Math.abs(x), 2) + ' m ' + (x < 0 ? 'prima del' : 'oltre il
     draw(S, c) {
       const { W, H } = S, yt = yr + 86, sw = Math.min(100, 0.38 * k);
       Drawings.room(c, W, H - 138, yt + 32, 0, 90);
+      Scenery.indoors(c, W, yt + 32, [['picture', 0.14, 0.2, { up: 0.68 }], ['wallClock', 0.87, 0.14, { up: 0.72 }]]);
       Drawings.table(c, x0 - 0.23 * k - 10, X(LR) + 0.23 * k + 10, yt, yt + 32);
       for (const [x, R, n] of [[0, RA(), 'A'], [LR, RB(), 'B']]) {
         const y = Drawings.scale(c, X(x), yt, sw, num(R, 1) + ' N');
@@ -578,6 +580,7 @@ const side = x => num(Math.abs(x), 2) + ' m ' + (x < 0 ? 'prima del' : 'oltre il
     draw(S, c) {
       const { W, H } = S, KD = Drawings.colours(), y = H - 44;
       Drawings.landscape(c, W, H, y, 3, k, { ground: 'lawn' });
+      Scenery.outdoors(c, W, y, [['tree', 0.05, 0.3], ['oak', 0.93, 0.3]]);
       c.fillStyle = KD.fabric2; c.beginPath(); c.moveTo(O.x, O.y); c.lineTo(O.x + 0.3 * k, y); c.lineTo(O.x - 0.3 * k, y); c.closePath(); c.fill();
       if (!st.free) for (const s of [-1, 1]) Drawings.block(c, O.x + s * 1.9 * k, y, 0.16 * k, HP * k, 'metal');     // props that keep it level
       c.save(); c.translate(O.x, O.y); c.rotate(-st.th);
@@ -824,6 +827,7 @@ const side = x => num(Math.abs(x), 2) + ' m ' + (x < 0 ? 'prima del' : 'oltre il
     draw(S, c) {
       const { W, H } = S, KD = Drawings.colours(), k = Math.min(W / 4.3, (H - 50) / 3.35), y = H - 34, LB = 2.7, a = A() * DEG, hx = W / 2 - 1.2 * k;
       Drawings.room(c, W, H, y, 0, k);
+      Scenery.indoors(c, W, y, [['picture', 0.17, 0.2, { up: 0.55 }], ['plant', 0.92, 0.22]]);
       // board hinged at its lower left end, held up by a prop
       const e = { x: hx + LB * k * Math.cos(a), y: y - 8 - LB * k * Math.sin(a) };
       if (A() > 2) line(c, e.x - 0.25 * k * Math.cos(a), e.y + 0.25 * k * Math.sin(a) + 5, e.x - 0.25 * k * Math.cos(a), y, KD.metal, 7);
@@ -885,6 +889,7 @@ const side = x => num(Math.abs(x), 2) + ' m ' + (x < 0 ? 'prima del' : 'oltre il
       const { W, H } = S, wide = W > 600, w = wide ? W * 0.54 : W, h = wide ? H : H * 0.56, o = C0(), bp = b() / RB * R;
       c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
       Drawings.room(c, w, h, O.y, 0, 90);
+      Scenery.indoors(c, w, O.y, [['picture', 0.24, 0.3, { up: 0.66 }]]);
       Drawings.rolyPoly(c, o.x, o.y, R, st.th, bp);
       const G = { x: o.x + bp * Math.sin(st.th), y: o.y - bp * Math.cos(st.th) };
       dashed(c, 0, G.y, w, G.y, C.muted);                              // height of G
@@ -928,6 +933,7 @@ const side = x => num(Math.abs(x), 2) + ' m ' + (x < 0 ? 'prima del' : 'oltre il
     draw(S, c) {
       const { W, H } = S, KD = Drawings.colours(), k = Math.min((W - 110) / 3.1, (H - 64) / 4.7), y = H - 56, xw = Math.min(W - 64, W / 2 + 1.55 * k);
       Drawings.landscape(c, W, H, y, 0, k);
+      Scenery.outdoors(c, W, y, [['cypress', 0.1, 0.3], ['cypress', 0.16, 0.23]]);
       c.fillStyle = KD.wall; c.fillRect(xw, 0, W - xw, y);
       c.strokeStyle = 'rgba(0,0,0,.1)'; c.lineWidth = 1.5; c.beginPath(); for (let yy = y - 0.5 * k; yy > 0; yy -= 0.5 * k) { c.moveTo(xw, yy); c.lineTo(W, yy); } c.stroke();
       const b = LL * Math.cos(A() * DEG) + st.d, a = Math.acos(Math.min(0.98, b / LL));                         // distance of the foot from the wall, current angle

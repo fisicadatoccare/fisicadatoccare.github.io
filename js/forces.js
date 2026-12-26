@@ -114,6 +114,7 @@ function puller(c, x, y, h, dir, { reach = 0.24, hand = 0.62, lean = 0.12, ...lo
       const { W, H } = S, T = force(v()), yg = H - 28, ppm = Math.min(W / 9.6, (yg - 60) / HP), KD = Drawings.colours();
       const d = s === null ? sag(T) : s, cx = W / 2, yp = yg - HP * ppm, half = SPAN / 2 * ppm, r = Math.max(5, 0.1 * ppm), h = 1.7 * ppm;
       Drawings.landscape(c, W, H, yg, 0, ppm, { ground: 'lawn' });
+      Scenery.outdoors(c, W, yg, [['tree', 0.32, 0.3], ['cottage', 0.68, 0.24]]);
       // the harder the pull, the more the people lean back
       const lean = 0.06 + 0.22 * v() / 100, look = [{ head: 'curly', torso: 'turtleneck', shirt: 'paint', skin: '#a66a4a' }, { head: 'short-beard', torso: 'hoodie', shirt: 'wood', skin: '#d4a181' }];
       [-1, 1].forEach((side, i) => {
@@ -289,7 +290,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
   const m = slider('r-worldM', v => v + ' kg', () => report());
   const report = () => ro('Massa ' + m() + ' kg ovunque · peso ' + w.name + ': ' + m() + ' kg · ' + num(w.g, 1) + ' N/kg = ' + num(m() * w.g, 1) + ' N');
   function scenery(c, W, H, y) {
-    if (!w.sky) { Drawings.landscape(c, W, H, y, 0, 80, { ground: 'lawn' }); return; }
+    if (!w.sky) { Drawings.landscape(c, W, H, y, 0, 80, { ground: 'lawn' }); Scenery.outdoors(c, W, y, [['tree', 0.05, 0.26, { wide: true }], ['cypress', 0.62, 0.26], ['cypress', 0.67, 0.2]]); return; }
     const G = c.createLinearGradient(0, 0, 0, y); G.addColorStop(0, w.sky[0]); G.addColorStop(1, w.sky[1]);
     c.fillStyle = G; c.fillRect(0, 0, W, y);
     if (w === WORLDS.moon) for (let i = 1; i < 50; i++) { c.globalAlpha = 0.3 + 0.6 * (i * 0.37 % 1); dot(c, i * 0.7549 % 1 * W, i * 0.5698 % 1 * y * 0.9, 1.1, '#fff'); }
@@ -546,6 +547,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const { W, H } = S, KD = Drawings.colours(), yf = H - 24, yt = H * 0.58, small = W < 520;
       const tx = small ? W * 0.36 : W * 0.35, bw = small ? 96 : 130, bh = 26, N = normal(F), k = Math.min(5, H / 85);   // k = px per newton
       Drawings.room(c, W, H, yf, 0, 80, small ? [] : [[W * 0.05, 40, 70, 90]]);
+      Scenery.indoors(c, W, yf, [['plant', 0.92, 0.2]]);
       Drawings.table(c, tx - (small ? 104 : 170), tx + (small ? 104 : 170), yt, yf);
       const yb = yt - lift, top = yb - bh;
       Drawings.book(c, tx, yb, bw, bh);
@@ -687,6 +689,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const { W, H } = S, yf = H * 0.42, KD = Drawings.colours(), ppm = Math.min(86, W / 4.6), bw = 0.85 * ppm, bh = 0.95 * ppm;
       const cam = x - (W / ppm) * 0.3, X = v => (v - cam) * ppm;
       Drawings.room(c, W, yf + 16, yf, cam, ppm);
+      Scenery.indoors(c, W, yf, [['picture', 0.1, 0.26, { up: 0.55 }], ['plant', 0.93, 0.3]], cam * ppm);
       c.fillStyle = KD[floor.role]; c.fillRect(0, yf, W, 11);       // floor covering, with a mark every half metre that shows the slip
       c.fillStyle = 'rgba(0,0,0,.2)'; for (let v = Math.floor(cam * 2) / 2; X(v) < W; v += 0.5) c.fillRect(X(v), yf, 1.5, 11);
       const cx = X(x), h = 1.7 * ppm, yr = yf - 0.5 * h;     // yr = height of the rope, that of the hands
@@ -750,6 +753,7 @@ Lab.create($('fig-vector'), { draw: (S, c) => Drawings.vectorParts(c, S.W, S.H) 
       const s = h() / l(), a = Math.asin(s), base = Math.sqrt(l() ** 2 - h() ** 2), f = forces();
       const x0 = Math.max(26, (W - 40 - base * ppm) / 2), x1 = x0 + base * ppm, y1 = yg - h() * ppm;     // foot and top of the ramp
       Drawings.landscape(c, W, H, yg, 0, 80, { ground: 'stone' });
+      Scenery.outdoors(c, W, yg, [['tree', 0.09, 0.24], ['house', 0.88, 0.18]]);
       // ramp, with a platform behind it that carries the post of the dynamometer
       c.fillStyle = rough ? KD.wood : KD.wall; c.beginPath(); c.moveTo(x0, yg); c.lineTo(x1, y1); c.lineTo(x1 + 40, y1); c.lineTo(x1 + 40, yg); c.closePath(); c.fill();
       c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, yg); c.lineTo(x1, y1); c.lineTo(x1 + 40, y1); c.stroke();

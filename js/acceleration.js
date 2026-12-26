@@ -89,6 +89,7 @@ function metres(c, x, y, m0, m1, step) {
     draw(S, c) {
       const { W, H } = S, y = H - 52, ppm = Math.max(8, W / 60), cam = s - W * 0.36 / ppm, X = m => (m - cam) * ppm;
       Drawings.landscape(c, W, H, y, cam, ppm, { ground: 'road' });
+      Scenery.outdoors(c, W, y, [['tree', 0.24, 0.2], ['house', 0.66, 0.16], ['cypress', 0.76, 0.2]], cam * ppm);
       metres(c, X, y, Math.max(0, cam), cam + W / ppm + 5, 10);
       // stop line, with a sign that can be seen from far away
       const xl = X(LINE), K = Drawings.colours();
@@ -148,6 +149,7 @@ function metres(c, x, y, m0, m1, step) {
         const y = hl - 38;
         c.save(); c.translate(0, i * hl); c.beginPath(); c.rect(0, 0, W, hl); c.clip();
         Drawings.landscape(c, W, hl, y, i * 7, 80, { ground: 'road' });
+        Scenery.outdoors(c, W, y, [['tree', 0.62, 0.32], ['house', 0.82, 0.26]]);
         metres(c, m => x0 + m * k, y, 0, far, step);
         const x = x0 + place(i, t) * k, v = speed(i, t);
         Drawings.car(c, x, y, L, i ? 'paint' : 'fabric', place(i, t) * 2);
@@ -205,6 +207,7 @@ function metres(c, x, y, m0, m1, step) {
     draw(S, c) {
       const { W, H } = S, y = H - 62, k = (W - 60) / (2 * S1), X = s => W / 2 + s * k, s = clamp(pos(t), -S1, S1), cw = clamp(W * 0.1, 46, 74);
       Drawings.landscape(c, W, H, y, -W / 2 / k, k, { ground: 'rails' });
+      Scenery.outdoors(c, W, y, [['fir', 0.06, 0.27], ['fir', 0.12, 0.2], ['fir', 0.94, 0.25]]);
       for (let m = -S1; m <= S1; m += 5) lab(c, num(m, 0) + ' m', X(m), y + 44, 'center', C.ink);
       for (let i = 0; i * BEAT <= t + 1e-9; i++) {                    // marks at equal time intervals
         const q = pos(i * BEAT); if (Math.abs(q) > S1) break;
@@ -257,6 +260,7 @@ function metres(c, x, y, m0, m1, step) {
       const { W, H } = S, hr = 140, y = hr - 34, ppm = 12, s = pos(t), cam = s - W * 0.4 / ppm, L = 70;
       c.save(); c.beginPath(); c.rect(0, 0, W, hr); c.clip();
       Drawings.landscape(c, W, hr, y, cam, ppm, { ground: 'road' });
+      Scenery.outdoors(c, W, y, [['tree', 0.16, 0.36], ['house', 0.78, 0.3]], cam * ppm);
       metres(c, m => (m - cam) * ppm, y, cam - 5, cam + W / ppm + 5, 10);
       const x = W * 0.4, v = vel(t), a = slope(piece(t));
       Drawings.car(c, x + L / 2, y, L, 'fabric', s * 2);
@@ -398,6 +402,7 @@ function metres(c, x, y, m0, m1, step) {
     draw(S, c) {
       const { W, H } = S, th = ANG() * Math.PI / 180, k = (W - 56) / LEN, yf = H - 24, K = Drawings.colours(), r = clamp(W * 0.018, 7, 12);
       Drawings.room(c, W, H, yf, 0, k);
+      Scenery.indoors(c, W, yf, [['picture', 0.4, 0.2, { up: 0.7 }]]);
       const x0 = 24, y1 = yf - 46, y0 = y1 - LEN * Math.sin(th) * k;   // top left and bottom right ends of the ramp surface
       c.fillStyle = K.wood; for (const q of [0.06, 0.5, 0.94]) { const yq = y0 + (y1 - y0) * q; c.fillRect(x0 + (W - 56) * q - 4, yq, 8, yf - yq); }
       c.save(); c.translate(x0, y0); c.rotate(th);                    // from here on x runs along the ramp
@@ -515,6 +520,7 @@ function metres(c, x, y, m0, m1, step) {
       geo = { x0, k, y, X };
       c.save(); c.beginPath(); c.rect(0, 0, W, hr); c.clip();
       Drawings.landscape(c, W, hr, y, 0, 60, { ground: 'road' });
+      Scenery.outdoors(c, W, y, [['flats', 0.36, 0.46], ['tree', 0.44, 0.3], ['flats', 0.87, 0.4]]);
       c.fillStyle = K.metal; c.fillRect(0, y - 14, W, 3);               // tram rail, beyond the bike lane
       metres(c, X, y, 0, SM, W < 480 ? 60 : 30);
       const sb = V() * t, st = A() * t * t / 2;
@@ -567,6 +573,7 @@ let setReaction;                                                      // lets si
       const s = pos(t), v = vel(t), sr = Math.min(s, v0() * R());
       c.save(); c.beginPath(); c.rect(0, 0, W, hr); c.clip();
       Drawings.landscape(c, W, hr, y, 0, 60, { ground: 'road' });
+      Scenery.outdoors(c, W, y, [['house', 0.55, 0.32], ['flats', 0.7, 0.5], ['tree', 0.8, 0.36]]);
       const xz = X(Z());
       if (t > 0 || !running) People.draw(c, xz + 9, y - 2, 62, { head: 'pony', torso: 'jacket', shirt: 'wood', pose: 'standing', dir: -1 });
       c.fillStyle = K.light; for (let i = 0; i < 4; i++) c.fillRect(xz + i * 6, y, 3, 12);                // zebra crossing
@@ -610,7 +617,10 @@ let setReaction;                                                      // lets si
     draw(S, c) {
       const { W, H } = S, ws = Math.round(W * 0.42), y0 = H - 34, h = HT(), r = 9, k = (y0 - 40 - 2 * r) / h, Y = y => y0 - r - y * k, xb = ws * 0.62;
       c.save(); c.beginPath(); c.rect(0, 0, ws, H); c.clip();
-      if (world === 'earth') Drawings.landscape(c, ws, H, y0, 0, 60, { ground: 'lawn' }); else Drawings.planet(c, ws, H, y0, world);
+      if (world === 'earth') {
+        Drawings.landscape(c, ws, H, y0, 0, 60, { ground: 'lawn' });
+        Scenery.outdoors(c, ws, y0, [['tree', 0.88, 0.34]]);
+      } else Drawings.planet(c, ws, H, y0, world);
       const K = Drawings.colours(), xp = 46, step = Graphs.niceStep(h, 5);   // graduated pole
       c.fillStyle = K.light; c.fillRect(xp, Y(h), 9, h * k); c.fillStyle = K.hot;
       for (let m = 0; m < h; m += 2 * step) c.fillRect(xp, Y(Math.min(h, m + step)), 9, (Math.min(h, m + step) - m) * k);
@@ -672,6 +682,7 @@ let setReaction;                                                      // lets si
     draw(S, c) {
       const { W, H } = S, k = H - 104, yh = H - 58, x = W / 2, w = 46, K = Drawings.colours();   // k = pixels per metre, yh = height of the hand
       Drawings.room(c, W, H, H - 14);
+      Scenery.indoors(c, W, H - 14, [['picture', 0.18, 0.2, { up: 0.56 }], ['bookcase', 0.89, 0.42]]);
       const y0 = yh + d * k;                                          // height of the zero of the ruler
       c.fillStyle = K.paint; c.beginPath(); Drawings.rr(c, x - w / 2, y0 - LEN * k - 8, w, LEN * k + 16, 3); c.fill();
       c.strokeStyle = '#2b3043'; c.lineWidth = 1.2; c.beginPath();
@@ -719,6 +730,7 @@ let setReaction;                                                      // lets si
       const { W, H } = S, ws = Math.round(W * 0.42), y0 = H - 30, r = 9, k = (y0 - 34 - 2 * r) / YM, Y = y => y0 - r - y * k, x = ws * 0.52;
       c.save(); c.beginPath(); c.rect(0, 0, ws, H); c.clip();
       Drawings.landscape(c, ws, H, y0, 0, 60, { ground: 'lawn' });
+      Scenery.outdoors(c, ws, y0, [['tree', 0.86, 0.34]]);
       for (let m = 0; m <= YM; m += 5) { c.strokeStyle = alpha(C.muted, 0.35); c.lineWidth = 1; c.beginPath(); c.moveTo(44, Y(m)); c.lineTo(ws, Y(m)); c.stroke(); lab(c, m + ' m', 38, Y(m), 'right', C.ink); }
       const y = Y(pos(t));
       if (t > 0) { c.strokeStyle = alpha(C.ink, 0.5); c.lineWidth = 2; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(x, Y(0)); c.lineTo(x, Y(pos(Math.min(t, top())))); c.stroke(); c.setLineDash([]); }

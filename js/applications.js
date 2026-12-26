@@ -141,6 +141,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const ux = Math.cos(tilt), uy = -Math.sin(tilt); // direction of the board, upwards, on screen
       const x1 = x0 + ux * L * ppm, y1 = y0 + uy * L * ppm;
       Drawings.room(c, W, H, y0 + 8, 0, 80, [[W * 0.1, H * 0.14, Math.min(110, W * 0.2), H * 0.32]]);
+      Scenery.indoors(c, W, y0 + 8, [['bookcase', 0.91, 0.5, { wide: true }]]);
       // vertical support (metal rod) lifting the right end
       const KD = Drawings.colours();
       c.strokeStyle = KD.metal; c.lineWidth = 6; c.lineCap = 'round';
@@ -203,7 +204,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const fy = H * 0.62, bw = Math.min(110, W * 0.16), bh = bw * 0.75;
       const cx = W * 0.22, cy = fy - bh / 2;
       c.save(); c.beginPath(); c.rect(0, 0, W / 2 - 10, H); c.clip();
-      Drawings.landscape(c, W / 2 - 10, H, fy, 0, 80); c.restore();
+      Drawings.landscape(c, W / 2 - 10, H, fy, 0, 80); Scenery.outdoors(c, W / 2 - 10, fy, [['tree', 0.12, 0.38]]); c.restore();
       box(c, cx, cy, bw, bh);
       // rope towards the hand, at the top right
       // the rope leaves from the right side of the crate, where the tension is applied, and has the same direction (30°)
@@ -304,6 +305,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const cx = W * 0.3, cy = cy0 - (lift ? 18 : 0); // if it lifts off, the crate rises a little
       geo = { cx, cy, k };
       Drawings.landscape(c, W, H, fyl, 0, 80);
+      Scenery.outdoors(c, W, fyl, [['house', 0.74, 0.22], ['tree', 0.88, 0.28]]);
       box(c, cx, cy, bw, bh, 0, 0.45); // semi-transparent crate: the arrows from the centre stay visible
       // rope: from the centre of the crate past the arrow tip
       const ux = Math.cos(a), uy = -Math.sin(a), Lr = Math.max(f * k, 40) + 40;
@@ -393,6 +395,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const bw = Math.min(90, W * 0.18), bh = 0.59 * hp;   // the top of the crate is just above the hands
       const cx = W * 0.4 + (st.x - cam) * ppm, cy = fy - bh / 2;
       Drawings.landscape(c, W, sh, fy, cam, ppm);
+      Scenery.outdoors(c, W, fy, [['tree', 0.12, 0.38], ['house', 0.76, 0.3]], cam * ppm);
       // a person pushes the crate with their hands on its left side; they walk only if the crate moves
       const o = { pose: 'pushing', ph: st.x * 4.5, head: 'short-beard', torso: 'jacket', shirt: 'fabric', skin: '#915b3c' };
       if (f > 0) { const mn = People.hand(hp, o); People.draw(c, cx - bw / 2 - mn.x, fy, hp, o); }
@@ -569,6 +572,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const ux = ca, uy = -sa, nx = -sa, ny = -ca; // u: along the plane upwards; n: outward normal
       // plane (triangle) and stops at both ends
       Drawings.landscape(c, W, H, ay, 0, 80);
+      Scenery.outdoors(c, W, ay, [['tree', 0.93, 0.2, { wide: true }]]);
       c.fillStyle = Drawings.colours().soil;
       c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + lp * ca, ay); c.lineTo(ax + lp * ca, ay - lp * sa); c.closePath(); c.fill();
       c.strokeStyle = C.obj; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + ux * lp, ay + uy * lp); c.stroke();
@@ -649,6 +653,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const size = mm => (48 + 11 * mm) * sc;
       const fy = H * 0.5;
       Drawings.landscape(c, W, fy + 30, fy, st.x, 80);
+      Scenery.outdoors(c, W, fy, [['tree', 0.12, 0.32], ['cottage', 0.84, 0.28]], st.x * 80);
       const wR = size(q.back.m), wF = size(q.front.m), hR = wR * 0.7, hF = wF * 0.7;
       const x0 = W * 0.55 - (wR + wF) / 2; // left edge of the rear block
       const xi = x0 + wR;                   // contact surface
@@ -722,6 +727,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const fy = H * 0.66, cw = Math.min(W * 0.17, 130), gap = Math.min(W * 0.14, 120), ch = cw * 0.5;
       const k = (gap / 2 - 5) / 30; // pixels per newton: with 30 N the two arrows of a rope meet in the middle
       Drawings.landscape(c, W, H, fy + 18, st.x, 80);
+      Scenery.outdoors(c, W, fy + 18, [['fir', 0.26, 0.32], ['fir', 0.57, 0.32], ['fir', 0.62, 0.25]], st.x * 80);
       // from the left: cart 3, cart 2, cart 1, then the room for the force F
       const x0 = (W - (3 * cw + 3 * gap)) / 2;
       const left = i => x0 + (3 - i) * (cw + gap); // left edge of cart i (1, 2, 3)
@@ -812,6 +818,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const ppm = Math.min(170, (xe - W * 0.04 - 20 - bw) / (D0 + 0.05), (H - 30 - pcy - 30 - s2) / (D0 + 0.05));
       // room and table
       Drawings.room(c, W, H, H - 30);
+      Scenery.indoors(c, W, H - 30, [['picture', 0.84, 0.2, { up: 0.68 }], ['bookcase', 0.9, 0.36]]);
       Drawings.table(c, W * 0.03, xe, tY, H - 30);
       // pulley, fixed to the edge of the table with a metal bracket; it turns with the rope (angle = distance / radius)
       c.strokeStyle = Drawings.colours().metal; c.lineWidth = 4; c.beginPath(); c.moveTo(xe - 4, tY + 4); c.lineTo(pcx, pcy); c.stroke();
@@ -912,6 +919,7 @@ const lab = (c, s, x, y, align = 'left', col = C.muted) => text(c, s, x, y, { al
       const xl = pcx - R, xr = pcx + R;
       // room, support and pulley
       Drawings.room(c, W, H, H - 30);
+      Scenery.indoors(c, W, H - 30, [['picture', 0.17, 0.2, { up: 0.5 }], ['plant', 0.92, 0.2, { wide: true }]]);
       // pulley hanging from the ceiling (y = 6), a little larger than the rope radius R, so the rope runs in the groove;
       // it turns with the rope: angle = distance travelled / radius
       const rot = dir * q.d * ppm / R;

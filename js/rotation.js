@@ -162,6 +162,7 @@ function race(o) {
       const at = (i, s, up = 0) => [x0 - i * ox + s * cs * ppm + up * sn, y0 + i * oy + s * sn * ppm - up * cs];   // point of lane i, up px above the slope
       c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
       Drawings.room(c, W, H, yf, 0, 80);
+      Scenery.indoors(c, W, yf, [['picture', 0.66, 0.19, { up: 0.7 }]]);
       // slope: upper surface, then the front face
       const A = at(-0.6, -e), B = at(-0.6, LEN + e), D = at(n - 0.4, LEN + e), F = at(n - 0.4, -e);
       const poly = (col, ...q) => { c.fillStyle = col; c.beginPath(); q.forEach(p => c.lineTo(...p)); c.closePath(); c.fill(); };
@@ -401,6 +402,7 @@ function race(o) {
       const size = m => 24 + 16 * Math.sqrt(m), s = [size(m1()), size(m2())], top = y + R + 64, k = Math.max(20, yf - 58 - top - Math.max(...s)), dir = Math.sign(Q.a);
       const at = i => top + (dir ? (dir > 0) === (i === 1) ? Math.abs(Q.d) : 1 - Math.abs(Q.d) : 0.5) * k;   // top of each block
       Drawings.room(c, W, H, yf);
+      Scenery.indoors(c, W, yf, [['picture', 0.15, 0.2, { up: 0.5 }], ['plant', 0.92, 0.2]]);
       Drawings.pulley(c, x, y, R * 1.06, Q.d * k / R, 8);
       // the mass of the pulley is shown by the darkness of its disc
       dot(c, x, y, R * 0.98, alpha(K.rubber.startsWith('rgb') ? K.rubber : 'rgb(40,40,70)', mp() / 4 * 0.45));
@@ -530,6 +532,7 @@ function race(o) {
       const cam = mode === 'rot' ? SPAN / 2 - span / 2 : clamp(x - span / 2, 0, Math.max(0, SPAN - span)), X = v => (v - cam) * k, gx = X(cx()), gy = yf - R;
       geo = { x: gx, y: gy, R };
       Drawings.landscape(c, W, H, yf, cam, k, { ground: 'road' });
+      Scenery.outdoors(c, W, yf, [['tree', 0.45, 0.22], ['house', 0.8, 0.18]], cam * k);
       Drawings.roller(c, gx, gy, R, rot, 'ring'); spokes(c, gx, gy, R, rot);
       c.strokeStyle = K.hot; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); trail.forEach(q => c.lineTo(X(q[0]), gy + q[1] * k)); c.stroke();
       const kv = Math.min(R * 0.9, 70);                    // pixels per m/s
@@ -661,6 +664,7 @@ function race(o) {
       const { W, H } = S, K = Drawings.colours(), hs = H - 164, yf = hs - 14, x = W / 2, R = Math.min(W * 0.27, 130), q = now();
       const th = m => 7 + 5 * m, y1 = yf - 32 - th(m1()), rest = y1 - th(m2()), y2 = rest - (1 - clamp(t / FALL, 0, 1) ** 2) * Math.max(20, rest - 0.28 * R - 30);
       Drawings.room(c, W, hs, yf);
+      Scenery.indoors(c, W, yf, [['picture', 0.16, 0.22, { up: 0.52, wide: true }], ['bookcase', 0.89, 0.48, { wide: true }]]);
       c.fillStyle = K.rubber; c.fillRect(x - 5, 20, 10, yf - 20); c.fillRect(x - 40, yf - 8, 80, 8);   // axis and base
       Drawings.flatDisc(c, x, y1, R, th(m1()), -a1, 'paint');
       if (y2 < rest - 1) { c.fillStyle = K.rubber; c.fillRect(x - 5, y2, 10, y1 - y2); }

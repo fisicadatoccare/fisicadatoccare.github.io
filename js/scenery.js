@@ -6,9 +6,11 @@
    (x, y) = middle of the base, resting on the ground (or bottom edge, for things in the sky or on a wall); h = height, all in pixels.
    Options shared by all the objects:
    - haze: 0 (default) to 1, blends the colours into the horizon, for objects far away;
+   - air: role of the colour that haze blends into (default 'horizon');
    - flip: true mirrors the object left to right.
    Other options are listed above each object. "Role" options (leaves, walls, roof...) take a colour role of drawings.js.
-   Scenery.names lists all the objects. */
+   Scenery.names lists all the objects.
+   To decorate a whole scene, call Scenery.outdoors after Drawings.landscape and Scenery.indoors after Drawings.room (see the end of the file). */
 window.Scenery = (() => {
   const { rr, colours, mix } = Drawings;
   const TAU = Math.PI * 2;
@@ -23,9 +25,9 @@ window.Scenery = (() => {
      seam(trace, w): thin dark detail;  dot(role, x, y, r): disc;
      round(role, trace, dx, dy): shape lit from the top left. It is filled with a darker colour, then again
        shifted by (-dx, -dy) inside its own outline, so that a dark crescent is left at the bottom right. */
-  function brush(c, haze) {
+  function brush(c, haze, air = 'horizon') {
     const K = colours();
-    const col = role => haze ? mix(K[role], K.horizon, haze) : K[role];
+    const col = role => haze ? mix(K[role], K[air], haze) : K[role];
     const dark = a => 'rgba(15,25,60,' + a * (1 - haze) + ')';
     const B = {
       fill(role, trace) { c.beginPath(); trace(); c.fillStyle = col(role); c.fill(); },
@@ -45,7 +47,7 @@ window.Scenery = (() => {
   // item() places it, scales it to the height h and hands it the brush B and the options o
   const item = draw => (c, x, y, h, o = {}) => {
     c.save(); c.translate(x, y); c.scale((o.flip ? -1 : 1) * h / 100, h / 100);
-    draw(c, brush(c, o.haze || 0), o);
+    draw(c, brush(c, o.haze || 0, o.air), o);
     c.restore();
   };
 
@@ -596,5 +598,25 @@ window.Scenery = (() => {
     mountain, balloon, birds,
     bookcase, plant, picture, wallClock, floorLamp, blackboard
   };
-  return { ...objects, names: Object.keys(objects) };
+  // ---- decorating a whole scene ----
+
+  /* Both functions take the size of the scene as Drawings.landscape and Drawings.room do (W = width, y = height of the ground, px) and
+     things = list of [object, abscissa (fraction of W), height, options]. Heights are fractions of a unit that depends on both
+     sides of the scene, so that the objects do not crowd narrow screens; those with the option wide: true are left out there.
+     shift = how far the camera has moved (px, usually cam * ppm): objects leaving on one side come back on the other.
+     Keep them few, and away from the vectors: the haze that fades them is set here */
+  function scatter(c, W, y, things, shift, base, defaults) {
+    const unit = Math.min(y, 0.55 * W), pad = 0.4 * unit, span = W + 2 * pad;   // pad: beyond the edges the objects are out of sight
+    for (const [name, f, h, o = {}] of things) {
+      if (o.wide && W < 500) continue;
+      const x = (((f * W - shift + pad) % span) + span) % span - pad;
+      objects[name](c, x, y * (1 - (o.up ?? base)), h * unit, { ...defaults, ...o });
+    }
+  }
+  // outdoors the objects stand on the near meadow of the landscape, and shift with it (35% of the camera movement)
+  const outdoors = (c, W, y, things, shift = 0) => scatter(c, W, y, things, shift * 0.35, 0.03, { haze: 0.4 });
+  // indoors they stand on the floor, or hang on the wall if they have the option up = height of their lower edge (fraction of y)
+  const indoors = (c, W, y, things, shift = 0) => scatter(c, W, y, things, shift, 0, { haze: 0.35, air: 'plaster' });
+
+  return { ...objects, outdoors, indoors, names: Object.keys(objects) };
 })();
